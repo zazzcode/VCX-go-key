@@ -18,8 +18,8 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 | --- | --- |
 | [README](README.md) §0 | The step builds in `VCX-go-key`, the answer key, and proves every scenario in both wirings; the exploit requests, the write-ups, the catalogue and the expected findings exist only for the key |
 | [01](01-reading-and-scope.md) §1.c, §1.d, §1.e, §2, §3 | `000a-two-repositories` in the prior specifications; fifteen invariants; the harness's copy and its constant among the code references; invariants 7 and 8; the scope's key-only files, the scenario collection's path, the launcher row and three things out of it |
-| [02](02-decisions-and-rules.md) §4, §5 | A table of contents; D-6 rewritten: the probe stays off the cleartext listener; D-8, D-9, D-10; the two texts among the hard constraints; halt conditions 11 to 15 |
-| [03](03-criteria-and-tests.md) §6, §7 | AC1, AC3 and AC6 made true in both wirings; AC11 to AC14, carrying AC14, AC15, AC16 and AC18 of 000a by number |
+| [02](02-decisions-and-rules.md) §4, §5 | A table of contents; D-6 rewritten: the probe stays off the cleartext listener; D-8, D-9, D-10 and D-11; the two texts among the hard constraints; halt conditions 11 to 16 |
+| [03](03-criteria-and-tests.md) §6, §7 | AC1, AC3, AC6, AC7 and AC10 made true in both wirings; AC11 to AC14, carrying AC14, AC15, AC16 and AC18 of 000a by number |
 | [04](04-execution-sequence.md) §8 | The entry point in both wirings; the marker on each scenario file; the suites against the copy; the scenario collections; the count of the switch lines |
 | [05](05-completion-and-prompt.md) §9, §12 | The DoD in both wirings and to AC14; the prompt's rule 7 and its verifier |
 

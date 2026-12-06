@@ -40,7 +40,7 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 3.1. The scenario collection of each service (D-9): one request per row, service by service.
 3.2. The VCX-nestjs collection copied, recorded, run; every failure resolved or reported.
-3.3. Run: Newman — the scenario collections against the committed lab, VCX-nestjs's against both wirings. Expect both summaries green.
+3.3. Run: Newman — the scenario collections against the committed lab; VCX-nestjs's against both wirings, where only a request D-11 names may fail. Expect both summaries as D-9 and D-11 say.
 
 **Phase 4: Finish**
 

@@ -6,7 +6,7 @@
 
 - [ ] All §1 required reading consumed; the §1.d conventions checked against §3.
 - [ ] All §10 Open Questions resolved with the Deliverable Owner and logged.
-- [ ] End-to-end suite green as committed and against the swapped copy; both Newman runs green; the summaries in the PR.
+- [ ] End-to-end suite green as committed and against the swapped copy; both Newman runs green in the committed wiring, and against the copy failing only on the requests D-11 names; the summaries in the PR.
 - [ ] Every VCX-nestjs collection request that failed listed with its resolution.
 - [ ] Durable documents updated.
 - [ ] Scope verification lists exactly the files in §3.

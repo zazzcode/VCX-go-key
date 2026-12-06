@@ -15,6 +15,7 @@
   - [D-8 — Both wirings, and one test per scenario](#d-8--both-wirings-and-one-test-per-scenario)
   - [D-9 — The exploit requests are a collection of their own](#d-9--the-exploit-requests-are-a-collection-of-their-own)
   - [D-10 — What this step writes that exists only for the key](#d-10--what-this-step-writes-that-exists-only-for-the-key)
+  - [D-11 — VCX-nestjs's collection against the swapped lab](#d-11--vcx-nestjss-collection-against-the-swapped-lab)
 - [5. Agent Implementation Rules](#5-agent-implementation-rules)
   - [Team Integration](#team-integration)
   - [Command Working Directory](#command-working-directory)
@@ -45,7 +46,7 @@ Each decision answers "why this over the obvious alternative?"
 
 ### D-3 — The VCX-nestjs collection runs unchanged
 
-**Decision.** Copied from VCX-nestjs `main`, commit recorded; run by VCX-go's Newman runner with VCX-nestjs's environment values. A failing request is a parity defect in VCX-go, fixed where it lies, or reported to the owner when it cannot be fixed without breaking a scenario.
+**Decision.** Copied from VCX-nestjs `main`, commit recorded; run by VCX-go's Newman runner with VCX-nestjs's environment values. A failing request is a parity defect in VCX-go, fixed where it lies, or reported to the owner when it cannot be fixed without breaking a scenario. That is of the committed wiring; against the swapped copy, [D-11](#d-11--vcx-nestjss-collection-against-the-swapped-lab) says which requests may fail.
 
 **Why.** It is the proposal's headline proof (SC12); editing it would prove nothing.
 
@@ -75,13 +76,13 @@ Each decision answers "why this over the obvious alternative?"
 
 ### D-8 — Both wirings, and one test per scenario
 
-**Decision.** Every suite runs once as committed and once against the harness's swapped copy of the tree, which is built and tested with the build tag `swapped`. `internal/labtest` holds the constant `Swapped`, false without the tag and true with it. A scenario's test, at whatever layer, sends the same request to the weak operation's own route and asserts by that constant: as committed, the exploit — what was gained; swapped, the refusal at that entry, and the honest use still answering the same API. The counterpart's own route stays tested in both wirings. So the end-to-end suite passes as committed and passes against the swapped copy: no harness reads sub-test names, and no test is expected to fail. The copy is made by a function of `internal/labtest` — never by hand, and never in the key — and lives in the harness's temporary directory for the life of the suite; a switch line whose line above is blank or a comment is refused before anything is built, naming the file and the line. The copy is built and tested, never linted and never committed. Its contract is [000a-two-repositories](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy), D-7; this step completes its proof ([AC11 and AC12](03-criteria-and-tests.md)).
+**Decision.** Every suite runs once as committed and once against the harness's swapped copy of the tree, which is built and tested with the build tag `swapped`. `internal/labtest` holds the constant `Swapped`, false without the tag and true with it. A scenario's test, at whatever layer, sends the same request to the weak operation's own route and asserts by that constant: as committed, the exploit — what was gained; swapped, the refusal at that entry, and the honest use still answering the same API. The counterpart's own route stays tested in both wirings. So the end-to-end suite passes as committed and passes against the swapped copy: no harness reads sub-test names, and no test is expected to fail. The copy is made by a function of `internal/labtest` — never by hand, and never in the key — and lives in the harness's temporary directory for the life of the suite; a switch line whose line above is blank or a comment is refused before anything is built, naming the file and the line. The copy is built and tested, never linted and never committed. Its contract is [000a-two-repositories](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy), D-7; this step completes its proof ([AC11 and AC12](03-criteria-and-tests.md)). The schema parity check passes in both wirings: swapped, `GQL-001` and `GQL-003` refuse plain introspection and batched arrays, so in the copy the check's client carries the credential the hardened settings ask for, and the schema it reads is the same.
 
 **Why.** One test whose two assertions the wiring chooses is the same test a student's swap turns: nothing is written twice, and a test that passes in one wiring only is one file to read. The honest suites passing against the copy is what lets every line be swapped and the exchange still work: the honest use of every operation answers the same API in both. Rejected: an exploit test that fails in the copy, with a harness that expects it to. A failing test is what every tool that reads one reports as a regression ([invariant 3](01-reading-and-scope.md#invariant-3--a-flaw-is-never-fixed)), and the sub-test's name would carry the design.
 
 ### D-9 — The exploit requests are a collection of their own
 
-**Decision.** The scenario requests of a service — one per row, with a test script, all to the gateway (D-4) — go in a collection of their own, `postman/<service>/VCX-go.<service>.scenarios.postman_collection.json`. It is JSON and carries no marker: it exists only for the key, and the publication removes it by its path. The service's functional collection, which Step 2 wrote, is not touched here and is published as it is. Under Newman, the scenario collections are run against the committed lab only: their scripts assert what was gained. VCX-nestjs's gateway collection is run against both wirings.
+**Decision.** The scenario requests of a service — one per row, with a test script, all to the gateway (D-4) — go in a collection of their own, `postman/<service>/VCX-go.<service>.scenarios.postman_collection.json`. It is JSON and carries no marker: it exists only for the key, and the publication removes it by its path. The service's functional collection, which Step 2 wrote, is not touched here and is published as it is. Under Newman, the scenario collections are run against the committed lab only: their scripts assert what was gained. VCX-nestjs's gateway collection is run against both wirings (D-11).
 
 **Why.** A Postman collection cannot carry the marker of a key-only file. One collection per service for the exploit requests makes the removal one file and leaves the functional collection byte-identical in both repositories; requests removed from inside a collection would mean parsing and rewriting it at every publication ([000a-two-repositories](../000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key), D-15).
 
@@ -99,6 +100,18 @@ Each decision answers "why this over the obvious alternative?"
 The end-to-end files that belong to no scenario — graph, transport, lab, determinism — are the application's own and are published as they are, so they name no scenario and hold no exploit. In a file the publication keeps, a scenario ID is written in a switch line, in a sink marker or in the `//lint:ignore` line over a sink line, and nowhere else. From this step's first commit the key's ground-truth check counts every row's switch lines, one pair per site where the row's Sink cell names two sites; this step writes none of them — a line, its adapter and their tests are Step 2's, and a fault in one is reported to its builder with the file and the line.
 
 **Why.** What this step adds of the five things is the exploit requests, the end-to-end exploit tests, the merged catalogue, the expected findings and the write-ups' index. The functional files test the application's honest use: `VCX-go` keeps them, and there they run beside no scenario test. A file removed whole needs no line read, so a test fixture cannot be mistaken for code, and the marker in a file travels with it through a copy, a move or a rename ([000a-two-repositories](../000a-two-repositories/02-decisions-and-rules.md#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker), D-5).
+
+### D-11 — VCX-nestjs's collection against the swapped lab
+
+**Decision.** SC12 — the collection passes unchanged — is claimed for the committed wiring, where the weak operation is live. The collection is run against the swapped copy as well. There a request may fail only where its expected answer relied on a weakness, and this decision names each such request; no other request may change its answer. The first known:
+
+| The request | What its answer relied on | Swapped |
+| --- | --- | --- |
+| The gift of an order | A gift of an order that is not the caller's own (`GQL-006`) | A gift is of the caller's own order |
+
+A request that fails against the copy and is not in this table is a finding: it is reported to the owner with the request and both answers, and the table is not widened to hold it (halt 16).
+
+**Why.** The collection is the parity proof that the application is whole in both wirings, which is the lead's default on the first open reading of the owner's decision of 2026-12-06, awaiting the owner's word. A request whose expected answer is a weakness is the one place where the honest lab cannot answer as the weak one does; naming each keeps that place closed, and lets every other changed answer be seen at once.
 
 ---
 
@@ -202,3 +215,4 @@ The Lead Agent or assigned Contributor Agent must stop and surface to the Delive
 13. A file this step would write exists only for the key and can carry no marker outside the paths of [000a-two-repositories](../000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key)'s D-15.
 14. A service could be found ready in the swapped lab only through a cleartext listener (D-6).
 15. The ground-truth check's count of a row's switch lines is not what its Switch cell says: report the row, and change no line.
+16. A request of VCX-nestjs's collection fails against the swapped copy and is not one D-11 names: report it with the request and both answers; the table is widened only with the owner's word.
