@@ -91,6 +91,18 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None: no criterion changes. AC19 of 000a, carried here by number, asks it from Step 5.
 
+### 2026-12-06 — `TLS-003`'s second site is named in its Sink cell
+
+**Source.** The two reviews of draft pull request #5 on 2026-12-06, the Standards axis's second rock and the Spec axis's first point, and the lead's brief to the fix agent of that day: the row's Sink cell named only `ListenPlain`, and a dozen sentences carried an exception to "a pair at each site its Sink cell names".
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), one sentence of D-10's paragraph: what the ground-truth check counts. This section.
+
+**Rationale.** The owner's weakness cell of the `accounts` service specification says the cleartext listener is there "for the launcher's health check", so the health check's dial is part of the weakness as the owner describes it, and its cell can name it. A check that counts a pair "at each site the row's Sink cell names" needs no exception once the cell does.
+
+**Summary.** The key's ground-truth check counts one pair per site, at each site the row's Sink cell names: the `accounts` map page names `TLS-003`'s second site, the launcher's dial line, there now, as the six other rows with two sites do. This step still writes none of the pairs but that second one (D-6), and that the probe is the second site is still the lead's default, awaiting the owner's yes.
+
+**Verification impact.** None: no criterion changes. AC16 of 000a, carried here by number, asks it from Step 3.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

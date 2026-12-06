@@ -91,6 +91,18 @@ Drafted on `phase-0-plan-and-port-map`; the revision that opens this deliverable
 
 **Verification impact.** AC2 is verified by `authz_test.go` in the key, as before; in `VCX-go` no refusal is tested. No criterion's text changes.
 
+### 2026-12-06 — `TLS-003`'s second site is named in its Sink cell
+
+**Source.** The two reviews of draft pull request #5 on 2026-12-06, the Standards axis's second rock and the Spec axis's first point, and the lead's brief to the fix agent of that day: the row's Sink cell named only `ListenPlain`, and a dozen sentences carried an exception to "a pair at each site its Sink cell names".
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), the last sentence of the paragraph "Where the line stands". This section.
+
+**Rationale.** The owner's weakness cell of the service specification says the cleartext listener is there "for the launcher's health check", so the health check's dial is part of the weakness as the owner describes it. A Sink cell that names that dial line beside the listener says what the owner already wrote; no row is added, dropped or moved, and no sink moves.
+
+**Summary.** The `accounts` map page's `TLS-003` row names its second site, the launcher's probe, in its Sink cell, as the six other rows with two sites do. Its Switch cell and its Note still place the pair, and it is still Step 3's to write and not this builder's: that the probe is the second site is the lead's default, awaiting the owner's yes, as [`000a-two-repositories`, D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy) says.
+
+**Verification impact.** None here: no criterion changes. 000a's AC4 reads that cell against `main`, and admits that one.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

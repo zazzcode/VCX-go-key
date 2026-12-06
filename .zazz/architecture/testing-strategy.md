@@ -112,7 +112,7 @@ Generated, committed, never edited by hand.
 | `go tool coverage check` | An OWASP 2025, 2021 or API category has no scenario or pin; fewer than four modules are vulnerable in one service and patched in another |
 | `go tool size check` | A tracked document or hand-written `.go` file is 400 lines or more |
 
-The ground-truth check also counts the switch lines: a row holds those its cells in the port map say, one pair per site its Sink cell names — and, for `TLS-003`, at the launcher's dial line, the second site its Switch cell places — each naming its ID under its live line; and in a file the publication keeps, a scenario's ID is written nowhere but on a switch line and a sink marker ([000a, AC16](../specifications/000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps)). Step 1's phase 7 builds the count and proves it on a fixture entry; from Step 3 it is green over the 101.
+The ground-truth check also counts the switch lines: a row holds those its cells in the port map say, one pair per site its Sink cell names, each naming its ID under its live line; and in a file the publication keeps, a scenario's ID is written nowhere but on a switch line and a sink marker ([000a, AC16](../specifications/000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps)). Step 1's phase 7 builds the count and proves it on a fixture entry; from Step 3 it is green over the 101.
 
 ## 7. The scanners, and what is not run
 

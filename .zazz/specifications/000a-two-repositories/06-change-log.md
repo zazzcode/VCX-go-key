@@ -16,6 +16,7 @@
 - [2026-12-06 — The tests of `VCX-go` send only safe inputs](#2026-12-06--the-tests-of-vcx-go-send-only-safe-inputs)
 - [2026-12-06 — The launcher's probe is `TLS-003`'s second site](#2026-12-06--the-launchers-probe-is-tls-003s-second-site)
 - [2026-12-06 — How D-20's first part is read](#2026-12-06--how-d-20s-first-part-is-read)
+- [2026-12-06 — The second site of `TLS-003` is named in its Sink cell](#2026-12-06--the-second-site-of-tls-003-is-named-in-its-sink-cell)
 
 ## 13. Implementation And Review Change Log
 
@@ -156,9 +157,9 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Rationale.** The earlier ruling made the owner's `TLS-003` row untrue as committed: its weakness cell says the cleartext listener is there for the launcher's health check, and its counterpart cell that the health check speaks TLS. As B5 has it, both are true of one design: the probe's dial line carries the row's second pair, swapped with every other, so the swapped lab is found ready.
 
-**Summary.** As committed, the launcher's probe of `accounts` dials `TLS-003`'s cleartext listener, and that is the weakness. Its dial line, in `tools/start`, carries the row's second pair: the live line dials the cleartext address; the switch line under it dials the TLS listener with the `launcher` certificate, as Step 1's probe does. The lead writes it in Step 3. A readiness signal may rest on a weakness only when its pair is swapped with it. `TLS-003` is the seventh row with two sites, and the one whose Sink cell does not say so: that cell stays as on `main`, and its Switch cell and its Note place the pair. The lab has 107 pairs for its 101 rows. Every clause that said the owner's table read otherwise is gone, and so is the pull request's question.
+**Summary.** As committed, the launcher's probe of `accounts` dials `TLS-003`'s cleartext listener, and that is the weakness. Its dial line, in `tools/start`, carries the row's second pair: the live line dials the cleartext address; the switch line under it dials the TLS listener with the `launcher` certificate, as Step 1's probe does. The lead writes it in Step 3. A readiness signal may rest on a weakness only when its pair is swapped with it. `TLS-003` is the seventh row with two sites. At this entry it was the one whose Sink cell did not say so: that cell stayed as on `main`, and its Switch cell and its Note placed the pair, until the entry titled "The second site of `TLS-003` is named in its Sink cell", later the same day. The lab has 107 pairs for its 101 rows. Every clause that said the owner's table read otherwise is gone, and so is the pull request's question.
 
-**Verification impact.** AC4's script names each site of the seven rows with two and refuses a changed Sink cell in `TLS-003`; its selftest gains the row. INVARIANT 1 admits the Note of a row whose second site stands outside its Sink cell. AC9 is as it was: the operation and scenario tables are byte-equal to `main`.
+**Verification impact.** AC4's script named each site of the seven rows with two and refused a changed Sink cell in `TLS-003`; its selftest gained the row. INVARIANT 1 admitted the Note of a row whose second site stood outside its Sink cell. Both read otherwise since the entry titled "The second site of `TLS-003` is named in its Sink cell", later the same day. AC9 is as it was: the operation and scenario tables are byte-equal to `main`.
 
 ### 2026-12-06 — How D-20's first part is read
 
@@ -171,6 +172,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **Summary.** Every test that asserts a refusal is key-only, whoever's operation it is. `VCX-go` keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer; the lab's own tests, which are of no operation — mutual TLS, a clean stop, the outbound record — stay. So a service's `authz_test.go` is key-only now, and `functional_test.go` keeps the honest answers alone: in `VCX-go` no refusal of any operation is tested, which is what keeps no operation from standing out. D-15's first row names a file of refusals among the key-only. In the sentences that carry the reading, it is named the lead's default, awaiting the owner's yes — the change's words — in a third commit of the same day.
 
 **Verification impact.** AC19 asks that no test of the published tree assert a refusal, whoever's operation it is, and is verified as before, in Steps 1, 2, 3 and 5. Nothing changes for a criterion of this pull request: D-10's words are the same five.
+
+### 2026-12-06 — The second site of `TLS-003` is named in its Sink cell
+
+**Source.** The two reviews of draft pull request #5 on 2026-12-06 — the Standards axis's second rock, and the Spec axis's first point, known to the lead and confirmed — and the lead's instruction to the fix agent of that day: name the second site where the other six rows with two sites name theirs, so that "a pair at each site its Sink cell names" is true and no sentence carries an exception to it. It is the lead's work, put to the owner with the rest.
+
+**Changed Sections.** [Part 1](01-reading-and-scope.md): INVARIANT 1, and §3's row for the port map. [Part 2](02-decisions-and-rules.md): D-2, D-7. [Part 3](03-criteria-and-tests.md): AC4, AC16. [Part 4](04-execution-sequence.md): §8.1, and §8.5's rows for the security model and the testing strategy. Two sentences of the entry titled "The launcher's probe is `TLS-003`'s second site", which now say what was so at that entry. This section. Outside this specification: the accounts map page, the port map's README, the security model, the testing strategy, the implementation plan, 002a's D-13 and 003's D-10, each of the two with an entry in its §13.
+
+**Rationale.** About ten sentences said that `TLS-003`'s second site stood outside its Sink cell, so the specification's own invariant was false as written unless every sentence carried the exception. The owner's weakness cell of the `accounts` service specification says the cleartext listener is there "for the launcher's health check": the health check's dial is part of the weakness as the owner describes it, and a cell that names it says what the owner already wrote.
+
+**Summary.** The `TLS-003` row's Sink cell names its second site, the launcher's probe of `accounts`, its dial line in `tools/start`, written in Step 3 with B5: `main`'s words, with the second site after them. INVARIANT 1 and AC4 admit that one changed Sink cell and no other; no row is added, dropped or moved, and no sink moves. INVARIANT 3, D-2 and D-4 say "a pair at each site its Sink cell names", and it is true of the seven rows with two sites; every exception sentence is gone. That the probe is the second site is still the lead's default, awaiting the owner's yes, and the owner's scenario table is untouched.
+
+**Verification Impact.** AC4: four cells of each row byte-equal to `main` — ID, Counterparts, Span and 2025 — one Sink cell, and twelve Note cells. Its script asks each of the seven rows with two sites for both sites in its Sink cell and in its Switch cell, and admits a Sink cell only as `main`'s words with a second site after them; its selftest refuses the cell without its second site, the cell whose first site moved, and a second Sink cell changed. AC16 counts a pair at each site the Sink cell names, with no exception. AC9 is as it was.
 
 ---
 
