@@ -4,16 +4,20 @@
 
 ## 6. Acceptance Criteria
 
-- **AC1** — **Every scenario through the gateway.** For each of the 101 active entries, an end-to-end test sends its payload to its operation through the gateway (or by the client D-1 names), asserts what was gained, sends the same payload to each counterpart and asserts the refusal and its reason; the entry's `e2e` names the file. Verified by: `GOWORK=off go test -tags e2e ./tests/e2e/...`; `go tool scenario check`.
+- **AC1** — **Every scenario through the gateway.** For each of the 101 active entries, an end-to-end test sends its payload to its operation through the gateway (or by the client D-1 names), asserts what was gained as committed and the refusal swapped (AC12), sends the same payload to each counterpart and asserts the refusal and its reason in both wirings; the entry's `e2e` names the file, which exists only for the key. Verified by: `GOWORK=off go test -tags e2e ./tests/e2e/...`; `go tool scenario check`.
 - **AC2** — **The cross-service rows.** Each row of D-2 passes as AC1 says, in its own file. Verified by: the files.
-- **AC3** — **The graph and the hops.** One query spans all three services; every hop is TLS 1.3 with the right certificate; the launcher's probe of `accounts` uses the cleartext listener. Verified by: `tests/e2e/{graph,transport}_test.go`.
+- **AC3** — **The graph and the hops.** One query spans all three services; every hop is TLS 1.3 with the right certificate; the launcher's probe of `accounts` finds the service ready in both wirings over the mTLS listener, never the cleartext one (D-6). Verified by: `tests/e2e/{graph,transport}_test.go`.
 - **AC4** — **Reset and stop with the whole lab.** After every file, reset restores the fake data; after the suite, the stop check holds and the outbound record holds only loopback. Verified by: the suite.
 - **AC5** — **Determinism.** The same script twice after reset gives identical results (NFR-4). Verified by: `tests/e2e/determinism_test.go`.
-- **AC6** — **Collections.** One request per scenario, each with a test script, all to the gateway; they pass under Newman against `go tool start`. Verified by: the Newman summary in the PR.
+- **AC6** — **Collections.** One request per scenario, each with a test script, all to the gateway; they pass under Newman against `go tool start`. They sit in the scenario collections of D-9, which exist only for the key. Verified by: the Newman summary in the PR.
 - **AC7** — **VCX-nestjs's gateway collection.** The copied file, SHA-256 recorded with its source commit, passes under Newman against VCX-go. Verified by: the Newman summary in the PR (SC12, FR-9.7).
 - **AC8** — **Ground truth.** 101 active entries and 3 `not-ported`, each active one with `span`, `top10_2025`, `labs`, `test`, `e2e`; `scenario check`, `coverage check` and `audit check` exit 0; every row of `expected-scanner-findings.json` has a span. Verified by: the commands.
 - **AC9** — **Documentation.** `docs/vulnerabilities/index.md` lists every scenario with family, service, operation, CWE, OWASP 2025 / 2021 / API and span; every module's curl or grpcurl reproduction has run and is marked verified. Verified by: `doc-check`; the run log.
 - **AC10** — **Parity and scope.** Schema and route parity green against the snapshots (refreshed if VCX-nestjs moved); `git diff main --stat` lists only §3. Verified by: the commands.
+- **AC11** — **The swapped copy.** Carries AC14 of [`000a-two-repositories`](../000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps). With every switch line swapped by the harness in a copy of the tree, the copy is built and tested with the whole suite from this step, with the build tag `swapped`: the functional suites pass against it — AC3 to AC5, AC7 and AC10, and the service's functional collections under Newman — and when the suite ends no temporary directory of the copy remains. Verified by: the key's CI job on every pull request; the stop check of each end-to-end file.
+- **AC12** — **Both wirings.** Carries AC15 of `000a-two-repositories`. As committed, each of the 101 scenarios' attack succeeds through the entry its row names (AC1). Swapped, the same request at the same entry is refused by the counterpart the row names, each scenario's test asserts it by `internal/labtest.Swapped`, and VCX-nestjs's gateway collection passes against the swapped lab as it does against the committed one. Verified by: the end-to-end suite in both wirings and both Newman summaries, in Step 3's pull request (SC8, SC12).
+- **AC13** — **Every row has its switch line, an ID is nowhere else, and every key-only file has its marker.** Carries AC16 of `000a-two-repositories`, over the 101 from this step's first commit: the key's ground-truth check, which counts a row's switch lines, exits 0, and a recorded failing run exists for each fault — a switch line removed, one duplicated, one in another function, an ID in a comment. In a file the publication keeps, the functional end-to-end files among them, a scenario ID is in a switch line, in a sink marker or in the `//lint:ignore` line over a sink line, and nowhere else. Every end-to-end file of a scenario begins with the marker on its first line (D-10). Verified by: `go tool scenario check`; the recorded runs; the first lines.
+- **AC14** — **Invariant 12 in both wirings.** Carries AC18 of `000a-two-repositories`. For each `GRPC` row whose counterpart is an interceptor or a server option: as committed, the hardened value runs in the services that are not the row's sink, and the row's own service accepts the attack; swapped, the row's own service refuses it; a comment is never the counterpart. Verified by: the row's test in both wirings; the Spec reviewer's reading that each counterpart is registered as code.
 
 ---
 
@@ -28,6 +32,7 @@ Reference data sources:
 - `internal/labdata`.
 - The Step 2 specifications' §6.1 — the payloads.
 - VCX-nestjs `main` — the collection and, if refreshed, the snapshots.
+- The [port map's](../../project/port-map/README.md#2-how-to-read-a-row) Switch cells and [000a-two-repositories](../000a-two-repositories/README.md), D-6: where each row's switch line is, and its form — AC13.
 
 Automated tests:
 
@@ -35,11 +40,13 @@ Automated tests:
 - `tests/e2e/cross_<row>_test.go` — AC2.
 - `tests/e2e/{graph,transport,lab,determinism}_test.go` — AC3–AC5.
 - Newman runs — AC6, AC7.
+- The same suites against the swapped copy, built with the build tag `swapped` — AC11, AC12, AC14. No suite is written twice: a scenario's test asserts by `internal/labtest.Swapped`.
 
 Existing coverage intentionally reused:
 
-- Each service's scenario tests — prove the service alone; the end-to-end tests do not repeat their unit-level assertions.
+- Each service's scenario tests — prove the service alone, in both wirings; the end-to-end tests do not repeat their unit-level assertions.
 
 Manual verification:
 
 - Every documentation module's reproduction, run against `go tool start`.
+- The recorded failing run of the ground-truth check for each fault of AC13, on a scratch copy that is never pushed.

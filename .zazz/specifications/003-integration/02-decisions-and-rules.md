@@ -2,6 +2,31 @@
 
 *Sections 4 and 5 of the specification's [index](README.md).*
 
+## Contents
+
+- [4. Decisions](#4-decisions)
+  - [D-1 — Every scenario through the gateway](#d-1--every-scenario-through-the-gateway)
+  - [D-2 — Cross-service rows get files of their own](#d-2--cross-service-rows-get-files-of-their-own)
+  - [D-3 — The VCX-nestjs collection runs unchanged](#d-3--the-vcx-nestjs-collection-runs-unchanged)
+  - [D-4 — Collections go to the gateway](#d-4--collections-go-to-the-gateway)
+  - [D-5 — Expected findings generated](#d-5--expected-findings-generated)
+  - [D-6 — The launcher's probe stays off the cleartext listener](#d-6--the-launchers-probe-stays-off-the-cleartext-listener)
+  - [D-7 — Run order](#d-7--run-order)
+  - [D-8 — Both wirings, and one test per scenario](#d-8--both-wirings-and-one-test-per-scenario)
+  - [D-9 — The exploit requests are a collection of their own](#d-9--the-exploit-requests-are-a-collection-of-their-own)
+  - [D-10 — What this step writes that exists only for the key](#d-10--what-this-step-writes-that-exists-only-for-the-key)
+- [5. Agent Implementation Rules](#5-agent-implementation-rules)
+  - [Team Integration](#team-integration)
+  - [Command Working Directory](#command-working-directory)
+  - [Commit And Push](#commit-and-push)
+  - [Scope Verification](#scope-verification)
+  - [Autonomy Boundaries](#autonomy-boundaries)
+  - [Run Log](#run-log)
+  - [Execution Tracking](#execution-tracking)
+  - [Lead Agent / Contributor Agent Coordination](#lead-agent--contributor-agent-coordination)
+  - [Independent QA / Verification Agents](#independent-qa--verification-agents)
+  - [Halt Conditions](#halt-conditions)
+
 ## 4. Decisions
 
 Each decision answers "why this over the obvious alternative?"
@@ -36,17 +61,44 @@ Each decision answers "why this over the obvious alternative?"
 
 **Why.** Hand-written expectations drift (invariant 5).
 
-### D-6 — The launcher's probe of `accounts`
+### D-6 — The launcher's probe stays off the cleartext listener
 
-**Decision.** Moves to `TLS-003`'s cleartext listener.
+**Decision.** The launcher's probe of `accounts` does not move to `TLS-003`'s cleartext listener, as [B5](../../project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md) had this step do. It uses a listener or a signal every service has in both wirings — the mTLS listener, through the lab's dialer — and never the cleartext one, so the launcher finds every service ready in both wirings. Whether the cleartext listener is open is `TLS-003`'s own test: open as committed, closed swapped. The launcher is the lead's (B5), and Step 1 built the probe on the launcher's own certificate: this step expects to change nothing in it.
 
-**Why.** The proposal names the launcher's health check as the reason the listener exists; the launcher is the lead's (B5).
+**Why.** In the swapped lab `TLS-003`'s cleartext listener is closed by design, and a service's readiness signal must not be one of the lab's weaknesses: a launcher that needed it would report a healthy swapped lab as not ready. The proposal names the launcher's health check as the reason the listener exists; with the probe elsewhere, the listener's reason is the scenario alone.
 
 ### D-7 — Run order
 
 **Decision.** Files that end a service (`SHARED-003`, `GRPC-008`) use the restart hook and never run in parallel with another file.
 
 **Why.** A stopped service would fail unrelated files.
+
+### D-8 — Both wirings, and one test per scenario
+
+**Decision.** Every suite runs once as committed and once against the harness's swapped copy of the tree, which is built and tested with the build tag `swapped`. `internal/labtest` holds the constant `Swapped`, false without the tag and true with it. A scenario's test, at whatever layer, sends the same request to the weak operation's own route and asserts by that constant: as committed, the exploit — what was gained; swapped, the refusal at that entry, and the honest use still answering the same API. The counterpart's own route stays tested in both wirings. So the end-to-end suite passes as committed and passes against the swapped copy: no harness reads sub-test names, and no test is expected to fail. The copy is made by a function of `internal/labtest` — never by hand, and never in the key — and lives in the harness's temporary directory for the life of the suite; a switch line whose line above is blank or a comment is refused before anything is built, naming the file and the line. The copy is built and tested, never linted and never committed. Its contract is [000a-two-repositories](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy), D-7; this step completes its proof ([AC11 and AC12](03-criteria-and-tests.md)).
+
+**Why.** One test whose two assertions the wiring chooses is the same test a student's swap turns: nothing is written twice, and a test that passes in one wiring only is one file to read. The honest suites passing against the copy is what lets every line be swapped and the exchange still work: the honest use of every operation answers the same API in both. Rejected: an exploit test that fails in the copy, with a harness that expects it to. A failing test is what every tool that reads one reports as a regression ([invariant 3](01-reading-and-scope.md#invariant-3--a-flaw-is-never-fixed)), and the sub-test's name would carry the design.
+
+### D-9 — The exploit requests are a collection of their own
+
+**Decision.** The scenario requests of a service — one per row, with a test script, all to the gateway (D-4) — go in a collection of their own, `postman/<service>/VCX-go.<service>.scenarios.postman_collection.json`. It is JSON and carries no marker: it exists only for the key, and the publication removes it by its path. The service's functional collection, which Step 2 wrote, is not touched here and is published as it is. Under Newman, the scenario collections are run against the committed lab only: their scripts assert what was gained. VCX-nestjs's gateway collection is run against both wirings.
+
+**Why.** A Postman collection cannot carry the marker of a key-only file. One collection per service for the exploit requests makes the removal one file and leaves the functional collection byte-identical in both repositories; requests removed from inside a collection would mean parsing and rewriting it at every publication ([000a-two-repositories](../000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key), D-15).
+
+### D-10 — What this step writes that exists only for the key
+
+**Decision.** `VCX-go` is produced from the key by the publication, which removes five things; a check fails the build if any survives. Of what Step 3 writes, these are the key's alone, and none reaches `VCX-go`:
+
+| File | How it is the key's |
+| --- | --- |
+| `postman/<service>/VCX-go.<service>.scenarios.postman_collection.json` | By path: the exploit requests (D-9) |
+| `catalog/catalog.json`, `tests/expected-*.json` | By path: the catalogue and the expected findings |
+| `docs/vulnerabilities/`, with `index.md` | By path, and by marker on each Markdown file: the write-ups |
+| The end-to-end files of the scenarios — one per family, and each cross-service file | By marker: `// key-only: tests/e2e/<file>` on the first line |
+
+The end-to-end files that belong to no scenario — graph, transport, lab, determinism — are the application's own and are published as they are, so they name no scenario and hold no exploit. In a file the publication keeps, a scenario ID is written in a switch line, in a sink marker or in the `//lint:ignore` line over a sink line, and nowhere else. From this step's first commit the key's ground-truth check counts every row's switch lines, one pair per site where the row's Sink cell names two sites; this step writes none of them — a line, its adapter and their tests are Step 2's, and a fault in one is reported to its builder with the file and the line.
+
+**Why.** What this step adds of the five things is the exploit requests, the end-to-end exploit tests, the merged catalogue, the expected findings and the write-ups' index. The functional files test the application's honest use: `VCX-go` keeps them, and there they run beside no scenario test. A file removed whole needs no line read, so a test fixture cannot be mistaken for code, and the marker in a file travels with it through a copy, a move or a rename ([000a-two-repositories](../000a-two-repositories/02-decisions-and-rules.md#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker), D-5).
 
 ---
 
@@ -69,11 +121,13 @@ go tool scenario update && go tool scenario check
 go tool coverage check && go tool audit check && go tool parity check
 ```
 
+The suites are run a second time against the swapped copy, in the form the harness gives ([D-8](#d-8--both-wirings-and-one-test-per-scenario)). No command line is written for that here: one enters this section only after it has been run ([invariant 6](01-reading-and-scope.md#invariant-6--never-document-a-command-that-has-not-been-run)).
+
 Adjust only when `AGENTS.md` "Repository commands" names a different form; record the difference in the run log.
 
 ### Commit And Push
 
-This repository departs from the template's default of one commit at the end, as `AGENTS.md` and the `spec-driven` skill's "Checkpoints: Committed Work Is Not Lost Work" say: an agent can be stopped at any moment, so **commit and push at every green checkpoint** — the specification's revision, the merged catalogue, each cross-service file, each family file, the collections, the VCX-nestjs run. A checkpoint commit builds, its tests pass, and its message (Conventional Commits, the module as scope) says what changed and why. Nothing red is pushed. The draft PR is open from the first checkpoint.
+This repository departs from the template's default of one commit at the end, as `AGENTS.md` and the `spec-driven` skill's "Checkpoints: Committed Work Is Not Lost Work" say: an agent can be stopped at any moment, so **commit and push at every green checkpoint** — the specification's revision, the merged catalogue, each cross-service file, each family file, the collections, the VCX-nestjs run. A checkpoint commit builds, its tests pass, and its message (Conventional Commits, the module as scope) says what changed and why. Nothing red is pushed. The draft PR is open from the first checkpoint. A file that exists only for the key is committed with its marker on its first line, or under the path that makes it the key's, never given either later.
 
 ### Scope Verification
 
@@ -86,7 +140,7 @@ Hard constraints:
 - Scope in §3.
 - Approved review shape in §3.
 - Invariants in §2.
-- Public contracts / user-visible behavior: the 101 catalogue entries; VCX-nestjs's gateway collection.
+- Public contracts / user-visible behavior: the 101 catalogue entries; VCX-nestjs's gateway collection; the texts of the switch line and of the marker of a key-only file, as [000a-two-repositories](../000a-two-repositories/02-decisions-and-rules.md#4-decisions) fixes them; the name of the scenario collections.
 - Conventions in §1.d.
 - Acceptance criteria in §6.
 - Halt conditions below.
@@ -122,12 +176,12 @@ Order work so overlapping file ownership is serialized. When two tasks may touch
 
 | Phase / task | Responsible agent | Allowed scope | Required evidence |
 | --- | --- | --- | --- |
-| All phases | Lead Agent | §3 | AC1–AC10 |
+| All phases | Lead Agent | §3 | AC1–AC14 |
 | Review | Verifier Agents | read only | PASS/FAIL |
 
 ### Independent QA / Verification Agents
 
-Use two fresh-context `service-reviewer` agents ([`.zcode/agents/service-reviewer.md`](../../../.zcode/agents/service-reviewer.md)), one per axis of the `pr-review` skill: **Standards** (AGENTS.md and the §1.d conventions) and **Spec** (this specification and the four service specifications). Each reads only the specification, the run log, the evidence and the focused code scope; neither modifies code; each returns PASS/FAIL findings with the file and line behind each.
+Use two fresh-context `service-reviewer` agents ([`.zcode/agents/service-reviewer.md`](../../../.zcode/agents/service-reviewer.md)), one per axis of the `pr-review` skill: **Standards** (AGENTS.md and the §1.d conventions) and **Spec** (this specification and the four service specifications). Each reads only the specification, the run log, the evidence and the focused code scope; neither modifies code; each returns PASS/FAIL findings with the file and line behind each. The Spec reviewer also reads, for [AC13 and AC14](03-criteria-and-tests.md), the first line of every file of D-10, and that each `GRPC` row's counterpart is registered as code.
 
 ### Halt Conditions
 
@@ -143,3 +197,8 @@ The Lead Agent or assigned Contributor Agent must stop and surface to the Delive
 8. A needed deviation changes scope, public contract, ACs, approved review topology, or an invariant.
 9. A counterpart is not inert through the gateway, or a scenario is not exploitable through it (report with request and response; change no service without the owner).
 10. A request of the VCX-nestjs collection cannot pass without editing it or breaking a scenario.
+11. The swapped copy does not build, or a functional suite fails against it: the fault is in a switch line or an adapter, which are a Step 2 builder's files; report the file and the line.
+12. A scenario's test cannot pass in both wirings from one request, or a harness would have to read a sub-test's name or expect a failing test (D-8).
+13. A file this step would write exists only for the key and can carry no marker outside the paths of [000a-two-repositories](../000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key)'s D-15.
+14. A service could be found ready in the swapped lab only through a cleartext listener (D-6).
+15. The ground-truth check's count of a row's switch lines is not what its Switch cell says: report the row, and change no line.

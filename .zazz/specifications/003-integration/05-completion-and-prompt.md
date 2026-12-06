@@ -6,12 +6,12 @@
 
 - [ ] All §1 required reading consumed; the §1.d conventions checked against §3.
 - [ ] All §10 Open Questions resolved with the Deliverable Owner and logged.
-- [ ] End-to-end suite and both Newman runs green, summaries in the PR.
+- [ ] End-to-end suite green as committed and against the swapped copy; both Newman runs green; the summaries in the PR.
 - [ ] Every VCX-nestjs collection request that failed listed with its resolution.
 - [ ] Durable documents updated.
 - [ ] Scope verification lists exactly the files in §3.
 - [ ] PR shape matches the approved review shape in §3.
-- [ ] All AC1–AC10 verified, with evidence cited.
+- [ ] All AC1–AC14 verified, with evidence cited.
 - [ ] Run log for this specification is up to date, including Contributor Agent outcomes when Contributor Agents were used.
 - [ ] Verifier sub-agent dispatched and returned all-pass.
 - [ ] PR draft body links this specification, restates §2, and lists each AC's verification.
@@ -74,6 +74,7 @@ Companion skills to load: `spec-driven`, `pr-builder`, `doc-check`
 
 Read AGENTS.md first, then the specification end to end, then the shared run log in full.
 You are the Lead Agent of Step 3, working alone. Change no scenario; copy VCX-nestjs's collection unchanged.
+Every scenario's test passes in both wirings (D-8). You write no switch line and no adapter: they are Step 2's.
 
 FIRST COMMIT
 - Revise this specification against what is now on `main` (the four merged services and their change logs). Commit it as the
@@ -106,6 +107,8 @@ NON-NEGOTIABLE RULES
 4. Every Go command with GOWORK=off from the module it names.
 5. Tests and verification are not optional. Every AC must have evidence, every exit code read.
 6. Commit and push at every green checkpoint; nothing red is pushed.
+7. A file that exists only for the key begins with its marker, on its first line, in the commit that creates it.
+   In any other file a scenario ID is written nowhere but a switch line or a sink marker.
 
 ORDER OF WORK
 1. Read the specification, run log, required docs and code references.
@@ -125,7 +128,8 @@ After your own DoD checklist is green, dispatch a fresh sub-agent:
   specification at .zazz/specifications/003-integration/README.md and the shared run log at
   .zazz/ephemeral/003-integration-run-log.md. Follow the Implementation Rules. For each AC,
   independently verify it by running the cited test or command with GOWORK=off from its
-  module. Cross-check deviations and QA findings logged in the run log against the code.
+  module. Read the suite's summaries in both wirings, the first line of every file that exists
+  only for the key, and the recorded failing run of AC13. Cross-check deviations and QA findings logged in the run log against the code.
   Verify the branch matches its scope with `git diff main --stat`. Do not modify code or
   the run log. Return PASS/FAIL per AC with evidence."
 

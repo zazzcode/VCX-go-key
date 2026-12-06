@@ -6,7 +6,26 @@
 
 Accepted steering, QA/UAT findings, PR review feedback, or implementation-discovered bugs that change the contract must update the affected sections above in place. This section records the audit trail; the current contract lives in the body of the specification.
 
-No changes recorded. Drafted on `phase-0-plan-and-port-map`, 2026-12-03; the revision that opens this deliverable's own branch records its changes here.
+Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this deliverable's own branch records its changes here.
+
+### 2026-12-06 — Two repositories: both wirings, and what exists only for the key
+
+**Source.** The owner's decision in chat on 2026-12-06 that VCX-go becomes two repositories (their words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it)); revised on `phase-0a-two-repositories` by the agent that wrote `003` to `005`, the root `README.md` and the agent definitions, before any code is written, as [000a's §8.3](../000a-two-repositories/04-execution-sequence.md#83-what-each-revised-specification-carries) lists. Two readings of that decision were open and the owner had not answered; neither changes this step, which builds in the key, and both are the lead's default in 000a, awaiting the owner's word.
+
+**Changed sections.**
+
+| Sections | Change |
+| --- | --- |
+| [README](README.md) §0 | The step builds in `VCX-go-key`, the answer key, and proves every scenario in both wirings; the exploit requests, the write-ups, the catalogue and the expected findings exist only for the key |
+| [01](01-reading-and-scope.md) §1.c, §1.d, §1.e, §2, §3 | `000a-two-repositories` in the prior specifications; fifteen invariants; the harness's copy and its constant among the code references; invariants 7 and 8; the scope's key-only files, the scenario collection's path, the launcher row and three things out of it |
+| [02](02-decisions-and-rules.md) §4, §5 | A table of contents; D-6 rewritten: the probe stays off the cleartext listener; D-8, D-9, D-10; the two texts among the hard constraints; halt conditions 11 to 15 |
+| [03](03-criteria-and-tests.md) §6, §7 | AC1, AC3 and AC6 made true in both wirings; AC11 to AC14, carrying AC14, AC15, AC16 and AC18 of 000a by number |
+| [04](04-execution-sequence.md) §8 | The entry point in both wirings; the marker on each scenario file; the suites against the copy; the scenario collections; the count of the switch lines |
+| [05](05-completion-and-prompt.md) §9, §12 | The DoD in both wirings and to AC14; the prompt's rule 7 and its verifier |
+
+**Rationale.** The lab becomes an answer key and a weak application made from it. Step 3 writes the proof of every scenario through the gateway, the exploit requests and the merged answers: each has to pass in both wirings, and each has to be a file the publication can remove whole.
+
+**Verification impact.** AC1 to AC10 stand, with the clauses above. AC11 to AC14 are new; none can be verified in Step 0a's pull request. No command line is given for the swapped copy or for the check: neither has been run ([invariant 6](01-reading-and-scope.md#invariant-6--never-document-a-command-that-has-not-been-run)). The scenario matrices of the four service specifications are not touched.
 
 ---
 
