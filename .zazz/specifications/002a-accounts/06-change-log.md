@@ -24,7 +24,7 @@ The design is [`000a-two-repositories`](../000a-two-repositories/README.md); thi
 - §1.c: `000a-two-repositories` in the required reading. §1.d: fifteen invariants.
 - §2: a new INVARIANT 11 — each weak operation has its switch line, and a key-only file begins with the marker. INVARIANT 3, 6 and 8 take one sentence each.
 - §3: the switch line of each row, its key-only file and the scenario tests are in scope, each with its scenario; the publication, the harness's swapped copy and the scenario requests are out.
-- §4: [D-7](02-decisions-and-rules.md#d-7--tls-003s-cleartext-listener) no longer says the launcher's probe moves to the cleartext listener: it finds every service ready on the mTLS listener in both wirings. [D-13](02-decisions-and-rules.md#d-13--the-switch-line-of-each-row) is new: per row, where the switch line stands, what its statement calls or applies, its key-only file, what the swapped wiring refuses and what the honest use answers; and every reading that was open, with the reason.
+- §4: [D-7](02-decisions-and-rules.md#d-7--tls-003s-cleartext-listener) no longer says the launcher's probe moves to the cleartext listener: it finds every service ready on the mTLS listener in both wirings — until the entry titled "The launcher's probe is `TLS-003`'s second site", which has D-7 say it again, the probe being the row's second site. [D-13](02-decisions-and-rules.md#d-13--the-switch-line-of-each-row) is new: per row, where the switch line stands, what its statement calls or applies, its key-only file, what the swapped wiring refuses and what the honest use answers; and every reading that was open, with the reason.
 - §5: the builder writes the switch lines of its own rows and the marker of its own key-only files (the new "Switch Lines And Key-Only Files"); "one scenario, one commit" names the switch line and the marker; halt condition 10 names the switch line, and 12 to 15 are new.
 - §6: AC4 says its scratch change is not the row's switch line; AC10 to AC13 are new. The scenario matrix of §6.1 is unchanged.
 - §7: the tests assert by `labtest.Swapped` and pass in both wirings; the honest use of each weak operation is the functional suite's; the settings' hardened values.
@@ -49,11 +49,11 @@ Drafted on `phase-0-plan-and-port-map`; the revision that opens this deliverable
 
 ### 2026-12-06 — The probe's ruling is the lead's default
 
-**Source.** The lead's instruction of 2026-12-06 ([003-integration, D-6](../003-integration/02-decisions-and-rules.md#d-6--the-launchers-probe-stays-off-the-cleartext-listener)).
+**Source.** The lead's instruction of 2026-12-06 ([003-integration, D-6](../003-integration/02-decisions-and-rules.md#d-6--the-launchers-probe-is-tls-003s-second-site)).
 
 **Changed sections.** [Part 2](02-decisions-and-rules.md), D-7's Decision. This section.
 
-**Rationale.** The scenario's listener is the owner's row. That the launcher's probe stays off it is the lead's default, awaiting the owner's yes, and the owner's table still reads "for the launcher's health check" until the owner answers.
+**Rationale.** The scenario's listener is the owner's row. That the launcher's probe stayed off it was the lead's default, awaiting the owner's yes, until the entry titled "The launcher's probe is `TLS-003`'s second site" replaced the ruling later that day.
 
 **Verification impact.** None: no criterion changes.
 
@@ -66,6 +66,18 @@ Drafted on `phase-0-plan-and-port-map`; the revision that opens this deliverable
 **Rationale.** The owner decided on 2026-12-06 that no test of `VCX-go` sends an attack payload or marks a weak operation. The honest use of every operation stays tested, in the service's ordinary test files, in one style.
 
 **Verification impact.** None: no criterion changes.
+
+### 2026-12-06 — The launcher's probe is `TLS-003`'s second site
+
+**Source.** The lead's revised ruling of 2026-12-06 ([`000a-two-repositories`, D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy); [003-integration, D-6](../003-integration/02-decisions-and-rules.md#d-6--the-launchers-probe-is-tls-003s-second-site)): B5 stands as it was written, and the ruling the entry above records is replaced. It is the lead's default, awaiting the owner's yes.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-7's Decision and Why, D-13's paragraph on where the line stands and its row for `TLS-003`; [Part 3](03-criteria-and-tests.md), AC10. This section.
+
+**Rationale.** The owner's row says the cleartext listener is there for the launcher's health check, and that its counterpart is one listener with the health check speaking TLS. As B5 has it, the probe dials the cleartext listener as committed, and its dial line carries the row's second pair: both are true of one design.
+
+**Summary.** As committed, the launcher's probe of `accounts` dials `TLS-003`'s cleartext listener, and that is the weakness. The probe's dial line, in `tools/start`, carries the row's second pair, swapped for a dial of the TLS listener with the `launcher` certificate; the lead writes it in Step 3, and this builder writes the listener's pair alone. A readiness signal may rest on a weakness only when its pair is swapped with it. D-7's Decision is given the subject its first sentence lacked on `main`.
+
+**Verification impact.** AC10 says the second pair is not this builder's; nothing else changes for a criterion. AC5 and the ground-truth check are as they were.
 
 ---
 

@@ -53,7 +53,7 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Changed sections.** [Part 2](02-decisions-and-rules.md), D-6's Decision and Why; [Part 3](03-criteria-and-tests.md), AC3; [Part 4](04-execution-sequence.md), step 2.1. This section.
 
-**Rationale.** D-6 said the probe stays off the cleartext listener as settled. The owner's proposal says the listener is there for the launcher's health check; until the owner answers, that reading stands in the owner's table, and D-6 says so.
+**Rationale.** D-6 said the probe stays off the cleartext listener as settled. The owner's proposal says the listener is there for the launcher's health check; that reading stood in the owner's table, and D-6 said so, until the entry titled "The launcher's probe is `TLS-003`'s second site" replaced the ruling later that day.
 
 **Verification impact.** None: no criterion changes.
 
@@ -66,6 +66,18 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 **Rationale.** The owner decided on 2026-12-06 that the tests of `VCX-go` send only safe inputs and do not demonstrate exploits. The functional collection holds ordinary requests only, and the end-to-end files that belong to no scenario say nothing of which operation is weak.
 
 **Verification impact.** None: no criterion changes.
+
+### 2026-12-06 — The launcher's probe is `TLS-003`'s second site
+
+**Source.** The lead's revised ruling of 2026-12-06 ([`000a-two-repositories`, D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)): B5 stands as the plan has it, and the ruling the entry above records is replaced. It is the lead's default, awaiting the owner's yes; the owner's table is true as it stands.
+
+**Changed sections.** [Part 1](01-reading-and-scope.md): the strict scope, §3's row for the launcher and its Out Of Scope. [Part 2](02-decisions-and-rules.md): D-6, retitled, its Decision and Why; one clause of D-10's paragraph. [Part 3](03-criteria-and-tests.md): AC3. [Part 4](04-execution-sequence.md): step 2.1. This section.
+
+**Rationale.** The earlier D-6 made the owner's `TLS-003` row untrue as committed. As B5 has it, the launcher's health check dials the cleartext listener, and the row's counterpart — one listener, the health check speaking TLS — is what the two pairs swapped give.
+
+**Summary.** As committed, the launcher's probe of `accounts` dials `TLS-003`'s cleartext listener, and that is the weakness. Its dial line, in `tools/start`, carries the row's second pair: the live line dials the cleartext address; the switch line under it dials the TLS listener with the `launcher` certificate, as Step 1's probe does. This step writes it, by the lead, and its scope admits `tools/start` beside `internal/launcher/`. The harness swaps the pair with every other, so the swapped lab is found ready: a readiness signal may rest on a weakness only when its pair is swapped with it.
+
+**Verification impact.** AC3 asserts the probe in both wirings as it now reads; AC13's count gains `TLS-003`'s second pair. Halt condition 14 stands as it is.
 
 ---
 

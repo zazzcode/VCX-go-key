@@ -2,6 +2,20 @@
 
 *Section 13 of the specification's [index](README.md).*
 
+## Contents
+
+- [2026-12-06 — First draft](#2026-12-06--first-draft)
+- [2026-12-06 — What a swap leaves unused](#2026-12-06--what-a-swap-leaves-unused)
+- [2026-12-06 — The lead's rulings, made after seven agents had reported](#2026-12-06--the-leads-rulings-made-after-seven-agents-had-reported)
+- [2026-12-06 — The owner's answers](#2026-12-06--the-owners-answers)
+- [2026-12-06 — A publication is a branch and a pull request](#2026-12-06--a-publication-is-a-branch-and-a-pull-request)
+- [2026-12-06 — The README of `VCX-go`, and the mark of a name that gives a hint](#2026-12-06--the-readme-of-vcx-go-and-the-mark-of-a-name-that-gives-a-hint)
+- [2026-12-06 — The links follow the rename](#2026-12-06--the-links-follow-the-rename)
+- [2026-12-06 — The reconciliation's leftovers](#2026-12-06--the-reconciliations-leftovers)
+- [2026-12-06 — The `TLS-003` cell is the owner's; the probe's ruling is the lead's default](#2026-12-06--the-tls-003-cell-is-the-owners-the-probes-ruling-is-the-leads-default)
+- [2026-12-06 — The tests of `VCX-go` send only safe inputs](#2026-12-06--the-tests-of-vcx-go-send-only-safe-inputs)
+- [2026-12-06 — The launcher's probe is `TLS-003`'s second site](#2026-12-06--the-launchers-probe-is-tls-003s-second-site)
+
 ## 13. Implementation And Review Change Log
 
 Accepted steering, QA/UAT findings, PR review feedback, or implementation-discovered bugs that change the contract must update the affected sections above in place. This section records the audit trail; the current contract lives in the body of the specification.
@@ -43,7 +57,7 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 3. **Where a pair stands** ([D-2](02-decisions-and-rules.md#d-2--where-a-switch-line-is), [D-6](02-decisions-and-rules.md#d-6--the-switch-lines-exact-form)). A pair is a live line and the switch line under it. For a setting, the line is the wiring line or the sink's own weak line, whichever the row's cells name. A line inside a call's argument list is allowed. A pair may stand on an import line only where the import is the weakness itself, and its statement is then empty — the one case of the empty statement, which D-6 had set against `_ = reflection.Register`. A row whose Sink cell names two sites has a pair at each. D-6's illustration declares its names on both lines, so that it compiles when swapped. AC16 counts at least one pair per site, not exactly one line per row. [D-10](02-decisions-and-rules.md#d-10--the-plans-words) gains the word "pair", because "its switch line" alone no longer says how many lines a row has.
 4. **One test per scenario, passing in both wirings** ([D-7](02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)). The harness's copy is built and tested with the build tag `swapped`; `internal/labtest` holds the constant `Swapped`. A scenario's test asserts by it: as committed the exploit, swapped the refusal and the honest use at the weak operation's own route. The whole suite passes in both wirings; no harness reads a test's parts and no test is expected to fail. The words "exploit sub-test fails in the copy" go.
 5. **The scenario matrices** of 002a to 002d stay byte-equal to `main`. This specification already said so ([INVARIANT 1](01-reading-and-scope.md#invariant-1--no-row-is-added-dropped-or-moved-the-operation-and-scenario-tables-are-unchanged), AC5); nothing changed here.
-6. **A service's readiness signal is never one of the lab's weaknesses** ([D-7](02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)). The launcher's probe uses the mTLS listener in both wirings, never the cleartext one; whether that listener is open is `TLS-003`'s own test. §3's scope names the pages where a sentence said otherwise.
+6. **A service's readiness signal is never one of the lab's weaknesses** ([D-7](02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)). The launcher's probe was to use the mTLS listener in both wirings, never the cleartext one; whether that listener is open is `TLS-003`'s own test. §3's scope named the pages where a sentence said otherwise. Revised later the same day, by the entry titled "The launcher's probe is `TLS-003`'s second site".
 7. **The first lab's gateway collection** ([AC15](03-criteria-and-tests.md#62-carried-into-later-steps)). SC12 is claimed for the committed wiring. The collection is also run against the swapped copy: a request that no longer passes there is one whose expected answer relied on a weakness, and 003 names each. The scenario collections — the exploit requests — are run against the committed lab only, as 003 already said.
 8. **The schema parity check** passes in both wirings; in the swapped copy its client carries the credential the hardened settings ask for ([AC15](03-criteria-and-tests.md#62-carried-into-later-steps)).
 9. **A flaw is named in two places in the key**: the marker on the sink line and the switch line under the live one. `AGENTS.md`'s invariant 10 says the two; [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order) lists the edit.
@@ -117,7 +131,7 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Changed sections.** [Part 1](01-reading-and-scope.md): the last bullet of §1.b, [INVARIANT 1](01-reading-and-scope.md#invariant-1--no-row-is-added-dropped-or-moved-the-operation-and-scenario-tables-are-unchanged), §3's row for the services pages. [Part 2](02-decisions-and-rules.md): the last paragraph of [D-7](02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy). [Part 3](03-criteria-and-tests.md): AC9, byte-equal again. [Part 4](04-execution-sequence.md): §8.1's row 12, §8.3's row for `service-communication.md`, §8.5's row for the ambiguities note. [Part 5](05-completion-and-prompt.md): the lead's defaults, the probe's question first. Outside this specification: the two Notes of `TLS-003` in the accounts map page; the dated line under B5 of the ambiguities note; 002a's D-7; 003's D-6, AC3 and step 2.1, each with an entry in its §13.
 
-**Rationale.** A cell of the owner's table was changed to match a ruling of the lead's. The ruling stays, as the lead's default awaiting the owner's yes, and with it the clause that the owner's table still reads "for the launcher's health check" until the owner answers. The question goes first in the pull request.
+**Rationale.** A cell of the owner's table was changed to match a ruling of the lead's. The ruling stayed, as the lead's default awaiting the owner's yes, and with it the clause that went with it, until the entry titled "The launcher's probe is `TLS-003`'s second site" replaced both later that day. The question went first in the pull request until then.
 
 **Summary.** The weakness cell of `TLS-003` in the accounts service specification reads as the proposal does; the page is byte-equal to `main`.
 
@@ -132,6 +146,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **Rationale.** The owner decided that day that the tests of `VCX-go` do not give a clue to the flaws: they send only safe inputs, and such tests as demonstrate exploits exist only in the key. A test that sends an attack payload, asserts what an attack gains or asserts that an attack is refused is among the exploit tests, the fourth of the five things. What the publication can check, it does; the check is the lead's default, awaiting the owner's yes, and what it cannot check — names, comments and groupings — is the key's review's. D-19's table became a sentence so that this part stays under 400 lines.
 
 **Verification impact.** AC1 counts seven decisions; AC10 gains (f); AC12 gains rule 7; AC19 is carried, by number, into 002a to 002d, 003 and 005, and verified in Steps 1, 2, 3 and 5.
+
+### 2026-12-06 — The launcher's probe is `TLS-003`'s second site
+
+**Source.** The lead's revised ruling of 2026-12-06, given to the amend agent, the eleventh: B5 stands as the plan has it, and the earlier ruling, which kept the launcher's probe off the cleartext listener, is replaced. It is the lead's default, awaiting the owner's yes; the owner's table is true as it stands, and no cell of it changes.
+
+**Changed sections.** [Part 1](01-reading-and-scope.md): the last bullet of §1.b, [INVARIANT 1](01-reading-and-scope.md#invariant-1--no-row-is-added-dropped-or-moved-the-operation-and-scenario-tables-are-unchanged), §3's row for the services pages. [Part 2](02-decisions-and-rules.md): D-2, and D-7's paragraph on the readiness signal, which is two. [Part 3](03-criteria-and-tests.md): AC4 and AC16. [Part 4](04-execution-sequence.md): §8.1's list and its row 13, §8.2's Step 3, §8.4's row for `service-communication.md`, §8.5. [Part 5](05-completion-and-prompt.md): the lead's first default, which was the first question. This section. Outside this specification: the accounts map page — the row's Switch cell and Note, §2a and its Counts, 34 pairs for the 31 rows — the port map's README, the ambiguities note, the security model, the testing strategy, the implementation plan, 002a's D-7, D-13 and AC10, and 003's D-6, AC3, step 2.1 and scope, each of the two with an entry in its §13.
+
+**Rationale.** The earlier ruling made the owner's `TLS-003` row untrue as committed: its weakness cell says the cleartext listener is there for the launcher's health check, and its counterpart cell that the health check speaks TLS. As B5 has it, both are true of one design: the probe's dial line carries the row's second pair, swapped with every other, so the swapped lab is found ready.
+
+**Summary.** As committed, the launcher's probe of `accounts` dials `TLS-003`'s cleartext listener, and that is the weakness. Its dial line, in `tools/start`, carries the row's second pair: the live line dials the cleartext address; the switch line under it dials the TLS listener with the `launcher` certificate, as Step 1's probe does. The lead writes it in Step 3. A readiness signal may rest on a weakness only when its pair is swapped with it. `TLS-003` is the seventh row with two sites, and the one whose Sink cell does not say so: that cell stays as on `main`, and its Switch cell and its Note place the pair. The lab has 107 pairs for its 101 rows. Every clause that said the owner's table read otherwise is gone, and so is the pull request's question.
+
+**Verification impact.** AC4's script names each site of the seven rows with two and refuses a changed Sink cell in `TLS-003`; its selftest gains the row. INVARIANT 1 admits the Note of a row whose second site stands outside its Sink cell. AC9 is as it was: the operation and scenario tables are byte-equal to `main`.
 
 ---
 
