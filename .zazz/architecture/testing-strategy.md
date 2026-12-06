@@ -28,7 +28,7 @@ Two jobs, as in VCX-nestjs: **functional tests** prove the exchange works; **sce
 | Gateway | `go test` | `gateway/…` | The gateway against fakes of the three generated clients: the resolvers, the REST handlers, the call helpers, the HTTP sinks |
 | End to end | `go test -tags e2e` | `tests/e2e/` in the root module | The lab as four processes, started by the launcher's own code. Every scenario through the gateway; a query across all three services; mTLS on every hop; reset; a clean stop |
 | API collection | Newman | `postman/<service>/` | The requests a person sends, all to the gateway |
-| Parity | `go test` | `tools/parity` | Schema and route parity against the VCX-nestjs snapshots |
+| Parity | `go test` | `tools/parity` | Schema and route parity against the VCX-nestjs snapshots. Green in both wirings: against the swapped copy its client carries the credential the hardened settings ask for (`GQL-001` and `GQL-003` refuse plain introspection and batched arrays), and the schema it reads is the same |
 | Ground truth | Go commands | `tools/` | The committed snapshots match the catalogue, the sources and `govulncheck`; all of it exists only in the key |
 
 ### The harness
@@ -67,7 +67,7 @@ require.Equal(t, codes.PermissionDenied, status.Code(err)) // the counterpart re
 
 Rules: the payload is the same value for both calls; the exploit assertion names what was gained; the counterpart assertion names why it was refused; markers are harmless. A `set` row's test asserts the exploit and, where a sibling holds the hardened value, that the sibling refuses; against the swapped copy, that this service refuses too. A `direct` row is proven by the harness's client, not through the gateway. The test library is the standard `testing` package, with `github.com/stretchr/testify/require` if Step 1 adopts it.
 
-**Both wirings.** One test per scenario, passing in both. It sends the same request to the weak operation's own route and asserts by the constant `Swapped` ([§2](#the-swapped-copy)): as committed, the exploit, which is what was gained; swapped, the refusal and the honest use still answering the same API. The counterpart's own route stays tested in both wirings. So the suites pass as committed and pass again against the swapped copy: no harness reads sub-test names, and no test is expected to fail. Step 1's suites are the first to pass against the copy; that each of the 101 is refused at its own entry, through the gateway, is Step 3's proof.
+**Both wirings.** One test per scenario, passing in both. It sends the same request to the weak operation's own route and asserts by the constant `Swapped` ([§2](#the-swapped-copy)): as committed, the exploit, which is what was gained; swapped, the refusal and the honest use still answering the same API. The counterpart's own route stays tested in both wirings. So the suites pass as committed and pass again against the swapped copy: no harness reads sub-test names, and no test is expected to fail. The one exception is named: a request of the first lab's gateway collection that [D-11 of 003-integration](../specifications/003-integration/02-decisions-and-rules.md#d-11--vcx-nestjss-collection-against-the-swapped-lab) names ([§5](#5-postman-and-newman)). Step 1's suites are the first to pass against the copy; that each of the 101 is refused at its own entry, through the gateway, is Step 3's proof.
 
 ## 4. Races, panics and fatal errors
 
@@ -83,11 +83,11 @@ Rules: the payload is the same value for both calls; the exploit assertion names
 | Piece | Path | Notes |
 | --- | --- | --- |
 | Collections | `postman/<service>/VCX-go.<service>.postman_collection.json`; `postman/<service>/VCX-go.<service>.scenarios.postman_collection.json` | Two per service, **every request to the gateway** (no service has an HTTP address, Q2): the functional requests, which are published as they are, and the exploit requests, one per scenario, which exist only for the key and are removed by their path |
-| VCX-nestjs's gateway collection | `postman/vcx-nestjs/VCX-nestjs.gateway.postman_collection.json` | Copied unchanged in Step 3, with the commit it came from; run by the same runner; must pass |
+| VCX-nestjs's gateway collection | `postman/vcx-nestjs/VCX-nestjs.gateway.postman_collection.json` | Copied unchanged in Step 3, with the commit it came from; run by the same runner. It must pass as committed, where the weak operation is live. Against the swapped copy it is run too: a request that no longer passes there must be one whose expected answer relied on a weakness, and [D-11 of 003-integration](../specifications/003-integration/02-decisions-and-rules.md#d-11--vcx-nestjss-collection-against-the-swapped-lab) names each — the first known is `GQL-006`, a gift of an order that is not the caller's own. No other request may change its answer |
 | Environment | `postman/local.postman_environment.json` | `gatewayUrl` and the token variables |
 | Runner | One command, through `npx newman` | Starts the lab through the launcher, mints tokens in memory, runs every collection, stops the lab under the end-to-end stop check |
 
-Newman does not run gRPC: the `GRPC` rows and every `direct` row are proven by the end-to-end suite, and the catalogue's rule that every scenario has a request under `postman/` is satisfied for them by a request that documents the gRPC call and asserts nothing over HTTP, as the catalogue entry says. Against the swapped copy, Newman runs the functional collections.
+Newman does not run gRPC: the `GRPC` rows and every `direct` row are proven by the end-to-end suite, and the catalogue's rule that every scenario has a request under `postman/` is satisfied for them by a request that documents the gRPC call and asserts nothing over HTTP, as the catalogue entry says. Against the swapped copy, Newman runs the functional collections, and the first lab's collection as its row says.
 
 ## 6. Ground truth
 
