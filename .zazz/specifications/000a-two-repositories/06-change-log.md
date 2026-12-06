@@ -20,6 +20,7 @@
 - [2026-12-06 — `application/` holds `SECURITY.md`, the application's own](#2026-12-06--application-holds-securitymd-the-applications-own)
 - [2026-12-06 — The README of `VCX-go` says where the answers are](#2026-12-06--the-readme-of-vcx-go-says-where-the-answers-are)
 - [2026-12-06 — 001's AC10, as Step 3 makes it](#2026-12-06--001s-ac10-as-step-3-makes-it)
+- [2026-12-06 — Which errors a test that stays in `VCX-go` maps](#2026-12-06--which-errors-a-test-that-stays-in-vcx-go-maps)
 
 ## 13. Implementation And Review Change Log
 
@@ -223,6 +224,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **Summary.** §8.4 now names the edit 001's AC10 needs on the Step 1 branch's pull request: it keeps its sentence for every service but `accounts` as committed, and says of `accounts` that the probe carries `TLS-003`'s second pair, whose switch line dials the TLS listener with the `launcher` certificate; swapped, its first sentence holds there too. 001 is not edited in this pull request. D-7 and 003's D-6 cite AC10 as §8.4 revises it.
 
 **Verification Impact.** None for a criterion of this pull request. AC10 checks the edit on the Step 1 branch, as it checks the rest of §8.4.
+
+### 2026-12-06 — Which errors a test that stays in `VCX-go` maps
+
+**Source.** The Standards axis's fifth rock of the two reviews of draft pull request #5 on 2026-12-06, known to the lead and confirmed, and the lead's reading given to the fix agent of that day. 002d's AC1 asks that every operation "maps the reply and each error to VCX-nestjs's shape", verified by `mapping_test.go`; the same file was said to assert no refusal, since by [D-20](02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)'s reading every test that asserts a refusal is key-only. An error's shape can be asserted only by provoking the error, so AC1's error half could not be verified by the file AC1 names. The reading is the lead's default, awaiting the owner's yes.
+
+**Changed Sections.** [Part 2](02-decisions-and-rules.md): D-15's first row, D-20's third bullet and a sentence of its "Why". [Part 3](03-criteria-and-tests.md): AC19. [Part 4](04-execution-sequence.md): §8.1, and §8.3's row for 002a to 002d. [Part 5](05-completion-and-prompt.md): the lead's twelfth default. This section. Outside this specification: 002d's D-14, AC1, AC12, its list of test files and its step 3.1, with an entry in its §13.
+
+**Rationale.** Read two ways, a builder would either keep in `VCX-go` a test that asserts a refusal, against D-20, or drop from it every test of an error, which would leave VCX-nestjs's error shape unproven where the honest answer is an error.
+
+**Summary.** A test that maps an error stays in `VCX-go` when its errors come from safe inputs of entitled callers — a record that does not exist, a duplicate, the honest answer to an honest request. A test that maps a refusal — a caller not entitled, an input rejected, an attack — is key-only. 002d's AC1 is read so: `mapping_test.go`, which `VCX-go` keeps, maps the reply and those errors, and a refusal's shape is mapped in a key-only file; each scenario's test asserts the refusal at the weak operation's own route in the swapped wiring, as it did. D-15's first row names that file among the key-only.
+
+**Verification Impact.** AC19 asks one thing more of the published tree, that the errors its tests map come from safe inputs of entitled callers, and is verified as before, in Steps 1, 2, 3 and 5. 002d's AC1, AC12 and its test files agree; none can be verified before the code exists.
 
 ---
 

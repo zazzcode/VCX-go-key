@@ -34,7 +34,7 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 3: The mapping**
 
-3.1. Service by service as each proto is pushed: resolvers and routes calling their RPCs; the error mapping; `mapping_test.go` growing with them, with the honest use of every operation. A file `VCX-go` keeps — this one, `helpers_test.go`, `own_test.go`, `parity_test.go`, `app_test.go` — sends no scenario's payload and names no scenario's ID (AC12), and says nothing of which operations are weak, by the owner's decision of 2026-12-06 ([`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
+3.1. Service by service as each proto is pushed: resolvers and routes calling their RPCs; the error mapping; `mapping_test.go` growing with them, with the honest use of every operation and the errors that safe inputs of entitled callers bring; the mapping of a refusal in a key-only file (AC1). A file `VCX-go` keeps — this one, `helpers_test.go`, `own_test.go`, `parity_test.go`, `app_test.go` — sends no scenario's payload and names no scenario's ID (AC12), and says nothing of which operations are weak, by the owner's decision of 2026-12-06 ([`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
 3.2. Run: tests and parity at every commit. Expect exit 0.
 
 **Phase 4: Own endpoints and settings**

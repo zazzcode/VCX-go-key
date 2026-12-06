@@ -84,7 +84,19 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Summary.** The gateway has no `authz_test.go`; `mapping_test.go` is the file that stays, and it asserts no refusal: every test that asserts a refusal is key-only, whoever's operation it is, and it keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer. The lab's own tests, which are of no operation, stay.
 
-**Verification impact.** AC1 is verified by `mapping_test.go`, as before. No criterion's text changes.
+**Verification impact.** AC1 was verified by `mapping_test.go`, as before, and no criterion's text changed, until the entry titled "Which errors a kept test maps", later the same day, which reads AC1 with D-20.
+
+### 2026-12-06 — Which errors a kept test maps
+
+**Source.** The Standards axis's fifth rock of the two reviews of draft pull request #5 on 2026-12-06, known to the lead and confirmed, and the lead's reading given to the fix agent of that day ([`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)). AC1 asked that each error be mapped to VCX-nestjs's shape, verified by `mapping_test.go`, and the entry above has that file assert no refusal. The reading is the lead's default, awaiting the owner's yes.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-14; [Part 3](03-criteria-and-tests.md), AC1, AC12, the line of `mapping_test.go` and a new line in the list of the test files; [Part 4](04-execution-sequence.md), step 3.1; and one sentence of the entry above, which now points here. This section.
+
+**Rationale.** An error's shape can be asserted only by provoking the error. Read one way, AC1's error half was verified by a file that could not assert it; read the other, `mapping_test.go` would have asserted refusals in `VCX-go`, against D-20's reading.
+
+**Summary.** A test that maps an error stays in `VCX-go` when its errors come from safe inputs of entitled callers — a record that does not exist, a duplicate, the honest answer to an honest request. A test that maps a refusal — a caller not entitled, an input rejected, an attack — is key-only. So `mapping_test.go` maps the reply and those errors, and a refusal's shape is mapped in a key-only file, `errors_test.go` or the name the builder gives it. Each scenario's test asserts the refusal at the weak operation's own route in the swapped wiring, as it did.
+
+**Verification impact.** AC1 is verified by `mapping_test.go` for the reply and for those errors, and by a key-only file for a refusal's shape. AC12 names that file. None can be verified before the code exists.
 
 ---
 
