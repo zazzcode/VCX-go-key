@@ -145,7 +145,7 @@ The client calls `tickPrices` (→ `trading.TickPrices`), then `evaluateAlerts(p
 | [ADR-012](decisions/ADR-012-counterpart-and-one-and-a-half-safe-per-vulnerable.md) | A counterpart for every vulnerable operation; about one and a half safe per vulnerable |
 | [ADR-013](decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md) | Module pins, one service each, snapshotted by `govulncheck` with reachability |
 | [ADR-014](decisions/ADR-014-one-http-idiom.md) | One HTTP idiom: `net/http` |
-| [ADR-015](decisions/ADR-015-two-repositories-the-key-and-the-test.md) | Two repositories, by the owner's decision of 2026-12-06: `VCX-go-key`, the answer key; `VCX-go`, the weak application, published from the key, holding no answer and keeping the application whole as the lead reads that decision |
+| [ADR-015](decisions/ADR-015-two-repositories-the-key-and-the-test.md) | Two repositories, by the owner's decision of 2026-12-06: `VCX-go-key`, the answer key; `VCX-go`, the weak application, produced from the key by a tool that removes five things and holding no answer; that the application stays whole in it is the lead's default, awaiting the owner's yes |
 
 ## 10. Risks
 
