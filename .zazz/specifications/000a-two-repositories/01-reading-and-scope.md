@@ -155,7 +155,7 @@ Every file modification lives under the paths of the table below. If implementat
 | Path | New / Modified | Reason |
 | --- | --- | --- |
 | `.zazz/specifications/000a-two-repositories/` | New | This specification |
-| `.zazz/architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md`; `decisions/README.md` | New; Modified | The decision record, and one row for it |
+| `.zazz/architecture/decisions/ADR-015-two-repositories-the-key-and-the-test.md`; `decisions/README.md` | New; Modified | The decision record, and one row for it |
 | `AGENTS.md` | Modified | The edits of [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order)'s list — the third commit's, its second item as the owner's answers of 2026-12-06 reword it, the preamble's one word, invariant 10's sentence and invariant 15's, by the owner's decision of that day on the tests — and no others |
 | `.zazz/specifications/README.md` | Modified | One index row; and the links to the key's pull requests in the rows of 000, rewritten to the renamed repository |
 | `.zazz/specifications/000-plan-and-port-map/README.md`, `01-reading-and-scope.md`, `06-change-log.md` | Modified | The links to the key's pull requests, and nothing else: each rewritten to the renamed repository |

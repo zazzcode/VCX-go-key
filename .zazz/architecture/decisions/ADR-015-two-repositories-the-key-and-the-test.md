@@ -1,4 +1,4 @@
-# ADR-015 — Two repositories: the key and the lab
+# ADR-015 — Two repositories: the key and the test
 
 **Status:** Proposed 2026-12-06 by the lead, on the owner's decision of that day. That day the owner also renamed the repository — `zazzcode/VCX-go` is `zazzcode/VCX-go-key` — chose that the key be public for now, said what the README of `VCX-go` names, how a publication reaches it, and that the tests of `VCX-go` send only safe inputs: each is the owner's decision, with its date. That the application stays whole in `VCX-go`, and the rest of this design, are the lead's defaults, awaiting the owner's yes, and are written here as that, never as the owner's decision.
 **Date:** 2026-12-06

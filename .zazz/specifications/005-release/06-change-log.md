@@ -93,6 +93,18 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** AC8 reads one more thing at the same run. No command is documented.
 
+### 2026-12-06 — The check reads every prose file of the application
+
+**Source.** The Spec axis's second pebble of the two reviews of draft pull request #5 on 2026-12-06, and the lead's instruction to the fix agent of that day: the check's rule 6 bounded only `README.md`, and the other prose files of `application/` were bounded by nothing.
+
+**Changed sections.** [Part 3](03-criteria-and-tests.md), AC8. This section.
+
+**Rationale.** AC8 carries AC17 of `000a-two-repositories`, and that criterion now asks the same of every prose file of `application/`.
+
+**Summary.** The published tree's `AGENTS.md`, `SECURITY.md` and `docs/setup-and-testing.md` name no path under the repository, no route, no field and no weak operation, as its README names none of the three; the check's rule 6 reads all four.
+
+**Verification impact.** None new: the same rule, read at the same run.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

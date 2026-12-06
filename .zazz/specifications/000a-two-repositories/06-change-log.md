@@ -21,6 +21,7 @@
 - [2026-12-06 — The README of `VCX-go` says where the answers are](#2026-12-06--the-readme-of-vcx-go-says-where-the-answers-are)
 - [2026-12-06 — 001's AC10, as Step 3 makes it](#2026-12-06--001s-ac10-as-step-3-makes-it)
 - [2026-12-06 — Which errors a test that stays in `VCX-go` maps](#2026-12-06--which-errors-a-test-that-stays-in-vcx-go-maps)
+- [2026-12-06 — The second reviews' counts and words](#2026-12-06--the-second-reviews-counts-and-words)
 
 ## 13. Implementation And Review Change Log
 
@@ -54,7 +55,7 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Source.** The lead's ten rulings of 2026-12-06. Seven agents wrote the rest of the change from an earlier brief, and where they worked they disagreed with each other and with this specification as it stood: whether a row whose counterpart is another operation has a switch line, where a setting's line stands, how many lines a row has, how the swapped copy proves anything, and where the launcher's probe listens. The rulings settle each point and are the contract; this entry brings the text to them. Two points more were settled while the text was being reconciled: what happens if the key's `main` moves between the rehearsal of the publication and the publication itself, and that the scenario collections are run as committed only. None of the two open readings is touched: when these rulings were made both were still the lead's default, awaiting the owner's word; the owner answered them later that day, in the entry below.
 
-**Changed Sections.** [Part 1](01-reading-and-scope.md): INVARIANT 1 and 3, §3's table. [Part 2](02-decisions-and-rules.md): D-2, D-3, D-4, D-5, D-6, D-7, D-10, D-15, D-16 and halt condition 5. [Part 3](03-criteria-and-tests.md): AC2, AC4, AC10, AC14, AC15, AC16 and §7. [Part 4](04-execution-sequence.md): §8.1 to §8.5. [Part 5](05-completion-and-prompt.md): §12. [ADR-015](../../architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md) and `AGENTS.md`'s invariant 10 say their part in commits of their own.
+**Changed Sections.** [Part 1](01-reading-and-scope.md): INVARIANT 1 and 3, §3's table. [Part 2](02-decisions-and-rules.md): D-2, D-3, D-4, D-5, D-6, D-7, D-10, D-15, D-16 and halt condition 5. [Part 3](03-criteria-and-tests.md): AC2, AC4, AC10, AC14, AC15, AC16 and §7. [Part 4](04-execution-sequence.md): §8.1 to §8.5. [Part 5](05-completion-and-prompt.md): §12. [ADR-015](../../architecture/decisions/ADR-015-two-repositories-the-key-and-the-test.md) and `AGENTS.md`'s invariant 10 say their part in commits of their own.
 
 **Summary, ruling by ruling, in the lead's order.**
 
@@ -69,13 +70,13 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 9. **A flaw is named in two places in the key**: the marker on the sink line and the switch line under the live one. `AGENTS.md`'s invariant 10 says the two; [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order) lists the edit.
 10. **One version number tags both repositories** at Step 5, each by the owner's hand; the key's tag message names the commit the publication took ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)). This specification had not said which repository is tagged. In the same decision, [D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github) now says, as the lead's default, that the publication takes the key's `main` at one commit and that a rehearsal made on another commit does not count.
 
-**Verification Impact.** [AC2](03-criteria-and-tests.md#61-this-pull-request) allows the preamble's one word and invariant 10's sentence. [AC4](03-criteria-and-tests.md#61-this-pull-request) reads the Switch column by its header's first word, accepts the cells the rulings allow and the eight Note cells that differ from `main`, and refuses any other changed cell. AC14, AC15 and AC16 are as above. Nothing else changes for this pull request.
+**Verification Impact.** [AC2](03-criteria-and-tests.md#61-this-pull-request) allows the preamble's one word and invariant 10's sentence. [AC4](03-criteria-and-tests.md#61-this-pull-request) reads the Switch column by its header's first word, accepts the cells the rulings allow and the twelve Note cells that differ from `main`, and refuses any other changed cell. AC14, AC15 and AC16 are as above. Nothing else changes for this pull request.
 
 ### 2026-12-06 — The owner's answers
 
 **Source.** The owner's answers of 2026-12-06, in chat, to the two readings the entry above left open; the words are in [§1.b](01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it).
 
-**Changed Sections.** [Part 1](01-reading-and-scope.md): §1.b, INVARIANT 2, 6 and 7, §3's rows for `AGENTS.md` and the services pages, and its Out Of Scope. [Part 2](02-decisions-and-rules.md): D-1, D-16, halt condition 1. [Part 3](03-criteria-and-tests.md): AC1, AC3, AC6, AC9, AC17's boundary, §7. [Part 4](04-execution-sequence.md): §8.1's second edit of `AGENTS.md`, §8.5. [Part 5](05-completion-and-prompt.md): for the owner, §9, §10. The same sentences in [ADR-015](../../architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md), its row, `AGENTS.md`, `README.md`, the plan pages, the four map pages, 002a to 002d and 003 to 005, each in the commit of its kind.
+**Changed Sections.** [Part 1](01-reading-and-scope.md): §1.b, INVARIANT 2, 6 and 7, §3's rows for `AGENTS.md` and the services pages, and its Out Of Scope. [Part 2](02-decisions-and-rules.md): D-1, D-16, halt condition 1. [Part 3](03-criteria-and-tests.md): AC1, AC3, AC6, AC9, AC17's boundary, §7. [Part 4](04-execution-sequence.md): §8.1's second edit of `AGENTS.md`, §8.5. [Part 5](05-completion-and-prompt.md): for the owner, §9, §10. The same sentences in [ADR-015](../../architecture/decisions/ADR-015-two-repositories-the-key-and-the-test.md), its row, `AGENTS.md`, `README.md`, the plan pages, the four map pages, 002a to 002d and 003 to 005, each in the commit of its kind.
 
 **Rationale.** A reading is written as open only until the owner answers it. The owner answered both the same day; to keep calling them open would ask the owner a question already asked, and to write the lead's reading as the owner's decision would say more than the owner said.
 
@@ -111,7 +112,7 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Source.** The owner renamed the repository on 2026-12-06: `zazzcode/VCX-go` is `zazzcode/VCX-go-key`.
 
-**Changed Sections.** Nine links in five files: three of 000-plan-and-port-map, the specifications index and this specification's [part 1](01-reading-and-scope.md). §3's table gains the three files of 000 and says what changes in the index.
+**Changed Sections.** Nine links in five files, counted one to an occurrence: six in the three files of 000-plan-and-port-map, two in the specifications index and one in this specification's [part 1](01-reading-and-scope.md); they stand on six lines. §3's table gains the three files of 000 and says what changes in the index.
 
 **Rationale.** A link that names the old repository reaches the key only while no other repository holds the old name; once `VCX-go` is created, it reaches that empty repository ([§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns)).
 
@@ -161,7 +162,7 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Rationale.** The earlier ruling made the owner's `TLS-003` row untrue as committed: its weakness cell says the cleartext listener is there for the launcher's health check, and its counterpart cell that the health check speaks TLS. As B5 has it, both are true of one design: the probe's dial line carries the row's second pair, swapped with every other, so the swapped lab is found ready.
 
-**Summary.** As committed, the launcher's probe of `accounts` dials `TLS-003`'s cleartext listener, and that is the weakness. Its dial line, in `tools/start`, carries the row's second pair: the live line dials the cleartext address; the switch line under it dials the TLS listener with the `launcher` certificate, as Step 1's probe does. The lead writes it in Step 3. A readiness signal may rest on a weakness only when its pair is swapped with it. `TLS-003` is the seventh row with two sites. At this entry it was the one whose Sink cell did not say so: that cell stayed as on `main`, and its Switch cell and its Note placed the pair, until the entry titled "The second site of `TLS-003` is named in its Sink cell", later the same day. The lab has 107 pairs for its 101 rows. Every clause that said the owner's table read otherwise is gone, and so is the pull request's question.
+**Summary.** As committed, the launcher's probe of `accounts` dials `TLS-003`'s cleartext listener, and that is the weakness. Its dial line, in `tools/start`, carries the row's second pair: the live line dials the cleartext address; the switch line under it dials the TLS listener with the `launcher` certificate, as Step 1's probe does. The lead writes it in Step 3. A readiness signal may rest on a weakness only when its pair is swapped with it. `TLS-003` is the seventh row with two sites. At this entry it was the one whose Sink cell did not say so: that cell stayed as on `main`, and its Switch cell and its Note placed the pair, until the entry titled "The second site of `TLS-003` is named in its Sink cell", later the same day. The key holds 107 pairs for the lab's 101 rows. Every clause that said the owner's table read otherwise is gone, and so is the pull request's question.
 
 **Verification impact.** AC4's script named each site of the seven rows with two and refused a changed Sink cell in `TLS-003`; its selftest gained the row. INVARIANT 1 admitted the Note of a row whose second site stood outside its Sink cell. Both read otherwise since the entry titled "The second site of `TLS-003` is named in its Sink cell", later the same day. AC9 is as it was: the operation and scenario tables are byte-equal to `main`.
 
@@ -207,7 +208,7 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Changed Sections.** [Part 1](01-reading-and-scope.md): the owner's fourth decision in §1.b. [Part 2](02-decisions-and-rules.md): D-18. [Part 3](03-criteria-and-tests.md): AC6, AC17 and §7's manual verification. [Part 4](04-execution-sequence.md): §8.1. [Part 5](05-completion-and-prompt.md): the owner's fourth decision. This section. Outside this specification: the testing strategy's §6, the implementation plan's Documentation row, 005's D-9 and AC8 with an entry in its §13, ADR-015 and the root `README.md`.
 
-**Rationale.** A student given `VCX-go` alone could not find the answers the owner says they need to look for. The README is the one place in that repository that may say where they are: a repository's name is neither a path of the published tree nor a route, so the check's rule 6 does not refuse it.
+**Rationale.** A student given `VCX-go` alone could not find the answers the owner says they need to look for. The README says where they are in its first lines: a repository's name is neither a path of the published tree nor a route, so the check's rule 6 does not refuse it. The application's `SECURITY.md` says the same, by the entry above.
 
 **Summary.** By the owner's decision of 2026-12-06, in chat, the README of `VCX-go` says in its first lines that it is a test with no answers in it, and that the answers are in `VCX-go-key`, naming `https://github.com/zazzcode/VCX-go-key`. Beside its list of weaknesses, by class with the CWE and a count, it names nothing else of the flaws: no scenario ID, no file, no function and no route. The first lines are written in `application/README.md`, and Step 5's rewrite of the README leaves them as it leaves the list. INVARIANT 7's list of the owner's decisions is the same seven: this is the fourth, said whole.
 
@@ -236,6 +237,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **Summary.** A test that maps an error stays in `VCX-go` when its errors come from safe inputs of entitled callers — a record that does not exist, a duplicate, the honest answer to an honest request. A test that maps a refusal — a caller not entitled, an input rejected, an attack — is key-only. 002d's AC1 is read so: `mapping_test.go`, which `VCX-go` keeps, maps the reply and those errors, and a refusal's shape is mapped in a key-only file; each scenario's test asserts the refusal at the weak operation's own route in the swapped wiring, as it did. D-15's first row names that file among the key-only.
 
 **Verification Impact.** AC19 asks one thing more of the published tree, that the errors its tests map come from safe inputs of entitled callers, and is verified as before, in Steps 1, 2, 3 and 5. 002d's AC1, AC12 and its test files agree; none can be verified before the code exists.
+
+### 2026-12-06 — The second reviews' counts and words
+
+**Source.** The two reviews of draft pull request #5 on 2026-12-06: the Standards axis's first, third and fourth rocks and its two pebbles, and the Spec axis's two pebbles; and the lead's instruction to the fix agent of that day, who wrote the fixes. None of them changes what the owner decided.
+
+**Changed Sections.** [The index](README.md): two counts. [Part 2](02-decisions-and-rules.md): D-10, D-13's sixth rule and its reason, D-14's sixth file and D-18's reason. [Part 3](03-criteria-and-tests.md): AC1, AC12, AC17 and §7. [Part 4](04-execution-sequence.md): §8.1, §8.2, §8.4's opening and §8.5. [Part 5](05-completion-and-prompt.md): the third default and §12. This section, and two of its own counts. Outside this specification: ADR-015, renamed, and every link to it; the accounts map page; the testing strategy; 005's AC8, with an entry in its §13.
+
+**Rationale.** A count that disagrees with the table beside it, a second word for a fixed term, a title that gives two repositories one name, and a rule that reads one file of four are each read by the next builder as the contract.
+
+**Summary.** §8.4 and §12's prompt count fourteen documents, as the table does: 001's seven files and seven others. The index counts twenty decisions and ten carried criteria. Part 5's third default says "switch line", the word D-10 fixes, and D-10 defines the swapped line beside the fixed terms. ADR-015 is "the key and the test", in its title and its path, and no link names the old path; this section says the key holds 107 pairs for the lab's 101 rows. Its count of Note cells is twelve, and its nine links are counted by occurrence, on six lines. The accounts page's rule for a pair on an import line carries the exception the shared rule has, `CONFIG-004`'s. §8.5 has a row for `requirements.md` and one for `project-plan.md`, so that AC7 reaches them. The check's sixth rule reads every prose file of `application/`: `README.md`, `AGENTS.md`, `SECURITY.md` and `docs/setup-and-testing.md`, none of which may name a path under the repository, a route, a field or a weak operation; the README's list is bounded as before.
+
+**Verification Impact.** AC1's script reads this specification's own files for its words and its names, and its selftest refuses a near-synonym there; AC12 and AC17 gain rule 6's prose files and the test that proves them; AC7 reads two rows more. AC8 reads one link more, to the record's new path.
 
 ---
 

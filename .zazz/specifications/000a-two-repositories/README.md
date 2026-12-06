@@ -33,8 +33,8 @@ The contract of the two repositories. `VCX-go-key` is the answer key: everything
 | File | Sections | What it holds |
 | --- | --- | --- |
 | [01-reading-and-scope.md](01-reading-and-scope.md) | 1 to 3 | The owner's words, required reading, invariants, scope |
-| [02-decisions-and-rules.md](02-decisions-and-rules.md) | 4 and 5 | The nineteen decisions, with the exact texts; the agent implementation rules |
-| [03-criteria-and-tests.md](03-criteria-and-tests.md) | 6 and 7 | Acceptance criteria — nine for this pull request, nine carried into later steps — and the test strategy |
+| [02-decisions-and-rules.md](02-decisions-and-rules.md) | 4 and 5 | The twenty decisions, with the exact texts; the agent implementation rules |
+| [03-criteria-and-tests.md](03-criteria-and-tests.md) | 6 and 7 | Acceptance criteria — nine for this pull request, ten carried into later steps — and the test strategy |
 | [04-execution-sequence.md](04-execution-sequence.md) | 8 | This pull request's commits; where each later step lands; what every revised document says |
 | [05-completion-and-prompt.md](05-completion-and-prompt.md) | For the owner; 9 to 12 | The owner's answers, and the lead's defaults that await the owner's yes; definition of done; open questions; run log protocol; agent implementation prompt |
 | [06-change-log.md](06-change-log.md) | 13 | The implementation and review change log, whole |

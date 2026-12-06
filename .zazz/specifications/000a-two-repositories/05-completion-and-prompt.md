@@ -29,7 +29,7 @@ On 2026-12-06 you decided, in chat, that `VCX-go` becomes two repositories:
 
 1. **The launcher's probe is `TLS-003`'s second site.** As your proposal has it, the launcher's health check dials `TLS-003`'s cleartext listener — as committed, that is the weakness — and the probe's dial line in `tools/start` carries the row's second pair, whose switch line dials the TLS listener with the `launcher` certificate and is swapped with every other, so that the swapped lab is found ready: a readiness signal rests on a weakness only when its pair is swapped with it, and your table is true as it stands ([D-7](02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)).
 2. **The application stays whole in `VCX-go`.** The safe operations stay beside the weak ones: the one UI and the shared API call them; safe code beside weak code is the code under test, not an answer sheet; and the API names cannot change without ending parity with `VCX-nestjs`. You restated the architecture — one gateway, three services in a star — and did not contradict the reading when the lead stated it ([D-1](02-decisions-and-rules.md#d-1--two-repositories-one-application)).
-3. **The swap line and its pair:** one commented-out line under the weak operation's live one, at each site the row names, which swapped calls the protected counterpart ([D-2](02-decisions-and-rules.md#d-2--where-a-switch-line-is), [D-6](02-decisions-and-rules.md#d-6--the-switch-lines-exact-form)).
+3. **The switch line and its pair:** one commented-out line under the weak operation's live one, at each site the row names, which swapped calls the protected counterpart ([D-2](02-decisions-and-rules.md#d-2--where-a-switch-line-is), [D-6](02-decisions-and-rules.md#d-6--the-switch-lines-exact-form)).
 4. **The fixed copy for eleven rows**, where no short adapter can serve the route: the weak operation's own code with its weak line replaced ([D-3](02-decisions-and-rules.md#d-3--what-the-swapped-line-does)).
 5. **The README's list is rendered from the catalogue** by the publication, so that no hand writes it ([D-18](02-decisions-and-rules.md#d-18--what-the-readme-of-vcx-go-names)).
 6. **The name-hint mark:** the catalogue says, per row, whether the weak operation's name gives a hint — `QuickSignIn`, `SignOutLegacy`, `WithdrawFast` — so that a score can be read knowing which rows are signposted — fifteen of the 101 on 2026-12-06 ([D-19](02-decisions-and-rules.md#d-19--the-catalogue-marks-a-name-that-gives-a-hint)).
@@ -125,7 +125,8 @@ is none of these: no ID, and both its lines safe.
 
 FIRST COMMIT
 - Revise 001 as 000a §8.4 lists, in place, with the entry in its §13. In the same commit, make the
-  edits 000a §8.4 lists for the seven documents of that branch and for the specifications index.
+  edits 000a §8.4 lists for the seven other documents of that branch, the specifications index
+  among them.
   Push, and put the change before the owner in pull request #3: it changes a contract they approved
   on 2026-12-05. Wait for their word in the pull request before writing code.
 
@@ -160,7 +161,8 @@ NON-NEGOTIABLE RULES
 
 ORDER OF WORK
 1. Read the specifications, the run log, and the documents both name as required reading.
-2. Revise 001 and the seven documents; push; wait for the owner's word.
+2. Revise 001 and the seven documents beside it, the specifications index among them; push; wait
+   for the owner's word.
 3. Review 000a §6.2 and 001's acceptance criteria together; start with the harness's function and
    the pattern switch line, which is the entry point of this half.
 4. Build in the order of 000a §8.2: the harness's function and the pattern switch line; the tool,
