@@ -12,7 +12,7 @@
 **Decomposition rationale:** one PR per service, because each service is built and tested alone and its scenarios prove each other only through its own tests; the four Step 2 PRs are siblings with no shared files. Rejected: one PR per scenario family (each family needs the same store, fake data and safe operations), one PR for all four services (unreviewable, and serializes four builders)
 **Integration branch:** `main` (confirmed: VCX-go's only long-lived branch)
 **Merge policy:** PR review required — agents commit/push feature branches only; the owner merges
-**Drafted:** 2026-12-03, on `phase-0-plan-and-port-map`. Revised as the first commit of `phase-2c-notifications`, against the merged Step 1 (its commands, paths and pattern) and the port map; approved there.
+**Drafted:** 2026-12-03, on `phase-0-plan-and-port-map`. Revised on `phase-0a-two-repositories`, 2026-12-06, for the two repositories ([§13](06-change-log.md)). Revised again as the first commit of `phase-2c-notifications`, against the merged Step 1 (its commands, paths and pattern), the port map and `000a-two-repositories`; approved there.
 **Shared run log:** `.zazz/ephemeral/002c-notifications-run-log.md` (local only, ignored by Git) (`notifications` section).
 **Execution tracking:** local run log only. `AGENTS.md` records that the repository has no work tracker
 **Implementation coordination:** Lead Agent (the `notifications` builder, `.zcode/agents/service-builder.md`) working alone; the Step 2 coordinator owns shared files
@@ -24,7 +24,7 @@
 
 ## 0. Capability
 
-The `notifications` service of VCX-go as its service specification defines it: its gRPC server over mutual TLS on SQLite in memory, alerts, webhook deliveries through `internal/labnet`, sealed webhook secrets, announcements, and each of its 17 scenarios exploitable with a harmless marker and refused by its protected counterparts, with tests, documentation modules and catalogue entries.
+The `notifications` service of VCX-go as its service specification defines it: its gRPC server over mutual TLS on SQLite in memory, alerts, webhook deliveries through `internal/labnet`, sealed webhook secrets, announcements, and each of its 17 scenarios exploitable with a harmless marker and refused by its protected counterparts, with tests, documentation modules and catalogue entries. The owner decided on 2026-12-06 that VCX-go becomes two repositories. This deliverable builds in `VCX-go-key`, the answer key: each vulnerable operation with its switch line, each file that exists only for the key marked as such. `VCX-go` is produced from the key by a tool that removes five things (the lead's default, awaiting the owner's word; [Two Repositories](01-reading-and-scope.md#two-repositories)).
 
 ---
 

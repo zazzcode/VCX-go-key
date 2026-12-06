@@ -15,6 +15,11 @@
   - [D-8 — `XSS-001`](#d-8--xss-001)
   - [D-9 — Pins](#d-9--pins)
   - [D-10 — Documentation reproductions](#d-10--documentation-reproductions)
+  - [D-11 — The key is what is built; nothing safe is left out](#d-11--the-key-is-what-is-built-nothing-safe-is-left-out)
+  - [D-12 — A switch line swaps one line, and both wirings build](#d-12--a-switch-line-swaps-one-line-and-both-wirings-build)
+  - [D-13 — An adapter](#d-13--an-adapter)
+  - [D-14 — One test per scenario, passing in both wirings, and the honest use is the functional suite's](#d-14--one-test-per-scenario-passing-in-both-wirings-and-the-honest-use-is-the-functional-suites)
+  - [D-15 — The 17 switch lines](#d-15--the-17-switch-lines)
 - [5. Agent Implementation Rules](#5-agent-implementation-rules)
   - [Team Integration](#team-integration)
   - [Command Working Directory](#command-working-directory)
@@ -91,11 +96,68 @@ Each decision answers "why this over the obvious alternative?"
 
 **Why.** As `accounts`.
 
+### D-11 — The key is what is built; nothing safe is left out
+
+**Decision.** Step 2c builds `VCX-go-key`: every operation of the service specification, each vulnerable operation with its switch line, each file that exists only for the key marked as such. `VCX-go` is produced from the key, later and by a tool that removes five things and nothing else; nothing is written twice and nothing is left out here.
+
+**Why.** The owner decided the split on 2026-12-06. What `VCX-go` loses had two readings and the owner had not answered, so this is the lead's default, awaiting the owner's word. A safe operation is the counterpart of a weakness and a feature of the shared UI at once — `previewWebhook`, `rotateWebhookSecret`, `alerts` — so building the weak application without its counterparts would break the UI and end API parity with VCX-nestjs. Rejected: building the two repositories apart, which would let them drift.
+
+### D-12 — A switch line swaps one line, and both wirings build
+
+**Decision.** Each row's switch line is one comment line in the form [`000a-two-repositories`](../../specifications/000a-two-repositories/02-decisions-and-rules.md) fixes (its D-6): the prefix `//switch`, the row's ID, a colon, one statement. It stands directly under the live line it swaps with, in the function the [map's Switch column](../../project/port-map/notifications.md#2-rows) names; the line above it is never blank or a comment; a line inside a call's argument list may be one of the two, and a line inside a composite literal or an import block may not ([`000a-two-repositories`, D-6](../../specifications/000a-two-repositories/02-decisions-and-rules.md#d-6--the-switch-lines-exact-form)). Illustrative:
+
+```go
+	page, err := pages.Text(announcement) // XSS-001 / CWE-79: text/template builds the page
+	//switch XSS-001: page, err := pages.HTML(announcement)
+```
+
+Swapped, the statement does one of two things: it returns the counterpart's reply, and every name the lines below it use is declared above the live line; or it declares the same names as the live line, and the lines below are the same in both wirings. The switch line lands in the same commit as its scenario — its marker, its test, its documentation and its catalogue entry — with its adapter where the row has one. As committed, nothing is imported for the statement alone: a statement that needs another package calls an adapter of the file's own package (D-13). Swapped, nothing the live line alone used is left unused: where the live line is the only use of an import, the statement keeps that name alive, as `_ = <name>;` before what follows, and that line is live only in the copy.
+
+**Why.** The harness comments one line and uncomments one line, and nothing else: a name only the commented line declared, or an import only it used, fails the copy's build. Rejected: a switch line that replaces a block, which a student could not swap by hand and the harness could not find.
+
+### D-13 — An adapter
+
+**Decision.** The swapped line calls the counterpart directly where the request and the reply are the same, or are made the same by the builder's proto: a twin RPC may reuse its counterpart's request and reply messages, which is preferred (`OS-002`, `CRYPTO-005`, `RES-005`, `SHARED-003`). Where the API gives the twin and the counterpart different requests or replies, the switch line goes through an adapter: a short function in a file of its own, named for its operation (`test_webhook_switch.go`), a key-only file. It builds the counterpart's request from the twin's and the twin's reply from the counterpart's, and does nothing more: it composes the counterpart and holds no logic of its own. Direct or through an adapter is one rule, the line calling the counterpart either way ([`000a-two-repositories`, D-3](../../specifications/000a-two-repositories/02-decisions-and-rules.md#d-3--what-the-swapped-line-does)). As committed its only caller is a comment, and a `//lint:ignore` stands over a sink line only, so each adapter has a test of its own beside it — `test_webhook_switch_test.go`, key-only too — which is its use: the row's payload through the adapter answers the counterpart's refusal, and the honest request answers the twin's reply message. A switch line names no package its file does not already import for live code; where it would — a setting's line may, for `crypto/subtle`, `internal/labtls` or `internal/rpcauth` — the call goes through the row's adapter in the same package, which carries the import.
+
+**Why.** The gateway, the schema and the route's reply stay as they are: only the inside of the operation changes. An adapter stands only where the API itself makes the two differ: `send` answers the announcement and its deliveries where `broadcastAnnouncement` answers the announcement (`OS-001`, `DESER-003`); `fetch` answers what was fetched where `import-url` answers the alerts imported (`SSRF-003`); `testWebhook` and `alertsOf` answer a delivery where their counterparts answer the user's settings (`SSRF-001`, `ACCESS-006`). Where the API gives the two one input and one reply, the proto gives them one request and one reply message, and the call is direct. Rejected also: silencing the linter on the adapter's line, which is no sink line; the test is the use, and it proves the adapter before the swapped copy does.
+
+### D-14 — One test per scenario, passing in both wirings, and the honest use is the functional suite's
+
+**Decision.** Each row's test (`Test<ID>`) is one test, and it passes in both wirings. It sends the same request to the weak operation's own route and asserts by the constant `Swapped` of `internal/labtest` — false without the build tag `swapped`, true with it: as committed, the exploit, what was gained; swapped, the refusal at that route and the honest use. The counterpart's own route is tested in both wirings, with the identical payload. The honest use of each of the 11 vulnerable operations is in `functional_test.go`, which is not key-only: `testWebhook` and `pingWebhook` deliver to a URL the check allows; `POST /alerts/fetch` and `fetchAlertFeed` answer the alerts of a feed at an allowed address; `POST /admin/announcements/send` sends a plain title and body once and answers an `Announcement`; `createSmartAlert` then `evaluateAlerts` cross a smart alert on the price alone and deliver; `GET /announcements/:id.html` answers a plain announcement's page bytes; `createLabeledAlert` answers an `Alert` that carries a label without a newline and a symbol with a `-`; `alertsOf` with the caller's own id answers the caller's alerts and webhook URL; `setWebhookSecret` sets the secret, and a delivery signed with it is verified; `POST /alerts/import.gz` imports a small archive. Each answers the same reply message as committed and once swapped.
+
+**Why.** The whole suite passes in both wirings ([AC11d](03-criteria-and-tests.md)): the copy is built and tested with the tag, no harness reads a test's name or its parts, and no test is expected to fail. The honest use lives outside the key-only files because it reveals nothing — `000a-two-repositories` keeps a test of honest use in the published tree — and `VCX-go` needs it as much as the key.
+
+### D-15 — The 17 switch lines
+
+Where each line stands, under which live line, what it does swapped, its adapter, what the operation answers swapped, and the reading taken where two were open. The proof of each row in both wirings is the [map's §2a](../../project/port-map/notifications.md#2a-switch-lines); the payloads are [§6.1](03-criteria-and-tests.md#61-scenario-matrix-17)'s, as they were. In the table, `api/` is `notifications/internal/api/` and `server/` is `notifications/internal/server/`.
+
+| ID | The switch line stands in | Directly under the live line that | Swapped, the line | Its adapter, a key-only file | Swapped, the operation answers | Reading taken, and why |
+| --- | --- | --- | --- | --- | --- | --- |
+| SSRF-001 | `api/test_webhook.go` · `(*Server).TestWebhook` | sends the first attempt through `(*Client).Post` | declares the same delivery and error | `test_webhook_switch.go` · `testWebhookRegistered`, which calls `(*Server).RegisterWebhook` | `RegisterWebhook`'s refusal of that URL, naming its rule; no dial | `RegisterWebhook` over `SetWebhookUrl`: it checks the URL when it is used, as the twin makes its request |
+| SSRF-003 | `api/fetch_alerts.go` · `(*Server).FetchAlerts` | calls `http.Get` | returns the counterpart's reply | `fetch_alerts_switch.go` · `fetchAlertsImported`, which calls `(*Server).ImportAlertsFromUrl` | `ImportAlertsFromUrl`'s refusal, from the guarded dialer; no dial | An adapter: the API gives the two routes different replies, what was fetched and the alerts imported (D-13) |
+| OS-001 | `api/send_announcement.go` · `(*Server).SendAnnouncement` | builds the shell command | returns the counterpart's reply | `send_announcement_switch.go` · `sendAsBroadcast`, which calls `(*Server).BroadcastAnnouncement` | `BroadcastAnnouncement`'s `Announcement`: the title one argument of `notify`, `<tmp>/os-001` not written | The second sink line of the handler: with both lines swapped it stands after a return |
+| OS-002 | `api/ping_webhook.go` · `(*Server).PingWebhook` | runs `exec.Command("curl", url)` | returns `(*Server).PreviewWebhook` | none: the same request and the same reply | `PreviewWebhook`'s refusal of the URL; the file untouched | — |
+| DESER-002 | `api/evaluate_alerts.go` · `(*Server).EvaluateAlerts` | runs the stored expression through `rules.Run` | declares the same result, from `rules.RunOnPrice` | none: the same result | an error: the expression has nothing to call; no delivery forged | `EvaluateAlerts` over `CreateSmartAlert`: the swap is one line where the expression runs, leaves the safe operation whole, and needs no parser to turn an expression into a rule |
+| DESER-003 | `api/send_announcement.go` · `(*Server).SendAnnouncement` | runs `text/template` | returns the counterpart's reply | `send_announcement_switch.go` · `sendAsBroadcast` | `BroadcastAnnouncement`'s `Announcement`: the body sent and stored as written, nothing reached | The first sink line of the handler: the one that returns |
+| XSS-001 | `api/announcement_html.go` · `(*Server).AnnouncementHtml` | calls `pages.Text` | declares the same page bytes, from `pages.HTML` | none: the same bytes and error | the page bytes escaped by `html/template` | One line, in the service; the gateway's writing of the bytes is not swapped ([ADR-011](../../architecture/decisions/ADR-011-http-response-sinks-in-the-gateway.md)) |
+| INJECT-002 | `api/create_labeled_alert.go` · `(*Server).CreateLabeledAlert` | calls `log.Printf` | returns the counterpart's reply | `create_labeled_alert_switch.go` · `createAlertFromLabeled`, which calls `(*Server).CreateAlert` | `CreateAlert`'s `Alert`: one `slog` record, no forged line | — |
+| ACCESS-006 | `api/alerts_of.go` · `(*Server).AlertsOf` | reads by `userId` with no check | returns the counterpart's reply | `alerts_of_switch.go` · `myAlertsAsOf`, which calls `(*Server).MyAlerts` | `MyAlerts` for the caller: Alice's own alerts and webhook URL, none of Bob's | The counterpart answers the caller's own and gives no error: refused here means none of Bob's |
+| SHARED-003 | `api/test_webhook.go` · `(*Server).TestWebhook` | starts the three retries on the package-level map | declares the same delivery and error, from `(*Server).PreviewWebhook` | none: the same request and the same reply | `PreviewWebhook`'s `Delivery`; the process stays up | `PreviewWebhook` over `(*Counter).Add`: the counter is the sink's helper, not an entry |
+| CRYPTO-004 | `server/token.go` · `internalToken` | compares the token with `==` | declares the same comparison, in constant time | none where `token.go` imports `crypto/subtle` for live code; else `internal_token_switch.go`; the comparison is `InternalToken`'s | the token compared in constant time; every RPC answered as before | The sink's own line, not the wiring in `New`: the comparison is the flaw, and a line that swaps it is seen where the flaw is |
+| CRYPTO-005 | `api/set_webhook_secret.go` · `(*Server).SetWebhookSecret` | seals with the nonce of zeros | returns `(*Server).RotateWebhookSecret` | none: the same request and the same reply | `RotateWebhookSecret`'s `UserSettings`: a random nonce each, the XOR not the secrets' | — |
+| SSRF-004 | `api/fetch_alert_feed.go` · `(*Server).FetchAlertFeed` | calls `delivery.Fetch` | declares the same alerts and error | `fetch_alert_feed_switch.go` · `fetchAlertFeedGuarded`: the guarded client of `internal/labnet`, whose `Control` is `control` | the guarded client's refusal of the address dialed, after one lookup | Not `(*Server).PreviewWebhook`: it answers a delivery, not a feed |
+| RES-005 | `api/import_alerts_gzip.go` · `(*Server).ImportAlertsGzip` | calls `io.ReadAll` | returns `(*Server).ImportAlertsGzipLimited` | none: the same request and the same reply | `ImportAlertsGzipLimited`'s refusal naming the limit: the read stopped there | — |
+| GRPC-001 | `server/server.go` · `New` | registers reflection | registers nothing: its statement only keeps `reflection` alive | none | `ServerReflectionInfo` answers `Unimplemented` | The hardened value is an absence: the one line of the 17 that calls no counterpart |
+| GRPC-008 | `server/server.go` · `New` | builds the interceptor chain | declares the same chain, `Recover` first | none where `server.go` imports `internal/rpcauth` for live code; else `chain_switch.go` | an error from `Recover`; the process stays up | `New` over the handler's `strings.Split` line: a `GRPC` counterpart is an interceptor (invariant 9), and the chain is wired on one line |
+| TLS-002 | `server/keys.go` · `loadKeys` | falls back to `notifications/deploy/` | declares the same material and error, from `FromLauncher` | none where `keys.go` imports `internal/labtls` for live code; else `keys_switch.go` | `FromLauncher`'s refusal: the service does not start | The fallback line, not a line of `New`: the map places `loadKeys` in package `server`, and the hardened loader is the counterpart the cell names |
+
+**`GQL-007`'s second site has its pair here.** The row is the `accounts` page's, catalogued once there (A4), and its Sink cell names two sites: the empty `gatewayOnly` list of `accounts` and this service's own. In `server/server.go`, under the line that sets the list empty, the switch line lists `UserAlerts`, `UserSettings` and `Lab/Health` as gateway-only: the hardened value of `trading`'s `gatewayOnly`, for `rpcauth.InternalToken` to ask the run's token. So `New` carries two pairs and `gatewayOnly` a third, and the swapped copy of this service serves its gateway-only RPCs as `trading` does. The builder of this service writes the line, the file being its module's; the row's test and write-up are counted on the `accounts` page, one end-to-end test covering both sites ([000a-two-repositories, D-2](../../specifications/000a-two-repositories/02-decisions-and-rules.md#d-2--where-a-switch-line-is): a pair at each site).
+
 ---
 
 ## 5. Agent Implementation Rules
 
-These rules apply throughout implementation. Specification-specific halt conditions add to this list.
+These rules apply throughout implementation. The builder writes the switch lines of its own 17 rows, and the line of `GQL-007`'s second site, in the form [`000a-two-repositories`](../../specifications/000a-two-repositories/02-decisions-and-rules.md) fixes, and the marker on each key-only file it writes; a `//lint:ignore` stands over a sink line only. Specification-specific halt conditions add to this list.
 
 ### Team Integration
 
@@ -118,7 +180,7 @@ Adjust only when `AGENTS.md` "Repository commands" names a different form; recor
 
 ### Commit And Push
 
-This repository departs from the template's default of one commit at the end, as `AGENTS.md` and the `spec-driven` skill's "Checkpoints: Committed Work Is Not Lost Work" say: an agent can be stopped at any moment, so **commit and push at every green checkpoint** — the specification's revision, the proto (pushed at once, for the gateway builder), the store and fake data, each safe operation group, **each scenario (one scenario, one commit)**, each documentation module. A checkpoint commit builds, its tests pass, and its message (Conventional Commits, the module as scope) says what changed and why. Nothing red is pushed. The draft PR is open from the first checkpoint.
+This repository departs from the template's default of one commit at the end, as `AGENTS.md` and the `spec-driven` skill's "Checkpoints: Committed Work Is Not Lost Work" say: an agent can be stopped at any moment, so **commit and push at every green checkpoint** — the specification's revision, the proto (pushed at once, for the gateway builder), the store and fake data, each safe operation group, **each scenario (one scenario, one commit: its switch line under its live line, its adapter, its test)**, each documentation module — and every file that exists only for the key begins with the marker from its first commit. A checkpoint commit builds, its tests pass, and its message (Conventional Commits, the module as scope) says what changed and why. Nothing red is pushed. The draft PR is open from the first checkpoint.
 
 ### Scope Verification
 
@@ -132,6 +194,7 @@ Hard constraints:
 - Approved review shape in §3.
 - Invariants in §2.
 - Public contracts / user-visible behavior: the RPCs of the service specification §4–§5; the delivery signature `X-VCX-Signature`; the fake data.
+- The two repositories: the switch lines, the adapters and the key-only files of §4 (D-11 to D-15), in the form `000a-two-repositories` fixes.
 - Conventions in §1.d.
 - Acceptance criteria in §6.
 - Halt conditions below.
@@ -190,3 +253,7 @@ The Lead Agent or assigned Contributor Agent must stop and surface to the Delive
 9. A shared file blocks a scenario (ask the lead; do not edit it).
 10. A row cannot be built where the port map places it.
 11. A count of the service specification §8 cannot hold.
+12. A row's swap cannot be one line under the live one, or one of the two lines is not complete on its own.
+13. A counterpart cannot serve the route through a short adapter, and the swap would need a key-only copy of the operation that changes more than one line ([D-13](#d-13--an-adapter)).
+14. A swap leaves the copy not building for a reason D-12's two rules do not cover: a name the live line alone used, which the statement can neither declare nor keep alive.
+15. A file this deliverable needs would exist only for the key and could carry no marker, outside the paths [`000a-two-repositories`](../../specifications/000a-two-repositories/02-decisions-and-rules.md) drops by path (its D-15). The scenario requests are Step 3's, in a collection of their own.

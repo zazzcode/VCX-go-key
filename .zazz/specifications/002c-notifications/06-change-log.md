@@ -6,7 +6,33 @@
 
 Accepted steering, QA/UAT findings, PR review feedback, or implementation-discovered bugs that change the contract must update the affected sections above in place. This section records the audit trail; the current contract lives in the body of the specification.
 
-No changes recorded. Drafted on `phase-0-plan-and-port-map`, 2026-12-03; the revision that opens this deliverable's own branch records its changes here.
+Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this deliverable's own branch records its changes here.
+
+### 2026-12-06 — Two repositories: the switch lines and the key-only files
+
+**Source.** The owner's decision in chat on 2026-12-06, relayed by the lead; revised on `phase-0a-two-repositories` by the `notifications` agent, before any code is written.
+
+**The owner decided** on 2026-12-06 that VCX-go becomes two repositories. Their words: "One named VCX-go-key that would have all the twin safe routes commented out so a student could go look at the code and run the vulnerable code and then comment out the vulnerable route and uncomment the safe one, recompile build and see the difference ... and then for VCX-go we would not even have the safe twin routes and code ... it would not be in the repo. this way the VCX-go is a true test and training without the answers ... this would mean the safe twin routes would have the same API and only one is expected to be live."
+
+**Two readings stayed open and the owner had not answered.** This revision follows the lead's default and says so wherever it matters:
+
+- *What `VCX-go` loses.* Default: the application stays whole — every operation in both repositories, weak and safe alike — and `VCX-go` is produced from the key by a tool that removes five things: the switch lines, the catalogue and the expected findings, the write-ups, the exploit tests and requests, the markers on the sink lines. The literal reading, which removes also the safe operations that are counterparts, is the alternative the owner can still choose ([D-11](02-decisions-and-rules.md#d-11--the-key-is-what-is-built-nothing-safe-is-left-out)).
+- *GitHub.* Default: nothing changes until the owner says so. Today's `zazzcode/VCX-go`, public and with the whole catalogue already in its history, becomes `VCX-go-key` by a rename the owner does before the first publication; `VCX-go` is then created new, with a history of its own. Whether the key is private is the owner's choice; the lead recommends private.
+
+**Changed sections.**
+
+| Sections | Change |
+| --- | --- |
+| [README](README.md) §0 | The capability names the two repositories, the switch lines and the key-only files |
+| [01](01-reading-and-scope.md) §1.b, §1.c, §2, §3 | A table of contents; `000a-two-repositories` in the required reading, linked; invariants 11 to 13; "Two Repositories" in the scope; the adapters, their tests and the scenario tests as files of the scope; the publication, GitHub and the scenario requests out of it |
+| [02](02-decisions-and-rules.md) §4, §5 | D-11 to D-15: the key, the one-line swap and its form, the direct call or the adapter and its test, one test per scenario passing in both wirings and the honest uses, the 17 lines by ID and `GQL-007`'s second site; the builder's rule in §5; the commit rule; the hard constraint; halt conditions 12 to 15 |
+| [03](03-criteria-and-tests.md) §6, §7 | AC11; the tests assert by `labtest.Swapped`; the adapters' tests; `functional_test.go` keeps the honest use. The scenario matrix of §6.1 is as it was |
+| [04](04-execution-sequence.md) §8 | The entry point's one test; the switch line and the markers in phase 4; step 4.3, the CI job that builds the swapped copy |
+| [05](05-completion-and-prompt.md) §9, §10, §12 | A table of contents; a box of the DoD; OQ-2 and OQ-3; the prompt's rule 7 and its verifier |
+
+**Corrected the same day to the lead's rulings**, after this specification was first written: one test per scenario, passing in both wirings, by the constant `Swapped` and the build tag `swapped` (D-12, D-14, AC11d, §6.1's preamble, §7, the entry point and phases 4.1 and 4.3); the direct call preferred where the proto gives the twin and its counterpart one request and one reply (D-13); `GQL-007`'s second site has its pair here, and OQ-3 is settled (D-15); INVARIANT 6 and 12 say the two places a flaw is named and the pair.
+
+**Verification impact.** AC1 to AC10 stand as written. AC11 is new; its part (d) is proven by the suite in both wirings that `003-integration` describes, which does not exist yet, so no command of it is given, and in this pull request by the CI job that builds the swapped copy. The [port map's page](../../project/port-map/notifications.md#2a-switch-lines) changed in the same revision: its Switch column, its §2a, the adapters in its §1 and one sentence of its Counts.
 
 ---
 

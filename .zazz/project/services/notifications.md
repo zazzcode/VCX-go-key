@@ -154,7 +154,7 @@ The proposal's §5.6, unchanged.
 
 ## 9. Tests
 
-`notifications/test/`, started alone, its SQLite in memory, with a loopback webhook receiver on a free port and a resolver the test controls; called with the harness's clients. No other service runs.
+`notifications/test/`, started alone, its SQLite in memory, with a loopback webhook receiver on a free port and a resolver the test controls; called with the harness's clients. No other service runs. The scenario suites — both directions, and races and stops — are `VCX-go-key`'s: each is a key-only file, as `000a-two-repositories` says; `VCX-go` keeps the rest.
 
 | Suite | What it proves |
 | --- | --- |

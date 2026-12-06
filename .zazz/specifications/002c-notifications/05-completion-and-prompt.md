@@ -2,6 +2,13 @@
 
 *Sections 9 to 12 of the specification's [index](README.md).*
 
+## Contents
+
+- [9. Definition Of Done](#9-definition-of-done)
+- [10. Open Questions](#10-open-questions)
+- [11. Run Log Protocol](#11-run-log-protocol)
+- [12. Agent Implementation Prompt](#12-agent-implementation-prompt)
+
 ## 9. Definition Of Done
 
 - [ ] All §1 required reading consumed; the §1.d conventions checked against §3.
@@ -13,6 +20,8 @@
 - [ ] The ephemeral catalogue complete, with `span` and `top10_2025` on every entry.
 - [ ] After the service stops: no engine process, no temporary directory, no certificate file.
 - [ ] Scope verification lists exactly the files in §3.
+- [ ] Each row's switch line stands where the map's Switch column says; every key-only file — a file of `VCX-go-key` alone, from which `VCX-go` is produced by a tool that removes five things — begins with its marker; no scenario's test is outside `notifications/test/scenarios/`.
+- [ ] The pull request's CI job that builds the swapped copy is green (§8, step 4.3); recorded in the run log.
 - [ ] PR shape matches the approved review shape in §3.
 - [ ] All AC1–AC10 verified, with evidence cited.
 - [ ] Run log for this specification is up to date, including Contributor Agent outcomes when Contributor Agents were used.
@@ -26,6 +35,8 @@
 Resolve these before code is written. Log each answer in the run log.
 
 - **OQ-1** — **O1** — the `expr-lang/expr` advisory number, settled by Step 4's `govulncheck`. Not blocking: `DESER-002` is a flaw of the application whatever the version.
+- **OQ-2** — the two readings the owner had not answered on 2026-12-06: what `VCX-go` loses, and what happens on GitHub. Built to the lead's default ([D-11](02-decisions-and-rules.md#d-11--the-key-is-what-is-built-nothing-safe-is-left-out); [Two Repositories](01-reading-and-scope.md#two-repositories)). Not blocking: the owner's other word changes what is published, not what is built here.
+- **OQ-3** — `GQL-007`'s second site is this service's: `UserAlerts`, `UserSettings` and `Lab/Health` are served without `x-internal-token`, from the empty gateway-only list in `New`. Its row is `accounts`', and its Sink cell names two sites. **Settled by the lead's third ruling of 2026-12-06**: a row whose Sink cell names two sites has one pair at each, so this site has its pair here, under the line that sets the list empty, and the swapped copy of this service refuses the three RPCs without the token ([D-15](02-decisions-and-rules.md#d-15--the-17-switch-lines); [the `accounts` page](../../project/port-map/accounts.md#2a-switch-lines)). The builder of this service writes that line; the row's test and write-up are counted on the `accounts` page.
 
 ---
 
@@ -78,7 +89,8 @@ Read AGENTS.md first, then the specification end to end, then the shared run log
 You are the `notifications` builder (.zcode/agents/service-builder.md), the Lead Agent of this deliverable, in your own worktree. Three other builders work in parallel on their own branches; you share no file with them.
 
 FIRST COMMIT
-- Revise this specification against what is now on `main` (the merged Step 1 — its commands, paths and pattern — and the port map). Commit it as the
+- Revise this specification against what is now on `main` (the merged Step 1 — its commands, paths and pattern — the
+  port map, and `000a-two-repositories`). Commit it as the
   first commit on the branch, push, and open the pull request to `main` as a draft. Wait for the
   Deliverable Owner's greenlight in the PR before writing code.
 
@@ -108,6 +120,10 @@ NON-NEGOTIABLE RULES
 4. Every Go command with GOWORK=off from the module it names.
 5. Tests and verification are not optional. Every AC must have evidence, every exit code read.
 6. Commit and push at every green checkpoint; nothing red is pushed.
+7. Every vulnerable operation is committed with its switch line under its live line, and every file that exists
+   only for the key, `VCX-go-key`, begins with the marker `000a-two-repositories` fixes; `VCX-go` is produced
+   from the key by a tool that removes five things. Nothing safe is commented out. The swap is never made by
+   hand in the working tree.
 
 ORDER OF WORK
 1. Read the specification, run log, required docs and code references.
@@ -128,7 +144,8 @@ After your own DoD checklist is green, dispatch a fresh sub-agent:
   .zazz/ephemeral/002c-notifications-run-log.md. Follow the Implementation Rules. For each AC,
   independently verify it by running the cited test or command with GOWORK=off from its
   module. Cross-check deviations and QA findings logged in the run log against the code.
-  Verify the branch matches its scope with `git diff main --stat`. Do not modify code or
+  Verify the branch matches its scope with `git diff main --stat`. Check each switch line against the port map's
+  Switch column and the first line of each key-only file. Do not modify code or
   the run log. Return PASS/FAIL per AC with evidence."
 
 Only declare done after the verifier reports all-pass.
