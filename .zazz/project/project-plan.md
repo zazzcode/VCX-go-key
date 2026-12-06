@@ -153,7 +153,7 @@ The six steps of the proposal's section 9, and Step 0a, which the owner's decisi
 5. **Ready for review.** When the definition of done is met and its evidence is in the pull request, it is marked ready. The owner reviews and merges.
 6. **Durable documents.** The same pull request updates whatever the change made untrue.
 
-Rules: commit and push to the feature branch only; Conventional Commits with the service as scope; generated files never edited by hand; nothing red is pushed. `VCX-go` has no branch and no pull request of its own: its `main` is written only by the publication, after the owner merges to the key's `main`.
+Rules: commit and push to the feature branch only; Conventional Commits with the service as scope; generated files never edited by hand; nothing red is pushed. `VCX-go`'s only branches and pull requests are the publication's, and nothing else writes its `main`: after the owner merges to the key's `main`, a publication is a branch pushed to `VCX-go` and one pull request there, which the owner merges.
 
 ## 9. Risks and mitigations
 
@@ -172,7 +172,7 @@ The proposal's section 10 is the full list; these are the ones that shape a step
 | R9 | Several scenarios run code or commands on the host (`OS-001`, `OS-002`, `DESER-002`, `DESER-003`) | Loopback only, fake data, the warning in `README.md` and `SECURITY.md` |
 | R10 | GitHub flags the pins and the committed key of `TLS-002` | The owner turns off Dependabot security updates before Step 2; the key is fake, generated once, and named as a scenario |
 | R11 | Two labs, one catalogue schema: a change to a carried scenario is a change in two repositories | `AGENTS.md` of each says so; the schema's new fields are added to VCX-nestjs in the same change |
-| R12 | The two repositories drift apart: a change is made in `VCX-go` by hand, or a publication reads a working tree rather than what is committed | `VCX-go` has no branch, and its `main` is written only by the publication: from a clean clone of the key's `main`, one commit that names the key's commit; two publications of one commit give byte-identical trees, and the two trees' hashes are evidence in the key's run log ([000a, D-16](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)) |
+| R12 | The two repositories drift apart: a change is made in `VCX-go` by hand, or a publication reads a working tree rather than what is committed | `VCX-go` has no branch but a publication's, and its `main` is written only by the owner's merge of a publication's pull request: from a clean clone of the key's `main`, one commit that names the key's commit, on a branch pushed to `VCX-go`; two publications of one commit give byte-identical trees, and the two trees' hashes are evidence in the key's run log ([000a, D-16](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)) |
 | R13 | An answer survives in `VCX-go`: a switch line typed by hand, a marker retyped, a scenario named in a comment, a document or a request, or a catalogue copied under another name | The publication reads what is committed and drops the key's paths and files by rule; then the check reads every file of the published tree as bytes and fails the build, in the key's CI and in the publication itself, naming the file and the line; `VCX-go` is verified again from a clean clone at Step 5 ([000a, D-13](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-13--the-check)) |
 
 ## 10. Decisions and open questions

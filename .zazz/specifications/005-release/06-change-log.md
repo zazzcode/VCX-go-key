@@ -39,6 +39,16 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None: no criterion changes. The link to D-11 follows its new title.
 
+### 2026-12-06 — A publication is a branch and a pull request
+
+**Source.** The owner's decision of 2026-12-06, in chat: "once all done we will need to push both the -go and -go-key branches to GH and create PRs for each repo with updates", as the lead reads it ([000a-two-repositories, D-16](../000a-two-repositories/02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+
+**Changed sections.** [README](README.md), the Integration branch line; [Part 2](02-decisions-and-rules.md): D-9, D-9's "Why" and D-11; [Part 3](03-criteria-and-tests.md): AC7; [Part 4](04-execution-sequence.md), the paragraph after the merge; [Part 5](05-completion-and-prompt.md): OQ-4. This section.
+
+**Rationale.** A publication was one commit written straight to `VCX-go`'s `main`. The owner decided it is a branch and a pull request, which they merge: each publication is then a pull request a person can read, carrying the check's result, and nothing reaches that `main` by one hand alone.
+
+**Verification impact.** AC7 carries AC13 of `000a-two-repositories` as it now reads: one branch, one pull request, and a refusal that pushes nothing. No command line is given for the publication's branch or for its pull request: neither has been run.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

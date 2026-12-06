@@ -35,17 +35,20 @@ What the owner decided that day is the split itself: `VCX-go` becomes two reposi
 
 > the answer-key repo can be public for now .. I can change later
 
+> once all done we will need to push both the -go and -go-key branches to GH and create PRs for each repo with updates
+
 **What the owner decided and answered that day.** Each is written in every document as the owner's decision, with its date, and as no more than the owner's words say:
 
 - **`VCX-go` holds no answer, and is the test** — for an AI agent, a SAST tool or a person. `VCX-go-key` is the complete, separate answer key.
 - **The owner renamed the repository that day:** `zazzcode/VCX-go` is `zazzcode/VCX-go-key` on GitHub.
 - **The key is public, by the owner's choice.** No document asks for private and none lists it as open; the owner may change it.
 - **The README of `VCX-go`** names every weakness demonstrated, by class, with the CWE and a count, and no scenario ID: it shows no file, no function and no route.
+- **A publication is a branch and a pull request.** As the lead reads the last of these words: a branch pushed to `VCX-go` and one pull request there, which the owner merges; nothing is ever written to that repository's `main` directly, and `VCX-go` has no other branch and no other pull request. The pull request's body carries the check's result ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
 
 **What goes beyond the owner's words is the lead's default, awaiting the owner's yes.** In every document it is written as that, never as the owner's decision, and it is put to the owner first, in [part 5](05-completion-and-prompt.md#for-the-owner):
 
 - **The application stays whole in `VCX-go`**: only the five things are removed ([D-1](02-decisions-and-rules.md#d-1--two-repositories-one-application)). The owner restated the architecture — one gateway and three services in a star — and did not contradict the reading when the lead stated it. Asked for a suggestion on the app's normal features staying beside the weak ones they were copied from, the lead suggested that they stay, and that the key mark each name that gives a hint. The owner's words read to the letter would also remove every safe operation that is a counterpart: about 60 of the 117.
-- **The publication** is run by the lead, by a local command, after a merge to the key's `main`, into a `VCX-go` created new with a history of its own ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+- **The publication** is run by the lead, by a local command, after a merge to the key's `main`. `VCX-go` does not exist on GitHub today: it is created, empty and public, at the first publication, when the lead asks, and only after [§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns)'s edits have repointed the texts that still send a reader or a command to `zazzcode/VCX-go` ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
 - **The rest of the design**: the switch line and its pair, the copy for eleven rows, the README's list rendered from the catalogue, one version number on both repositories, the launcher's probe on the mTLS listener.
 
 The design this specification changes:
@@ -115,11 +118,11 @@ This change writes documents only. `go tool publish` is planned; no document giv
 
 ### INVARIANT 6 — Nothing changes on GitHub
 
-The owner renamed the key on 2026-12-06. By this change nothing else does: it renames nothing, creates no repository and publishes nothing. `VCX-go` is created on the owner's yes, and its `main` is written only by the publication ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+The owner renamed the key on 2026-12-06. By this change nothing else does: it renames nothing, creates no repository and publishes nothing. `VCX-go` is created on the owner's yes, and its `main` is written only by the owner's merge of a publication's pull request ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
 
 ### INVARIANT 7 — "The owner decided" is written only of what the owner decided
 
-With its date, 2026-12-06, and as no more than the owner's words say: the two repositories; that `VCX-go` holds no answer; the rename; that the key is public for now; what the README of `VCX-go` names ([§1.b](#1b-the-owners-decision-and-the-documents-around-it)). Everything else in this change is "the lead's default, awaiting the owner's yes".
+With its date, 2026-12-06, and as no more than the owner's words say: the two repositories; that `VCX-go` holds no answer; the rename; that the key is public for now; what the README of `VCX-go` names; how a publication reaches `VCX-go` ([§1.b](#1b-the-owners-decision-and-the-documents-around-it)). Everything else in this change is "the lead's default, awaiting the owner's yes".
 
 ---
 

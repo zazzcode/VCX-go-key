@@ -10,7 +10,7 @@
 **Review artifact:** one PR for this specification
 **Approved review shape:** one PR
 **Decomposition rationale:** one PR, because its evidence is of one commit: the key's tree, the tree the publication makes of it, the verification, the documentation it refreshes and the plan's statuses must describe the same commit. Rejected: verifying in one PR and documenting in another
-**Integration branch:** `main` (confirmed: `VCX-go-key`'s only long-lived branch; `VCX-go`'s `main` is written only by the publication)
+**Integration branch:** `main` (confirmed: `VCX-go-key`'s only long-lived branch; `VCX-go`'s `main` is written only by the owner's merge of a publication's pull request)
 **Merge policy:** PR review required — agents commit/push feature branches only; the owner merges
 **Drafted:** 2026-12-03, on `phase-0-plan-and-port-map`. Revised on `phase-0a-two-repositories`, 2026-12-06, for the two repositories ([§13](06-change-log.md)). Revised again as the first commit of `phase-5-release-verify`; approved there.
 **Shared run log:** `.zazz/ephemeral/005-release-run-log.md` (local only, ignored by Git) (Release section).

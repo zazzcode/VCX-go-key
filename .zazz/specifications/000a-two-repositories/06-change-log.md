@@ -63,6 +63,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Verification Impact.** AC1 fails on a sentence that still calls a reading open, and reads every "the owner decided" as one of five decisions or an earlier one. AC3 reads the record's table by its three columns. AC6 asks the key's README for the rename and the visibility. AC9 says that the change itself renames, creates and publishes nothing.
 
+### 2026-12-06 — A publication is a branch and a pull request
+
+**Source.** The owner's decision of 2026-12-06, in chat, at about 17:40 UTC: "once all done we will need to push both the -go and -go-key branches to GH and create PRs for each repo with updates", as the lead reads it.
+
+**Changed Sections.** [Part 1](01-reading-and-scope.md): §1.b, INVARIANT 6 and 7. [Part 2](02-decisions-and-rules.md): D-12's step 10, D-16 and its "Why". [Part 3](03-criteria-and-tests.md): AC1, AC13, AC17's boundary. [Part 4](04-execution-sequence.md): §8.1's fourth edit of `AGENTS.md`, §8.2's Step 5, §8.4. [Part 5](05-completion-and-prompt.md): for the owner, OQ-2. Outside this specification: `AGENTS.md`, `README.md`, `.zazz/README.md`, ADR-015, the project plan, the implementation plan, `project.md` and 005-release.
+
+**Rationale.** A publication was one commit written straight to `VCX-go`'s `main`. The owner decided it is a branch and a pull request, which they merge: each publication is then a pull request a person can read, carrying the check's result, and nothing reaches that `main` by one hand alone.
+
+**Summary.** The owner's decision: a publication is a branch pushed to `VCX-go` and one pull request there, which the owner merges; nothing is ever written to that repository's `main` directly; `VCX-go` has no other branch and no other pull request; the pull request's body carries the check's result. The lead's default, awaiting the owner's yes: the lead runs the publication after a merge, and `VCX-go` — which does not exist on GitHub today — is created, empty and public, at the first publication, and only after the texts that still send a reader or a command to `zazzcode/VCX-go` are repointed ([§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns)).
+
+**Verification Impact.** AC13 gains the branch, the pull request, and a refusal that pushes nothing. AC1 reads "the owner decided" of six decisions. AC17's boundary counts from the first publication.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

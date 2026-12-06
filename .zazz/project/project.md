@@ -110,7 +110,7 @@ See [requirements.md](requirements.md) for the full list.
 | the key | `VCX-go-key`, the answer key: this repository, which holds the catalogue, the write-ups, the markers on the sink lines and the switch lines |
 | switch line | In the key, the one commented-out line at a weak operation's own entry that swaps the weak operation for its protected counterpart |
 | key-only | A file whose whole reason to exist is an answer, or what writes, checks or removes one; it begins with the key-only marker and is never published |
-| the publication | What makes the tree of `VCX-go` from the key's, removing the five things: one commit on `VCX-go`'s `main` for one commit of the key's |
+| the publication | What makes the tree of `VCX-go` from the key's, removing the five things: for one commit of the key's, one commit on a branch pushed to `VCX-go`, and one pull request there, which the owner merges |
 | Go only | An operation VCX-nestjs does not have, listed for schema parity ([ADR-009](../architecture/decisions/ADR-009-go-only-operations-outside-parity.md)) |
 | schema parity | The check that the schema VCX-go serves equals the one VCX-nestjs serves, Go-only operations set aside by name |
 | the run's authority | The certificate authority the launcher makes at every start, in memory |

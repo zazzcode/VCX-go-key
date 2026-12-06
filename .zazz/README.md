@@ -29,6 +29,6 @@ Documentation for people who *use* the lab will live in `docs/`, written in Step
 ## Documentation model
 
 - Durable documents are committed Markdown, reviewed through the same pull requests as code.
-- One deliverable is one feature branch (`phase-<n>-<slug>`) and one pull request. An agent commits and pushes to the feature branch; merge happens only after the owner's review. See [project/project-plan.md](project/project-plan.md#8-branch-and-pr-workflow). `VCX-go` has no branch and no pull request of its own: its `main` is written only by the publication, after the owner merges to the key's `main`.
+- One deliverable is one feature branch (`phase-<n>-<slug>`) and one pull request. An agent commits and pushes to the feature branch; merge happens only after the owner's review. See [project/project-plan.md](project/project-plan.md#8-branch-and-pr-workflow). `VCX-go`'s only branches and pull requests are the publication's, and nothing else writes its `main`: after the owner merges to the key's `main`, a publication is a branch pushed to `VCX-go` and one pull request there, which the owner merges.
 - A deliverable specification is written with the `spec-builder` skill, vendored in [`.agents/skills/`](../.agents/skills/README.md). In this lab every step's specification was drafted in Step 0; its implementor revises it as the first commit of its branch, and the owner approves it there.
 - `.zazz/ephemeral/` is never committed.

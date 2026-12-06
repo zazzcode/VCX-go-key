@@ -22,6 +22,7 @@ On 2026-12-06 you decided, in chat, that `VCX-go` becomes two repositories:
 2. **You renamed the repository:** `zazzcode/VCX-go` is `zazzcode/VCX-go-key`.
 3. **The key is public, for now:** "the answer-key repo can be public for now .. I can change later". You may change it.
 4. **The README of `VCX-go`** names every weakness demonstrated, by class, with the CWE and a count, and no scenario ID: it shows no file, no function and no route.
+5. **A publication is a branch and a pull request.** "once all done we will need to push both the -go and -go-key branches to GH and create PRs for each repo with updates". As the lead reads it: a branch pushed to `VCX-go` and one pull request there, which you merge; nothing is ever written to that repository's `main` directly, and `VCX-go` has no other branch and no other pull request. The pull request's body carries the check's result ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
 
 **What is still the lead's default, and needs only your yes.** You asked for the lead's suggestion on the app's normal features staying beside the weak ones they were copied from; the first item is that suggestion. Each is written in every document as the lead's default, never as your decision.
 
@@ -30,7 +31,7 @@ On 2026-12-06 you decided, in chat, that `VCX-go` becomes two repositories:
 3. **The fixed copy for eleven rows**, where no short adapter can serve the route: the weak operation's own code with its weak line replaced ([D-3](02-decisions-and-rules.md#d-3--what-the-swapped-line-does)).
 4. **The README's list is rendered from the catalogue** by the publication, so that no hand writes it.
 5. **The name-hint mark:** the catalogue says, per row, whether the weak operation's name gives a hint — `QuickSignIn`, `SignOutLegacy`, `WithdrawFast` — so that a score can be read knowing which rows are signposted.
-6. **The publication is run by the lead**, by a local command, after each merge to the key's `main`; `VCX-go` is created new, with a history of its own, when the lead asks ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+6. **The publication is run by the lead**, by a local command, after each merge to the key's `main`; `VCX-go` does not exist on GitHub yet, and is created, empty and public, at the first publication, when the lead asks ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
 7. **One version number tags both repositories**, by your hand, at Step 5 ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
 8. **The launcher's probe uses the mTLS listener** in both wirings, never the cleartext one; whether that listener is open is `TLS-003`'s own test ([D-7](02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)).
 
@@ -59,7 +60,7 @@ On 2026-12-06 you decided, in chat, that `VCX-go` becomes two repositories:
 Resolve these before code is written. Log each answer in the run log.
 
 - **OQ-1** — What `VCX-go` loses: every safe operation stays, or the safe operations that are counterparts go too. **Answered 2026-12-06, in chat:** `VCX-go` holds no answer and is the test; the owner restated the architecture, one gateway and three services in a star, and asked for the lead's suggestion on the app's normal features staying beside the weak ones. That the application stays whole, with the name-hint mark, is the lead's default, awaiting the owner's yes ([D-1](02-decisions-and-rules.md#d-1--two-repositories-one-application)). Put to the owner [above](#for-the-owner).
-- **OQ-2** — GitHub: when the repository is renamed to `VCX-go-key`, whether the key is private, and when `VCX-go` is created. **Answered 2026-12-06, in chat:** the owner renamed the repository that day, and the key is public by the owner's choice, who may change it. When `VCX-go` is created is the lead's default, awaiting the owner's yes ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+- **OQ-2** — GitHub: when the repository is renamed to `VCX-go-key`, whether the key is private, and when `VCX-go` is created. **Answered 2026-12-06, in chat:** the owner renamed the repository that day, the key is public by the owner's choice, who may change it, and a publication is a branch pushed to `VCX-go` and one pull request there, which the owner merges. When `VCX-go` is created is the lead's default, awaiting the owner's yes ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
 
 ---
 

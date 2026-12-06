@@ -14,7 +14,7 @@ On 2026-12-06 the owner decided, in chat, that VCX-go becomes two repositories: 
 What goes beyond the owner's words is the lead's default, awaiting the owner's yes:
 
 - **What `VCX-go` keeps.** The lead's default: the application stays whole. Every operation stays in `VCX-go`, weak and safe alike, because the safe ones are also the exchange's ordinary features and the one UI that is to serve both applications calls them. Only the five things are removed. The owner restated the architecture that day — one gateway and three services in a star — and did not contradict the reading when the lead stated it.
-- **GitHub.** `VCX-go` is created new, with a history of its own, when the lead asks before the first publication, and the lead runs the publication after each merge to the key's `main`: the lead's default.
+- **GitHub.** A publication is a branch pushed to `VCX-go` and one pull request there, which the owner merges; nothing else writes that repository's `main`, and it has no other branch or pull request: the owner's decision of that day. `VCX-go` does not exist on GitHub yet. That it is created at the first publication, and that the lead runs each publication after a merge to the key's `main`, is the lead's default.
 
 The contract is [000a-two-repositories](.zazz/specifications/000a-two-repositories/README.md); [ADR-015](.zazz/architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md) records why.
 

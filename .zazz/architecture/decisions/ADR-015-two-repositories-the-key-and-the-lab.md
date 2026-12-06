@@ -1,6 +1,6 @@
 # ADR-015 — Two repositories: the key and the lab
 
-**Status:** Proposed 2026-12-06 by the lead, on the owner's decision of that day. That day the owner also renamed the repository — `zazzcode/VCX-go` is `zazzcode/VCX-go-key` — chose that the key be public for now, and said what the README of `VCX-go` names: each is the owner's decision, with its date. That the application stays whole in `VCX-go`, and the rest of this design, are the lead's defaults, awaiting the owner's yes, and are written here as that, never as the owner's decision.
+**Status:** Proposed 2026-12-06 by the lead, on the owner's decision of that day. That day the owner also renamed the repository — `zazzcode/VCX-go` is `zazzcode/VCX-go-key` — chose that the key be public for now, said what the README of `VCX-go` names, and how a publication reaches it: each is the owner's decision, with its date. That the application stays whole in `VCX-go`, and the rest of this design, are the lead's defaults, awaiting the owner's yes, and are written here as that, never as the owner's decision.
 **Date:** 2026-12-06
 
 ## Context
@@ -28,7 +28,8 @@ The plan was written for one repository that was both: the lab a scanner is meas
 - **A pair at each site.** A row whose sink has two sites has one pair at each, and a function that carries two rows carries two pairs; the publication removes them all. For a setting, the line is the wiring line or the sink's own weak line, whichever the row's cells name.
 - **The publication removes five things, and nothing else**: every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests and the exploit requests; the marker on each sink line. A check fails the build if any survives in what would be published.
 - **The application stays whole in both.** Every operation the plan gives the exchange is in `VCX-go`, weak and safe alike. Only the line is a comment, no safe code is removed, and as committed the weak operation is live: in `VCX-go` the counterparts exist as the application's own operations, and nothing names them. That the application stays whole is the lead's default, awaiting the owner's yes: the owner restated the architecture on 2026-12-06 and did not contradict the reading when the lead stated it.
-- The module path stays `github.com/zazzcode/VCX-go` in both, `VCX-go`'s `main` is written only by the publication, and invariant 12 keeps its meaning: the hardened value is code that runs, in the services that are not the row's sink and in the row's own service once its switch line is swapped.
+- **A publication is a branch and a pull request.** By the owner's decision of 2026-12-06, in chat: a branch pushed to `VCX-go` and one pull request there, which the owner merges; nothing is ever written to that repository's `main` directly, and `VCX-go` has no other branch and no other pull request. The pull request's body carries the check's result.
+- The module path stays `github.com/zazzcode/VCX-go` in both, `VCX-go`'s `main` is written only by the owner's merge of a publication's pull request, and invariant 12 keeps its meaning: the hardened value is code that runs, in the services that are not the row's sink and in the row's own service once its switch line is swapped.
 
 The contract, with the exact texts of the switch line and of a key-only file's marker, is [000a-two-repositories](../../specifications/000a-two-repositories/README.md).
 
@@ -37,7 +38,7 @@ The contract, with the exact texts of the switch line and of a key-only file's m
 | The question | What the owner decided, 2026-12-06 | What is still the lead's default, awaiting the owner's yes |
 | --- | --- | --- |
 | What does `VCX-go` lose? | It holds no answer, and is the test — for an AI agent, a SAST tool or a person; the application is "1 gateway graphql microservice and 3 star pattern microservices" | The application stays whole: the five things go, and nothing else. The owner's words read to the letter would also remove every safe operation that is a counterpart — about 60 of the 117 — and remain the owner's to choose |
-| What changes on GitHub? | The owner renamed the repository that day: `zazzcode/VCX-go` is `zazzcode/VCX-go-key`. The key is public, by the owner's choice, and the owner may change it | `VCX-go` is created new, with a history of its own, when the lead asks before the first publication; the lead runs the publication after a merge to the key's `main` |
+| What changes on GitHub? | The owner renamed the repository that day: `zazzcode/VCX-go` is `zazzcode/VCX-go-key`. The key is public, by the owner's choice, and the owner may change it. And a publication is a branch pushed to `VCX-go` and one pull request there, which the owner merges | `VCX-go` is created new, empty and public, at the first publication, when the lead asks; the lead runs the publication after a merge to the key's `main` |
 
 ## Options considered
 
