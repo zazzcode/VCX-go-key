@@ -13,8 +13,9 @@ The first test that must fail, then pass — the helper every REST scenario cros
 ```go
 // gateway/test/helpers_test.go
 func TestRestCallCopiesHeaders(t *testing.T) {
-	// A REST request with x-user-id: u-admin reaches the stub service with that metadata;
+	// A REST request with a header of the test's own reaches the stub service with that metadata;
 	// the same header on a GraphQL request does not; x-internal-token never does.
+	// No scenario's payload: this file is published, and the helpers are the same in both wirings (D-14).
 }
 ```
 
@@ -28,26 +29,27 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 2: Helpers and clients**
 
-2.1. `graphCall`, `restCall` (D-2), `TLS-001`'s client; their tests; one scenario per commit (`GRPC-003`, `GRPC-007`, `TLS-001`).
+2.1. `graphCall`, `restCall` (D-2), `TLS-001`'s client; their tests; one scenario per commit (`GRPC-003`, `GRPC-007`, `TLS-001`), each holding the marker, a pair of lines at each site of the sink (D-15), the key-only copy the swapped line calls with its test where the row has one, and the test file. Every file that exists only for the key is born with the marker as its first line. The two helper rows' lines stand in a caller each; a caller Step 1 has not written is added to that commit as far as its call through the helper, and its mapping is Phase 3's.
 2.2. Run: `go test -race ./...`. Expect exit 0.
 
 **Phase 3: The mapping**
 
-3.1. Service by service as each proto is pushed: resolvers and routes calling their RPCs; the error mapping; `mapping_test.go` growing with them.
+3.1. Service by service as each proto is pushed: resolvers and routes calling their RPCs; the error mapping; `mapping_test.go` growing with them, with the honest use of every operation. A file `VCX-go` keeps — this one, `helpers_test.go`, `own_test.go`, `parity_test.go`, `app_test.go` — sends no scenario's payload and names no scenario's ID (AC12).
 3.2. Run: tests and parity at every commit. Expect exit 0.
 
 **Phase 4: Own endpoints and settings**
 
-4.1. The 14 safe endpoints, counterparts first.
-4.2. Settings `GQL-001` to `GQL-004`, `RES-003`, each with its hardened twin's test.
+4.1. The 14 safe endpoints, counterparts first. Each counterpart is live code behind its own route in both repositories, its protection inside its function (D-13); none is written for a switch line alone, and every swapped line of Phase 5 names code that is already there.
+4.2. Settings `GQL-001` to `GQL-004`, `RES-003`, one scenario per commit: the weak value, its hardened twin, the test file, and a pair of lines at each site — two pairs for `GQL-004`.
 
 **Phase 5: Vulnerable endpoints**
 
-5.1. Own vulnerable endpoints, the G rows and the Go-only routes (`ERR-002`, `SHARED-001`, `/debug/pprof/`): one scenario per commit with marker, test, documentation module, catalogue entry.
+5.1. Own vulnerable endpoints, the G rows and the Go-only routes (`ERR-002`, `SHARED-001`, `/debug/pprof/`): one scenario per commit holding the marker, a pair of lines at each site of the sink — two pairs for `CONFIG-003` and for `CONFIG-004` — the adapter or the key-only copy the swapped line calls with its test where the row has one, the test, the documentation module and the catalogue entry. Every file that exists only for the key is born with the marker as its first line.
 5.2. One regression check per family.
+5.3. Both wirings. The key's CI job builds the copy of the tree with every pair of lines swapped, from Step 1's phase 7 ([`000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)). Read its result on this branch: a function the copy cannot build is rewritten, never the line's form or the check (D-11). That the copy's whole suite passes is Step 3's (AC13). Record what the job said in the run log.
 
 **Phase 6: Finish**
 
-6.1. Postman requests for its own functional flows.
+6.1. Postman requests for its own functional flows, in `postman/gateway/VCX-go.gateway.postman_collection.json`, which is published as it is. The scenario requests are Step 3's, in a collection of their own and key-only.
 6.2. Run: everything of §6; `git diff main --stat`.
 6.3. Dispatch the verifier; mark the PR ready; report to the lead.

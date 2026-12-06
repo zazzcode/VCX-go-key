@@ -13,6 +13,11 @@
 - **AC7** — **Races.** `SHARED-001`'s test fails under `-race` on `/api/v1/me/summary` and passes on `me`. Verified by: `scenarios/shared_test.go`.
 - **AC8** — **Counts, documentation, catalogue.** 14 safe, 15 vulnerable, 8 settings and helpers (or the port map's recount); one documentation module and one catalogue entry per scenario; `go tool scenario check` on the fragment exits 0. Verified by: the command; `doc-check`.
 - **AC9** — **Static and scope clean.** `gofmt`, `go vet`, `staticcheck`; `git diff main --stat` lists only §3. Verified by: the commands.
+- **AC10** — **Every row has its switch line, where its cell says.** For each of the 26 rows, at each site its Sink cell names, one pair: a physical line of live code and, directly under it, one switch line in the form [`000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md#d-6--the-switch-lines-exact-form) fixes, in the function the [map's Switch column](../../project/port-map/gateway.md#2-rows) names; what the swapped line calls or applies is what the cell says (D-15): the counterpart, an adapter, a key-only copy, or a setting's hardened value. 29 pairs in all, three rows having two sites. In a file `VCX-go` keeps, a scenario's ID is written on a switch line or a sink line only. Verified by: `go tool scenario check`, which [`000a-two-repositories`](../000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps), AC16, which it extends to count a pair at each site a row's Sink cell names; and the verifier, each cell against the code.
+- **AC11** — **Every key-only file begins with the marker.** Each file that exists only for the key has the marker [`000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker) fixes as its first line: each file of `gateway/test/scenarios/`, each adapter and each key-only copy D-15 names and each of their tests, each documentation module. A `//lint:ignore` stands over a sink line only. Verified by: the first line of each file, read by the verifier; the check over the tree that would be published ([`000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md#d-13--the-check)), in the key's CI.
+- **AC12** — **A scenario's tests are in key-only files.** No test outside `gateway/test/scenarios/` sends a payload of §6.1 to a vulnerable operation or asserts a value only the attack obtains; `mapping_test.go`, `helpers_test.go`, `own_test.go`, `parity_test.go` and `app_test.go` stay in both repositories and name no scenario's ID. Verified by: the verifier, by a search of `gateway/` for each payload of §6.1.
+- **AC13** — **Both wirings.** In the copy of the tree with every pair of lines swapped, which the harness makes and builds and tests with the build tag `swapped` ([`000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy); the harness [003-integration](../../specifications/003-integration/README.md) describes): the module builds; each row's one test asserts, by the constant `Swapped` of `internal/labtest`, the refusal at the weak operation's own route and the operation's honest use there; the counterpart's own route answers as §6.1's column says, in both wirings; and the whole suite passes, the functional files and parity included. Verified by: the key's CI job that builds the copy, on every pull request from Step 1's phase 7 ([`000a-two-repositories`](../000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps), AC14); the suite in both wirings, which is Step 3's.
+- **AC14** — **The map page's Switch column equals the code.** For each row, the file, the function and the call or the value of its Switch cell are what the code holds; a name the builder cannot keep is a halt (§5, 17), never a silent change. Verified by: the verifier, cell by cell; `git diff main --stat`.
 
 ### 6.1 Scenario matrix (26)
 
@@ -49,6 +54,10 @@ The operation, sink, CWE, OWASP and span of each row are the [service specificat
 
 Rows whose technique crosses into a service (`GRPC-003` → `ACCESS-005`, `GQL-006`, `XSS-002`, `XSS-004`, `ERR-002`) are proven here against stub services and again end to end in Step 3. `GQL-005`, `ACCESS-011`, `COOKIE-001` and `RES-004` are counted in `accounts` (the counting rule) and built here.
 
+### 6.2 The same test in both wirings
+
+The matrix is what each row's one test asserts as committed. In the copy of the tree with every pair of lines swapped, the same test sends the same requests and asserts, by the constant `Swapped` of `internal/labtest`, the refusal at the weak operation's own route and the operation's honest use there; the counterpart's column holds in both wirings. So the whole suite passes in both. What each row answers swapped is the [map's §2a](../../project/port-map/gateway.md#2a-switch-lines), row by row. The matrix's lines are as they were.
+
 ---
 
 ## 7. Test Strategy
@@ -67,10 +76,11 @@ Reference data sources:
 
 Automated tests:
 
-- `gateway/test/mapping_test.go` — AC1: table of operation → RPC → request → reply → body, grown service by service.
+- `gateway/test/mapping_test.go` — AC1: table of operation → RPC → request → reply → body, grown service by service; the honest use of every operation, passing in both wirings (D-14). `VCX-go` keeps it.
 - `gateway/test/helpers_test.go` — AC2.
 - `gateway/test/own_test.go` — AC3.
-- `gateway/test/scenarios/<family>_test.go` — AC4, AC7.
+- `gateway/test/scenarios/<family>_test.go` — AC4, AC7, AC10 to AC13: each row's one test, passing in both wirings (D-14). A key-only file: its first line is the marker, and it exists in `VCX-go-key` alone, `VCX-go` being produced from the key by a tool that removes five things.
+- `gateway/**/*_switch_test.go` — AC11: the test of each adapter and of each key-only copy, which calls it as committed, with its row's request and an honest one. Key-only files.
 - `gateway/test/parity_test.go` — AC6.
 
 Existing coverage intentionally reused:

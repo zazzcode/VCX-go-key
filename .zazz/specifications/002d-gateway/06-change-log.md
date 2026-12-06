@@ -6,7 +6,32 @@
 
 Accepted steering, QA/UAT findings, PR review feedback, or implementation-discovered bugs that change the contract must update the affected sections above in place. This section records the audit trail; the current contract lives in the body of the specification.
 
-No changes recorded. Drafted on `phase-0-plan-and-port-map`, 2026-12-03; the revision that opens this deliverable's own branch records its changes here.
+Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this deliverable's own branch records its changes here.
+
+### 2026-12-06 — Two repositories: the switch lines and the key-only files
+
+**Source.** The owner's decision in chat on 2026-12-06, relayed by the lead; revised on `phase-0a-two-repositories` by the `gateway` agent, before any code is written.
+
+**The owner decided** on 2026-12-06 that VCX-go becomes two repositories. Their words: "One named VCX-go-key that would have all the twin safe routes commented out so a student could go look at the code and run the vulnerable code and then comment out the vulnerable route and uncomment the safe one, recompile build and see the difference ... and then for VCX-go we would not even have the safe twin routes and code ... it would not be in the repo. this way the VCX-go is a true test and training without the answers ... this would mean the safe twin routes would have the same API and only one is expected to be live."
+
+**Two readings stayed open and the owner had not answered.** This revision follows the lead's default and says so wherever it matters:
+
+- *What `VCX-go` loses.* Default: the application stays whole — every operation in both repositories, weak and safe alike — and `VCX-go` is produced from the key by a tool that removes five things: the switch lines, the catalogue and the expected findings, the write-ups, the exploit tests and requests, the markers on the sink lines. The literal reading, which removes also the safe operations that are counterparts, would leave no normal sign-in, end API parity with VCX-nestjs and break the shared UI: it is the alternative the owner can still choose ([D-10](02-decisions-and-rules.md#d-10--the-key-is-what-is-built-nothing-safe-is-left-out)).
+- *GitHub.* Default: nothing changes until the owner says so. Today's `zazzcode/VCX-go`, public and with the whole catalogue already in its history, becomes `VCX-go-key` by a rename the owner does before the first publication; `VCX-go` is then created new, with a history of its own. Whether the key is private is the owner's choice; the lead recommends private.
+
+**Changed sections.**
+
+| Sections | Change |
+| --- | --- |
+| [README](README.md) §0 | The capability names the two repositories, the switch lines and the key-only files |
+| [01](01-reading-and-scope.md) §1.b, §2, §3 | A table of contents; `000a-two-repositories` in the required reading, linked; invariant 12; "Two Repositories" in the scope; the adapters, the key-only copies and the scenario tests as files of the scope; the publication, the proof of both wirings, the services' own switch lines and GitHub out of it |
+| [02](02-decisions-and-rules.md) §4, §5 | D-10 to D-15: the key; the pair of lines and both wirings building; the direct call, the adapter and the key-only copy; a counterpart's protection inside its function; one test per scenario, passing in both wirings; the 26 rows by ID, the two helper rows exactly; the commit rule; the hard constraint; halt conditions 14 to 17 |
+| [03](03-criteria-and-tests.md) §6, §7 | AC10 to AC14; §6.2, the same test in both wirings; the key-only test files and the tests of the adapters and of the copies. The scenario matrix of §6.1 is as it was |
+| [04](04-execution-sequence.md) §8 | The entry point sends no scenario's payload; the pairs of lines and the markers in phases 2, 4 and 5; step 5.3, the CI job that builds the copy; the functional collection published as it is |
+| [05](05-completion-and-prompt.md) §9, §10, §12 | A table of contents; three items of the DoD and one changed; OQ-2 and OQ-3; the prompt's rules 7 to 9 and its verifier |
+| [01](01-reading-and-scope.md) §2 | By the lead's ninth ruling of the same day, applied after this specification was first written: INVARIANT 6 says the two places a flaw is named in the key, the sink marker and the switch line under the live one (`AGENTS.md`, invariant 10) |
+
+**Verification impact.** AC1 to AC9 stand as written. AC10 to AC14 are new; AC13's proof is the suite in both wirings that `003-integration` describes, which does not exist yet, so no command of it is given, and on this branch the CI job that builds the copy. The [port map's page](../../project/port-map/gateway.md#2a-switch-lines) changed in the same revision: its Switch column, its §2a, its §1 and its Counts.
 
 ---
 
