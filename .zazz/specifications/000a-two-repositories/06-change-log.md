@@ -19,6 +19,7 @@
 - [2026-12-06 — The second site of `TLS-003` is named in its Sink cell](#2026-12-06--the-second-site-of-tls-003-is-named-in-its-sink-cell)
 - [2026-12-06 — `application/` holds `SECURITY.md`, the application's own](#2026-12-06--application-holds-securitymd-the-applications-own)
 - [2026-12-06 — The README of `VCX-go` says where the answers are](#2026-12-06--the-readme-of-vcx-go-says-where-the-answers-are)
+- [2026-12-06 — 001's AC10, as Step 3 makes it](#2026-12-06--001s-ac10-as-step-3-makes-it)
 
 ## 13. Implementation And Review Change Log
 
@@ -210,6 +211,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **Summary.** By the owner's decision of 2026-12-06, in chat, the README of `VCX-go` says in its first lines that it is a test with no answers in it, and that the answers are in `VCX-go-key`, naming `https://github.com/zazzcode/VCX-go-key`. Beside its list of weaknesses, by class with the CWE and a count, it names nothing else of the flaws: no scenario ID, no file, no function and no route. The first lines are written in `application/README.md`, and Step 5's rewrite of the README leaves them as it leaves the list. INVARIANT 7's list of the owner's decisions is the same seven: this is the fourth, said whole.
 
 **Verification Impact.** AC6 asks the key's README for the sentence, and its script reads it there. AC17, at Step 5, reads the published README's first lines for it; none can be verified in this pull request but AC6.
+
+### 2026-12-06 — 001's AC10, as Step 3 makes it
+
+**Source.** The Standards axis's sixth rock of the two reviews of draft pull request #5 on 2026-12-06, known to the lead and confirmed, and the lead's instruction to the fix agent of that day. 001's AC10 says "the launcher's probe uses the `launcher` certificate and can call nothing else"; by [D-7](02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy) the probe of `accounts` dials `TLS-003`'s cleartext listener as committed from Step 3, and D-7 cited that criterion as standing. §8.4 listed for 001's part 3 only additions, so the Step 1 branch would not have made the edit.
+
+**Changed Sections.** [Part 2](02-decisions-and-rules.md): D-7's citation of AC10. [Part 4](04-execution-sequence.md): §8.1, and §8.4's row for `001-foundation/03-criteria-and-tests.md`. This section. Outside this specification: 003's D-6, its citation of the same criterion, with an entry in its §13.
+
+**Rationale.** A criterion that stands over the lab must be true of the lab as committed. From Step 3 AC10's sentence is untrue of `accounts`, and an edit written nowhere is an edit nobody makes.
+
+**Summary.** §8.4 now names the edit 001's AC10 needs on the Step 1 branch's pull request: it keeps its sentence for every service but `accounts` as committed, and says of `accounts` that the probe carries `TLS-003`'s second pair, whose switch line dials the TLS listener with the `launcher` certificate; swapped, its first sentence holds there too. 001 is not edited in this pull request. D-7 and 003's D-6 cite AC10 as §8.4 revises it.
+
+**Verification Impact.** None for a criterion of this pull request. AC10 checks the edit on the Step 1 branch, as it checks the rest of §8.4.
 
 ---
 

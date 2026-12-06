@@ -103,6 +103,18 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None: no criterion changes. AC16 of 000a, carried here by number, asks it from Step 3.
 
+### 2026-12-06 — 001's AC10, as Step 3 makes it
+
+**Source.** The Standards axis's sixth rock of the two reviews of draft pull request #5 on 2026-12-06, and the lead's instruction to the fix agent of that day: 001's AC10 says "the launcher's probe uses the `launcher` certificate and can call nothing else", and from this step's first commit the probe of `accounts` dials `TLS-003`'s cleartext listener.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-6's citation of 001's AC10. This section.
+
+**Rationale.** A criterion that stands over the lab must be true of the lab as committed. AC10's sentence stays for every service but `accounts`; of `accounts` the criterion says what D-6 decides, and that the swapped pair makes its first sentence hold there too.
+
+**Summary.** 000a's §8.4 names the edit 001's AC10 needs on the Step 1 branch's pull request; this step makes no edit to 001. D-6 cites that criterion as §8.4 revises it.
+
+**Verification impact.** None here: 001's own revision verifies it, on its branch.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*
