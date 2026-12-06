@@ -87,6 +87,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Verification Impact.** AC6 asks the key's README for the rule. AC10 names the rendering among Step 1's pieces; AC12 gains the README's boundary; AC17 carries the rule and how it is verified. §7 names the fixture and the test's intent. None can be verified in this pull request but AC6.
 
+### 2026-12-06 — The links follow the rename
+
+**Source.** The owner renamed the repository on 2026-12-06: `zazzcode/VCX-go` is `zazzcode/VCX-go-key`.
+
+**Changed Sections.** Nine links in five files: three of 000-plan-and-port-map, the specifications index and this specification's [part 1](01-reading-and-scope.md). §3's table gains the three files of 000 and says what changes in the index.
+
+**Rationale.** A link that names the old repository reaches the key only while no other repository holds the old name; once `VCX-go` is created, it reaches that empty repository ([§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns)).
+
+**Summary.** Each of the nine links now names `github.com/zazzcode/VCX-go-key/pull/<number>`, to pull requests 1 to 4, and each of the four targets resolves there. What still reads `github.com/zazzcode/VCX-go/…` is the module path with a package after it, in eleven places of eight files: the services' modules, `proto`, `internal` and a `replace` line. [D-8](02-decisions-and-rules.md#d-8--the-module-path-stays-githubcomzazzcodevcx-go-in-both) keeps them.
+
+**Verification Impact.** AC9's paths gain the three files of 000. Nothing else changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

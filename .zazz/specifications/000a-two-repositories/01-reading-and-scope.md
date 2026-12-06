@@ -150,7 +150,8 @@ Every file modification lives under the paths of the table below. If implementat
 | `.zazz/specifications/000a-two-repositories/` | New | This specification |
 | `.zazz/architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md`; `decisions/README.md` | New; Modified | The decision record, and one row for it |
 | `AGENTS.md` | Modified | The edits of [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order)'s list — the third commit's, its second item as the owner's answers of 2026-12-06 reword it, the preamble's one word and invariant 10's sentence — and no others |
-| `.zazz/specifications/README.md` | Modified | One index row |
+| `.zazz/specifications/README.md` | Modified | One index row; and the links to the key's pull requests in the rows of 000, rewritten to the renamed repository |
+| `.zazz/specifications/000-plan-and-port-map/README.md`, `01-reading-and-scope.md`, `06-change-log.md` | Modified | The links to the key's pull requests, and nothing else: each rewritten to the renamed repository |
 | `.zazz/specifications/002a-accounts/`, `002b-trading/`, `002c-notifications/`, `002d-gateway/`, `003-integration/`, `004-dependency-pins/`, `005-release/` | Modified | Each carries its part of the design: [§8.3](04-execution-sequence.md#83-what-each-revised-specification-carries) |
 | `.zazz/project/port-map/README.md`, `gateway.md`, `accounts.md`, `trading.md`, `notifications.md` | Modified | The Switch column, and how to read it |
 | `.zazz/project/services/<service>.md`; `.zazz/project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md` | Modified | Only what a ruling made untrue: the scenario tests are the key's (`notifications`, §9); and, under B5 of the note, one dated line saying the lead's ruling of 2026-12-06 replaced its last sentence, the launcher's probe staying off the cleartext listener in both wirings. No operation or scenario table changes |
@@ -163,7 +164,7 @@ Every file modification lives under the paths of the table below. If implementat
 - Any row: none added, dropped or moved. Any operation or scenario table.
 - Any code: no switch line is written, no marker is placed, no tool is built. That is Steps 1 to 3, from [§8.2](04-execution-sequence.md#82-where-later-work-lands).
 - Any safe operation removed from the application.
-- `.zazz/specifications/001-foundation/`, ADR-001, ADR-008, `.zazz/architecture/project.md`, `repository-layout.md`, `service-communication.md` and `.zazz/project/scenario-catalog.md`: the Step 1 branch (`phase-1-foundation`, [#3](https://github.com/zazzcode/VCX-go/pull/3)) changes them. Their edits are written in [§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns), to be made there.
+- `.zazz/specifications/001-foundation/`, ADR-001, ADR-008, `.zazz/architecture/project.md`, `repository-layout.md`, `service-communication.md` and `.zazz/project/scenario-catalog.md`: the Step 1 branch (`phase-1-foundation`, [#3](https://github.com/zazzcode/VCX-go-key/pull/3)) changes them. Their edits are written in [§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns), to be made there.
 - Anything on GitHub: by this change, no rename, no repository, no publication. The owner renamed the key on 2026-12-06.
 - VCX-nestjs: the same split is to be done there later, and is not planned here.
 - `AGENTS.md` "Repository commands": none yet.
