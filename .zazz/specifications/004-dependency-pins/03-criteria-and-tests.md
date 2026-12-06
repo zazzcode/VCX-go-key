@@ -32,6 +32,7 @@ Automated tests:
 Existing coverage intentionally reused:
 
 - Step 1's tool tests — the snapshot's shape and the retire rule.
+- [`005-release`](../005-release/README.md) — the published tree's module files, byte-identical to the key's for every pin (000a's AC17, which it carries): the proof of D-7. Nothing is written here.
 
 Manual verification:
 
