@@ -12,10 +12,10 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 > One named VCX-go-key that would have all the twin safe routes commented out so a student could go look at the code and run the vulnerable code and then comment out the vulnerable route and uncomment the safe one, recompile build and see the difference ... and then for VCX-go we would not even have the safe twin routes and code ... it would not be in the repo. this way the VCX-go is a true test and training without the answers ... this would mean the safe twin routes would have the same API and only one is expected to be live.
 
-**Two readings of these words were open when this entry was written, and the owner had not answered them.** Each is written in this specification as the lead's default, awaiting the owner's word:
+**Two readings of these words were open when this entry was written; the owner answered them the same day, in the entry below.** Each was written in this specification as the lead's default until then:
 
 - *What `VCX-go` loses.* Default: the application stays whole, and only the five things are removed — no safe code is removed. Read to the letter, the safe operations that are counterparts would go too, and with them ordinary sign-in, API parity with VCX-nestjs (G1, SC12) and the one user interface that is to serve both applications. This specification is written on the default and depends on nothing in the other reading.
-- *What changes on GitHub.* Default: nothing, until the owner says so. Today's `zazzcode/VCX-go` becomes `VCX-go-key` by a rename the owner does, and `VCX-go` is created new with a history of its own.
+- *What changes on GitHub.* The default was that nothing changes until the owner says so: `zazzcode/VCX-go` would become `VCX-go-key` by a rename the owner does, and `VCX-go` would be created new with a history of its own. The owner answered the same day: the rename is done, and the key is public by the owner's choice, in the entry below.
 
 The design is [`000a-two-repositories`](../000a-two-repositories/README.md); this specification carries its part. Made on `phase-0a-two-repositories`, by one agent of the lead's, on the lead's rulings of the same day where the design left a reading open.
 
@@ -36,6 +36,16 @@ The design is [`000a-two-repositories`](../000a-two-repositories/README.md); thi
 ### 2026-12-03 — Drafted
 
 Drafted on `phase-0-plan-and-port-map`; the revision that opens this deliverable's own branch records its changes here.
+
+### 2026-12-06 — The owner's answers
+
+**Source.** The owner's answers of 2026-12-06, in chat, to the two readings the entry above left open: the words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it).
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), the paragraph under D-13 that opens "Where the readings were open"; this section.
+
+**Rationale.** A reading is open only until the owner answers it. The rename and the key's visibility are the owner's decision, with their date. That the application stays whole goes beyond what the owner said — the owner restated the architecture and did not contradict the reading when the lead stated it — so it stays the lead's default, awaiting the owner's yes.
+
+**Verification impact.** None: no criterion changes.
 
 ---
 

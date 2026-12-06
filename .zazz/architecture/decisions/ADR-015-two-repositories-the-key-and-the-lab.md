@@ -1,6 +1,6 @@
 # ADR-015 — Two repositories: the key and the lab
 
-**Status:** Proposed 2026-12-06 by the lead, on the owner's decision of that day. Two readings of that decision await the owner's word: what `VCX-go` loses, and what changes on GitHub. Until then both follow the lead's default, and are written here as that, never as the owner's decision.
+**Status:** Proposed 2026-12-06 by the lead, on the owner's decision of that day. That day the owner also renamed the repository — `zazzcode/VCX-go` is `zazzcode/VCX-go-key` — chose that the key be public for now, and said what the README of `VCX-go` names: each is the owner's decision, with its date. That the application stays whole in `VCX-go`, and the rest of this design, are the lead's defaults, awaiting the owner's yes, and are written here as that, never as the owner's decision.
 **Date:** 2026-12-06
 
 ## Context
@@ -8,6 +8,16 @@
 On 2026-12-06 the owner decided, in chat, that `VCX-go` becomes two repositories. In their words:
 
 > One named VCX-go-key that would have all the twin safe routes commented out so a student could go look at the code and run the vulnerable code and then comment out the vulnerable route and uncomment the safe one, recompile build and see the difference ... and then for VCX-go we would not even have the safe twin routes and code ... it would not be in the repo. this way the VCX-go is a true test and training without the answers ... this would mean the safe twin routes would have the same API and only one is expected to be live.
+
+Later that day the owner answered the two readings these words had been given:
+
+> the main change in philosophy is to have a completed separate answer-key repo and the base repo VCX-go is a test for AI agent or SAST or human
+
+> the VCX-go should not provide the answers ... esp is the test is being given to an LLM agent that can read the source and use the info in the repo to 'cheat' and solve the problem ... the user needs to look in the -key repo for how to solve or the answers ... the updated readme in VCX-go can call out all the vulns demonstrated but not show where they are in code or what route
+
+> the VCX-go should be a go app with 1 gateway graphql microservice and 3 star pattern microservices
+
+> the answer-key repo can be public for now .. I can change later
 
 The plan was written for one repository that was both: the lab a scanner is measured on, and the place a reader learns where each flaw is. Its catalogue, its write-ups and the marker on every weak line are in it by design. Later the same split is to be done to VCX-nestjs, so that both applications keep the same API and one UI repository serves both.
 
@@ -17,17 +27,17 @@ The plan was written for one repository that was both: the lab a scanner is meas
 - **What the swapped line calls.** The counterpart directly where the request and the reply are the same, or are made the same by the builder's proto; a short key-only adapter where they must be converted; and, where no short adapter can serve the route, a key-only function that is the weak operation's own code with its weak line replaced by the counterpart's technique, which the row's Note names. So no row a client can reach is left without its pair: "none" stands for the one row that nothing wires to an entry and a direct gRPC caller picks.
 - **A pair at each site.** A row whose sink has two sites has one pair at each, and a function that carries two rows carries two pairs; the publication removes them all. For a setting, the line is the wiring line or the sink's own weak line, whichever the row's cells name.
 - **The publication removes five things, and nothing else**: every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests and the exploit requests; the marker on each sink line. A check fails the build if any survives in what would be published.
-- **The application stays whole in both.** Every operation the plan gives the exchange is in `VCX-go`, weak and safe alike. Only the line is a comment, no safe code is removed, and as committed the weak operation is live: in `VCX-go` the counterparts exist as the application's own operations, and nothing names them.
+- **The application stays whole in both.** Every operation the plan gives the exchange is in `VCX-go`, weak and safe alike. Only the line is a comment, no safe code is removed, and as committed the weak operation is live: in `VCX-go` the counterparts exist as the application's own operations, and nothing names them. That the application stays whole is the lead's default, awaiting the owner's yes: the owner restated the architecture on 2026-12-06 and did not contradict the reading when the lead stated it.
 - The module path stays `github.com/zazzcode/VCX-go` in both, `VCX-go`'s `main` is written only by the publication, and invariant 12 keeps its meaning: the hardened value is code that runs, in the services that are not the row's sink and in the row's own service once its switch line is swapped.
 
 The contract, with the exact texts of the switch line and of a key-only file's marker, is [000a-two-repositories](../../specifications/000a-two-repositories/README.md).
 
-### The two readings, each the lead's default
+### The two readings, as the owner answered them on 2026-12-06
 
-| The question | The default, until the owner's word | The alternative |
+| The question | What the owner decided, 2026-12-06 | What is still the lead's default, awaiting the owner's yes |
 | --- | --- | --- |
-| What does `VCX-go` lose? | The application stays whole: the five things, and nothing else | The owner's words read to the letter also remove every safe operation that is a counterpart — about 60 of the 117 |
-| What changes on GitHub? | Nothing, until the owner says so. Before the first publication the owner renames today's `zazzcode/VCX-go` to `VCX-go-key`; `VCX-go` is then created new, with a history of its own. The lead recommends the key be private | Any other order the owner chooses |
+| What does `VCX-go` lose? | It holds no answer, and is the test — for an AI agent, a SAST tool or a person; the application is "1 gateway graphql microservice and 3 star pattern microservices" | The application stays whole: the five things go, and nothing else. The owner's words read to the letter would also remove every safe operation that is a counterpart — about 60 of the 117 — and remain the owner's to choose |
+| What changes on GitHub? | The owner renamed the repository that day: `zazzcode/VCX-go` is `zazzcode/VCX-go-key`. The key is public, by the owner's choice, and the owner may change it | `VCX-go` is created new, with a history of its own, when the lead asks before the first publication; the lead runs the publication after a merge to the key's `main` |
 
 ## Options considered
 
@@ -50,4 +60,4 @@ The contract, with the exact texts of the switch line and of a key-only file's m
 - The tools that read and write the catalogue — `tools/scenario`, `tools/audit`, `tools/coverage` — and the publication itself exist only in the key, as do `.zazz/`, `.agents/` and `.zcode/`.
 - In `VCX-go` nothing silences the linter: the `//lint:ignore` over a sink line goes with its marker, and `staticcheck`'s findings are information there.
 - The scanners are measured against the key alone, where `tests/expected-*.json` is. What a scanner reports on `VCX-go` is the student's finding.
-- Today's `zazzcode/VCX-go` holds the whole catalogue in its history. `VCX-go` must therefore be created new, never from that history, whatever is renamed.
+- `zazzcode/VCX-go-key` holds the whole catalogue in its history, as `zazzcode/VCX-go` did before the owner renamed it on 2026-12-06. `VCX-go` must therefore be created new, never from that history.

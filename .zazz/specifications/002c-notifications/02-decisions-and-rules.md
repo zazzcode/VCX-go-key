@@ -100,7 +100,7 @@ Each decision answers "why this over the obvious alternative?"
 
 **Decision.** Step 2c builds `VCX-go-key`: every operation of the service specification, each vulnerable operation with its switch line, each file that exists only for the key marked as such. `VCX-go` is produced from the key, later and by a tool that removes five things and nothing else; nothing is written twice and nothing is left out here.
 
-**Why.** The owner decided the split on 2026-12-06. What `VCX-go` loses had two readings and the owner had not answered, so this is the lead's default, awaiting the owner's word. A safe operation is the counterpart of a weakness and a feature of the shared UI at once — `previewWebhook`, `rotateWebhookSecret`, `alerts` — so building the weak application without its counterparts would break the UI and end API parity with VCX-nestjs. Rejected: building the two repositories apart, which would let them drift.
+**Why.** The owner decided the split on 2026-12-06. What `VCX-go` loses had two readings; the owner answered the same day, and what goes beyond the owner's words is the lead's default, awaiting the owner's yes. A safe operation is the counterpart of a weakness and a feature of the shared UI at once — `previewWebhook`, `rotateWebhookSecret`, `alerts` — so building the weak application without its counterparts would break the UI and end API parity with VCX-nestjs. Rejected: building the two repositories apart, which would let them drift.
 
 ### D-12 — A switch line swaps one line, and both wirings build
 

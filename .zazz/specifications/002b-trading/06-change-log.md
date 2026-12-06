@@ -10,9 +10,9 @@ No changes recorded before 2026-12-06. Drafted on `phase-0-plan-and-port-map`, 2
 
 ### 2026-12-06 — The two repositories: each row's switch line, and the key-only files
 
-**Source.** The owner's decision of 2026-12-06, in chat, as the lead relayed it to the drafting: "One named VCX-go-key that would have all the twin safe routes commented out so a student could go look at the code and run the vulnerable code and then comment out the vulnerable route and uncomment the safe one, recompile build and see the difference ... and then for VCX-go we would not even have the safe twin routes and code ... it would not be in the repo. this way the VCX-go is a true test and training without the answers ... this would mean the safe twin routes would have the same API and only one is expected to be live." The owner decided that day the split itself: `VCX-go` becomes two repositories, `VCX-go-key` and `VCX-go`. The design is [`000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md)'s; this revision is its part for 002b, made on `phase-0a-two-repositories` before any code exists.
+**Source.** The owner's decision of 2026-12-06, in chat, as the lead relayed it to the drafting: "One named VCX-go-key that would have all the twin safe routes commented out so a student could go look at the code and run the vulnerable code and then comment out the vulnerable route and uncomment the safe one, recompile build and see the difference ... and then for VCX-go we would not even have the safe twin routes and code ... it would not be in the repo. this way the VCX-go is a true test and training without the answers ... this would mean the safe twin routes would have the same API and only one is expected to be live." The owner decided on 2026-12-06 the split itself: `VCX-go` becomes two repositories, `VCX-go-key` and `VCX-go`. The design is [`000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md)'s; this revision is its part for 002b, made on `phase-0a-two-repositories` before any code exists.
 
-**Two readings of those words were asked of the owner and not answered.** Both are written here as the lead's default, awaiting the owner's word, never as the owner's decision: what `VCX-go` loses — the application stays whole in both repositories, weak and safe alike, and only the five things are removed; and what changes on GitHub — nothing, until the owner says so.
+**Two readings of those words were open when this entry was written; the owner answered them the same day, in the entry below.** Both were written here as the lead's default until then, never as the owner's decision: what `VCX-go` loses — the application stays whole in both repositories, weak and safe alike, and only the five things are removed; and what changes on GitHub — nothing, until the owner says so.
 
 **Sections changed.** [README](README.md): §0 and the Drafted line. [Part 1](01-reading-and-scope.md): §1.b, §1.c, the new INVARIANT 10, §3. [Part 2](02-decisions-and-rules.md): D-6, D-7 and D-10 extended; D-8 by one sentence; D-11 to D-16 new; Commit And Push, Autonomy Boundaries and Halt Conditions 12 to 15. [Part 3](03-criteria-and-tests.md): AC3 and AC4 amended; AC10 new; the paragraph over §6.1, the honest-use paragraph under it, and §7. [Part 4](04-execution-sequence.md): the TDD entry point and Phases 1, 3, 4 and 6. [Part 5](05-completion-and-prompt.md): the Definition of Done, OQ-2, the run log's sections and the prompt.
 
@@ -21,6 +21,16 @@ No changes recorded before 2026-12-06. Drafted on `phase-0-plan-and-port-map`, 2
 **Unchanged.** The scenario matrix of §6.1, line for line; the counts; the IDs; the service specification's operation and scenario tables; every cell of the map's 27 rows but the Switch cell and four Note cells that say the row uses a key-only copy.
 
 **Verification impact.** AC10 is new and is verified by searches and by the swapped copy, built and tested with the build tag `swapped`, in which every test passes; AC3's one test asserts by the constant; AC4's scratch change is made by hand, since the copy is no scratch change. The scenario matrix lines remain byte-equal to `main` at `2e95588`. No code, no command and no marker text is new here: `go tool publish` is planned and no command of it is given.
+
+### 2026-12-06 — The owner's answers
+
+**Source.** The owner's answers of 2026-12-06, in chat, to the two readings the entry above left open: the words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it).
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-11's "Why"; [Part 5](05-completion-and-prompt.md), OQ-2; this section.
+
+**Rationale.** A reading is open only until the owner answers it. The rename and the key's visibility are the owner's decision, with their date. That the application stays whole goes beyond what the owner said — the owner restated the architecture and did not contradict the reading when the lead stated it — so it stays the lead's default, awaiting the owner's yes.
+
+**Verification impact.** None: no criterion changes.
 
 ---
 

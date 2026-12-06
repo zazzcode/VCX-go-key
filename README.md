@@ -6,15 +6,15 @@ The Go lab of **VCX**, the Vulnerable Crypto Exchange: a deliberately vulnerable
 
 ## Two repositories
 
-On 2026-12-06 the owner decided, in chat, that VCX-go becomes two repositories. This repository is the answer key.
+On 2026-12-06 the owner decided, in chat, that VCX-go becomes two repositories: "a completed separate answer-key repo and the base repo VCX-go is a test for AI agent or SAST or human". The owner renamed this repository that day: on GitHub it is [`zazzcode/VCX-go-key`](https://github.com/zazzcode/VCX-go-key), public by the owner's choice.
 
 - **`VCX-go-key` is the answer key.** The lab with its answers in it: the catalogue of the 101 scenarios, the write-up of each, the tests and the requests that exploit each one, and a marker on every weak line. For each scenario one commented-out line, the **switch line**, swaps the weak operation for its protected counterpart: a student swaps two lines by hand, rebuilds, and sees the difference.
 - **`VCX-go` is the weak application, with no answers in it.** The same application, produced from the key by a tool, planned as `go tool publish`, that removes five things: every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests and the exploit requests; the marker on each weak line. A check fails the build if any survives. There the flaws are to be found, not read.
 
-Two readings of the decision were open when the plan was revised. Each follows the lead's default until the owner says otherwise:
+What goes beyond the owner's words is the lead's default, awaiting the owner's yes:
 
-- **What `VCX-go` loses.** The lead's default: the application stays whole. Every operation stays in `VCX-go`, weak and safe alike, because the safe ones are also the exchange's ordinary features and the one UI that is to serve both applications calls them. Only the five things are removed.
-- **GitHub.** The lead's default: nothing changes until the owner says so. This repository is `zazzcode/VCX-go` there today; it becomes `VCX-go-key` when the owner renames it, before the first publication, and `VCX-go` is then created new, with a history of its own.
+- **What `VCX-go` keeps.** The lead's default: the application stays whole. Every operation stays in `VCX-go`, weak and safe alike, because the safe ones are also the exchange's ordinary features and the one UI that is to serve both applications calls them. Only the five things are removed. The owner restated the architecture that day — one gateway and three services in a star — and did not contradict the reading when the lead stated it.
+- **GitHub.** `VCX-go` is created new, with a history of its own, when the lead asks before the first publication, and the lead runs the publication after each merge to the key's `main`: the lead's default.
 
 The contract is [000a-two-repositories](.zazz/specifications/000a-two-repositories/README.md); [ADR-015](.zazz/architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md) records why.
 

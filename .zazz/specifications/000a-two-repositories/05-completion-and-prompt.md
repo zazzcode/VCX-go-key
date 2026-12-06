@@ -12,36 +12,36 @@
 
 ## For the owner
 
-On 2026-12-06 you decided, in chat, that `VCX-go` becomes two repositories: `VCX-go-key`, the answer key, where a student swaps two lines and sees the difference; and `VCX-go`, the same application without the answers, for training and for testing scanners. That decision is the plan's, and every document follows it.
+On 2026-12-06 you decided, in chat, that `VCX-go` becomes two repositories:
 
-Two questions were asked of you that day and had no answer when the documents were written. Each follows the lead's default until you say otherwise, and each is settled by one line.
+> the main change in philosophy is to have a completed separate answer-key repo and the base repo VCX-go is a test for AI agent or SAST or human
 
-**1. What `VCX-go` loses.**
+**What you decided and answered that day.** Each is written in every document as your decision, with its date, and as no more than your words say ([part 1](01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it)).
 
-You wrote that in `VCX-go` "we would not even have the safe twin routes and code". Read to the letter, that takes about 60 of the 117 safe operations out of `VCX-go`: every safe operation that is the protected counterpart of a flaw.
+1. **`VCX-go` holds no answer, and is the test** — for an AI agent, a SAST tool or a person. `VCX-go-key` is the complete, separate answer key. The application is "1 gateway graphql microservice and 3 star pattern microservices".
+2. **You renamed the repository:** `zazzcode/VCX-go` is `zazzcode/VCX-go-key`.
+3. **The key is public, for now:** "the answer-key repo can be public for now .. I can change later". You may change it.
+4. **The README of `VCX-go`** names every weakness demonstrated, by class, with the CWE and a count, and no scenario ID: it shows no file, no function and no route.
 
-The default keeps them all. What is removed is only what tells which operation is weak: the switch lines, the catalogue and the expected findings, the write-ups, the exploit tests and requests, and the markers on the weak lines.
+**What is still the lead's default, and needs only your yes.** You asked for the lead's suggestion on the app's normal features staying beside the weak ones they were copied from; the first item is that suggestion. Each is written in every document as the lead's default, never as your decision.
 
-*The lead recommends the default.* Those 60 are also the exchange's ordinary features: the ordinary sign-in, `signIn`, is the protected counterpart of the quick sign-in's flaw. Without them `VCX-go` no longer serves the API that `VCX-nestjs` serves, which the one UI for both applications needs, and the check that `VCX-nestjs`'s own collection passes against `VCX-go` cannot hold. A student learns nothing about where a flaw is from the fact that its safe counterpart sits beside it.
+1. **The application stays whole in `VCX-go`.** The safe operations stay beside the weak ones: the one UI and the shared API call them; safe code beside weak code is the code under test, not an answer sheet; and the API names cannot change without ending parity with `VCX-nestjs`. You restated the architecture — one gateway, three services in a star — and did not contradict the reading when the lead stated it ([D-1](02-decisions-and-rules.md#d-1--two-repositories-one-application)).
+2. **The swap line and its pair:** one commented-out line under the weak operation's live one, at each site the row names, which swapped calls the protected counterpart ([D-2](02-decisions-and-rules.md#d-2--where-a-switch-line-is), [D-6](02-decisions-and-rules.md#d-6--the-switch-lines-exact-form)).
+3. **The fixed copy for eleven rows**, where no short adapter can serve the route: the weak operation's own code with its weak line replaced ([D-3](02-decisions-and-rules.md#d-3--what-the-swapped-line-does)).
+4. **The README's list is rendered from the catalogue** by the publication, so that no hand writes it.
+5. **The name-hint mark:** the catalogue says, per row, whether the weak operation's name gives a hint — `QuickSignIn`, `SignOutLegacy`, `WithdrawFast` — so that a score can be read knowing which rows are signposted.
+6. **The publication is run by the lead**, by a local command, after each merge to the key's `main`; `VCX-go` is created new, with a history of its own, when the lead asks ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+7. **One version number tags both repositories**, by your hand, at Step 5 ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+8. **The launcher's probe uses the mTLS listener** in both wirings, never the cleartext one; whether that listener is open is `TLS-003`'s own test ([D-7](02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)).
 
-*One line settles it:* "keep every safe operation in `VCX-go`" (the default), or "remove the safe twin routes from `VCX-go` too".
-
-**2. GitHub.**
-
-The default is that nothing changes on GitHub until you say so. Before the first publication, you rename today's `zazzcode/VCX-go` to `VCX-go-key`. `VCX-go` is then created new and empty, and the publication writes its first commit.
-
-*The lead recommends this, and recommends that the key be private.* `VCX-go` must start with a history of its own: today's repository already holds the whole catalogue in its history, and a repository whose history holds the answers holds the answers, however clean its files are.
-
-*One line settles it:* "rename to `VCX-go-key`, private, and create `VCX-go` new when the lead asks", or your own instruction.
-
-Until you answer, both are written in every document as the lead's default. Neither is written as your decision.
+*How to answer:* "approved", or the number of the item to change.
 
 ---
 
 ## 9. Definition Of Done
 
 - [ ] All §1 required reading consumed; the §1.d conventions checked against §3.
-- [ ] Both Open Questions of §10 put to the owner in the pull request; neither written as decided.
+- [ ] Both Open Questions of §10 carry the owner's answers of 2026-12-06; the lead's defaults are put to the owner in the pull request, and none is written as the owner's decision.
 - [ ] AC1 to AC9 verified, each with the evidence §7 names, in the run log.
 - [ ] The script of AC8 exits 0 on every document of §3; its output is in the run log.
 - [ ] `git diff main --stat` lists exactly the paths of §3, all Markdown.
@@ -50,7 +50,7 @@ Until you answer, both are written in every document as the lead's default. Neit
 - [ ] AC10 to AC18 are carried, by number, into the specifications named in [§8.2](04-execution-sequence.md#82-where-later-work-lands) and [§8.3](04-execution-sequence.md#83-what-each-revised-specification-carries); the edits of [§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns) are written for the Step 1 branch.
 - [ ] Two fresh-context reviewers, one per axis of `pr-review`, have reported, and no finding of theirs stands.
 - [ ] Nothing was pushed, renamed or created on GitHub in the drafting run; the lead pushed the branch and opened the draft when the documents were in.
-- [ ] The PR body links this specification, restates §2, lists each AC's verification, and puts the two readings to the owner as [above](#for-the-owner).
+- [ ] The PR body links this specification, restates §2, lists each AC's verification, and puts the owner's answers and the lead's defaults before the owner as [above](#for-the-owner).
 
 ---
 
@@ -58,8 +58,8 @@ Until you answer, both are written in every document as the lead's default. Neit
 
 Resolve these before code is written. Log each answer in the run log.
 
-- **OQ-1** — What `VCX-go` loses: every safe operation stays, or the safe operations that are counterparts go too. It blocks nothing in this step; it blocks the first publication, and every document that would state the owner's word. Default: [D-1](02-decisions-and-rules.md#d-1--two-repositories-one-application). Put to the owner [above](#for-the-owner).
-- **OQ-2** — GitHub: when the repository is renamed to `VCX-go-key`, whether the key is private, and when `VCX-go` is created. It blocks the first publication, and any push. Default: [D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github).
+- **OQ-1** — What `VCX-go` loses: every safe operation stays, or the safe operations that are counterparts go too. **Answered 2026-12-06, in chat:** `VCX-go` holds no answer and is the test; the owner restated the architecture, one gateway and three services in a star, and asked for the lead's suggestion on the app's normal features staying beside the weak ones. That the application stays whole, with the name-hint mark, is the lead's default, awaiting the owner's yes ([D-1](02-decisions-and-rules.md#d-1--two-repositories-one-application)). Put to the owner [above](#for-the-owner).
+- **OQ-2** — GitHub: when the repository is renamed to `VCX-go-key`, whether the key is private, and when `VCX-go` is created. **Answered 2026-12-06, in chat:** the owner renamed the repository that day, and the key is public by the owner's choice, who may change it. When `VCX-go` is created is the lead's default, awaiting the owner's yes ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
 
 ---
 
@@ -89,7 +89,7 @@ Session start protocol:
 1. Read this specification end to end.
 2. Read the entire run log.
 3. Confirm what is written from the run log and `git status --short`, not from memory: several agents write in one worktree.
-4. Confirm no Open Question has been written as decided.
+4. Confirm that no lead's default has been written as the owner's decision, and no owner's decision as more than the owner's words say.
 5. Continue with the next commit of [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order).
 
 ---

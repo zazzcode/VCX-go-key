@@ -127,12 +127,12 @@ This specification is approved for one PR, a sibling of the other three Step 2 P
 
 ### Two Repositories
 
-The owner decided on 2026-12-06 that VCX-go becomes two repositories. How they are made is `000a-two-repositories`'s to say; everything below is the lead's default, awaiting the owner's word.
+The owner decided on 2026-12-06 that VCX-go becomes two repositories. How they are made is `000a-two-repositories`'s to say; the owner answered the two readings on 2026-12-06, and everything below that goes beyond the owner's words is the lead's default, awaiting the owner's yes.
 
 - **This deliverable builds in the key, `VCX-go-key`**: everything the plan describes, and for each of the 17 rows its switch line. **`VCX-go` is produced from the key** by a tool that removes five things, later and never by writing less here: `go tool publish` (planned, Step 1 phase 7; it does not exist, so no command of it is written here) removes the switch lines, the catalogue and the expected findings, the write-ups, the exploit tests and requests, and the markers on the sink lines.
 - **No safe code is written for the key alone, and none is removed from `VCX-go`.** Every operation of the service specification stays in both repositories, weak and safe alike. The literal reading, which would remove from `VCX-go` the safe operations that are counterparts too — `previewWebhook`, `rotateWebhookSecret`, `alerts` among them, each a feature of the shared UI — is the alternative the owner can still choose.
 - **The module path stays `github.com/zazzcode/VCX-go`** in both repositories. Nothing is renamed here.
-- **Nothing changes on GitHub** until the owner says so.
+- **On GitHub the owner decided on 2026-12-06:** the repository was renamed that day, `zazzcode/VCX-go` to `zazzcode/VCX-go-key`, and the key is public by the owner's choice, who may change it. `VCX-go` is created new, with a history of its own, when the lead asks before the first publication: the lead's default, awaiting the owner's yes.
 
 ### Strict Scope Constraint
 
@@ -157,4 +157,4 @@ Every file modification lives under `notifications/`, `proto/notifications/`, `p
 
 - A delivery queue, retries beyond `SHARED-003`'s, real email or SMS, writing the announcement page's HTTP response (the gateway's), and with it `XSS-001`'s second site, whose pair is [`002d-gateway`](../002d-gateway/02-decisions-and-rules.md#d-15--the-switch-lines-of-the-26-rows)'s; anything that only matters for an application that stays up.
 - Everything the lead owns: `internal/`, `proto/common/`, `gql/`, `catalog/`, `tests/`, `tools/`, the root `go.mod`, CI, `AGENTS.md`; `proto/`'s other directories.
-- The two repositories as such: `go tool publish`, the harness that swaps the switch lines and the check that nothing key-only survives publication (`000a-two-repositories`, Step 1 phase 7 and Step 3); the scenario requests of `postman/` (Step 3's); the rename on GitHub and the creation of `VCX-go` (the owner's).
+- The two repositories as such: `go tool publish`, the harness that swaps the switch lines and the check that nothing key-only survives publication (`000a-two-repositories`, Step 1 phase 7 and Step 3); the scenario requests of `postman/` (Step 3's); the creation of `VCX-go` on GitHub (the owner's, on the lead's ask).

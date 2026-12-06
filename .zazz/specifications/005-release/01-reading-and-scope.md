@@ -64,7 +64,7 @@ A command enters `AGENTS.md`, `docs/` or a documentation module only after it ha
 
 ### INVARIANT 4 — The publication writes `VCX-go`, and nothing else does
 
-Until the owner says so, the publication is proven into a directory and nothing is pushed. On a refusal it writes nothing to any repository. The tree of `VCX-go` is never made or mended by hand: what the publication or its check refuses is fixed in the key, and published again.
+Until the owner's yes, the publication is proven into a directory and nothing is pushed. On a refusal it writes nothing to any repository. The tree of `VCX-go` is never made or mended by hand: what the publication or its check refuses is fixed in the key, and published again.
 
 ---
 
@@ -97,5 +97,5 @@ Every file modification lives under `docs/`, `README.md`, `AGENTS.md` "Repositor
 ### Out Of Scope
 
 - New scenarios, new pins, refactors.
-- A push to `VCX-go`, or a repository renamed or created on GitHub, before the owner says so.
+- A push to `VCX-go`, or `VCX-go` created on GitHub, before the owner's yes.
 - A change made in the published tree: it is the publication's ([invariant 4](#invariant-4--the-publication-writes-vcx-go-and-nothing-else-does)).

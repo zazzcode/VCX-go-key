@@ -159,7 +159,7 @@ Each decision answers "why this over the obvious alternative?"
 
 **Why.** One line under one line is the least a tool can remove and the least a student can swap, and it leaves the counterpart the only safe code at the entry: nothing of it is copied into the line (`000a`, D-3). A thin handler — its validation, then one call that does the weak work — makes "nothing before the live line does the weak work" true without a reader's judgement, and it is the shape of Step 1's pattern handler. The two rows whose counterpart cannot serve their route keep that route honest with a key-only copy of their own code and one line changed; a swap to the administrator's RPC would leave a public feature answering nobody. Rejected: a switch line in the counterpart's file or at the route's registration, which hide code both repositories need or move the answer to another route (`000a`, D-2).
 
-**Where two readings were open.** Each is the lead's default, awaiting the owner's word.
+**Where the readings were open.** The owner answered both on 2026-12-06; what follows goes beyond the owner's words and is the lead's default, awaiting the owner's yes.
 
 - **`CRYPTO-001` and `CRYPTO-002` call a key-only copy of their own code**, not the counterpart's RPC: `CreateUser` and `ResetPassword` are the administrator's.
 - **`CRYPTO-003`'s line is in `(*Legacy).secret`, not in `WhoAmI`.** The row's Sink cell names the function that decides the secret, and `WhoAmI` carries `AUTH-001`'s line. The statement returns the run's secret, which `Load` refused to start without, in place of the constant: from what the guard already holds, or else through `legacy_switch.go`.

@@ -155,7 +155,7 @@ Nothing was placed by moving a row to another service, and no row was added or d
 2. **`ERR-002`** keeps `A01`; its CWE-670 is unlisted, so the check does not settle A01 against A10 (A5). *Approved on 2026-12-04, as A5.*
 3. **The ratio per service** (A15): the gateway 0.93 and `trading` 1.38, with the lab at 1.58. *Approved on 2026-12-04, as A15.*
 4. **A twin's code goes in files of its own**, decided by the owner on 2026-12-04, so that the code used for training and the code used for remediation are in different files. The rows were re-filed accordingly, and the six files with two roles are listed in [§2](#2-how-to-read-a-row).
-5. **The two readings of the decision of 2026-12-06.** The Switch column follows the lead's default on each, awaiting the owner's word: the application stays whole in `VCX-go`, so only the five things are removed and every file each map's §1 names is in both repositories, weak and safe alike; and nothing changes on GitHub until the owner says so. Both are put to the owner in [000a-two-repositories](../../specifications/000a-two-repositories/05-completion-and-prompt.md#for-the-owner).
+5. **The readings of the decision of 2026-12-06.** The owner answered both the same day, in chat. That the application stays whole in `VCX-go`, so that only the five things are removed and every file each map's §1 names is in both repositories, weak and safe alike, is the lead's default, awaiting the owner's yes; it is put to the owner in [000a-two-repositories](../../specifications/000a-two-repositories/05-completion-and-prompt.md#for-the-owner).
 
 ## 8. Checks run
 

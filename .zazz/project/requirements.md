@@ -2,7 +2,7 @@
 
 Numbered so that specifications can cite them and tests can name them. The last column is the step that delivers the requirement, as numbered in the [implementation plan](implementation-plan.md). The functional requirements FR-1 to FR-5 are those of VCX-nestjs, word for word where the behaviour is the same, because the client-facing API is the contract.
 
-Since the owner's decision of 2026-12-06 there are two repositories: `VCX-go-key`, the answer key, and `VCX-go`, the weak application with no answers in it, produced from the key by a tool that removes five things ([ADR-015](../architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md)). Every requirement below is met in the key, where the catalogue, the documentation of a scenario, the ground truth and the exploit tests are. `VCX-go` keeps the application whole, so FR-1 to FR-7 hold in it as in the key, and holds none of what says where a flaw is (FR-9.9). That it keeps the whole application is the lead's default, awaiting the owner's word.
+Since the owner's decision of 2026-12-06 there are two repositories: `VCX-go-key`, the answer key, and `VCX-go`, the weak application with no answers in it, produced from the key by a tool that removes five things ([ADR-015](../architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md)). Every requirement below is met in the key, where the catalogue, the documentation of a scenario, the ground truth and the exploit tests are. `VCX-go` keeps the application whole, so FR-1 to FR-7 hold in it as in the key, and holds none of what says where a flaw is (FR-9.9). That it keeps the whole application is the lead's default, awaiting the owner's yes.
 
 ## Functional requirements
 

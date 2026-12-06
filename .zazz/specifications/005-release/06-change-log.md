@@ -10,7 +10,7 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 ### 2026-12-06 — Two repositories: the publication, and `VCX-go` verified beside the key
 
-**Source.** The owner's decision in chat on 2026-12-06 that VCX-go becomes two repositories (their words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it)); revised on `phase-0a-two-repositories` by the agent that wrote `003` to `005`, the root `README.md` and the agent definitions, before any code is written, as [000a's §8.3](../000a-two-repositories/04-execution-sequence.md#83-what-each-revised-specification-carries) lists. Two readings of that decision were open and the owner had not answered. This step rests on both, and each is written here as the lead's default, awaiting the owner's word: that the application stays whole in `VCX-go` (D-10), and that nothing changes on GitHub until the owner says so (D-11).
+**Source.** The owner's decision in chat on 2026-12-06 that VCX-go becomes two repositories (their words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it)); revised on `phase-0a-two-repositories` by the agent that wrote `003` to `005`, the root `README.md` and the agent definitions, before any code is written, as [000a's §8.3](../000a-two-repositories/04-execution-sequence.md#83-what-each-revised-specification-carries) lists. Two readings of that decision were open when this entry was written, and the owner answered both the same day, in the last entry of this section. This step rests on both: that the application stays whole in `VCX-go` is the lead's default, awaiting the owner's yes (D-10); on GitHub the owner decided (D-11).
 
 **Changed sections.**
 
@@ -25,9 +25,19 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Rationale.** The lab becomes an answer key and a weak application made from it. Step 5 is where the tool that makes the second from the first is run for real, and the only place that proves the published tree is the application and nothing else: built, started, exercised and stopped by a person who has the answers nowhere near.
 
-**Added the same day, by the lead's ruling.** D-9 says what happens if the key's `main` moves between the rehearsal of the publication and the publication itself: the publication takes the key's `main` at one commit, named in the publication's commit; a rehearsal made on another commit does not count, so if `main` moves, the publication waits for a new rehearsal and for the owner's word. It is the lead's default, awaiting the owner's word, as [`000a-two-repositories`, D-16](../000a-two-repositories/02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github) writes it; [part 4](04-execution-sequence.md)'s paragraph after the merge says the same.
+**Added the same day, by the lead's ruling.** D-9 says what happens if the key's `main` moves between the rehearsal of the publication and the publication itself: the publication takes the key's `main` at one commit, named in the publication's commit; a rehearsal made on another commit does not count, so if `main` moves, the publication waits for a new rehearsal and for the owner's word. It is the lead's default, awaiting the owner's yes, as [`000a-two-repositories`, D-16](../000a-two-repositories/02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github) writes it; [part 4](04-execution-sequence.md)'s paragraph after the merge says the same.
 
 **Verification impact.** AC1 to AC4 stand as written. AC5 to AC9 are new; none can be verified in Step 0a's pull request. No command line is given for the publication or for its check: neither has been run ([invariant 3](01-reading-and-scope.md#invariant-3--never-document-a-command-that-has-not-been-run)). The scope gains `application/`.
+
+### 2026-12-06 — The owner's answers
+
+**Source.** The owner's answers of 2026-12-06, in chat, to the two readings the first entry left open: the words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it).
+
+**Changed sections.** [Part 1](01-reading-and-scope.md): INVARIANT 4 and §3's Out Of Scope, which no longer speak of a rename. [Part 2](02-decisions-and-rules.md): D-10's "Why"; D-9's paragraph on the rehearsal; D-11, retitled and rewritten, and the table of contents's link to it; halt condition 12. [Part 5](05-completion-and-prompt.md): OQ-4; the prompt's rule 7. This section.
+
+**Rationale.** A reading is open only until the owner answers it. The owner renamed the repository on 2026-12-06 and chose that the key be public for now; no document asks for private any more. That the application stays whole goes beyond what the owner said — the owner restated the architecture and did not contradict the reading when the lead stated it — so it stays the lead's default, awaiting the owner's yes; so does the publication's being the lead's, after a merge.
+
+**Verification impact.** None: no criterion changes. The link to D-11 follows its new title.
 
 ---
 

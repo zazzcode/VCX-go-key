@@ -86,7 +86,7 @@ Step 2 writes every safe operation correctly, before any vulnerable one. They ar
 
 ## 5. How a deliberate flaw is added
 
-In Step 2, after the safe operations of its service exist. Everything this section adds is written in the key. On 2026-12-06 the owner decided that `VCX-go` becomes two repositories: `VCX-go-key`, the answer key, and `VCX-go`, the weak application with no answers in it, produced from the key by a tool that removes five things ([ADR-015](decisions/ADR-015-two-repositories-the-key-and-the-lab.md)). The application stays whole in `VCX-go` — the lead's default, awaiting the owner's word — and as committed in the key the weak operation is live.
+In Step 2, after the safe operations of its service exist. Everything this section adds is written in the key. On 2026-12-06 the owner decided that `VCX-go` becomes two repositories: `VCX-go-key`, the answer key, and `VCX-go`, the weak application with no answers in it, produced from the key by a tool that removes five things ([ADR-015](decisions/ADR-015-two-repositories-the-key-and-the-lab.md)). The application stays whole in `VCX-go` — the lead's default, awaiting the owner's yes — and as committed in the key the weak operation is live.
 
 ### As a twin operation
 

@@ -2,6 +2,13 @@
 
 *Sections 1 to 3 of the specification's [index](README.md).*
 
+## Contents
+
+- [1. Required Reading For The Implementor](#1-required-reading-for-the-implementor)
+  - [1.b The owner's decision, and the documents around it](#1b-the-owners-decision-and-the-documents-around-it)
+- [2. Invariants](#2-invariants)
+- [3. Scope](#3-scope)
+
 ## 1. Required Reading For The Implementor
 
 Read these before opening an editor. Required reading is section-pinned context, not a license to load the whole repo.
@@ -18,12 +25,28 @@ Read this specification end to end first. A builder about to write a switch line
 
 What the owner decided that day is the split itself: `VCX-go` becomes two repositories. Later the same is to be done to VCX-nestjs, so that both applications keep the same API and one UI repository serves both.
 
-**Two readings of these words were asked of the owner and not answered when this specification was drafted.** Each follows the lead's default until the owner's word, and each is put to the owner first, in [part 5](05-completion-and-prompt.md#for-the-owner):
+**The owner's answers of the same day, 2026-12-06, in chat, as the lead relayed them to the drafting:**
 
-- **What `VCX-go` loses.** Default: the application stays whole; only the five things are removed ([D-1](02-decisions-and-rules.md#d-1--two-repositories-one-application)). The words read to the letter would also remove every safe operation that is a counterpart.
-- **What changes on GitHub.** Default: nothing, until the owner says so ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+> the main change in philosophy is to have a completed separate answer-key repo and the base repo VCX-go is a test for AI agent or SAST or human
 
-In every document both are written as the lead's default, never as the owner's decision.
+> the VCX-go should not provide the answers ... esp is the test is being given to an LLM agent that can read the source and use the info in the repo to 'cheat' and solve the problem ... the user needs to look in the -key repo for how to solve or the answers ... the updated readme in VCX-go can call out all the vulns demonstrated but not show where they are in code or what route
+
+> the VCX-go should be a go app with 1 gateway graphql microservice and 3 star pattern microservices
+
+> the answer-key repo can be public for now .. I can change later
+
+**What the owner decided and answered that day.** Each is written in every document as the owner's decision, with its date, and as no more than the owner's words say:
+
+- **`VCX-go` holds no answer, and is the test** — for an AI agent, a SAST tool or a person. `VCX-go-key` is the complete, separate answer key.
+- **The owner renamed the repository that day:** `zazzcode/VCX-go` is `zazzcode/VCX-go-key` on GitHub.
+- **The key is public, by the owner's choice.** No document asks for private and none lists it as open; the owner may change it.
+- **The README of `VCX-go`** names every weakness demonstrated, by class, with the CWE and a count, and no scenario ID: it shows no file, no function and no route.
+
+**What goes beyond the owner's words is the lead's default, awaiting the owner's yes.** In every document it is written as that, never as the owner's decision, and it is put to the owner first, in [part 5](05-completion-and-prompt.md#for-the-owner):
+
+- **The application stays whole in `VCX-go`**: only the five things are removed ([D-1](02-decisions-and-rules.md#d-1--two-repositories-one-application)). The owner restated the architecture — one gateway and three services in a star — and did not contradict the reading when the lead stated it. Asked for a suggestion on the app's normal features staying beside the weak ones they were copied from, the lead suggested that they stay, and that the key mark each name that gives a hint. The owner's words read to the letter would also remove every safe operation that is a counterpart: about 60 of the 117.
+- **The publication** is run by the lead, by a local command, after a merge to the key's `main`, into a `VCX-go` created new with a history of its own ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+- **The rest of the design**: the switch line and its pair, the copy for eleven rows, the README's list rendered from the catalogue, one version number on both repositories, the launcher's probe on the mTLS listener.
 
 The design this specification changes:
 
@@ -76,7 +99,7 @@ The port map keeps its 101 rows (gateway 26, accounts 31, trading 27, notificati
 
 ### INVARIANT 2 — No safe code is removed from the application
 
-Every operation the plan gives the exchange is in both repositories, weak and safe alike. The publication removes the five things and nothing else. This is the lead's default on the first open reading, awaiting the owner's word; until that word, no document says it was decided.
+Every operation the plan gives the exchange is in both repositories, weak and safe alike. The publication removes the five things and nothing else. This is the lead's default, awaiting the owner's yes: on 2026-12-06 the owner restated the architecture and did not contradict the reading when the lead stated it ([§1.b](#1b-the-owners-decision-and-the-documents-around-it)); no document says the owner decided it.
 
 ### INVARIANT 3 — Only the switch lines are comments; as committed, the weak operation is live
 
@@ -92,11 +115,11 @@ This change writes documents only. `go tool publish` is planned; no document giv
 
 ### INVARIANT 6 — Nothing changes on GitHub
 
-No repository is renamed, none is created, and nothing is pushed to a new remote, until the owner says so.
+The owner renamed the key on 2026-12-06. By this change nothing else does: it renames nothing, creates no repository and publishes nothing. `VCX-go` is created on the owner's yes, and its `main` is written only by the publication ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
 
-### INVARIANT 7 — "The owner decided" is written only of the split itself
+### INVARIANT 7 — "The owner decided" is written only of what the owner decided
 
-With its date, 2026-12-06. Everything else in this change is "the lead's default, awaiting the owner's word".
+With its date, 2026-12-06, and as no more than the owner's words say: the two repositories; that `VCX-go` holds no answer; the rename; that the key is public for now; what the README of `VCX-go` names ([§1.b](#1b-the-owners-decision-and-the-documents-around-it)). Everything else in this change is "the lead's default, awaiting the owner's yes".
 
 ---
 
@@ -123,7 +146,7 @@ Every file modification lives under the paths of the table below. If implementat
 | --- | --- | --- |
 | `.zazz/specifications/000a-two-repositories/` | New | This specification |
 | `.zazz/architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md`; `decisions/README.md` | New; Modified | The decision record, and one row for it |
-| `AGENTS.md` | Modified | The edits of [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order)'s list — the third commit's, the preamble's one word and invariant 10's sentence — and no others |
+| `AGENTS.md` | Modified | The edits of [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order)'s list — the third commit's, its second item as the owner's answers of 2026-12-06 reword it, the preamble's one word and invariant 10's sentence — and no others |
 | `.zazz/specifications/README.md` | Modified | One index row |
 | `.zazz/specifications/002a-accounts/`, `002b-trading/`, `002c-notifications/`, `002d-gateway/`, `003-integration/`, `004-dependency-pins/`, `005-release/` | Modified | Each carries its part of the design: [§8.3](04-execution-sequence.md#83-what-each-revised-specification-carries) |
 | `.zazz/project/port-map/README.md`, `gateway.md`, `accounts.md`, `trading.md`, `notifications.md` | Modified | The Switch column, and how to read it |
@@ -138,6 +161,6 @@ Every file modification lives under the paths of the table below. If implementat
 - Any code: no switch line is written, no marker is placed, no tool is built. That is Steps 1 to 3, from [§8.2](04-execution-sequence.md#82-where-later-work-lands).
 - Any safe operation removed from the application.
 - `.zazz/specifications/001-foundation/`, ADR-001, ADR-008, `.zazz/architecture/project.md`, `repository-layout.md`, `service-communication.md` and `.zazz/project/scenario-catalog.md`: the Step 1 branch (`phase-1-foundation`, [#3](https://github.com/zazzcode/VCX-go/pull/3)) changes them. Their edits are written in [§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns), to be made there.
-- Anything on GitHub: no rename, no repository, no push.
+- Anything on GitHub: by this change, no rename, no repository, no publication. The owner renamed the key on 2026-12-06.
 - VCX-nestjs: the same split is to be done there later, and is not planned here.
 - `AGENTS.md` "Repository commands": none yet.

@@ -24,7 +24,7 @@ Resolve these before code is written. Log each answer in the run log.
 
 - None at drafting. The revision lists any the merged steps before it raised.
 - **OQ-3** (2026-12-06) — Which success criteria of the project plan are recorded of `VCX-go` as well as of the key. Default: SC1 and SC12 (AC9), the two a person meets in the published application; the others read the catalogue, the expected findings or the exploit tests, which exist only in the key.
-- **OQ-4** (2026-12-06) — The second open reading of `000a-two-repositories`: when `VCX-go` is created on GitHub, and whether the key is private. Until the owner's word the publication is proven into a directory and nothing is pushed ([D-11](02-decisions-and-rules.md#d-11--nothing-reaches-github-until-the-owner-says-so)).
+- **OQ-4** (2026-12-06) — The second reading of `000a-two-repositories`: when `VCX-go` is created on GitHub, and whether the key is private. **Answered 2026-12-06, in chat:** the owner renamed the repository that day, and the key is public by the owner's choice, who may change it. When `VCX-go` is created is the lead's default — new, with a history of its own, when the lead asks before the first publication — awaiting the owner's yes; until then the publication is proven into a directory and nothing is pushed ([D-11](02-decisions-and-rules.md#d-11--the-key-is-renamed-and-nothing-reaches-vcx-go-before-the-owners-yes)).
 
 ---
 
@@ -108,7 +108,7 @@ NON-NEGOTIABLE RULES
 4. Every Go command with GOWORK=off from the module it names.
 5. Tests and verification are not optional. Every AC must have evidence, every exit code read.
 6. Commit and push at every green checkpoint; nothing red is pushed.
-7. The publication and its check have no command line in this specification until they have been run; read each of their exit codes. Nothing is pushed to VCX-go, and nothing is renamed or created on GitHub, without the owner's word.
+7. The publication and its check have no command line in this specification until they have been run; read each of their exit codes. Nothing is pushed to VCX-go, and `VCX-go` is not created on GitHub, without the owner's word.
 
 ORDER OF WORK
 1. Read the specification, run log, required docs and code references.

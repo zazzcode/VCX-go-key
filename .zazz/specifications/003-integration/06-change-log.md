@@ -10,7 +10,7 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 ### 2026-12-06 — Two repositories: both wirings, and what exists only for the key
 
-**Source.** The owner's decision in chat on 2026-12-06 that VCX-go becomes two repositories (their words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it)); revised on `phase-0a-two-repositories` by the agent that wrote `003` to `005`, the root `README.md` and the agent definitions, before any code is written, as [000a's §8.3](../000a-two-repositories/04-execution-sequence.md#83-what-each-revised-specification-carries) lists. Two readings of that decision were open and the owner had not answered; neither changes this step, which builds in the key, and both are the lead's default in 000a, awaiting the owner's word.
+**Source.** The owner's decision in chat on 2026-12-06 that VCX-go becomes two repositories (their words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it)); revised on `phase-0a-two-repositories` by the agent that wrote `003` to `005`, the root `README.md` and the agent definitions, before any code is written, as [000a's §8.3](../000a-two-repositories/04-execution-sequence.md#83-what-each-revised-specification-carries) lists. Two readings of that decision were open when this entry was written; the owner answered both the same day, in the entry below. Neither changes this step, which builds in the key.
 
 **Changed sections.**
 
@@ -26,6 +26,16 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 **Rationale.** The lab becomes an answer key and a weak application made from it. Step 3 writes the proof of every scenario through the gateway, the exploit requests and the merged answers: each has to pass in both wirings, and each has to be a file the publication can remove whole.
 
 **Verification impact.** AC1 to AC10 stand, with the clauses above. AC11 to AC14 are new; none can be verified in Step 0a's pull request. No command line is given for the swapped copy or for the check: neither has been run ([invariant 6](01-reading-and-scope.md#invariant-6--never-document-a-command-that-has-not-been-run)). The scenario matrices of the four service specifications are not touched.
+
+### 2026-12-06 — The owner's answers
+
+**Source.** The owner's answers of 2026-12-06, in chat, to the two readings the entry above left open: the words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it).
+
+**Changed sections.** [README](README.md), §0; [Part 2](02-decisions-and-rules.md), D-11's "Why"; this section.
+
+**Rationale.** A reading is open only until the owner answers it. The rename and the key's visibility are the owner's decision, with their date. That the application stays whole goes beyond what the owner said — the owner restated the architecture and did not contradict the reading when the lead stated it — so it stays the lead's default, awaiting the owner's yes.
+
+**Verification impact.** None: no criterion changes.
 
 ---
 

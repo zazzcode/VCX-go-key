@@ -42,9 +42,9 @@ Each decision answers "why this over the obvious alternative?"
 
 **Decision.** `VCX-go-key` is the answer key: everything the plan describes today, plus one switch line for each row that has an entry ([D-2](#d-2--where-a-switch-line-is)). `VCX-go` is the weak application with no answers in it, produced from the key by the publication, which removes the five things of [D-12](#d-12--what-the-publication-does-step-by-step) and nothing else. **The application stays whole in both**: every operation the plan gives the exchange is in `VCX-go`, weak and safe alike, and no safe code is ever removed from it.
 
-This is the lead's default on the first open reading, awaiting the owner's word.
+That `VCX-go` holds no answer is the owner's decision of 2026-12-06, in chat. That the application stays whole is the lead's default, awaiting the owner's yes: the owner restated the architecture that day — "1 gateway graphql microservice and 3 star pattern microservices" — and did not contradict the reading when the lead stated it; asked for a suggestion on the app's normal features staying beside the weak ones they were copied from, the lead suggested that they stay ([part 5, for the owner](05-completion-and-prompt.md#for-the-owner)).
 
-**Why this over the alternative.** The owner's words for `VCX-go` — "we would not even have the safe twin routes and code" — read to the letter, remove from it every safe operation that is a counterpart: about 60 of the 117, by the lead's count from the port map's Counterparts cells. Those are also the exchange's ordinary features: `signIn`, an operation of its own, is `quickSignIn`'s counterpart. Removing them removes features, not answers. It would end API parity with `VCX-nestjs` (G1), put SC12 — `VCX-nestjs`'s own collection passing against `VCX-go` — out of reach, and break the one UI that is to serve both applications. What tells a student which operation is weak is not that the safe operation is there next to it; it is the five things. The literal reading stays open to the owner: [part 5, for the owner](05-completion-and-prompt.md#for-the-owner).
+**Why this over the alternative.** The owner's words for `VCX-go` — "we would not even have the safe twin routes and code" — read to the letter, remove from it every safe operation that is a counterpart: about 60 of the 117, by the lead's count from the port map's Counterparts cells. Those are also the exchange's ordinary features: `signIn`, an operation of its own, is `quickSignIn`'s counterpart. Removing them removes features, not answers. It would end API parity with `VCX-nestjs` (G1), put SC12 — `VCX-nestjs`'s own collection passing against `VCX-go` — out of reach, and break the one UI that is to serve both applications. What tells a student which operation is weak is not that the safe operation is there next to it; it is the five things. The literal reading stays the owner's to choose: one line in the pull request, [part 5, for the owner](05-completion-and-prompt.md#for-the-owner).
 
 ### D-2 — Where a switch line is
 
@@ -251,13 +251,13 @@ The plan's other tools — `tools/start`, `tools/each`, `tools/size`, `tools/par
 
 **Decision.** The lead publishes, by a local command, after the owner merges to the key's `main`: from a clean clone of the key at the tip of `main`, one publication, one commit on `VCX-go`'s `main` whose message names the key's commit. The evidence — the check's result, each suite's exit code, the two trees' hashes — goes in the key's run log. `VCX-go`'s `main` is written by nothing else: no branch, no pull request, no hand commit.
 
-On GitHub, nothing changes until the owner says so. Today's `zazzcode/VCX-go` — public, its history already holding the whole catalogue — becomes `VCX-go-key` by a rename the owner does before the first publication. `VCX-go` is then created new, with a history of its own, whose first commit is the first publication. Whether the key is private is the owner's choice; the lead recommends private.
+**On GitHub, the owner decided on 2026-12-06, in chat.** The owner renamed the repository that day: `zazzcode/VCX-go` is `zazzcode/VCX-go-key`, its history holding the whole catalogue. The key is public, by the owner's choice — "the answer-key repo can be public for now .. I can change later": no document asks for private, and the owner may change it.
 
-This is the lead's default on the second open reading, awaiting the owner's word. Until that word, a publication is proven into a directory and nothing is pushed.
+**What is still the lead's default, awaiting the owner's yes** ([part 5, for the owner](05-completion-and-prompt.md#for-the-owner)): that the publication is the lead's, run after a merge, as the first paragraph says; that `VCX-go` is created new, with a history of its own, when the lead asks before the first publication, its first commit being the first publication; and the tag below. Until the owner's yes, a publication is proven into a directory and nothing is pushed.
 
 **The tag.** Step 5 ends with one version number, by the owner's hand, on both repositories: `VCX-go`, the tree a scanner runs on, and `VCX-go-key`, the tree that scores it. The key's tag message names the commit the publication took, so that the two trees one tag points at can be shown to be one publication.
 
-**One commit, and the rehearsal of that commit.** The publication takes the key's `main` at one commit, and the publication's own commit names it. A rehearsal made on another commit does not count: if `main` moves between the rehearsal and the publication, the publication waits for a new rehearsal and for the owner's word. This is the lead's default, awaiting the owner's word; [`005-release`](../005-release/02-decisions-and-rules.md#d-9--the-publication-is-the-leads-after-the-merge-from-a-clean-clone) carries it.
+**One commit, and the rehearsal of that commit.** The publication takes the key's `main` at one commit, and the publication's own commit names it. A rehearsal made on another commit does not count: if `main` moves between the rehearsal and the publication, the publication waits for a new rehearsal and for the owner's word. This is the lead's default, awaiting the owner's yes; [`005-release`](../005-release/02-decisions-and-rules.md#d-9--the-publication-is-the-leads-after-the-merge-from-a-clean-clone) carries it.
 
 **Why.** `VCX-go` must be created new, and never by renaming the other way or by pushing the key's history: its history would then hold every answer, however clean its tree. One commit per publication, written by nothing else, is what makes "the tree of `VCX-go` is written by the publication, never by hand" (invariant 7) a thing a person can check: every commit on that `main` names a commit of the key. Rejected: publishing from CI (a job cannot be given the push to `main` without giving it the repository); publishing on each merge by a hook (the same, and before anyone has read the evidence).
 
@@ -347,7 +347,7 @@ Two fresh-context reviewers, one per axis of `pr-review`, read the pull request 
 
 The Lead Agent or an assigned Contributor Agent must stop and surface to the Deliverable Owner if any of these occur:
 
-1. An Open Question in §10 would be written as decided.
+1. A lead's default would be written as the owner's decision, or an owner's decision as more than the owner's words say.
 2. A document of §3 can state the design only differently from this specification.
 3. Scope verification shows a file outside §3, or any file that is not Markdown.
 4. An operation or scenario table would have to change.

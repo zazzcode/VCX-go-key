@@ -111,7 +111,7 @@ The end-to-end files that belong to no scenario — graph, transport, lab, deter
 
 A request that fails against the copy and is not in this table is a finding: it is reported to the owner with the request and both answers, and the table is not widened to hold it (halt 16).
 
-**Why.** The collection is the parity proof that the application is whole in both wirings, which is the lead's default on the first open reading of the owner's decision of 2026-12-06, awaiting the owner's word. A request whose expected answer is a weakness is the one place where the honest lab cannot answer as the weak one does; naming each keeps that place closed, and lets every other changed answer be seen at once.
+**Why.** The collection is the parity proof that the application is whole in both wirings, which is the lead's default, awaiting the owner's yes. A request whose expected answer is a weakness is the one place where the honest lab cannot answer as the weak one does; naming each keeps that place closed, and lets every other changed answer be seen at once.
 
 ---
 

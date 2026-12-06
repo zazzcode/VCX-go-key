@@ -24,7 +24,7 @@
 
 ## 0. Capability
 
-The `notifications` service of VCX-go as its service specification defines it: its gRPC server over mutual TLS on SQLite in memory, alerts, webhook deliveries through `internal/labnet`, sealed webhook secrets, announcements, and each of its 17 scenarios exploitable with a harmless marker and refused by its protected counterparts, with tests, documentation modules and catalogue entries. The owner decided on 2026-12-06 that VCX-go becomes two repositories. This deliverable builds in `VCX-go-key`, the answer key: each vulnerable operation with its switch line, each file that exists only for the key marked as such. `VCX-go` is produced from the key by a tool that removes five things (the lead's default, awaiting the owner's word; [Two Repositories](01-reading-and-scope.md#two-repositories)).
+The `notifications` service of VCX-go as its service specification defines it: its gRPC server over mutual TLS on SQLite in memory, alerts, webhook deliveries through `internal/labnet`, sealed webhook secrets, announcements, and each of its 17 scenarios exploitable with a harmless marker and refused by its protected counterparts, with tests, documentation modules and catalogue entries. The owner decided on 2026-12-06 that VCX-go becomes two repositories. This deliverable builds in `VCX-go-key`, the answer key: each vulnerable operation with its switch line, each file that exists only for the key marked as such. `VCX-go` is produced from the key by a tool that removes five things (that it keeps the application whole is the lead's default, awaiting the owner's yes; [Two Repositories](01-reading-and-scope.md#two-repositories)).
 
 ---
 

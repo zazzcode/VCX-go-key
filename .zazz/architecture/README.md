@@ -2,7 +2,7 @@
 
 The intended technical shape of the system. A specification links to the section it depends on instead of restating the design. If implementation shows a decision here is wrong, the document changes through review — one step does not silently fork the shape.
 
-The shape is one application in two repositories, by the owner's decision of 2026-12-06: everything here is written in `VCX-go-key`, the answer key; `VCX-go` is produced from the key by a tool that removes five things and keeps the application whole, which is the lead's default, awaiting the owner's word ([ADR-015](decisions/ADR-015-two-repositories-the-key-and-the-lab.md); the contract, [000a-two-repositories](../specifications/000a-two-repositories/README.md)).
+The shape is one application in two repositories, by the owner's decision of 2026-12-06: everything here is written in `VCX-go-key`, the answer key; `VCX-go` is produced from the key by a tool that removes five things and keeps the application whole, which is the lead's default, awaiting the owner's yes ([ADR-015](decisions/ADR-015-two-repositories-the-key-and-the-lab.md); the contract, [000a-two-repositories](../specifications/000a-two-repositories/README.md)).
 
 | Document | Holds |
 | --- | --- |

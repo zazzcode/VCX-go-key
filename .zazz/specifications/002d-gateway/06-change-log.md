@@ -14,10 +14,10 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **The owner decided** on 2026-12-06 that VCX-go becomes two repositories. Their words: "One named VCX-go-key that would have all the twin safe routes commented out so a student could go look at the code and run the vulnerable code and then comment out the vulnerable route and uncomment the safe one, recompile build and see the difference ... and then for VCX-go we would not even have the safe twin routes and code ... it would not be in the repo. this way the VCX-go is a true test and training without the answers ... this would mean the safe twin routes would have the same API and only one is expected to be live."
 
-**Two readings stayed open and the owner had not answered.** This revision follows the lead's default and says so wherever it matters:
+**Two readings were open when this entry was written; the owner answered both the same day, in the entry below.** This revision follows the lead's default and says so wherever it matters:
 
 - *What `VCX-go` loses.* Default: the application stays whole — every operation in both repositories, weak and safe alike — and `VCX-go` is produced from the key by a tool that removes five things: the switch lines, the catalogue and the expected findings, the write-ups, the exploit tests and requests, the markers on the sink lines. The literal reading, which removes also the safe operations that are counterparts, would leave no normal sign-in, end API parity with VCX-nestjs and break the shared UI: it is the alternative the owner can still choose ([D-10](02-decisions-and-rules.md#d-10--the-key-is-what-is-built-nothing-safe-is-left-out)).
-- *GitHub.* Default: nothing changes until the owner says so. Today's `zazzcode/VCX-go`, public and with the whole catalogue already in its history, becomes `VCX-go-key` by a rename the owner does before the first publication; `VCX-go` is then created new, with a history of its own. Whether the key is private is the owner's choice; the lead recommends private.
+- *GitHub.* The default was that nothing changes until the owner says so: `zazzcode/VCX-go`, public and with the whole catalogue already in its history, would become `VCX-go-key` by a rename the owner does before the first publication, and `VCX-go` would then be created new, with a history of its own. The owner answered the same day: the rename is done, and the key stays public by the owner's choice, in the entry below.
 
 **Changed sections.**
 
@@ -33,6 +33,16 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 | [01](01-reading-and-scope.md) §1, §3; [02](02-decisions-and-rules.md) D-10, D-15, §5; [03](03-criteria-and-tests.md) AC10; [05](05-completion-and-prompt.md) §9 | By the lead's third ruling of the same day, applied after this specification was first written: `XSS-001`, a row of the `notifications` page, has its second site here, where `announcementHTML` writes the page bytes as `text/html`, and that site has its pair here, under that line. The gateway builder writes it; the row's first pair, its test and its write-up are 002c's, one test covering both sites |
 
 **Verification impact.** AC1 to AC9 stand as written. AC10 to AC14 are new; AC13's proof is the suite in both wirings that `003-integration` describes, which does not exist yet, so no command of it is given, and on this branch the CI job that builds the copy. The [port map's page](../../project/port-map/gateway.md#2a-switch-lines) changed in the same revision: its Switch column, its §2a, its §1 and its Counts.
+
+### 2026-12-06 — The owner's answers
+
+**Source.** The owner's answers of 2026-12-06, in chat, to the two readings the first entry left open: the words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it).
+
+**Changed sections.** [README](README.md), §0; [Part 1](01-reading-and-scope.md), "Two Repositories" and §3's Out Of Scope; [Part 2](02-decisions-and-rules.md), D-10's "Why"; [Part 5](05-completion-and-prompt.md), OQ-2; this section.
+
+**Rationale.** A reading is open only until the owner answers it. The rename and the key's visibility are the owner's decision, with their date; no document asks for private. That the application stays whole goes beyond what the owner said — the owner restated the architecture and did not contradict the reading when the lead stated it — so it stays the lead's default, awaiting the owner's yes.
+
+**Verification impact.** None: no criterion changes.
 
 ---
 
