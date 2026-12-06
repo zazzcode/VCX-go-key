@@ -101,9 +101,21 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Rationale.** AC8 carries AC17 of `000a-two-repositories`, and that criterion now asks the same of every prose file of `application/`.
 
-**Summary.** The published tree's `AGENTS.md`, `SECURITY.md` and `docs/setup-and-testing.md` name no path under the repository, no route, no field and no weak operation, as its README names none of the three; the check's rule 6 reads all four. And AC8 and the entry above on `SECURITY.md` say in one clause each what produces the tree of `VCX-go`, as the plan's words check asks of a file that names the key.
+**Summary.** The published tree's `AGENTS.md`, `SECURITY.md` and `docs/setup-and-testing.md` name no path under the repository, no route, no field and no weak operation, as its README names none of the three; the check's rule 6 reads all four. And AC8 and the entry above on `SECURITY.md` say in one clause each what produces the tree of `VCX-go`, as the plan's words check asks of a file that names the key. Narrowed later the same day for the three that are not the README, by the entry below: they must name paths to say how to build.
 
 **Verification impact.** None new: the same rule, read at the same run.
+
+### 2026-12-06 — The check's rule is narrower for three of the prose files
+
+**Source.** The lead's correction of 2026-12-06, given to the agent that made it: the rule as the entry above wrote it refused any path of the published tree in `AGENTS.md`, `SECURITY.md` and `docs/setup-and-testing.md`, and the three must name module directories and commands to say how the application is built, started and tested. It is the lead's own, and not the owner's decision.
+
+**Changed sections.** [Part 3](03-criteria-and-tests.md), AC8. This section, and one sentence of the entry above.
+
+**Rationale.** AC8 carries AC17 of `000a-two-repositories`, and that criterion now asks of the three what a tree that says how to build can satisfy.
+
+**Summary.** In the README the rule is as it was: any path of the published tree, any route or any field of the schema, and the list against the catalogue. In `AGENTS.md`, `SECURITY.md` and `docs/setup-and-testing.md` it refuses a path that is a sink's file, a route or a field of an operation that carries a row, and a weak operation; another path the three may name.
+
+**Verification impact.** None new: the same run reads them. The tool's tests gain one boundary, a path that is no sink's file, which passes ([000a, AC12](../000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps)).
 
 ---
 
