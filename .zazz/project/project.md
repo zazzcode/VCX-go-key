@@ -2,9 +2,11 @@
 
 ## Purpose
 
-This repository is a deliberately vulnerable application for testing tools that find security weaknesses in source code, in dependencies and in running applications (SAST, SCA and DAST). Every weakness in it has a stable ID, a documented expected finding, an automated test proving it is exploitable, and a protected counterpart that handles the identical payload safely.
+`VCX-go-key` is a deliberately vulnerable application for testing tools that find security weaknesses in source code, in dependencies and in running applications (SAST, SCA and DAST). Every weakness in it has a stable ID, a documented expected finding, an automated test proving it is exploitable, and a protected counterpart that handles the identical payload safely; each one a client can reach has a switch line too.
 
-The application is **VCX (Vulnerable Crypto Exchange)**, a small fake cryptocurrency exchange. VCX is its name whatever it is written in. This repository is its **Go** implementation; [VCX-nestjs](https://github.com/zazzcode/VCX-nestjs) is its NestJS implementation, and the two serve **the same client-facing API** on the same address. Inside, this one is different: the gateway is the only HTTP server, and it reaches three services over **gRPC with mutual TLS**.
+The application is **VCX (Vulnerable Crypto Exchange)**, a small fake cryptocurrency exchange. VCX is its name whatever it is written in. Its **Go** implementation is VCX-go, in two repositories; [VCX-nestjs](https://github.com/zazzcode/VCX-nestjs) is its NestJS implementation, and Go and NestJS serve **the same client-facing API** on the same address. Inside, this one is different: the gateway is the only HTTP server, and it reaches three services over **gRPC with mutual TLS**.
+
+**Two repositories** (the owner's decision of 2026-12-06, in chat). `VCX-go-key` is the answer key, and these pages are in it. `VCX-go` is the weak application with no answers in it, produced from the key by a tool that removes five things: every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests and the exploit requests; the marker on each sink line. A check fails the build if any survives. So that the flaws are found and not read: a student learns in the key, swapping two lines by hand to see the difference, and is tested on `VCX-go`. What `VCX-go` keeps is the lead's default, awaiting the owner's word: the application stays whole, weak and safe alike, because the protected counterparts are also the exchange's ordinary features. Later the same is to be done to VCX-nestjs, so that both applications keep the same API and one UI repository serves both ([ADR-015](../architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md)).
 
 Three reasons it is built (the owner's proposal of 2026-12-03, section 1):
 
@@ -26,12 +28,15 @@ What that implies is unchanged from the first lab: the stores are in memory or t
 
 ## Who it is for
 
+The first three rows find all of it in `VCX-go-key`; `VCX-go` answers the last two.
+
 | Audience | What they get |
 | --- | --- |
 | Scanner authors | A target with stable ground truth: a catalogue of expected findings with the span each needs, source hashes, and a `govulncheck` snapshot whose rows say whether each vulnerable symbol is reached |
 | zazzles | The answer key for its Go support: Code Scan rows by span (`fn` to `rpc`), a streaming gRPC method, committed key material, and a dependency snapshot with reachability |
 | Security learners | Per-scenario documentation with the flaw explained, reproduction steps, and the protected counterparts |
 | Coding agents | [AGENTS.md](../../AGENTS.md): the invariants, the workflow, and what each may write |
+| A student, or anyone testing a scanner without the answers | `VCX-go`: the same application with nothing that says which operation is weak — no switch line, no catalogue, no write-up, no exploit test or request, no marker. The flaws are found, not read |
 
 ## The product being imitated
 
@@ -54,7 +59,7 @@ Five markets against the dollar (BTC, ETH, SOL, XRP, DOGE); prices move by a see
 | Price alerts, webhook delivery, announcements | `notifications` (gRPC, SQLite in process) | Step 2 |
 | The run's certificate authority, mutual TLS between the gateway and every service | `internal/labtls`, the launcher | Step 1 |
 | 101 deliberate weaknesses, each with protected counterparts | every service | Step 2 |
-| Documentation and ground truth for every scenario; the dependency pins | `docs/`, `catalog/`, `tests/` | Steps 1 to 5 |
+| Documentation and ground truth for every scenario; the dependency pins. The documentation and the ground truth are the key's own | `docs/`, `catalog/`, `tests/` | Steps 1 to 5 |
 
 See [requirements.md](requirements.md) for the full list.
 
@@ -87,6 +92,7 @@ See [requirements.md](requirements.md) for the full list.
 6. **Names in code stay neutral.**
 7. **Sample-sized.**
 8. **An ID means the same weakness in both labs.** A change to a carried scenario is a change in two repositories.
+9. **`VCX-go` holds no answer.** In the key, only a switch line is commented out; the publication removes the five things, and a check fails the build if any survives.
 
 ## Glossary
 
@@ -101,6 +107,10 @@ See [requirements.md](requirements.md) for the full list.
 | operation | A client-facing GraphQL field or REST route, as the gateway serves it; or an RPC the gateway does not expose; or a setting |
 | RPC | A gRPC method of a service, defined in `proto/<service>/v1/` |
 | protected counterpart | An operation that receives the identical payload and keeps it inert; or the hardened value of a setting |
+| the key | `VCX-go-key`, the answer key: this repository, which holds the catalogue, the write-ups, the markers on the sink lines and the switch lines |
+| switch line | In the key, the one commented-out line at a weak operation's own entry that swaps the weak operation for its protected counterpart |
+| key-only | A file whose whole reason to exist is an answer, or what writes, checks or removes one; it begins with the key-only marker and is never published |
+| the publication | What makes the tree of `VCX-go` from the key's, removing the five things: one commit on `VCX-go`'s `main` for one commit of the key's |
 | Go only | An operation VCX-nestjs does not have, listed for schema parity ([ADR-009](../architecture/decisions/ADR-009-go-only-operations-outside-parity.md)) |
 | schema parity | The check that the schema VCX-go serves equals the one VCX-nestjs serves, Go-only operations set aside by name |
 | the run's authority | The certificate authority the launcher makes at every start, in memory |
