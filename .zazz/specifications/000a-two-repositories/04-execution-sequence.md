@@ -31,7 +31,7 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 ### 8.1 This pull request's commits, in order
 
-The branch's commits, each made when the one before it is green. The first five are made in the drafting run, by this specification's writer, each by explicit path; the rest are made from the other agents' files, in this order, and the lead opens the pull request as a draft. Row 12 is four commits of the finish agent, one per kind of change.
+The branch's commits, each made when the one before it is green. The first five are made in the drafting run, by this specification's writer, each by explicit path; the rest are made from the other agents' files, in this order, and the lead opens the pull request as a draft. Row 12 is seven commits of the finish agent, each of one kind: the owner's answers; the publication's form; the README rule and the mark; the links; the reconciliation's leftovers; the publication's form again, in five pages a sweep found; and this list's own count of them.
 
 | # | Commit | Files |
 | --- | --- | --- |
