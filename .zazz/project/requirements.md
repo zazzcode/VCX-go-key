@@ -2,6 +2,8 @@
 
 Numbered so that specifications can cite them and tests can name them. The last column is the step that delivers the requirement, as numbered in the [implementation plan](implementation-plan.md). The functional requirements FR-1 to FR-5 are those of VCX-nestjs, word for word where the behaviour is the same, because the client-facing API is the contract.
 
+Since the owner's decision of 2026-12-06 there are two repositories: `VCX-go-key`, the answer key, and `VCX-go`, the weak application with no answers in it, produced from the key by a tool that removes five things ([ADR-015](../architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md)). Every requirement below is met in the key, where the catalogue, the documentation of a scenario, the ground truth and the exploit tests are. `VCX-go` keeps the application whole, so FR-1 to FR-7 hold in it as in the key, and holds none of what says where a flaw is (FR-9.9). That it keeps the whole application is the lead's default, awaiting the owner's word.
+
 ## Functional requirements
 
 ### Accounts and identity — `accounts`
@@ -96,6 +98,7 @@ Numbered so that specifications can cite them and tests can name them. The last 
 | FR-8.7 | Ground truth is generated: source hashes and scanner expectations from the catalogue, the audit snapshot from `govulncheck -json` | 1, 4 |
 | FR-8.8 | Every family of three or more whose weakness is a data flow (`SQL`, `MONGO`, `XSS`, `FS`, `SSRF`, `DESER`, `RES`) keeps at least one `fn` row and at least one `svc`, `store` or `rpc` row | 0, 2 |
 | FR-8.9 | The three retired IDs are catalogue entries with `status: "not-ported"` and the reason | 1 |
+| FR-8.10 | Every row has its switch line, in the key, where its row of the port map says: one commented-out line under a live line that swaps the weak operation for its protected counterpart. Every file that exists only for the key begins with the key-only marker; in a file the publication keeps, a scenario's ID is written on its switch line and its sink marker only | 2, 3 |
 
 ### Tests and automation
 
@@ -105,9 +108,11 @@ Numbered so that specifications can cite them and tests can name them. The last 
 | FR-9.2 | **Each service has integration tests that start that service alone**, with its own store, and call it with a gRPC client over a certificate the harness makes: every operation of its specification, each scenario in both directions | 2 |
 | FR-9.3 | End-to-end tests run through the gateway with all four processes up | 1, 3 |
 | FR-9.4 | Postman collections cover the functional flows and one request per scenario, and run under Newman. Every request goes to the gateway | 1, 3 |
-| FR-9.5 | CI runs format, vet, staticcheck, unit, integration, end-to-end, Newman, schema parity and the ground-truth checks on every pull request | 1 |
+| FR-9.5 | CI runs format, vet, staticcheck, unit, integration, end-to-end, Newman, schema parity and the ground-truth checks on every pull request, in the key; from Step 1's phase 7, the published tree and the swapped copy as well | 1, 3 |
 | FR-9.6 | `SHARED-001` and `SHARED-003` each have a test that fails under `-race` on the vulnerable operation and passes on the counterpart | 2 |
 | FR-9.7 | The gateway collection of VCX-nestjs, as committed there, runs unchanged against VCX-go and passes | 3 |
+| FR-9.8 | The suites pass in both wirings: as the key is committed, and against the swapped copy the harness makes, built and tested with the build tag `swapped` and never linted. One test per scenario passes in both | 1, 3 |
+| FR-9.9 | `VCX-go` holds no answer. The publication removes the five things — every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests and the exploit requests; the marker on each sink line — and nothing else, and a check fails the build if any survives | 1, 5 |
 
 ## Non-functional requirements
 
@@ -117,7 +122,7 @@ Numbered so that specifications can cite them and tests can name them. The last 
 | NFR-2 | All data is synthetic. Exploit proofs use harmless markers | Review |
 | NFR-3 | At runtime the lab depends on no external service; the two engine binaries are the only downloads | The outbound record, asserted at stop |
 | NFR-4 | Given the same fake data and the same requests, every result is identical | An end-to-end test that runs the same script twice after reset |
-| NFR-5 | The code is idiomatic Go 1.27: `gofmt`, `go vet` and `staticcheck` with zero warnings, outside the lines a scenario marks | CI, review |
+| NFR-5 | The code is idiomatic Go 1.27: `gofmt`, `go vet` and `staticcheck` with zero warnings, outside the lines a scenario marks | CI, review; in `VCX-go`, where nothing marks a line and nothing silences the linter, `staticcheck`'s findings are information |
 | NFR-6 | Every dependency is an exact version in its module's `go.mod`, with `go.sum` committed. Every tool is a `tool` directive of the root module | A test over the `go.mod` files |
 | NFR-7 | After the binaries are cached, the lab is up in under 60 seconds; CI in under 10 minutes | Measured in CI |
 | NFR-8 | In the functional baseline, bad input never ends a service, and logs carry no passwords or tokens | Tests, review |
