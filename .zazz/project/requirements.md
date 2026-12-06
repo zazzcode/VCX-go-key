@@ -98,7 +98,7 @@ Since the owner's decision of 2026-12-06 there are two repositories: `VCX-go-key
 | FR-8.7 | Ground truth is generated: source hashes and scanner expectations from the catalogue, the audit snapshot from `govulncheck -json` | 1, 4 |
 | FR-8.8 | Every family of three or more whose weakness is a data flow (`SQL`, `MONGO`, `XSS`, `FS`, `SSRF`, `DESER`, `RES`) keeps at least one `fn` row and at least one `svc`, `store` or `rpc` row | 0, 2 |
 | FR-8.9 | The three retired IDs are catalogue entries with `status: "not-ported"` and the reason | 1 |
-| FR-8.10 | Every row has its switch line, in the key, where its row of the port map says: one commented-out line under a live line that swaps the weak operation for its protected counterpart. Every file that exists only for the key begins with the key-only marker; in a file the publication keeps, a scenario's ID is written on its switch line and its sink marker only | 2, 3 |
+| FR-8.10 | Every row a client can reach has its pair in the key, where its row of the port map says: one commented-out switch line under a live line, at each site the row names, that swaps the weak operation for its protected counterpart; none is allowed only where nothing wires the weak operation to an entry (`GRPC-006`). Every file that exists only for the key begins with the key-only marker; in a file the publication keeps, a scenario's ID is written on its switch line and its sink marker only | 2, 3 |
 
 ### Tests and automation
 

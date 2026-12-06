@@ -44,6 +44,8 @@ Written in Step 0, while turning the owner's proposal of 2026-12-03 into this pl
 | B7 | §6 and minimum version selection | A pin is the version selected, not the one written: grpc-go needs a recent `golang.org/x/net`, so `x/net` below 0.33 may not hold in a service that also runs a recent grpc-go | Step 4 confirms every pin with `GOWORK=off go list -m <module>` in its service; one that does not hold moves service or is dropped, with the owner |
 | B8 | §5.6 `GRPC-008`, `SHARED-003` | The harness must restart a service its own test ended | `internal/labtest` restarts a service that exited during a test that declared it expects the stop (Step 1 builds the hook; Step 2c uses it) |
 
+**B5, 2026-12-06.** The lead's ruling of that day replaced B5's last sentence: Step 3 does not point the launcher's probe at the cleartext listener. A service's readiness signal is never one of the lab's weaknesses, so the probe uses the mTLS listener, through the lab's dialer, in both wirings; whether the cleartext listener is open is `TLS-003`'s own test ([000a-two-repositories, D-7](../../specifications/000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy); [003-integration, D-6](../../specifications/003-integration/02-decisions-and-rules.md#d-6--the-launchers-probe-stays-off-the-cleartext-listener)). The row above stays as it was written.
+
 ## C. Wording in the proposal this plan does not follow
 
 | # | Where | Wording | Why, and what the plan says instead |
