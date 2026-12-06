@@ -222,7 +222,7 @@ The publication writes each to its path ([D-12](#d-12--what-the-publication-does
 
 | By marker | Why it is the key's |
 | --- | --- |
-| A scenario's test file | The file that holds an exploit test — one that sends an attack payload, asserts what an attack gains, or asserts a refusal, of the counterpart or of any operation — in any layer, with the helpers only it uses; a file whose tests assert refusals is one too, a service's `authz_test.go` among them. A test of an operation's honest use is not one, and stays; by the owner's decision of 2026-12-06 every other test of `VCX-go` sends only safe inputs, and, by the lead's reading of it, awaiting the owner's yes, asserts no refusal ([D-20](#d-20--the-tests-of-vcx-go-send-only-safe-inputs)) |
+| A scenario's test file | The file that holds an exploit test — one that sends an attack payload, asserts what an attack gains, or asserts a refusal, of the counterpart or of any operation — in any layer, with the helpers only it uses; a file whose tests assert refusals is one too, a service's `authz_test.go` among them. A test of an operation's honest use is not one, and stays; by the owner's decision of 2026-12-06 every other test of `VCX-go` sends only safe inputs, and, by the lead's default reading of it, awaiting the owner's yes, asserts no refusal ([D-20](#d-20--the-tests-of-vcx-go-send-only-safe-inputs)) |
 | An adapter, and its test | [D-3](#d-3--what-the-swapped-line-does) |
 | A copy of the weak operation with its weak line replaced, and its test | [D-3](#d-3--what-the-swapped-line-does), its third case |
 | A write-up | Under `docs/vulnerabilities/`: the scenario's write-up and its reproduction |
