@@ -50,3 +50,5 @@ Added to VCX-nestjs's schema in a companion change, so one schema serves both la
 - `go tool coverage check` asks for every category of all three lists.
 - VCX-nestjs's 77 entries gain `top10_2025` in the same companion change (ambiguities A7).
 - A10:2021 (SSRF) rows read A01 in 2025; the `SSRF` family stays a family.
+- The catalogue and its fields exist in the key only: `VCX-go` carries no catalogue, and the check refuses a catalogue ID in it ([000a-two-repositories, D-13](../../specifications/000a-two-repositories/02-decisions-and-rules.md#d-13--the-check)).
+- The schema's sixth new field is `signpost`, which says whether the weak operation's own name gives a hint: the lead's default, awaiting the owner's yes ([000a-two-repositories, D-19](../../specifications/000a-two-repositories/02-decisions-and-rules.md#d-19--the-catalogue-marks-a-name-that-gives-a-hint)).

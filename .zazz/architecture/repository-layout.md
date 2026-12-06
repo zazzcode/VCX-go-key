@@ -33,12 +33,13 @@ VCX-go/
 │   ├── common/v1/              the lead's: Decimal, JSON, the error detail, Lab, Page
 │   └── accounts/v1/  trading/v1/  notifications/v1/   each builder's: .proto and the generated code beside it
 ├── gql/                        the lead's: schema.graphql, go-only.graphql, go-only-routes.txt, the VCX-nestjs snapshots
-├── catalog/                    catalog.json, catalog.schema.json
+├── catalog/                    catalog.json, catalog.schema.json; the key's own: never published
 ├── postman/                    one folder per service; vcx-nestjs/ (Step 3); local.postman_environment.json
 ├── tests/                      the tests of the modules; e2e/, the expected-*.json snapshots, the first lab's committed list of fake data
-├── tools/                      root module commands: start, each, scenario, audit, coverage, size, parity; modules, which finds the repository's
+├── tools/                      root module commands: start, each, scenario, audit, coverage, size, parity, publish; modules, which finds the repository's
 ├── docs/                       for readers of the lab
-├── .zazz/  .agents/  .zcode/   planning, skills, agent definitions
+├── application/                the six files of VCX-go that are not copied from the key's root, each at the path it takes there (000a, D-14)
+├── .zazz/  .agents/  .zcode/   planning, skills, agent definitions; the key's own: never published
 └── AGENTS.md  README.md  SECURITY.md  LICENSE
 ```
 
@@ -118,11 +119,13 @@ With the cache warm, both engines listen 1.76 seconds after the start and are st
 
 ## 4. Conventions
 
-- `gofmt` formatting; `go vet` and `staticcheck` with zero warnings. A line a scenario marks may carry a `//lint:ignore` with the scenario's ID as the reason, never more.
+- `gofmt` formatting; `go vet` and `staticcheck` with zero warnings. A line a scenario marks may carry a `//lint:ignore` with the scenario's ID as the reason, never more. The publication removes that line with the sink marker ([000a-two-repositories, D-12](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-12--what-the-publication-does-step-by-step)).
 - Package names short and lower case; no `util` or `common` packages outside `proto/common`.
 - `context.Context` first in every function that does I/O; every error checked, except where a scenario's marker says otherwise (`ERR-001`).
 - **Names stay neutral**: identifiers and paths describe the feature, never the flaw. The catalogue and the specifications hold the answers.
 - **The sink marker**: `// SQL-001 / CWE-89: <what is wrong>` on the vulnerable line.
+- **The switch line**: one physical line, a line comment whose text begins `//switch` with no space after the slashes, directly under the live line it swaps with; the two are a pair, and the scenario ID follows the prefix. Its form is fixed in [000a-two-repositories, D-6](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-6--the-switch-lines-exact-form).
+- **The key-only marker**: a file that exists only for the key begins with the marker and nothing else on that line — `// key-only: <path>`, `# key-only: <path>` or `<!-- key-only: <path> -->`, with the file's own path — and the publication removes the file whole. Its text is fixed in [000a-two-repositories, D-5](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker).
 - A document or a hand-written code file stays under about 400 lines; a document of 150 lines or more has a table of contents.
 - Commits: Conventional Commits, the service as scope, the body says why.
 
@@ -132,4 +135,4 @@ None exists yet. Step 1 writes this section, the `AGENTS.md` "Repository command
 
 ## 6. Branches
 
-`main` is the integration branch. One branch per deliverable: `phase-<n>-<slug>`, from its base, one pull request, opened as a draft with its specification as the first commit. Only the owner merges.
+`main` is the integration branch. One branch per deliverable: `phase-<n>-<slug>`, from its base, one pull request, opened as a draft with its specification as the first commit. Only the owner merges. `VCX-go`'s only branches and pull requests are the publication's, and nothing else writes its `main`; and, the lead's default awaiting the owner's yes, at Step 5 one version number, by the owner's hand, tags both repositories ([000a-two-repositories, D-16](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).

@@ -42,6 +42,7 @@ A third: a requirement is a minimum. A shared module that requires the current `
 - Tools are never a requirement of a service module: the root module's tool binaries are run with a service as their working directory.
 - `proto/` sets a floor under grpc-go for every service: the generated code's minimum. The pinned grpc-go must be at or above it (R4 of the project plan).
 - A builder adding a dependency changes only its own `go.mod` and `go.sum`.
+- The tools that exist only for the key, and the publication itself, are `tool` directives of the root module in the key alone; the published root module is made true by a command, and no other module's `go.mod` differs between the two trees ([000a-two-repositories, D-12](../../specifications/000a-two-repositories/02-decisions-and-rules.md#d-12--what-the-publication-does-step-by-step)).
 
 ## Verified facts
 

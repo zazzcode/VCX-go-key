@@ -145,6 +145,7 @@ The client calls `tickPrices` (→ `trading.TickPrices`), then `evaluateAlerts(p
 | [ADR-012](decisions/ADR-012-counterpart-and-one-and-a-half-safe-per-vulnerable.md) | A counterpart for every vulnerable operation; about one and a half safe per vulnerable |
 | [ADR-013](decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md) | Module pins, one service each, snapshotted by `govulncheck` with reachability |
 | [ADR-014](decisions/ADR-014-one-http-idiom.md) | One HTTP idiom: `net/http` |
+| [ADR-015](decisions/ADR-015-two-repositories-the-key-and-the-test.md) | Two repositories, by the owner's decision of 2026-12-06: `VCX-go-key`, the answer key; `VCX-go`, the weak application, published from the key, holding no answer and keeping the application whole as the lead reads that decision |
 
 ## 10. Risks
 
@@ -156,3 +157,4 @@ The client calls `tickPrices` (→ `trading.TickPrices`), then `evaluateAlerts(p
 | T4 | A fatal error or panic ends a service mid-suite | The harness restarts it and the scenario's test expects the stop |
 | T5 | TLS hides the inside from a proxy | Intended. Every scenario is driven from the gateway or from a harness client with a certificate |
 | T6 | A library brings its own dialer and escapes the outbound record | NFR-14: a check over imports, and the record asserted at stop |
+| T7 | An answer survives the publication: a switch line, a marker, a catalogue ID or an exploit test left in `VCX-go` | The check, in the key's CI and in the publication itself: it fails the build, naming the file and the line ([000a-two-repositories, D-13](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-13--the-check)) |
