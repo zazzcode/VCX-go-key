@@ -148,15 +148,7 @@ The copy is made by **a function of `internal/labtest`**, not by a command of th
 
 ### D-10 — The plan's words
 
-**Decision.** This design adds two terms and one adjective, and coins nothing else.
-
-| Word | What it means here |
-| --- | --- |
-| **protected counterpart** | The safe operation a row's Counterparts cell names. The owner says "safe twin" |
-| **twin** | What it has meant in the plan: the weak near-copy, in files of its own |
-| **switch line** | A new term: the line of [D-6](#d-6--the-switch-lines-exact-form) |
-| **pair** | A new term: a live line and the switch line directly under it, the two lines a swap exchanges ([D-2](#d-2--where-a-switch-line-is)) |
-| **key-only** | The one new adjective: a file of [D-5](#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker) |
+**Decision.** This design adds two terms and one adjective, and coins nothing else. The words, and what each means here: **protected counterpart**, the safe operation a row's Counterparts cell names — the owner says "safe twin"; **twin**, what it has meant in the plan, the weak near-copy, in files of its own; **switch line**, a new term, the line of [D-6](#d-6--the-switch-lines-exact-form); **pair**, a new term, a live line and the switch line directly under it, the two lines a swap exchanges ([D-2](#d-2--where-a-switch-line-is)); and **key-only**, the one new adjective, a file of [D-5](#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker).
 
 Everything else is a word the plan already uses, in its own meaning: the publication and the check are what the tool does; the swapped copy is the tree with every pair swapped; the five things are what invariant 15 lists; the application's own files are the files of `VCX-go` that are not copied from the key's root.
 
@@ -230,7 +222,7 @@ The publication writes each to its path ([D-12](#d-12--what-the-publication-does
 
 | By marker | Why it is the key's |
 | --- | --- |
-| A scenario's test file | The file that holds an exploit test — one that sends an attack payload, asserts what an attack gains, or asserts that a named counterpart refuses it — in any layer, with the helpers only it uses. A test of an operation's honest use is not one, and stays; by the owner's decision of 2026-12-06 every other test of `VCX-go` sends only safe inputs ([D-20](#d-20--the-tests-of-vcx-go-send-only-safe-inputs)) |
+| A scenario's test file | The file that holds an exploit test — one that sends an attack payload, asserts what an attack gains, or asserts a refusal, of the counterpart or of any operation — in any layer, with the helpers only it uses; a file whose tests assert refusals is one too, a service's `authz_test.go` among them. A test of an operation's honest use is not one, and stays; by the owner's decision of 2026-12-06 every other test of `VCX-go` sends only safe inputs, and, by the lead's reading of it, awaiting the owner's yes, asserts no refusal ([D-20](#d-20--the-tests-of-vcx-go-send-only-safe-inputs)) |
 | An adapter, and its test | [D-3](#d-3--what-the-swapped-line-does) |
 | A copy of the weak operation with its weak line replaced, and its test | [D-3](#d-3--what-the-swapped-line-does), its third case |
 | A write-up | Under `docs/vulnerabilities/`: the scenario's write-up and its reproduction |
@@ -299,11 +291,12 @@ Read and dropped: gateway `GRPC-003` and `GRPC-007`, whose `RestCall` and `Graph
 **Decision.** By the owner's decision of 2026-12-06, in chat: "for VCX-go we will have tests in place that do not give clues to the vulnerabilities ... these tests should only be in the -key repo. we do not want the 'test' repo to give the student or agent how to find the flaws based on tests"; "tests in VCX-go should not pass in exploits ... only safe examples"; "there are tests in VCX-go but they do not demonstrate exploits ... only safe inputs payloads". So:
 
 - **Safe inputs only.** Every test of `VCX-go` sends only safe inputs. No test of `VCX-go` sends an attack payload, asserts what an attack gains, or asserts that an attack is refused: a test that does is key-only — it is the fourth of the five things ([D-15](#d-15--which-files-exist-only-for-the-key)), whose sentence says so now.
+- **How the first is read.** The lead's default, awaiting the owner's yes ([part 5](05-completion-and-prompt.md#for-the-owner)), so that no operation stands out in `VCX-go`: every test that asserts a refusal is key-only, whoever's operation it is — a caller who is not entitled, an input that is rejected. `VCX-go` keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer; the lab's own tests, which are of no operation — mutual TLS, a clean stop, the outbound record — stay.
 - **No test marks a weak operation**, by a test's name, a comment, a file of its own, a grouping or an order that sets the weak operations apart from the safe ones. The honest use of every operation, weak and safe, is tested in the service's ordinary test files, in one style, and asserts only what holds in both wirings: in `functional_test.go`, beside every safe RPC, and nothing in that file says which operations are weak.
 - **The same for every other file a reader of `VCX-go` could take for a map**: the Postman collections, which hold ordinary requests only, the exploit requests being key-only; the fixtures; the fake data.
 - **What the publication can check, it does.** It fails when a test file of the published tree exercises weak operations and no safe one of the same package: the weak operations are the catalogue's sinks, which the tool reads in the key ([D-13](#d-13--the-check), rule 7). What it cannot check is the key's review's: names, comments and groupings ([`.zcode/agents/service-reviewer.md`](../../../.zcode/agents/service-reviewer.md)). The check is the lead's default, awaiting the owner's yes ([part 5](05-completion-and-prompt.md#for-the-owner)).
 
-**Why.** In the owner's words, the test repository must not give a student or an agent "how to find the flaws based on tests". A test that sends an attack payload, or whose name, comment, file, grouping or order sets the weak operations apart, is a map to the flaws in a tree meant to hold none. The honest use of a weak operation is the operation's own feature and holds in both wirings, so testing it beside the safe ones, in one style, tells nothing. Rejected: leaving the honest use of the weak operations untested in `VCX-go`, which leaves features untested and makes the file's gaps a map of their own.
+**Why.** In the owner's words, the test repository must not give a student or an agent "how to find the flaws based on tests". A test that sends an attack payload, or whose name, comment, file, grouping or order sets the weak operations apart, is a map to the flaws in a tree meant to hold none. The honest use of a weak operation is the operation's own feature and holds in both wirings, so testing it beside the safe ones, in one style, tells nothing. By the lead's reading, a refusal asserted of the safe operations alone would set the weak ones apart by the absence of their own, so every test that asserts a refusal is key-only, whoever's operation it is. Rejected: leaving the honest use of the weak operations untested in `VCX-go`, which leaves features untested and makes the file's gaps a map of their own.
 
 ---
 

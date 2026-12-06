@@ -79,6 +79,18 @@ Drafted on `phase-0-plan-and-port-map`; the revision that opens this deliverable
 
 **Verification impact.** AC10 says the second pair is not this builder's; nothing else changes for a criterion. AC5 and the ground-truth check are as they were.
 
+### 2026-12-06 — Every test that asserts a refusal is key-only
+
+**Source.** The lead's reading of 2026-12-06 of the first part of [`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs): every test that asserts a refusal is key-only, whoever's operation it is. It is the lead's default, awaiting the owner's yes.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), the paragraph on the key-only files; [Part 3](03-criteria-and-tests.md), the lines of `functional_test.go` and `authz_test.go`. This section.
+
+**Rationale.** By the letter of the owner's decision, a refusal asserted of a safe operation is an attack refused. The reading was left open; read two ways by four builders, it would leave the weak operations standing apart in `VCX-go` by the absence of their refusals.
+
+**Summary.** `authz_test.go` is key-only now: its matrix asserts refusals, so it begins with the marker and `VCX-go` does not have it. `functional_test.go` stays and asserts no refusal: it keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer. The lab's own tests, which are of no operation, stay.
+
+**Verification impact.** AC2 is verified by `authz_test.go` in the key, as before; in `VCX-go` no refusal is tested. No criterion's text changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

@@ -15,6 +15,7 @@
 - [2026-12-06 — The `TLS-003` cell is the owner's; the probe's ruling is the lead's default](#2026-12-06--the-tls-003-cell-is-the-owners-the-probes-ruling-is-the-leads-default)
 - [2026-12-06 — The tests of `VCX-go` send only safe inputs](#2026-12-06--the-tests-of-vcx-go-send-only-safe-inputs)
 - [2026-12-06 — The launcher's probe is `TLS-003`'s second site](#2026-12-06--the-launchers-probe-is-tls-003s-second-site)
+- [2026-12-06 — How D-20's first part is read](#2026-12-06--how-d-20s-first-part-is-read)
 
 ## 13. Implementation And Review Change Log
 
@@ -158,6 +159,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **Summary.** As committed, the launcher's probe of `accounts` dials `TLS-003`'s cleartext listener, and that is the weakness. Its dial line, in `tools/start`, carries the row's second pair: the live line dials the cleartext address; the switch line under it dials the TLS listener with the `launcher` certificate, as Step 1's probe does. The lead writes it in Step 3. A readiness signal may rest on a weakness only when its pair is swapped with it. `TLS-003` is the seventh row with two sites, and the one whose Sink cell does not say so: that cell stays as on `main`, and its Switch cell and its Note place the pair. The lab has 107 pairs for its 101 rows. Every clause that said the owner's table read otherwise is gone, and so is the pull request's question.
 
 **Verification impact.** AC4's script names each site of the seven rows with two and refuses a changed Sink cell in `TLS-003`; its selftest gains the row. INVARIANT 1 admits the Note of a row whose second site stands outside its Sink cell. AC9 is as it was: the operation and scenario tables are byte-equal to `main`.
+
+### 2026-12-06 — How D-20's first part is read
+
+**Source.** The lead's reading of 2026-12-06, given to the amend agent, of the first part of D-20 — the owner's decision that every test of `VCX-go` sends only safe inputs. It is the lead's default, awaiting the owner's yes; the owner's decision is no more than the owner's words.
+
+**Changed sections.** [Part 1](01-reading-and-scope.md): the last bullet of §1.b. [Part 2](02-decisions-and-rules.md): D-20, a second bullet and a sentence of its "Why"; D-15's first row; D-10's table of words, which is a sentence now, so that this part stays under 400 lines. [Part 3](03-criteria-and-tests.md): AC19. [Part 4](04-execution-sequence.md): §8.1's list and its row 14, §8.2's Steps 2 and 3, §8.3's row for 002a to 002d, §8.4's row for 001's part 2, §8.5. [Part 5](05-completion-and-prompt.md): the lead's tenth default. This section. Outside this specification: ADR-015's bullet on the tests, the testing strategy's §1 and §8, the implementation plan's Step 1 Tests row and Step 2 done list, 002a to 002d where they name `authz_test.go` and `functional_test.go` (002d's `mapping_test.go`), 003's D-10, both agent definitions; 002a to 002d and 003, each with an entry in its §13.
+
+**Rationale.** D-20 wrote the owner's words and no reading of them. By their letter, a test of a safe operation that asserts its refusal — a caller who is not entitled, an input that is rejected — is key-only, since it asserts that an attack is refused; the reading was left open. Read two ways by four builders, refusals would be asserted of the safe operations in `VCX-go` and of none other, and the weak operations would stand apart by the absence of their own.
+
+**Summary.** Every test that asserts a refusal is key-only, whoever's operation it is. `VCX-go` keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer; the lab's own tests, which are of no operation — mutual TLS, a clean stop, the outbound record — stay. So a service's `authz_test.go` is key-only now, and `functional_test.go` keeps the honest answers alone: in `VCX-go` no refusal of any operation is tested, which is what keeps no operation from standing out. D-15's first row names a file of refusals among the key-only.
+
+**Verification impact.** AC19 asks that no test of the published tree assert a refusal, whoever's operation it is, and is verified as before, in Steps 1, 2, 3 and 5. Nothing changes for a criterion of this pull request: D-10's words are the same five.
 
 ---
 

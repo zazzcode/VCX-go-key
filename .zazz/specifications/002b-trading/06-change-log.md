@@ -52,6 +52,18 @@ No changes recorded before 2026-12-06. Drafted on `phase-0-plan-and-port-map`, 2
 
 **Verification impact.** None: no criterion changes.
 
+### 2026-12-06 — Every test that asserts a refusal is key-only
+
+**Source.** The lead's reading of 2026-12-06 of the first part of [`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs): every test that asserts a refusal is key-only, whoever's operation it is. It is the lead's default, awaiting the owner's yes.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-15; [Part 3](03-criteria-and-tests.md), the lines of `functional_test.go` and `authz_test.go`; [Part 4](04-execution-sequence.md), step 4.3. This section.
+
+**Rationale.** By the letter of the owner's decision, a refusal asserted of a safe operation is an attack refused. The reading was left open; read two ways by four builders, it would leave the weak operations standing apart in `VCX-go` by the absence of their refusals.
+
+**Summary.** `authz_test.go` is key-only now, where this specification said it was not: its matrix asserts refusals, so it begins with the marker and `VCX-go` does not have it; it still asserts no setting a switch line changes, and passes in both wirings. `functional_test.go` and `app_test.go` stay; the first asserts no refusal, and keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer. The second keeps its proof that the service starts alone and speaks mTLS, which is of no operation.
+
+**Verification impact.** AC2 is verified by `authz_test.go` in the key, as before; in `VCX-go` no refusal is tested. No criterion's text changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

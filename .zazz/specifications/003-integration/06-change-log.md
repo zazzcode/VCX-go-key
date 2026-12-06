@@ -79,6 +79,18 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** AC3 asserts the probe in both wirings as it now reads; AC13's count gains `TLS-003`'s second pair. Halt condition 14 stands as it is.
 
+### 2026-12-06 — Every test that asserts a refusal is key-only
+
+**Source.** The lead's reading of 2026-12-06 of the first part of [`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs): every test that asserts a refusal is key-only, whoever's operation it is. It is the lead's default, awaiting the owner's yes.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), one sentence of D-10's paragraph. This section.
+
+**Rationale.** By the letter of the owner's decision, a refusal asserted of a safe operation is an attack refused. The reading was left open; read two ways, it would leave the weak operations standing apart in `VCX-go` by the absence of their refusals.
+
+**Summary.** The end-to-end files that belong to no scenario keep the tests that send a safe input from a caller entitled to it and assert the honest answer, for every operation alike; the lab's own tests, which are of no operation — mutual TLS, a clean stop, the outbound record — stay.
+
+**Verification impact.** None: no criterion changes. AC19 of 000a, carried here by number, asks it from Step 5.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

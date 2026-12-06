@@ -36,6 +36,7 @@ On 2026-12-06 you decided, in chat, that `VCX-go` becomes two repositories:
 7. **The publication is run by the lead**, by a local command, after each merge to the key's `main`; `VCX-go` does not exist on GitHub yet, and is created, empty and public, at the first publication, when the lead asks ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
 8. **One version number tags both repositories**, by your hand, at Step 5 ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
 9. **The publication checks what it can.** It fails when a test file of `VCX-go` exercises weak operations and no safe one of the same package — the weak operations are the catalogue's sinks, which the tool reads in the key. What it cannot check — a test's name, a comment, a grouping — is the reviewer's ([D-20](02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
+10. **How the tests of `VCX-go` are read.** Every test that asserts a refusal is key-only, whoever's operation it is; `VCX-go` keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer; the lab's own tests, which are of no operation — mutual TLS, a clean stop, the outbound record — stay. So no operation stands out in `VCX-go` ([D-20](02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
 
 *How to answer:* "approved", or the number of the item to change.
 
