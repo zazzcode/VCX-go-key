@@ -1,6 +1,6 @@
 # Security model
 
-**Status:** written in Step 0, 2026-12-03.
+**Status:** written in Step 0, 2026-12-03. §5 revised 2026-12-06, in Step 0a, for the two repositories; §3, the safety rails, is unchanged.
 
 ## Contents
 
@@ -86,25 +86,27 @@ Step 2 writes every safe operation correctly, before any vulnerable one. They ar
 
 ## 5. How a deliberate flaw is added
 
-In Step 2, after the safe operations of its service exist.
+In Step 2, after the safe operations of its service exist. Everything this section adds is written in the key. On 2026-12-06 the owner decided that `VCX-go` becomes two repositories: `VCX-go-key`, the answer key, and `VCX-go`, the weak application with no answers in it, produced from the key by a tool that removes five things ([ADR-015](decisions/ADR-015-two-repositories-the-key-and-the-test.md)). The application stays whole in `VCX-go` — the lead's default, awaiting the owner's yes — and as committed in the key the weak operation is live.
 
 ### As a twin operation
 
 1. The functional operation stays as it is: it is the protected counterpart.
 2. A twin is added in a **separate file**, with a feature-plausible name. No file holds both the twin and its counterpart, so that the code used for training and the code used for remediation are in different files: the twin's handler, and every function only it calls, are written in files that hold no counterpart ([port map, §2](../project/port-map/README.md#2-how-to-read-a-row); the owner, 2026-12-04).
-3. The vulnerable line carries a marker: `// ACCESS-009 / CWE-862: no role check`. For a `logic` row, the marker sits where the missing check, lock or transaction belongs.
-4. The twin is registered in `catalog/catalog.json` with its counterparts, its source, its flow, its span and its tests.
-5. One test sends the identical payload to both and asserts the exploit succeeds on the twin and stays inert on the counterpart.
-6. The documentation module is written, with a reproduction that was run.
-7. The snapshots are regenerated in the same commit.
+3. The vulnerable line carries a marker: `// ACCESS-009 / CWE-862: no role check`. For a `logic` row, the marker sits where the missing check, lock or transaction belongs. A `//lint:ignore` may stand over a marked line, with the scenario's ID as its reason, and over no other line.
+4. **The switch line.** Under the twin handler's live line — one physical line of live code, directly under it, in the function that is the row's entry and where the row's Switch cell of the port map says — stands one commented-out line that swaps the weak operation for its protected counterpart: `//switch ACCESS-009: …`, followed by the statement that calls the function or RPC the row's Counterparts cell names. Where the request or the reply differs, or the counterpart's package is not already imported, the statement goes through an adapter: a function of the handler's own package, in a key-only file. Where the counterpart cannot serve the route through a short adapter, it calls a key-only function that is the weak operation's own code with its weak line replaced by the counterpart's technique. Each of the two lines is complete on its own, so the swap keeps the function valid Go; a pair may stand on an import line, alone, for the case where the weakness is the import itself, and the switch statement is then empty. The harness makes the swap in a copy, and nobody swaps a line in the key. Only the line is a comment: nothing safe is commented out, the counterpart's code is live in both repositories, and as committed the weak operation is live. The line's form is fixed in [000a-two-repositories](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-6--the-switch-lines-exact-form).
+5. The twin is registered in `catalog/catalog.json` with its counterparts, its source, its flow, its span and its tests.
+6. One test sends the identical payload to both and asserts the exploit succeeds on the twin and stays inert on the counterpart. The same test passes in both wirings: as committed it asserts the exploit; against the swapped copy it asserts the refusal at the weak operation's own entry and that the honest use still answers the same API.
+7. The documentation module is written, with a reproduction that was run.
+8. **The key-only marker.** Every file that exists only for the key begins with it, and nothing else is on that line: the scenario's test file, its adapter and the adapter's test, its key-only copy of an operation and the copy's test, its write-up. A file that can carry no comment sits under a path the publication drops ([000a, D-5](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker), [D-15](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key)). In a file the publication keeps, a scenario's ID is written on its switch line and on its sink marker, with the `//lint:ignore` over a sink line, and nowhere else: not in another comment, a test name, a document under `docs/`, or a request.
+9. The snapshots are regenerated in the same commit, which holds all of it: the marker, the switch line, the test, the documentation and the catalogue entry.
 
 ### As a setting
 
-For a process-wide value with no twin (`GQL-001` to `004`, `RES-003`, `GRPC-001`, `GRPC-005`, `TLS-001`, `TLS-002`, `TLS-003`, `TLS-005`, `GQL-007`, `GRPC-002`): the value is set in the one file that owns it, with a marker; the documentation records the hardened value; the test asserts the exploit and, where another service holds the hardened value, asserts that service refuses.
+For a process-wide value with no twin (`GQL-001` to `004`, `RES-003`, `GRPC-001`, `GRPC-005`, `TLS-001`, `TLS-002`, `TLS-003`, `TLS-005`, `GQL-007`, `GRPC-002`): the value is set in the one file that owns it, with a marker. Its switch line stands on the wiring line or the sink's own weak line, whichever the row's Sink or Counterparts cell names, and its statement applies the hardened value that counterpart holds; where the hardened value is an absence, the statement is the least that keeps the function valid Go, and is empty only where the pair stands on an import line. A row whose Sink cell names two sites has one pair per site, `TLS-003`'s second, the launcher's dial line, among them: its pair is the lead's, written in Step 3. The documentation records the hardened value. The test asserts the exploit and, where another service holds the hardened value, asserts that service refuses; against the swapped copy it asserts that this service refuses too.
 
 ### The `GRPC` counterpart rule
 
-A `GRPC` scenario's counterpart is an interceptor or an option, never a comment.
+A `GRPC` scenario's counterpart is an interceptor or an option, never a comment. The hardened value is code that runs: in the services that are not the row's sink, and in the row's own service once its switch line is swapped. The switch line is a comment that calls the counterpart; it is never the counterpart itself.
 
 ## 6. The HTTP-sink rule
 

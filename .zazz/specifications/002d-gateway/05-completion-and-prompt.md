@@ -2,6 +2,13 @@
 
 *Sections 9 to 12 of the specification's [index](README.md).*
 
+## Contents
+
+- [9. Definition Of Done](#9-definition-of-done)
+- [10. Open Questions](#10-open-questions)
+- [11. Run Log Protocol](#11-run-log-protocol)
+- [12. Agent Implementation Prompt](#12-agent-implementation-prompt)
+
 ## 9. Definition Of Done
 
 - [ ] All §1 required reading consumed; the §1.d conventions checked against §3.
@@ -14,7 +21,10 @@
 - [ ] After the service stops: no engine process, no temporary directory, no certificate file.
 - [ ] Scope verification lists exactly the files in §3.
 - [ ] PR shape matches the approved review shape in §3.
-- [ ] All AC1–AC9 verified, with evidence cited.
+- [ ] Each row has its pair of lines at each site of its sink, where the map's Switch column says, and `XSS-001`'s second site has its pair in `announcementHTML`; every key-only file — a file of `VCX-go-key` alone, from which `VCX-go` is produced by a tool that removes five things — begins with its marker; no scenario's test is outside `gateway/test/scenarios/` (AC10 to AC12).
+- [ ] The map page's Switch column equals the code, cell by cell (AC14).
+- [ ] The pull request's CI job that builds the copy with every pair of lines swapped is green (§8, step 5.3); recorded in the run log.
+- [ ] All AC1–AC12 and AC14 verified, with evidence cited; AC13's build half read from that CI job, its suite Step 3's.
 - [ ] Run log for this specification is up to date, including Contributor Agent outcomes when Contributor Agents were used.
 - [ ] Verifier sub-agent dispatched and returned all-pass.
 - [ ] PR draft body links this specification, restates §2, and lists each AC's verification.
@@ -26,6 +36,8 @@
 Resolve these before code is written. Log each answer in the run log.
 
 - **OQ-1** — **A13** — the two helpers and the `/me/summary` route are this plan's answer to how `ACCESS-005` is reached; the owner may prefer another. **A15** — the gateway's ratio. Neither blocks the build.
+- **OQ-2** — the two readings of the owner's words of 2026-12-06: what `VCX-go` loses, and what happens on GitHub. **Answered 2026-12-06, in chat:** the owner renamed the repository that day and chose that the key be public for now; that the application stays whole is the lead's default, awaiting the owner's yes ([D-10](02-decisions-and-rules.md#d-10--the-key-is-what-is-built-nothing-safe-is-left-out); [Two Repositories](01-reading-and-scope.md#two-repositories)). Not blocking: the application is built the same under either reading of what it loses.
+- **OQ-3** — three swaps change what a functional request gets, though the shape of the API stays: `GQL-006` makes `giftOrder` place the caller's own order; `GQL-001` gives introspection and the playground to the admin role alone, so a client that introspects without an admin's token is refused in the copy; `GQL-003` refuses an array of operations. The functional suites, and `tools/parity` if it reads the schema through introspection, must ask none of them what only the weak operation answered. Where one does today, the change is the lead's, since `tools/` is the lead's; the builder reports it and halts nothing. Not blocking this build.
 
 ---
 
@@ -78,7 +90,8 @@ Read AGENTS.md first, then the specification end to end, then the shared run log
 You are the `gateway` builder (.zcode/agents/service-builder.md), the Lead Agent of this deliverable, in your own worktree. Three other builders work in parallel on their own branches; you share no file with them.
 
 FIRST COMMIT
-- Revise this specification against what is now on `main` (the merged Step 1 — its commands, paths and pattern — and the port map). Commit it as the
+- Revise this specification against what is now on `main` (the merged Step 1 — its commands, paths and pattern — the
+  port map, and `000a-two-repositories`). Commit it as the
   first commit on the branch, push, and open the pull request to `main` as a draft. Wait for the
   Deliverable Owner's greenlight in the PR before writing code.
 
@@ -108,6 +121,14 @@ NON-NEGOTIABLE RULES
 4. Every Go command with GOWORK=off from the module it names.
 5. Tests and verification are not optional. Every AC must have evidence, every exit code read.
 6. Commit and push at every green checkpoint; nothing red is pushed.
+7. With each vulnerable operation, in the same commit: its pair of lines at each site of its sink — one physical
+   line of live code, and directly under it its switch line, where the map page's Switch column says — and the
+   marker `000a-two-repositories` fixes as the first line of every file that exists only for the key. Nothing safe
+   is commented out. The swap is made by the harness, in a copy of the tree, never by hand in the working tree.
+8. Each scenario has one test, and it passes in both wirings: it asserts by the constant `Swapped` of
+   `internal/labtest`. Do not write that an exploit fails in the copy.
+9. You write the switch lines of the gateway's 26 rows only. The switch lines of the rows sunk in `accounts`,
+   `trading` and `notifications` stand in those services' own handlers and are not yours.
 
 ORDER OF WORK
 1. Read the specification, run log, required docs and code references.
@@ -128,7 +149,8 @@ After your own DoD checklist is green, dispatch a fresh sub-agent:
   .zazz/ephemeral/002d-gateway-run-log.md. Follow the Implementation Rules. For each AC,
   independently verify it by running the cited test or command with GOWORK=off from its
   module. Cross-check deviations and QA findings logged in the run log against the code.
-  Verify the branch matches its scope with `git diff main --stat`. Do not modify code or
+  Verify the branch matches its scope with `git diff main --stat`. Check each switch line against the port map's
+  Switch column and the first line of each key-only file. Do not modify code or
   the run log. Return PASS/FAIL per AC with evidence."
 
 Only declare done after the verifier reports all-pass.

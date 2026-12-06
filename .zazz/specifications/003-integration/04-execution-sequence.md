@@ -8,13 +8,14 @@ The execution sequence is derived from §6 Acceptance Criteria and §7 Test Stra
 
 ### TDD Entry Point
 
-The first end-to-end test that must fail, then pass — the row that only the whole lab can show:
+The first end-to-end test that must fail, then pass in both wirings — the row that only the whole lab can show:
 
 ```go
 // tests/e2e/cross_access005_test.go
 func TestGRPC003ReachesACCESS005(t *testing.T) {
 	// GET /api/v1/me/summary with alice's token and x-user-id: u-admin answers the administrator's profile;
 	// the GraphQL `me` with the same header answers alice.
+	// Swapped, the summary answers alice as well: one test asserts both by labtest.Swapped.
 }
 ```
 
@@ -29,20 +30,21 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 2: Cross-service and families**
 
-2.1. `TLS-003`'s probe in the launcher (D-6).
-2.2. The cross-service files (D-2).
-2.3. One file per family, filling `e2e` in the catalogue.
+2.1. The launcher's probe of `accounts` as D-6 says — the lead's default, awaiting the owner's yes: pointed at `TLS-003`'s cleartext listener, as B5 has it, and its dial line carrying the row's second pair, swapped for a dial of the TLS listener with the `launcher` certificate. The launcher is changed only where Step 1 did not build it so.
+2.2. The cross-service files (D-2). Each begins with the marker (D-10).
+2.3. One file per family, filling `e2e` in the catalogue. Each begins with the marker.
 2.4. Graph, transport, lab, determinism.
-2.5. Run: the end-to-end suite. Expect exit 0.
+2.5. Run: the end-to-end suite, as committed and against the swapped copy (D-8). Expect exit 0 in both wirings.
 
 **Phase 3: Collections**
 
-3.1. Scenario requests, service by service.
+3.1. The scenario collection of each service (D-9): one request per row, service by service.
 3.2. The VCX-nestjs collection copied, recorded, run; every failure resolved or reported.
-3.3. Run: Newman. Expect both summaries green.
+3.3. Run: Newman — the scenario collections against the committed lab; VCX-nestjs's against both wirings, where only a request D-11 names may fail. Expect both summaries as D-9 and D-11 say.
 
 **Phase 4: Finish**
 
 4.1. Snapshots refreshed if VCX-nestjs moved; parity.
 4.2. The documentation index; every reproduction run.
-4.3. Durable documents updated; the whole of §6 once more; the PR body with the evidence.
+4.3. The count of the switch lines over the 101 (AC13), with one recorded failing run per fault.
+4.4. Durable documents updated; the whole of §6 once more; the PR body with the evidence.

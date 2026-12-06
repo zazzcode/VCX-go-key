@@ -13,6 +13,7 @@
 **Integration branch:** `main` (confirmed: VCX-go's only long-lived branch)
 **Merge policy:** PR review required — agents commit/push feature branches only; the owner merges
 **Drafted:** 2026-12-03, on `phase-0-plan-and-port-map`. Revised as the first commit of `phase-2a-accounts`, against the merged Step 1 (its commands, paths and pattern) and the port map; approved there.
+**Revised:** 2026-12-06, on `phase-0a-two-repositories`, for the two repositories the owner decided that day: the switch line of every row and the key-only files, as [`000a-two-repositories`](../000a-two-repositories/README.md) carries them ([§13](06-change-log.md#13-implementation-and-review-change-log)).
 **Shared run log:** `.zazz/ephemeral/002a-accounts-run-log.md` (local only, ignored by Git) (`accounts` section).
 **Execution tracking:** local run log only. `AGENTS.md` records that the repository has no work tracker
 **Implementation coordination:** Lead Agent (the `accounts` builder, `.zcode/agents/service-builder.md`) working alone; the Step 2 coordinator owns shared files
@@ -24,7 +25,7 @@
 
 ## 0. Capability
 
-The `accounts` service of VCX-go as its service specification defines it: its gRPC server over mutual TLS on MongoDB, every client-facing operation's RPC and the RPCs only the gateway calls, the cleartext and TLS 1.0 listeners its settings name, and each of its 31 scenarios exploitable with a harmless marker and refused by its protected counterparts, with tests, documentation modules and catalogue entries.
+The `accounts` service of VCX-go as its service specification defines it: its gRPC server over mutual TLS on MongoDB, every client-facing operation's RPC and the RPCs only the gateway calls, the cleartext and TLS 1.0 listeners its settings name, and each of its 31 scenarios exploitable with a harmless marker and refused by its protected counterparts, each with its switch line, with tests, documentation modules and catalogue entries; the tests, the adapters and the modules exist only for the key.
 
 ---
 

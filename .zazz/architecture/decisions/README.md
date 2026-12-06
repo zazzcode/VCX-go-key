@@ -18,6 +18,7 @@ Each record is one decision that is expensive to reverse: what was chosen, what 
 | [ADR-012](ADR-012-counterpart-and-one-and-a-half-safe-per-vulnerable.md) | A counterpart for every vulnerable operation; about one and a half safe per vulnerable | Carried from VCX-nestjs 2026-12-03 |
 | [ADR-013](ADR-013-vulnerable-pins-and-govulncheck-snapshot.md) | Module pins, one service each, snapshotted by `govulncheck` with reachability; no toolchain pin | Accepted 2026-12-03 (Q6, Q10) |
 | [ADR-014](ADR-014-one-http-idiom.md) | One HTTP idiom: `net/http` | Accepted 2026-12-03 (Q9) |
+| [ADR-015](ADR-015-two-repositories-the-key-and-the-test.md) | Two repositories, by the owner's decision of 2026-12-06: `VCX-go-key`, the answer key; `VCX-go`, the weak application, published from the key, holding no answer and keeping the application whole as the lead reads that decision | Proposed 2026-12-06 by the lead, on the owner's decision of that day; the owner answered the two readings the same day |
 
 ## Format
 

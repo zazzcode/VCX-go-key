@@ -22,6 +22,7 @@ Read this specification end to end first.
 
 - [`001-foundation`](../../specifications/001-foundation/README.md) D-4 (the generator pair), D-11 (the audit tool).
 - The Step 2 specifications — each one's pin decision.
+- [`000a-two-repositories`](../000a-two-repositories/README.md) — [D-12](../000a-two-repositories/02-decisions-and-rules.md#d-12--what-the-publication-does-step-by-step) (what the publication does), [D-15](../000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key) (which files exist only for the key), and [§6.2](../000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps)'s AC17, which `005-release` carries and which verifies that the pins are the same in both repositories.
 
 ### 1.d Standards
 
@@ -29,15 +30,15 @@ None adopted: this repository has no `.zazz/standards/` and no `index.yaml`. The
 
 | Source | What it governs here |
 | --- | --- |
-| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fourteen invariants; modules, `GOWORK=off`, tools, lint, size |
-| [`repository-layout.md`](../../architecture/repository-layout.md) §4 | Go conventions: formatting, packages, `context.Context`, neutral names, the sink marker, commits |
+| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fifteen invariants; modules, `GOWORK=off`, tools, lint, size |
+| [`repository-layout.md`](../../architecture/repository-layout.md) §4 | Go conventions: formatting, packages, `context.Context`, neutral names, the sink marker, the switch line, the marker of a key-only file, commits |
 | [`security-model.md`](../../architecture/security-model.md) §3–§6 | Safety rails, the functional baseline, how a flaw is added, the HTTP-sink rule |
 
 **Verification step before writing code:** read the three against the file list in §3. If a convention there conflicts with this specification, stop and surface it to the Deliverable Owner.
 
 ### 1.e Existing Code References
 
-- `tools/audit` from Step 1 — `update`, `check`, `--retire`.
+- `tools/audit` from Step 1 — `update`, `check`, `--retire`. It exists only for the key: each of its files begins with the marker.
 - `tests/modules_test.go` — where AC1 and AC5's checks live.
 
 ### 1.f Project Orientation
@@ -67,6 +68,10 @@ A pin enters a `go.mod` only by `go get <module>@<version>`, its `go.sum` by the
 
 Never hand-edit `tests/expected-*.json`, the protos' generated code or gqlgen's; regenerate in the same commit as the change that justifies it.
 
+### INVARIANT 5 — The pins are the same in both repositories
+
+A pin is a dependency of the application, not an answer. Every pin stays in `VCX-go` at its version: no `go.mod` or `go.sum` of a service, of `proto/` or of an `internal/` module differs between `VCX-go-key` and `VCX-go`, and the publication refuses a root module that gains or changes a `require` line. The snapshot and the tool that writes it are the key's.
+
 ---
 
 ## 3. Scope
@@ -94,9 +99,10 @@ Every file modification lives in the `require` lines and `go.sum` of the receivi
 | `notifications/go.mod`, `go.sum` | Modified (by command) | `expr-lang/expr`; `x/net` if placed here |
 | `<service>/go.mod` chosen in the revision | Modified (by command) | `grpc`, `x/net`, `bluemonday` |
 | `internal/rpcauth/go.mod` | Modified | The oldest pinned `jwt/v5` as its minimum (A10) |
-| `tests/expected-audit.json` | Modified (by command) | `go tool audit update` |
+| `tests/expected-audit.json` | Modified (by command) | `go tool audit update`. It exists only for the key and is removed by its path |
 
 ### Out Of Scope
 
 - The toolchain's own advisories (Q10: no old toolchain).
 - Any code change made only to reach a pin.
+- The publication and its check: Step 1 builds them, Step 5 runs the publication. Nothing of this step is written twice, and nothing of it reaches `VCX-go` but the pins.

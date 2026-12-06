@@ -22,6 +22,7 @@ Read this specification end to end first.
 ### 1.c Prior Specifications In This Delivery Effort
 
 - [`001-foundation`](../../specifications/001-foundation/README.md) §13; [`002a`](../../specifications/002a-accounts/README.md), [`002b`](../../specifications/002b-trading/README.md), [`002c`](../../specifications/002c-notifications/README.md), [`002d`](../../specifications/002d-gateway/README.md) — §6.1 (the payloads) and §13 (what each built differently).
+- [`000a-two-repositories`](../000a-two-repositories/README.md) — §4: [D-5](../000a-two-repositories/02-decisions-and-rules.md#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker) (the marker of a key-only file), [D-6](../000a-two-repositories/02-decisions-and-rules.md#d-6--the-switch-lines-exact-form) (the switch line), [D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy) (both wirings and the swapped copy), [D-13](../000a-two-repositories/02-decisions-and-rules.md#d-13--the-check) (the check), [D-15](../000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key) (which files exist only for the key); and [§6.2](../000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps): AC14, AC15, AC16 and AC18, which this specification carries.
 
 ### 1.d Standards
 
@@ -29,8 +30,8 @@ None adopted: this repository has no `.zazz/standards/` and no `index.yaml`. The
 
 | Source | What it governs here |
 | --- | --- |
-| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fourteen invariants; modules, `GOWORK=off`, tools, lint, size |
-| [`repository-layout.md`](../../architecture/repository-layout.md) §4 | Go conventions: formatting, packages, `context.Context`, neutral names, the sink marker, commits |
+| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fifteen invariants; modules, `GOWORK=off`, tools, lint, size |
+| [`repository-layout.md`](../../architecture/repository-layout.md) §4 | Go conventions: formatting, packages, `context.Context`, neutral names, the sink marker, the switch line, the marker of a key-only file, commits |
 | [`security-model.md`](../../architecture/security-model.md) §3–§6 | Safety rails, the functional baseline, how a flaw is added, the HTTP-sink rule |
 
 **Verification step before writing code:** read the three against the file list in §3. If a convention there conflicts with this specification, stop and surface it to the Deliverable Owner.
@@ -38,7 +39,8 @@ None adopted: this repository has no `.zazz/standards/` and no `index.yaml`. The
 ### 1.e Existing Code References
 
 - `tests/e2e/` from Step 1 — the stop check and the launcher's use from a test.
-- Each service's `test/scenarios/` — the payloads and assertions to repeat through the gateway.
+- The harness's copy of the tree, from Step 1 — the function of `internal/labtest` that makes the swapped copy, and its constant `Swapped`, false without the build tag `swapped` and true with it.
+- Each service's `test/scenarios/` — the payloads and assertions to repeat through the gateway. The files exist only for the key: each begins with the marker.
 - VCX-nestjs: its `003-integration` specification and change log, its `postman/`, its `tests/expected-scanner-findings.json`.
 
 ### 1.f Project Orientation
@@ -76,6 +78,14 @@ Never hand-edit `tests/expected-*.json`, the protos' generated code or gqlgen's;
 
 A command enters `AGENTS.md`, `docs/` or a documentation module only after it has been run, with its output read.
 
+### INVARIANT 7 — Both wirings, and nothing swapped by hand
+
+A scenario's test passes in both wirings and asserts by the harness's constant, `internal/labtest.Swapped`: as committed, what was gained; swapped, the refusal at the weak operation's own entry, and the honest use still answering the same API. The swapped copy is the harness's, made in a copy of the tree for the life of a suite. Nobody swaps a line in the key, no harness reads sub-test names, and no test is expected to fail.
+
+### INVARIANT 8 — What this step writes that is an answer exists only for the key
+
+The exploit requests, the end-to-end files of the scenarios, the write-ups, the catalogue and the expected findings exist only for the key: each file begins with the marker, or sits under a path the publication drops. In a file the publication keeps, a scenario ID is written in a switch line, in a sink marker or in the `//lint:ignore` line over a sink line, and nowhere else.
+
 ---
 
 ## 3. Scope
@@ -88,27 +98,30 @@ This specification is approved for one PR. Implementation must follow this revie
 
 **Review units owned by this specification.**
 
-- The Step 3 PR — evidence: the end-to-end summary, both Newman summaries, the ground-truth commands.
+- The Step 3 PR — evidence: the end-to-end summary in both wirings, both Newman summaries, the ground-truth commands and the count of the switch lines.
 
 ### Strict Scope Constraint
 
-Every file modification lives under `tests/`, `postman/`, `catalog/`, `docs/vulnerabilities/`, `internal/launcher/` (the probe of D-6 only), `gql/vcx-nestjs.*.json`, and the durable documents named below. If implementation surfaces a need to modify outside this scope, stop and surface to the Deliverable Owner.
+Every file modification lives under `tests/`, `postman/`, `catalog/`, `docs/vulnerabilities/`, `tools/start` and `internal/launcher/` (the probe of D-6: its dial line and the pair under it, wherever Step 1 built the probe), `gql/vcx-nestjs.*.json`, and the durable documents named below. If implementation surfaces a need to modify outside this scope, stop and surface to the Deliverable Owner.
 
 ### In Scope
 
 | Path | New / Modified | Reason |
 | --- | --- | --- |
-| `tests/e2e/` | New / Modified | One file per family; the cross-service files; graph, transport, lab, determinism |
-| `postman/<service>/` | Modified | One scenario request per row, with a test script |
+| `tests/e2e/` | New / Modified | One file per family; the cross-service files; graph, transport, lab, determinism. The files of the scenarios exist only for the key and begin with the marker |
+| `postman/<service>/VCX-go.<service>.scenarios.postman_collection.json` | New | One scenario request per row, with a test script. The collection exists only for the key and is removed by its path; the service's functional collection is not touched and is published as it is |
 | `postman/vcx-nestjs/gateway.postman_collection.json` | New | Copied byte for byte |
-| `catalog/catalog.json`, `tests/expected-*.json` | Modified | Merged fragments; regenerated by command |
-| `docs/vulnerabilities/index.md` | New | Every scenario indexed |
-| `internal/launcher/` | Modified | `TLS-003`'s probe (B5) |
+| `catalog/catalog.json`, `tests/expected-*.json` | Modified | Merged fragments; regenerated by command. Both exist only for the key |
+| `docs/vulnerabilities/index.md` | New | Every scenario indexed; the folder exists only for the key |
+| `tools/start`, `internal/launcher/` | Modified, only as the strict scope allows | D-6: the dial line of the probe of `accounts`, pointed at `TLS-003`'s cleartext listener as B5 says, and the row's second pair under it, wherever Step 1 built the probe |
 | `gql/vcx-nestjs.*.json` | Modified | Refreshed if VCX-nestjs moved |
 | `.zazz/project/implementation-plan.md`, `scenario-catalog.md`, `services/*.md` §8 | Modified | What the build made untrue |
 
 ### Out Of Scope
 
 - A service's code, except a fix to a counterpart that is not inert, with the owner's word.
+- A switch line, an adapter and their tests: a Step 2 builder's, in the service where the row is sunk — but `TLS-003`'s second pair, at the launcher's dial line, which is this step's (D-6). A fault in one is reported with the file and the line.
+- The publication, `tools/publish`, and its check: Step 1 builds them, Step 5 runs the publication.
+- `VCX-go` itself: it is produced from the key by the publication — a publication is a branch pushed to `VCX-go` and one pull request there, which the owner merges — and it has no other branch or pull request.
 - A pin (Step 4).
 - The release verification (Step 5).

@@ -6,7 +6,97 @@
 
 Accepted steering, QA/UAT findings, PR review feedback, or implementation-discovered bugs that change the contract must update the affected sections above in place. This section records the audit trail; the current contract lives in the body of the specification.
 
-No changes recorded. Drafted on `phase-0-plan-and-port-map`, 2026-12-03; the revision that opens this deliverable's own branch records its changes here.
+Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this deliverable's own branch records its changes here.
+
+### 2026-12-06 — Two repositories: the switch lines and the key-only files
+
+**Source.** The owner's decision in chat on 2026-12-06, relayed by the lead; revised on `phase-0a-two-repositories` by the `gateway` agent, before any code is written.
+
+**The owner decided** on 2026-12-06 that VCX-go becomes two repositories. Their words: "One named VCX-go-key that would have all the twin safe routes commented out so a student could go look at the code and run the vulnerable code and then comment out the vulnerable route and uncomment the safe one, recompile build and see the difference ... and then for VCX-go we would not even have the safe twin routes and code ... it would not be in the repo. this way the VCX-go is a true test and training without the answers ... this would mean the safe twin routes would have the same API and only one is expected to be live."
+
+**Two readings were open when this entry was written; the owner answered both the same day, in the entry below.** This revision follows the lead's default and says so wherever it matters:
+
+- *What `VCX-go` loses.* Default: the application stays whole — every operation in both repositories, weak and safe alike — and `VCX-go` is produced from the key by a tool that removes five things: the switch lines, the catalogue and the expected findings, the write-ups, the exploit tests and requests, the markers on the sink lines. The literal reading, which removes also the safe operations that are counterparts, would leave no normal sign-in, end API parity with VCX-nestjs and break the shared UI: it is the alternative the owner can still choose ([D-10](02-decisions-and-rules.md#d-10--the-key-is-what-is-built-nothing-safe-is-left-out)).
+- *GitHub.* The default was that nothing changes until the owner says so: `zazzcode/VCX-go`, public and with the whole catalogue already in its history, would become `VCX-go-key` by a rename the owner does before the first publication, and `VCX-go` would then be created new, with a history of its own. The owner answered the same day: the rename is done, and the key stays public by the owner's choice, in the entry below.
+
+**Changed sections.**
+
+| Sections | Change |
+| --- | --- |
+| [README](README.md) §0 | The capability names the two repositories, the switch lines and the key-only files |
+| [01](01-reading-and-scope.md) §1.b, §2, §3 | A table of contents; `000a-two-repositories` in the required reading, linked; invariant 12; "Two Repositories" in the scope; the adapters, the key-only copies and the scenario tests as files of the scope; the publication, the proof of both wirings, the services' own switch lines and GitHub out of it |
+| [02](02-decisions-and-rules.md) §4, §5 | D-10 to D-15: the key; the pair of lines and both wirings building; the direct call, the adapter and the key-only copy; a counterpart's protection inside its function; one test per scenario, passing in both wirings; the 26 rows by ID, the two helper rows exactly; the commit rule; the hard constraint; halt conditions 14 to 17 |
+| [03](03-criteria-and-tests.md) §6, §7 | AC10 to AC14; §6.2, the same test in both wirings; the key-only test files and the tests of the adapters and of the copies. The scenario matrix of §6.1 is as it was |
+| [04](04-execution-sequence.md) §8 | The entry point sends no scenario's payload; the pairs of lines and the markers in phases 2, 4 and 5; step 5.3, the CI job that builds the copy; the functional collection published as it is |
+| [05](05-completion-and-prompt.md) §9, §10, §12 | A table of contents; three items of the DoD and one changed; OQ-2 and OQ-3; the prompt's rules 7 to 9 and its verifier |
+| [01](01-reading-and-scope.md) §2 | By the lead's ninth ruling of the same day, applied after this specification was first written: INVARIANT 6 says the two places a flaw is named in the key, the sink marker and the switch line under the live one (`AGENTS.md`, invariant 10) |
+| [01](01-reading-and-scope.md) §1, §3; [02](02-decisions-and-rules.md) D-10, D-15, §5; [03](03-criteria-and-tests.md) AC10; [05](05-completion-and-prompt.md) §9 | By the lead's third ruling of the same day, applied after this specification was first written: `XSS-001`, a row of the `notifications` page, has its second site here, where `announcementHTML` writes the page bytes as `text/html`, and that site has its pair here, under that line. The gateway builder writes it; the row's first pair, its test and its write-up are 002c's, one test covering both sites |
+
+**Verification impact.** AC1 to AC9 stand as written. AC10 to AC14 are new; AC13's proof is the suite in both wirings that `003-integration` describes, which does not exist yet, so no command of it is given, and on this branch the CI job that builds the copy. The [port map's page](../../project/port-map/gateway.md#2a-switch-lines) changed in the same revision: its Switch column, its §2a, its §1 and its Counts.
+
+### 2026-12-06 — The owner's answers
+
+**Source.** The owner's answers of 2026-12-06, in chat, to the two readings the first entry left open: the words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it).
+
+**Changed sections.** [README](README.md), §0; [Part 1](01-reading-and-scope.md), "Two Repositories" and §3's Out Of Scope; [Part 2](02-decisions-and-rules.md), D-10's "Why"; [Part 5](05-completion-and-prompt.md), OQ-2; this section.
+
+**Rationale.** A reading is open only until the owner answers it. The rename and the key's visibility are the owner's decision, with their date; no document asks for private. That the application stays whole goes beyond what the owner said — the owner restated the architecture and did not contradict the reading when the lead stated it — so it stays the lead's default, awaiting the owner's yes.
+
+**Verification impact.** None: no criterion changes.
+
+### 2026-12-06 — The reconciliation's leftovers
+
+**Source.** The reconciliation's report of 2026-12-06, section 6, items 3 and 5, and the lead's brief to the finish agent.
+
+**Changed sections.** [Part 1](01-reading-and-scope.md): §1.d counts fifteen invariants. [Part 2](02-decisions-and-rules.md): the helper rows hold one "Why". [Part 3](03-criteria-and-tests.md): AC10 says whose reading it is that `VCX-go` keeps a file. This section.
+
+**Rationale.** The count disagreed with `AGENTS.md`; two paragraphs under the helper rows said one thing twice; and one sentence stated what holds under the first reading without saying whose it was. The owner decided on 2026-12-06 that `VCX-go` holds no answer; that the application stays whole in it is the lead's reading of that decision, awaiting the owner's yes, and the sentence now says so.
+
+**Verification impact.** None: no criterion changes.
+
+### 2026-12-06 — A publication is a branch and a pull request
+
+**Source.** The owner's decision of 2026-12-06, in chat, on how a publication reaches `VCX-go`, as the lead reads it ([000a-two-repositories, D-16](../000a-two-repositories/02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+
+**Changed sections.** [Part 1](01-reading-and-scope.md), the last bullet of "Two Repositories". This section.
+
+**Rationale.** That bullet still said `VCX-go` is created new, with a history of its own, before the first publication, and said nothing of how a publication reaches it. The owner decided that on 2026-12-06: a branch and one pull request, which they merge. `VCX-go` does not exist on GitHub yet; that it is created, empty and public, at the first publication, is the lead's default, awaiting the owner's yes.
+
+**Verification impact.** None: no criterion changes.
+
+### 2026-12-06 — No test that is published says which operations are weak
+
+**Source.** The owner's decision of 2026-12-06, in chat: the tests of `VCX-go` send only safe inputs, and do not give a clue to the flaws ([`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-14; [Part 3](03-criteria-and-tests.md), the line of `mapping_test.go`; [Part 4](04-execution-sequence.md), step 3.1. This section.
+
+**Rationale.** The owner decided on 2026-12-06 that no test of `VCX-go` sends an attack payload or marks a weak operation. The honest use of every operation stays tested, in the service's ordinary test files, in one style.
+
+**Verification impact.** None: no criterion changes.
+
+### 2026-12-06 — Every test that asserts a refusal is key-only
+
+**Source.** The lead's reading of 2026-12-06 of the first part of [`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs): every test that asserts a refusal is key-only, whoever's operation it is. It is the lead's default, awaiting the owner's yes.
+
+**Changed sections.** [Part 3](03-criteria-and-tests.md), the line of `mapping_test.go`. This section.
+
+**Rationale.** By the letter of the owner's decision, a refusal asserted of a safe operation is an attack refused. The reading was left open; read two ways by four builders, it would leave the weak operations standing apart in `VCX-go` by the absence of their refusals.
+
+**Summary.** The gateway has no `authz_test.go`; `mapping_test.go` is the file that stays, and it asserts no refusal: every test that asserts a refusal is key-only, whoever's operation it is, and it keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer. The lab's own tests, which are of no operation, stay.
+
+**Verification impact.** AC1 was verified by `mapping_test.go`, as before, and no criterion's text changed, until the entry titled "Which errors a kept test maps", later the same day, which reads AC1 with D-20.
+
+### 2026-12-06 — Which errors a kept test maps
+
+**Source.** The Standards axis's fifth rock of the two reviews of draft pull request #5 on 2026-12-06, known to the lead and confirmed, and the lead's reading given to the fix agent of that day ([`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)). AC1 asked that each error be mapped to VCX-nestjs's shape, verified by `mapping_test.go`, and the entry above has that file assert no refusal. The reading is the lead's default, awaiting the owner's yes.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-14; [Part 3](03-criteria-and-tests.md), AC1, AC12, the line of `mapping_test.go` and a new line in the list of the test files; [Part 4](04-execution-sequence.md), step 3.1; and one sentence of the entry above, which now points here. This section.
+
+**Rationale.** An error's shape can be asserted only by provoking the error. Read one way, AC1's error half was verified by a file that could not assert it; read the other, `mapping_test.go` would have asserted refusals in `VCX-go`, against D-20's reading.
+
+**Summary.** A test that maps an error stays in `VCX-go` when its errors come from safe inputs of entitled callers — a record that does not exist, a duplicate, the honest answer to an honest request. A test that maps a refusal — a caller not entitled, an input rejected, an attack — is key-only. So `mapping_test.go` maps the reply and those errors, and a refusal's shape is mapped in a key-only file, `errors_test.go` or the name the builder gives it. Each scenario's test asserts the refusal at the weak operation's own route in the swapped wiring, as it did.
+
+**Verification impact.** AC1 is verified by `mapping_test.go` for the reply and for those errors, and by a key-only file for a refusal's shape. AC12 names that file. None can be verified before the code exists.
 
 ---
 

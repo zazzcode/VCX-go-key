@@ -8,13 +8,18 @@ The execution sequence is derived from §6 Acceptance Criteria and §7 Test Stra
 
 ### TDD Entry Point
 
-The first scenario test that must fail, then pass:
+The first scenario test that must fail, then pass — one test, asserting by the constant of [D-14](02-decisions-and-rules.md#d-14--one-test-per-scenario-passing-in-both-wirings-and-the-honest-use-is-the-functional-suites), the same in both wirings:
 
 ```go
 // notifications/test/scenarios/ssrf_test.go
 func TestSSRF001(t *testing.T) {
-	// testWebhook to http://127.0.0.1:<stub>/ delivers to the stub;
-	// PreviewWebhook refuses the same URL at the dial, naming the rule.
+	// testWebhook to http://127.0.0.1:<stub>/ in both wirings
+	if labtest.Swapped {
+		// RegisterWebhook's refusal of that URL; no dial
+	} else {
+		// the delivery reaches the stub
+	}
+	// RegisterWebhook and SetWebhookUrl refuse the same URL, naming the rule, in both wirings
 }
 ```
 
@@ -35,14 +40,15 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 3: Safe operations**
 
-3.1. The counterparts of §6.1 first, then the rest, each with its functional test, until the counts of the service specification §8 hold. A counterpart outranks the ratio.
+3.1. The counterparts of §6.1 first, then the rest, each with its functional test, until the counts of the service specification §8 hold. A counterpart outranks the ratio. Each is live code behind its own route, in both repositories, where the application is whole by the owner's decision of 2026-12-06 as the lead reads it ([000a, D-1](../000a-two-repositories/02-decisions-and-rules.md#d-1--two-repositories-one-application)); none is written for a switch line alone.
 3.2. Run: `functional_test.go`, `authz_test.go`. Expect exit 0.
 
 **Phase 4: Vulnerable operations**
 
-4.1. Family by family: marker, both-directions test, documentation module, catalogue entry — one scenario, one commit, pushed.
+4.1. Family by family, one scenario, one commit, pushed: the marker; the switch line directly under its live line (D-15), with its adapter and the adapter's test where the row has one; the row's one test, asserting by `labtest.Swapped`; the documentation module; the catalogue entry. Every file that exists only for the key — the test file, the adapter, the write-up — begins with the key-only marker from its first commit: it exists in `VCX-go-key` alone, and `VCX-go` is produced from the key by a tool that removes five things.
 4.2. One regression check per family (AC4).
-4.3. Run: the scenario tests with `-race`. Expect exit 0.
+4.3. Both wirings: the key's CI builds the swapped copy of the tree on every pull request, from Step 1's phase 7 ([`000a-two-repositories`](../../specifications/000a-two-repositories/02-decisions-and-rules.md), D-7). Read that job's result on this branch. A twin the copy cannot build is rewritten, never the check (D-12). The copy is built and tested with the build tag `swapped`, and every test passes in it; the proof through the gateway is Step 3's (AC11d). Record what the job said in the run log.
+4.4. Run: the scenario tests with `-race`. Expect exit 0.
 
 **Phase 5: Pins**
 
@@ -51,6 +57,6 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 6: Finish**
 
-6.1. Postman requests for the service's functional flows (scenario requests are Step 3's).
-6.2. Run: everything of §6; the stop check; `git diff main --stat`. Expect all green, scope clean.
+6.1. Postman requests for the service's functional flows, in the functional collection, which is published as it is; the scenario requests are Step 3's, in a collection of their own, key-only.
+6.2. Run: everything of §6, AC11's searches among it; the stop check; `git diff main --stat`. Expect all green, scope clean.
 6.3. Dispatch the verifier; mark the PR ready; report to the lead with counts and exit codes.
