@@ -59,7 +59,7 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Rationale.** A reading is written as open only until the owner answers it. The owner answered both the same day; to keep calling them open would ask the owner a question already asked, and to write the lead's reading as the owner's decision would say more than the owner said.
 
-**Summary.** The owner's decisions, each with its date: `VCX-go` holds no answer and is the test; the repository was renamed to `zazzcode/VCX-go-key`; the key is public for now, and the owner may change it; the README of `VCX-go` names every weakness by class, with the CWE and a count, and nothing more. The lead's defaults, awaiting the owner's yes: the application stays whole — the owner restated the architecture and did not contradict the reading when the lead stated it — the publication run by the lead after a merge, `VCX-go` created new, and the rest of the design.
+**Summary.** The owner's decisions, each with its date: `VCX-go`, the application produced from the key by a tool that removes five things, holds no answer and is the test; the repository was renamed to `zazzcode/VCX-go-key`; the key is public for now, and the owner may change it; the README of `VCX-go` names every weakness by class, with the CWE and a count, and nothing more. The lead's defaults, awaiting the owner's yes: the application stays whole — the owner restated the architecture and did not contradict the reading when the lead stated it — the publication run by the lead after a merge, `VCX-go` created new, and the rest of the design.
 
 **Verification Impact.** AC1 fails on a sentence that still calls a reading open, and reads every "the owner decided" as one of five decisions or an earlier one. AC3 reads the record's table by its three columns. AC6 asks the key's README for the rename and the visibility. AC9 says that the change itself renames, creates and publishes nothing.
 
@@ -109,7 +109,7 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Summary.** `TLS-003`'s weakness in the accounts service specification now reads "A cleartext gRPC listener beside the TLS one, serving the same services"; the counterpart cell is as it was. The fourteen invariants are fifteen in 002b, 002c and 002d. 002b's hard constraints hold one line for the switch lines, 002d's helper rows one "Why", and 002b's step 4.3 makes the copy with the harness's function, as [D-7](02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy) rules. `DESER-002` keeps its one pair: its Sink cell names one site, the sink `Run`, and `CreateSmartAlert` only stores. In 002c parts 3 and 4, 002d part 3 and the notifications service specification's §9, the sentence that says `VCX-go` keeps a file now says whose reading it is.
 
-**Verification Impact.** AC9 admits that one cell and no other; INVARIANT 1 names it.
+**Verification Impact.** AC9 admits that one cell and no other; INVARIANT 1 names it. Step 0's check holds the owner's tables word for word against the owner's proposal, and refuses that cell for as long as the proposal says otherwise: it is not this specification's to mend, and the pull request names the cell to the owner.
 
 ---
 
