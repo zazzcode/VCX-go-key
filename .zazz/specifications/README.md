@@ -33,6 +33,7 @@ The steps are defined in the [implementation plan](../project/implementation-pla
 | Specification | Step | Branch | Status |
 | --- | --- | --- | --- |
 | [`000-plan-and-port-map`](000-plan-and-port-map/README.md) | 0 — Plan, architecture, service specifications, port map | `phase-0-plan-and-port-map`; its corrections on `phase-0-plan-and-port-map-corrections` | Merged 2026-12-03 ([#1](https://github.com/zazzcode/VCX-go/pull/1)); corrected by a follow-up pull request, [#2](https://github.com/zazzcode/VCX-go/pull/2) |
+| [`000a-two-repositories`](000a-two-repositories/README.md) | 0a — Two repositories | `phase-0a-two-repositories` | Drafted 2026-12-06 on the owner's decision of that day, awaiting greenlight |
 | [`001-foundation`](001-foundation/README.md) | 1 — Foundation | `phase-1-foundation` | Drafted on phase-0, awaiting greenlight |
 | [`002a-accounts`](002a-accounts/README.md) | 2a — The `accounts` service | `phase-2a-accounts` | Drafted on phase-0, awaiting greenlight |
 | [`002b-trading`](002b-trading/README.md) | 2b — The `trading` service | `phase-2b-trading` | Drafted on phase-0, awaiting greenlight |
