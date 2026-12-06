@@ -2,9 +2,11 @@
 
 `.zazz/` is the docs root for everything about *building* this repository: what the lab is for, how it is architected, what each service must do, and in which order it is built. It follows the [Zazz methodology](https://github.com/zazzcode/zazz-skills) as the sibling lab [VCX-nestjs](https://github.com/zazzcode/VCX-nestjs) adapted it: the project orientation lives in a `project/` directory instead of a single `project.md`; each service has a specification of its own under `project/services/`; and no standards library is vendored.
 
+Since the owner's decision of 2026-12-06 there are two repositories: `VCX-go-key`, the answer key, which holds this directory; and `VCX-go`, the weak application with no answers in it, produced from the key by a tool that removes five things, which carries no `.zazz/`. What `VCX-go` keeps is the lead's default, awaiting the owner's word ([ADR-015](architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md); the contract, [000a-two-repositories](specifications/000a-two-repositories/README.md)).
+
 The source this plan was written from is the owner's proposal of 2026-12-03, *VCX-go — the same exchange, the same gateway API, gRPC inside*, which lives outside the repositories on purpose. Where this directory and the proposal disagree, this directory is the plan, and the disagreement is listed in [project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md](project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md).
 
-Documentation for people who *use* the lab will live in `docs/`, written in Steps 1 to 5. A file in `.zazz/` links to it instead of repeating it.
+Documentation for people who *use* the lab will live in `docs/`, written in Steps 1 to 5. A file in `.zazz/` links to it instead of repeating it. The write-ups of the scenarios, under `docs/vulnerabilities/`, exist only in the key; the files `VCX-go` says of itself — its `README.md`, `AGENTS.md`, `LICENSE`, workflow and `docs/setup-and-testing.md` — are written in `application/` and published over.
 
 ## Layout
 
@@ -27,6 +29,6 @@ Documentation for people who *use* the lab will live in `docs/`, written in Step
 ## Documentation model
 
 - Durable documents are committed Markdown, reviewed through the same pull requests as code.
-- One deliverable is one feature branch (`phase-<n>-<slug>`) and one pull request. An agent commits and pushes to the feature branch; merge happens only after the owner's review. See [project/project-plan.md](project/project-plan.md#8-branch-and-pr-workflow).
+- One deliverable is one feature branch (`phase-<n>-<slug>`) and one pull request. An agent commits and pushes to the feature branch; merge happens only after the owner's review. See [project/project-plan.md](project/project-plan.md#8-branch-and-pr-workflow). `VCX-go` has no branch and no pull request of its own: its `main` is written only by the publication, after the owner merges to the key's `main`.
 - A deliverable specification is written with the `spec-builder` skill, vendored in [`.agents/skills/`](../.agents/skills/README.md). In this lab every step's specification was drafted in Step 0; its implementor revises it as the first commit of its branch, and the owner approves it there.
 - `.zazz/ephemeral/` is never committed.
