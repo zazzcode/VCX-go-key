@@ -18,7 +18,7 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 | --- | --- |
 | [README](README.md) §0 | Beside the key's proof, the same proof of `VCX-go`: built, started, exercised and stopped, from a clone of its own once it exists and until then from the directory the publication wrote |
 | [01](01-reading-and-scope.md) §1.c, §1.d, §1.e, §2, §3 | `000a-two-repositories` and ADR-015 in the prior specifications; fifteen invariants; the publication and `application/` among the code references; invariant 4; `application/` in the scope; a push and a change in the published tree out of it |
-| [02](02-decisions-and-rules.md) §4, §5 | A table of contents; D-9 (who publishes, when, and what it refuses), D-10 (`VCX-go` beside the key), D-11 (GitHub); the hard constraints; a row of the table; halt conditions 10 to 12 |
+| [02](02-decisions-and-rules.md) §4, §5 | A table of contents; D-9 (who publishes, when, what it refuses, and the tag), D-10 (`VCX-go` beside the key), D-11 (GitHub); the hard constraints; a row of the table; halt conditions 10 to 12 |
 | [03](03-criteria-and-tests.md) §6, §7 | AC5 to AC9, carrying AC11, AC12, AC13 and AC17 of 000a by number; what this step reuses and what it reads by hand |
 | [04](04-execution-sequence.md) §8 | A second first record; Phase 3, the publication; the publication once more after the documentation; what follows the merge |
 | [05](05-completion-and-prompt.md) §9, §10, §12 | An item of the DoD; OQ-3 and OQ-4; the prompt's rule 7 and its verifier |

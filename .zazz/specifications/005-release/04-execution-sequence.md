@@ -48,4 +48,4 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 5.1. The two verifiers; ready for the owner; the tag proposed.
 
-**After the merge, and only on the owner's word** (D-9, D-11): from a clean clone of the key's `main`, one publication, one commit on `VCX-go`'s `main` that names the key's commit; its evidence in the key's run log. Then, once `VCX-go` exists on GitHub, the record of a clean clone of its own, and its CI green on its `main` (AC9).
+**After the merge, and only on the owner's word** (D-9, D-11): from a clean clone of the key's `main`, one publication, one commit on `VCX-go`'s `main` that names the key's commit; its evidence in the key's run log. Then, once `VCX-go` exists on GitHub, the record of a clean clone of its own, and its CI green on its `main` (AC9). Last the tag: one version number, by the owner's hand, on both repositories (D-9).
