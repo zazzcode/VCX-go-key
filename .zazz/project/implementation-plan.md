@@ -3,12 +3,13 @@
 **Written:** 2026-12-03, in Step 0, from section 9 of the owner's proposal
 **Status:** current
 
-The build order, from an empty repository to a released lab. The design is in the [service specifications](services/README.md); the reasoning is in the [architecture](../architecture/README.md); each step's execution contract is its [deliverable specification](../specifications/README.md).
+The build order, from an empty repository to a released lab. The design is in the [service specifications](services/README.md); the reasoning is in the [architecture](../architecture/README.md); each step's execution contract is its [deliverable specification](../specifications/README.md). Since the owner's decision of 2026-12-06 there are two repositories, `VCX-go-key`, the answer key, and `VCX-go`, the weak application produced from it: everything from Step 1 on is built in the key, Step 5 publishes `VCX-go` from it, and [Step 0a](#2a-step-0a--two-repositories) is the contract of both.
 
 ## Contents
 
 - [1. Who does what](#1-who-does-what)
 - [2. Step 0 — plan and port map](#2-step-0--plan-and-port-map)
+- [2a. Step 0a — two repositories](#2a-step-0a--two-repositories)
 - [3. Step 1 — foundation](#3-step-1--foundation)
 - [4. Step 2 — the services, in parallel](#4-step-2--the-services-in-parallel)
 - [5. Step 3 — integration](#5-step-3--integration)
@@ -21,11 +22,12 @@ The build order, from an empty repository to a released lab. The design is in th
 | Step | Who | Branch | Deliverable | Needs | Specification |
 | --- | --- | --- | --- | --- | --- |
 | 0 | The lead | `phase-0-plan-and-port-map` | The plan, the architecture, the service specifications, the deliverable specifications, the port map | The proposal | [000](../specifications/000-plan-and-port-map/README.md) |
+| 0a Two repositories | The lead | `phase-0a-two-repositories` | The contract of the two repositories: `VCX-go-key`, the answer key, with a switch line for every row a client can reach, and `VCX-go`, produced from the key by a tool that removes five things. Documents only: no switch line is written and no tool is built | Step 0, merged | [000a](../specifications/000a-two-repositories/README.md) |
 | 1 Foundation | The lead | `phase-1-foundation` | Modules, `proto/` and generated code, the launcher with the engines and the authority, four processes that start and stop, one query across three services, schema and route parity, the ground-truth tools, the outbound record, CI | Step 0, merged | [001](../specifications/001-foundation/README.md) |
 | 2 Services | Four builders, in parallel | `phase-2a-accounts`, `phase-2b-trading`, `phase-2c-notifications`, `phase-2d-gateway` | Each service to its specification. A builder owns `proto/<service>/`; `proto/common/` is the lead's | Step 1, merged | [002a](../specifications/002a-accounts/README.md), [002b](../specifications/002b-trading/README.md), [002c](../specifications/002c-notifications/README.md), [002d](../specifications/002d-gateway/README.md) |
 | 3 Integration | The lead | `phase-3-integration` | Every scenario through the gateway; the collections; the VCX-nestjs gateway collection run unchanged | Step 2, merged | [003](../specifications/003-integration/README.md) |
 | 4 Pins | With Step 2 | none | The pins and the `govulncheck` snapshot with its reachability column | Steps 1, 2 | [004](../specifications/004-dependency-pins/README.md) |
-| 5 Release | The lead | `phase-5-release-verify` | A verification from a clean clone, the documentation as the clone printed it, the tag | Steps 3, 4 | [005](../specifications/005-release/README.md) |
+| 5 Release | The lead | `phase-5-release-verify` | A verification from a clean clone of the key, the documentation as the clone printed it, the publication of `VCX-go` and its verification, the tag | Steps 3, 4 | [005](../specifications/005-release/README.md) |
 
 Step 2 is parallel because no service calls another and each builder writes only inside what it owns. **Before Step 2 starts**, the owner turns off Dependabot security updates for the repository.
 
@@ -44,6 +46,14 @@ This change, and one more on the same branch.
 
 The port map does not add, drop or move a row without the owner.
 
+## 2a. Step 0a — two repositories
+
+On 2026-12-06 the owner decided, in chat, that `VCX-go` becomes two repositories. `VCX-go-key` is the answer key: everything this plan describes, and for every row a client can reach a **switch line**, one commented-out line at the weak operation's own entry that swaps the weak operation for its protected counterpart, so a student swaps two lines by hand, rebuilds and sees the difference. `VCX-go` is the weak application with no answers in it, produced from the key by a tool that removes five things: every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests and the exploit requests; the marker on each sink line. A check fails the build if any survives.
+
+The contract is [000a-two-repositories](../specifications/000a-two-repositories/README.md) and the record [ADR-015](../architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md). This step writes documents only. What the contract adds to each later step is in that step's section: the publication tool, the swapped copy and CI for both trees in Step 1 ([§3](#3-step-1--foundation)); each row's switch line in Step 2 ([§4](#4-step-2--the-services-in-parallel)); both wirings in Step 3 ([§5](#5-step-3--integration)); the publication in Step 5 ([§7](#7-step-5--release)).
+
+Two readings of the owner's words were open when the contract was drafted, and each is the lead's default, awaiting the owner's word. The application stays whole in `VCX-go`: only the five things are removed, because about 60 of the 117 safe operations, by the lead's count, are the protected counterpart of a weakness and at the same time an ordinary feature the shared UI needs (`signIn` is `quickSignIn`'s counterpart). And nothing changes on GitHub until the owner says so.
+
 ## 3. Step 1 — foundation
 
 "Complete" means all of this is true, and has been run.
@@ -57,14 +67,16 @@ The port map does not add, drop or move a row without the owner.
 | The graph | One query whose fields come from all three services, answered |
 | Parity | The schema parity check and the route parity check, against a committed snapshot of VCX-nestjs's introspection and routes, with `gql/go-only.graphql` and the Go-only route list. Green, because every operation exists as a stub |
 | Engines | MongoDB and MySQL fetched, checked against a pinned digest and started by `internal/launcher`; SQLite in process. Downloads finish before any listener opens |
-| Ground truth | `catalog/catalog.json` with the three retired entries and its schema with the new fields; `tools/scenario` (`check`, `update`), `tools/audit` (`check`, `update`, `lab`), `tools/coverage`, `tools/size` |
-| Tests | Unit, integration and end-to-end, one command each. The end-to-end suite proves mTLS on every service, a refused call without a certificate, a clean stop, and an outbound record of loopback only |
+| Ground truth | `catalog/catalog.json` with the three retired entries and its schema with the new fields; `tools/scenario` (`check`, `update`), `tools/audit` (`check`, `update`, `lab`), `tools/coverage`, `tools/size`. Phase 7's second half adds the publication tool, `tools/publish` (planned as `go tool publish`): the publication, which makes the tree of `VCX-go`, and the check, which fails the build if any of the five things survives in what would be published. The ground-truth check counts a row's switch lines, proven on a fixture entry |
+| Tests | Unit, integration and end-to-end, one command each. The end-to-end suite proves mTLS on every service, a refused call without a certificate, a clean stop, and an outbound record of loopback only. The swapped copy: a function of `internal/labtest` copies the tree with every switch line swapped, and Step 1's suites pass against the copy, built and tested with the build tag `swapped`; it is never linted and never committed |
 | Running | One start command; Ctrl-C stops everything |
 | API collection | A Postman environment and an empty collection per service folder, run under Newman by one command |
-| CI | `.github/workflows/ci.yml`: format, vet, staticcheck, unit, integration, end-to-end, Newman, parity; ground truth; `govulncheck` information |
-| Documentation | `docs/setup-and-testing.md`, `README.md`, `AGENTS.md` "Repository commands", each command run before it was written |
+| CI | `.github/workflows/ci.yml`: format, vet, staticcheck, unit, integration, end-to-end, Newman, parity; ground truth; `govulncheck` information. For both trees, two jobs more: the published tree, made, checked, built and tested, and the swapped copy, built and tested with Step 1's suites |
+| Documentation | `docs/setup-and-testing.md`, `README.md`, `AGENTS.md` "Repository commands", each command run before it was written. In `application/`, at the path each takes in `VCX-go`: the application's own `README.md`, `AGENTS.md`, `LICENSE`, workflow and `docs/setup-and-testing.md` |
 
 **No scenario is added in Step 1.** The catalogue holds only the three retired entries, and the baseline audits clean of advisories the lab did not choose.
+
+**Phase 7's second half is the two repositories'** ([000a, §8.2](../specifications/000a-two-repositories/04-execution-sequence.md#82-where-later-work-lands)). First the harness's function that makes the swapped copy and the pattern switch line in each service's pattern RPC: one switch line that names no scenario, whose two lines are the same safe call, so that the tool, the check and the copy are proven on real code before any row exists. Then the publication tool with its check, `application/` with the application's own files, the key-only marker on every file that exists only for the key from the day it is written, and CI's two jobs with the application's own workflow. 001 is approved and in implementation, so its contract is revised for this half on Step 1's own branch, and put before the owner in its pull request before any of it is built.
 
 ## 4. Step 2 — the services, in parallel
 
@@ -77,7 +89,7 @@ The port map does not add, drop or move a row without the owner.
 | notifications | `notifications/`, `proto/notifications/`, `postman/notifications/`, its specification, its documentation modules | everything else |
 | gateway | `gateway/`, `postman/gateway/`, its specification, its documentation modules | everything else; `gql/schema.graphql` is the parity contract and changes only with the lead |
 
-The lead owns everything shared: `internal/`, `proto/common/`, `proto/buf*.yaml`, `gql/`, `catalog/`, `tests/`, `tools/`, the root `go.mod`, the Postman environment, CI, `AGENTS.md`. A builder makes three shared changes without asking, each by running a command and never by editing a file: `go tool buf generate` after changing its own `.proto` (which rewrites only its generated directory), `go get <module>@<version>` of a pin its specification names, and `go tool audit update` after it. For anything else it stops and asks.
+The lead owns everything shared: `internal/`, `proto/common/`, `proto/buf*.yaml`, `gql/`, `catalog/`, `tests/`, `tools/`, the root `go.mod`, the Postman environment, CI, `AGENTS.md`; and, of the two repositories, the publication tool, the marker texts, the folder of the application's own files and both CI workflows. A builder writes besides, inside its own module, the switch line of each of its rows and the first-line marker of each of its key-only files. A builder makes three shared changes without asking, each by running a command and never by editing a file: `go tool buf generate` after changing its own `.proto` (which rewrites only its generated directory), `go get <module>@<version>` of a pin its specification names, and `go tool audit update` after it. For anything else it stops and asks.
 
 **The gateway builder and the protos.** The gateway's resolvers call RPCs that three other builders write at the same time. The RPC names, requests and replies are fixed by the service specifications, so each service builder writes its `.proto` first, as the first commit after the specification, and pushes it; the gateway builder builds against those pushed protos, and against fakes of the clients in its unit tests. A change to an RPC after that is announced to the lead, who tells the gateway builder.
 
@@ -86,25 +98,29 @@ The lead owns everything shared: `internal/`, `proto/common/`, `proto/buf*.yaml`
 1. **The proto.** Every RPC of the specification, with its request and reply, generated and pushed.
 2. **Store, fake data, health, reset.** The full entities and seed.
 3. **Safe operations.** The protected counterparts first, then the other safe operations, until the ratio of [ADR-012](../architecture/decisions/ADR-012-counterpart-and-one-and-a-half-safe-per-vulnerable.md) holds. A counterpart outranks the ratio.
-4. **Vulnerable operations.** Each with a both-directions test per scenario; one scenario, one commit.
-5. **Documentation and catalogue.** One module per scenario with a reproduction that ran; catalogue entries; snapshots regenerated by command.
+4. **Vulnerable operations.** Each with a both-directions test per scenario that passes in both wirings, the marker on its sink line and its switch line; one scenario, one commit.
+5. **Documentation and catalogue.** One module per scenario with a reproduction that ran; catalogue entries; snapshots regenerated by command. The marker, the switch line, the test, the documentation and the catalogue entry of a scenario are in one commit.
+
+**Where a switch line stands and what it calls.** Under one physical line of live code, directly under it: in the function that is the row's entry — the weak operation's own handler, or the handler the row says calls the sink — or, for a setting, an interceptor or an option, on the wiring line or the sink's own weak line, whichever the row's Sink or Counterparts cell names. Which of them is the row's is in the **Switch** cell of the [port map](port-map/README.md#2-how-to-read-a-row), and the swap must keep the function valid Go, so each of the two lines is complete on its own. A row whose Sink cell names two sites has one pair per site. The swapped line calls the row's protected counterpart, the function or RPC the Counterparts cell names, or applies the hardened value: through a short adapter where the request or the reply differs or where the counterpart's package is not already imported, and, where the counterpart cannot serve the route through a short adapter, through a key-only function that is the weak operation's own code with its weak line replaced by the counterpart's technique. An adapter and such a function exist only for the key: each is a key-only file, named for its operation and never for its flaw. Nothing safe is commented out but the line, and as committed the weak operation is live. A scenario's ID is written, in a file the publication keeps, on its switch line and its sink marker only, with a `//lint:ignore` over a sink line only; every file that exists only for the key — the scenario's test file, its adapter, its write-up — begins with the key-only marker. The line's form and the marker's text are fixed in [000a-two-repositories](../specifications/000a-two-repositories/02-decisions-and-rules.md#4-decisions).
 
 ### What a service must show to be done
 
 - Every operation and RPC of its specification exists, with the caller and behaviour its row gives.
-- For every scenario: one payload, sent to the vulnerable operation and to each counterpart; the exploit assertion names what was gained, the counterpart assertion why it was refused. A setting's test asserts the exploit and names the hardened value.
-- Every scenario has a marker on its sink line, a documentation module and a catalogue entry with its span.
+- For every scenario: one payload, sent to the vulnerable operation and to each counterpart; the exploit assertion names what was gained, the counterpart assertion why it was refused. A setting's test asserts the exploit and names the hardened value. One test per scenario passes in both wirings: as committed it asserts the exploit; against the swapped copy, built and tested with the build tag `swapped`, it asserts the refusal at the weak operation's own entry and that the honest use still answers the same API.
+- Every scenario has a marker on its sink line, its switch line where its row's Switch cell says, a documentation module and a catalogue entry with its span; every file that exists only for the key begins with the key-only marker.
 - The service's tests start the service alone.
-- `gofmt`, `go vet`, `staticcheck`, the unit and integration tests and `go tool scenario check` pass.
+- `gofmt`, `go vet`, `staticcheck`, the unit and integration tests and `go tool scenario check` pass, and the count of its rows' switch lines is green; the unit and integration tests pass again against the swapped copy, which is never linted.
 - After the service stops, no engine process and no temporary directory remain.
 - The counts in the specification match the code.
 
 ## 5. Step 3 — integration
 
-- `tests/e2e/`: the whole lab, every one of the 101 scenarios attacked through the gateway and refused by its counterpart through the gateway; a `direct` row by a gRPC client the harness holds a certificate for; a query across all three services; mTLS on every hop; reset; a clean stop with the outbound record.
-- The Postman collections: one request per scenario, all to the gateway; the `GRPC` rows say they are proven by the end-to-end suite, as the catalogue rule allows.
+- `tests/e2e/`: the whole lab, every one of the 101 scenarios attacked through the gateway and refused by its counterpart through the gateway; a `direct` row by a gRPC client the harness holds a certificate for; a query across all three services; mTLS on every hop; reset; a clean stop with the outbound record. The end-to-end files of the scenarios exist only for the key.
+- The Postman collections: the exploit requests, one per scenario and all to the gateway, in a collection of their own per service, which exists only for the key; the functional collections are published as they are. The `GRPC` rows say they are proven by the end-to-end suite, as the catalogue rule allows.
 - **The gateway collection of VCX-nestjs**, copied as it is in that repository, run by VCX-go's Newman runner, passing.
 - The scanners' expected findings complete, with spans; `docs/vulnerabilities/index.md` the table of every scenario.
+- **Both wirings.** The suites run once as committed and once against the swapped copy, built and tested with the build tag `swapped`. As committed, each scenario's attack succeeds through the entry its row names. Swapped, the same request at the same entry is refused by the counterpart the row names, and the honest use of every operation answers the same API. One test per scenario passes in both: it asserts by the constant `Swapped` of `internal/labtest`, false without the tag and true with it, so no harness reads sub-test names and no test is expected to fail.
+- **Every row's switch line.** Each stands where its Switch cell says, in the form [000a fixes](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-6--the-switch-lines-exact-form); over the 101, the count is green.
 
 ## 6. Step 4 — the dependency pins
 
@@ -112,10 +128,13 @@ No branch of its own. Each pin is installed by the Step 2 builder of the service
 
 ## 7. Step 5 — release
 
-A fresh clone, built, started, exercised and stopped, against every success criterion of the [project plan](project-plan.md#4-success-criteria), each with its command and what the clone printed, in the pull request. The documentation rewritten from it. Then the tag, by the owner's hand.
+A fresh clone of the key, built, started, exercised and stopped, against every success criterion of the [project plan](project-plan.md#4-success-criteria), each with its command and what the clone printed, in the pull request. The documentation rewritten from it. Then the tag, by the owner's hand.
+
+**The publication.** After the owner merges to the key's `main`, the lead publishes from a clean clone of it: one publication, one commit on `VCX-go`'s `main`, whose message names the key's commit. `VCX-go` is verified from a clean clone of it once the owner has created it, and until then from the directory the publication wrote: it passes the check, builds, and passes every suite its own workflow runs. The evidence — the check's result, each suite's exit code, the two trees' hashes — goes in the key's run log and in the pull request. Nothing changes on GitHub until the owner says so: before the first publication the owner renames today's `zazzcode/VCX-go` to `VCX-go-key`, and `VCX-go` is then created new, with a history of its own.
 
 ## 8. Conventions for every step
 
 - Branch from the step's base; one branch and one pull request per deliverable, opened as a draft with its specification as the first commit. The owner merges.
+- `VCX-go` has no branch and no pull request of its own. Its `main` is written only by the publication, after the owner merges to the key's `main`: one commit, naming the key's commit, and nothing by hand.
 - The invariants in [AGENTS.md](../../AGENTS.md) hold.
 - A command is written into the documentation only after it has been run.
