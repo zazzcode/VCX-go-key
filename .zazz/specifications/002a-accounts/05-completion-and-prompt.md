@@ -14,7 +14,10 @@
 - [ ] After the service stops: no engine process, no temporary directory, no certificate file.
 - [ ] Scope verification lists exactly the files in §3.
 - [ ] PR shape matches the approved review shape in §3.
-- [ ] All AC1–AC9 verified, with evidence cited.
+- [ ] All AC1–AC13 verified, with evidence cited.
+- [ ] Each row's switch line stands where the map page says, in the form `000a-two-repositories` fixes; as committed every weak operation is live and nothing safe is commented out.
+- [ ] Every key-only file begins with the marker; no kept file holds a scenario's test, a scenario's request or a scenario ID outside a switch line and a sink marker; a `//lint:ignore` stands over a sink line only.
+- [ ] The suites ran as committed and against the swapped copy, in both with the stop check, each exit code read.
 - [ ] Run log for this specification is up to date, including Contributor Agent outcomes when Contributor Agents were used.
 - [ ] Verifier sub-agent dispatched and returned all-pass.
 - [ ] PR draft body links this specification, restates §2, and lists each AC's verification.
@@ -108,6 +111,7 @@ NON-NEGOTIABLE RULES
 4. Every Go command with GOWORK=off from the module it names.
 5. Tests and verification are not optional. Every AC must have evidence, every exit code read.
 6. Commit and push at every green checkpoint; nothing red is pushed.
+7. With each scenario, in the same commit: its switch line, where its Switch cell of the map page says and as D-13 states it, and the marker as the first line of each of its key-only files. A `//lint:ignore` over a sink line only. No line is swapped by hand.
 
 ORDER OF WORK
 1. Read the specification, run log, required docs and code references.
@@ -127,9 +131,10 @@ After your own DoD checklist is green, dispatch a fresh sub-agent:
   specification at .zazz/specifications/002a-accounts/README.md and the shared run log at
   .zazz/ephemeral/002a-accounts-run-log.md. Follow the Implementation Rules. For each AC,
   independently verify it by running the cited test or command with GOWORK=off from its
-  module. Cross-check deviations and QA findings logged in the run log against the code.
-  Verify the branch matches its scope with `git diff main --stat`. Do not modify code or
-  the run log. Return PASS/FAIL per AC with evidence."
+  module, and for AC10, AC11 and AC13 by the reading they cite; for AC12, the suites as
+  committed and against the swapped copy. Cross-check deviations and QA findings logged in
+  the run log against the code. Verify the branch matches its scope with `git diff main --stat`.
+  Do not modify code or the run log. Return PASS/FAIL per AC with evidence."
 
 Only declare done after the verifier reports all-pass.
 ```

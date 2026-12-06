@@ -17,12 +17,14 @@
   - [D-10 — `SSRF-002`'s observer](#d-10--ssrf-002s-observer)
   - [D-11 — Documentation reproductions](#d-11--documentation-reproductions)
   - [D-12 — `AUTH-001`'s counterparts](#d-12--auth-001s-counterparts)
+  - [D-13 — The switch line of each row](#d-13--the-switch-line-of-each-row)
 - [5. Agent Implementation Rules](#5-agent-implementation-rules)
   - [Team Integration](#team-integration)
   - [Command Working Directory](#command-working-directory)
   - [Commit And Push](#commit-and-push)
   - [Scope Verification](#scope-verification)
   - [Autonomy Boundaries](#autonomy-boundaries)
+  - [Switch Lines And Key-Only Files](#switch-lines-and-key-only-files)
   - [Run Log](#run-log)
   - [Execution Tracking](#execution-tracking)
   - [Lead Agent / Contributor Agent Coordination](#lead-agent--contributor-agent-coordination)
@@ -71,9 +73,9 @@ Each decision answers "why this over the obvious alternative?"
 
 ### D-7 — `TLS-003`'s cleartext listener
 
-**Decision.** on `ACCOUNTS_PLAIN_PORT` (default `3201`) serves the same services as the TLS one with no credentials; `TLS-005`'s TLS listener accepts TLS 1.0. Both are opened here; the launcher's probe moves to the cleartext listener in Step 3, by the lead (B5).
+**Decision.** on `ACCOUNTS_PLAIN_PORT` (default `3201`) serves the same services as the TLS one with no credentials; `TLS-005`'s TLS listener accepts TLS 1.0. Both are opened here. The launcher's probe does not use the cleartext listener: it finds every service ready on the mTLS listener in both wirings, as [003-integration](../003-integration/README.md) says of the probe.
 
-**Why.** The scenario needs a listener with no credentials; serving the same services makes it the same API. The launcher is the lead's, so its probe moves in Step 3 (B5).
+**Why.** The scenario needs a listener with no credentials; serving the same services makes it the same API. A service's readiness signal must not be one of the lab's weaknesses, so the probe stays on the mTLS listener; whether the cleartext listener is open is `TLS-003`'s own test.
 
 ### D-8 — `ACCESS-005`'s `Me`
 
@@ -105,6 +107,73 @@ Each decision answers "why this over the obvious alternative?"
 
 **Why.** The proposal's RS256 pin on `me` would refuse every real (HS256) session token (A16); pinning the method of the key held keeps both counterparts honest.
 
+### D-13 — The switch line of each row
+
+**Decision.** With each scenario, in the same commit as its marker, its test, its documentation module and its catalogue entry, the builder writes the row's **switch line** and the marker on each key-only file. The switch line is one commented-out line, in the form [`000a-two-repositories`, D-6](../000a-two-repositories/02-decisions-and-rules.md#d-6--the-switch-lines-exact-form) fixes, directly under the live line it swaps with, in the function the row's Switch cell of [the map page](../../project/port-map/accounts.md#2-rows) names: one physical line of live code, and a swap that keeps the function valid Go. As committed the weak operation is live and only that line is a comment: nothing safe is commented out. Swapped by the harness in a copy of the tree, never by hand, the same request is refused at the weak operation's own route ([D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)).
+
+**Where the line stands.** For a row sunk in a helper that the row says a handler calls, the handler's last statement, which calls for that work. For a setting, and for `CRYPTO-003`, which is sunk in the function that decides a secret, the wiring line or the sink's own weak line, whichever the row's Sink or Counterparts cell names. For every other row, the statement of the handler that carries its marker: its last statement, which calls for the weak work, or where the table says so the one statement of its own before it (`AUTH-003`, `RE-001`, `MONGO-002`, `FS-003`, and `INFO-001`'s in `QuickSignIn`). Three functions carry two rows — `QuickSignIn`, `FindUsers`, `UploadDocumentLegacy` — and have two live lines each, for a switch line's live line is the line right above it: each line swaps its own row and leaves the other as it is, and with both swapped the first return answers, which in each function is the counterpart that leaves both rows clean. A row whose Sink cell names two sites has one pair per site: `INFO-001` has two entry functions and a line in each; `GQL-007`'s second site, in `notifications`, is that service's.
+
+**What the statement calls: one rule.** The swapped line calls the row's protected counterpart. Outright where the two RPCs' messages are the same — and the builder's proto makes them the same wherever the API gives the two one input and one reply: `QuickSignIn`, `IssueToken` and `SignIn`; `SignOutLegacy` and `SignOut`; `CheckAccount` and `RequestPasswordReset`; `Refresh` and `Resume`; `Me` and `CurrentUser`; `FindUsersByName`, `UsersAll` and `ListUsers`; `UpdateDisplayName` and `UpdateProfile`; `UpdateNotificationSettings` and `ImportSettings`; `DocumentFile` and `DocumentByName`; `UploadDocumentLegacy` and `UploadDocument`, and `UploadDocumentChecked`; `ImportAvatar` and `FetchAvatar`. Otherwise through a short **adapter**: a key-only file beside the entry function, named for its operation (`<operation>_switch.go`), holding one exported function, `<Operation>As<Counterpart>`, which builds the counterpart's request from the operation's and the operation's reply from the counterpart's. An adapter composes existing safe operations and holds no logic of its own: a value the counterpart has no field for is dropped, not interpreted. For a setting the statement applies the hardened value.
+
+**Where the counterpart cannot serve the route.** `CRYPTO-001` and `CRYPTO-002`: the counterpart is the administrator's and the route is public, so from that route it would refuse everybody and the honest use would no longer answer. The swapped line there calls a key-only function that is the weak operation's own code with its weak line replaced by the counterpart's technique; the row's Note on the map page says so and names the line. An adapter and such a function are exported because as committed only a comment calls them, and a `//lint:ignore` stands over a sink line alone.
+
+**Key-only files.** The files that hold a scenario's exploit tests are key-only — the scenario test files and the helpers only they use — and so are the adapters, the two stand-in functions and the documentation modules; the honest use of a weak operation is the functional suite's and stays. Each begins with the marker as its first line ([`000a-two-repositories`, D-5](../000a-two-repositories/02-decisions-and-rules.md#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker)).
+
+**Both wirings build.** The copy compiles with a line swapped alone and with the other line of its function. A swapped line that returns stands only where every name the lines below it use is declared above its live line, and otherwise it declares the same names as the live line. Nothing before a row's live line does that row's weak work: its write, its token, its log line and its reading of the value it should not trust are in the live line's call or after it, in a function of the same file that only the twin calls. No import of the entry function's file rests on the live line alone: a swapped line uses what the file already imports, or goes through a key-only file. A line inside a call's argument list may be one of the two (`GRPC-005`); a line inside a composite literal or an import block may not.
+
+**Per row.** An entry is in `accounts/internal/api/` and a key-only file is a file of that directory, unless the row says otherwise. The statements are illustrative in their names. *Swapped* is what the request of the row's exploit then gets at the weak operation's own route; *honest use* is what the same route then answers, which `functional_test.go` asserts in both wirings.
+
+| ID | Switch line: file · function | The statement, made live | The key-only file, and what it does | Swapped | Honest use |
+| --- | --- | --- | --- | --- | --- |
+| AUTH-001 | `who_am_i.go` · `(*Server).WhoAmI` | `WhoAmIAsCurrentUser(ctx, s, req)` | `who_am_i_switch.go`: verifies the bearer token with `(*Verifier).Verify`, answers `CurrentUser`'s record of that caller, as a `UserRecord` with no password hash | `Unauthenticated` | a real token answers its own caller's record |
+| AUTH-002 | `decode_token.go` · `(*Server).DecodeToken` | `DecodeTokenAsIntrospect(ctx, s, req)` | `decode_token_switch.go`: the token to `Introspect`, its answer as `DecodeToken`'s reply | `Introspect`'s refusal | a real token answers its own caller |
+| AUTH-003 | `quick_sign_in.go` · `(*Server).QuickSignIn`, under the line that issues the token | `payload, err := s.SignIn(ctx, req)`, the same names | none: the messages are shared | locked after five failures | the right password answers a token |
+| AUTH-004 | `sign_out_legacy.go` · `(*Server).SignOutLegacy` | `return s.SignOut(ctx, …)` | none | the session is revoked, and `me` refuses the token | the call answers `true` |
+| AUTH-005 | `check_account.go` · `(*Server).CheckAccount` | `return s.RequestPasswordReset(ctx, …)` | none | `true` for either address: the one answer | an existing account answers `true` |
+| CRYPTO-001 | `sign_up.go` · `(*Server).SignUp` | `SignUpHashed(ctx, s, req)` | `sign_up_switch.go`: `SignUp`'s own code, its hashing line replaced by `passwords.Hash` | two scrypt hashes with two salts | a sign-up answers a token |
+| CRYPTO-002 | `recover_password.go` · `(*Server).RecoverPassword` | `RecoverPasswordRandom(ctx, s, req)` | `recover_password_switch.go`: `RecoverPassword`'s own code, the line that draws the code replaced by `crypto/rand.Text()` | the technique is on the code: `crypto/rand.Text()`'s, no longer derivable | a user's own recovery answers a code that resets |
+| CRYPTO-003 | `accounts/internal/tokens/legacy.go` · `(*Legacy).secret` | the run's secret, in place of the constant | `legacy_switch.go`, only if the guard holds the run's secret for no live code | `Unauthenticated` | as `AUTH-001` |
+| DESER-001 | `refresh.go` · `(*Server).Refresh` | `return s.Resume(ctx, req)` | none: the messages are shared | the HMAC check refuses the cookie | a cookie `Remember` minted answers a session |
+| INFO-001 | `issue_token.go` · `(*Server).IssueToken`; and `quick_sign_in.go` · `(*Server).QuickSignIn`, under its log line: one pair per site | `return s.SignIn(ctx, req)`, in each | none: the messages are shared | the password and the token are not in the log | a token is answered |
+| GQL-007 | `accounts/internal/server/server.go` · `gatewayOnly`; the second site, in `notifications`, is that service's | the list of gateway-only methods, as `trading`'s | none | the run's token is asked, as `trading` asks it | the gateway's call with the token answers |
+| MONGO-001 | `login.go` · `(*Server).Login` | `LoginAsSignIn(ctx, s, req)` | `login_switch.go`: the body's `email` and `password` as `SignIn`'s request when both are strings, any other value left empty | refused | an email and a password answer a token |
+| MONGO-002 | `find_users.go` · `(*Server).FindUsers`, under the line that runs the filter | `return FindUsersAsSearchUsers(ctx, s, req)` | `find_users_switch.go`: the filter's `displayName` or `email` value as the query, every other key dropped | refused to a plain user | an administrator's search answers users by the allowed fields |
+| MONGO-003 | `filter_users.go` · `(*Server).FilterUsers` | `FilterUsersAsSearchUsers(ctx, s, req)` | `filter_users_switch.go`: the `q` value of the raw query string as the query, every other key dropped | no bracket key is read | `q=Alice` answers alice |
+| MONGO-004 | `find_users_by_name.go` · `(*Server).FindUsersByName` | `return s.ListUsers(ctx, …)`, the same `q` and `limit` | none | a literal `.*` matches none | an administrator's call with `Alice` answers alice |
+| MONGO-005 | `find_users.go` · `(*Server).FindUsers`, under its last statement | `return FindUsersAsListUsers(ctx, s, req)` | `find_users_switch.go`: `sortBy` as the order where it names one of `ListUsers`'s values, `fields` dropped | no hash is answered | an administrator's call answers users |
+| MONGO-006 | `update_preferences_all.go` · `(*Server).UpdatePreferencesAll` | `UpdatePreferencesAllAsUpdatePreferences(ctx, s, req)` | `update_preferences_all_switch.go`: each typed field from the value of the same name, every other key dropped | the role is not written | `{"theme":"light"}` answers the user with the theme |
+| ACCESS-001 | `user_preferences.go` · `(*Server).UserPreferences` | `UserPreferencesAsCurrentUser(ctx, s, req)` | `user_preferences_switch.go`: `CurrentUser`'s `preferences` as the reply's JSON | the caller's own, and none of `u-bob`'s | alice asking for `u-alice` answers hers |
+| ACCESS-003 | `create_user_account.go` · `(*Server).CreateUserAccount` | `return s.CreateUser(ctx, …)`: the three shared fields, no `role` | none | `PermissionDenied` | an administrator creates a user account |
+| ACCESS-004 | `patch_profile.go` · `(*Server).PatchProfile` | `PatchProfileAsReplaceProfile(ctx, s, req)` | `patch_profile_switch.go`: the body decoded by `ReplaceProfile`'s rule, two fields and an unknown one refused | the unknown field is refused | `{"displayName":"Alice"}` answers the profile |
+| ACCESS-005 | `me.go` · `(*Server).Me` | `return s.CurrentUser(ctx, …)` | none | alice's own summary | alice's `Me` answers alice |
+| RES-001 | `users_all.go` · `(*Server).UsersAll` | `return s.ListUsers(ctx, …)`, the same limit | none | the cap holds | `usersAll(10)` answers ten users |
+| RE-001 | `update_display_name.go` · `(*Server).UpdateDisplayName`, under the `regexp2` match | `return s.UpdateProfile(ctx, …)`, the name as its display name | none | refused in under a second | `Alice` answers the user with the name |
+| SHARED-002 | `update_notification_settings.go` · `(*Server).UpdateNotificationSettings` | `return s.ImportSettings(ctx, req)` | none: the messages are shared | a clone of the defaults is merged; nothing crosses | `{"email": false}` answers her own settings |
+| FS-001 | `document_file.go` · `(*Server).DocumentFile` | `return s.DocumentByName(ctx, …)`, the same name | none: the reply message is shared | `root.Open` refuses the escape | the name of alice's PDF answers its bytes |
+| FS-002 | `upload_document_legacy.go` · `(*Server).UploadDocumentLegacy`, under its last statement | `return s.UploadDocument(ctx, …)`: the body and the content type, not the name | none | a generated name inside the directory | a PNG is stored and answered |
+| FS-003 | the same function, under the line that stores the uploader's content type, which stands first | `return s.UploadDocumentChecked(ctx, …)` | none | the allowlist refuses the upload | a PNG is stored as `image/png` |
+| SSRF-002 | `import_avatar.go` · `(*Server).ImportAvatar` | `return s.FetchAvatar(ctx, …)`, the same URL | none: the messages are shared | the guarded client refuses the origin, and no dial is made | with the stub allowed (D-10), the avatar is fetched |
+| GRPC-005 | `accounts/internal/server/server.go` · `New`, under the option's own line | `grpc.MaxRecvMsgSize(4 << 20)`: grpc-go's default, as `trading`'s and `notifications`' `New` hold it | none | refused at 4 MiB | a small upload is accepted |
+| TLS-003 | `accounts/internal/server/listen.go` · `ListenPlain`, under the line that opens the cleartext socket | returns at once: one listener, as `trading`'s `Listen` | none | nothing listens on `3201` | the TLS listener answers as before |
+| TLS-005 | `accounts/internal/server/listen.go` · `tlsConfig`, under the statement that sets `MinVersion` | `tls.VersionTLS13`: the value `labtls.ServerConfig` holds | none | the TLS 1.0 handshake is refused | a TLS 1.3 handshake is answered |
+
+**Why.** One line under one line is the least a tool can remove and the least a student can swap, and it leaves the counterpart the only safe code at the entry: nothing of it is copied into the line (`000a`, D-3). A thin handler — its validation, then one call that does the weak work — makes "nothing before the live line does the weak work" true without a reader's judgement, and it is the shape of Step 1's pattern handler. The two rows whose counterpart cannot serve their route keep that route honest with a key-only copy of their own code and one line changed; a swap to the administrator's RPC would leave a public feature answering nobody. Rejected: a switch line in the counterpart's file or at the route's registration, which hide code both repositories need or move the answer to another route (`000a`, D-2).
+
+**Where two readings were open.** Each is the lead's default, awaiting the owner's word.
+
+- **`CRYPTO-001` and `CRYPTO-002` call a key-only copy of their own code**, not the counterpart's RPC: `CreateUser` and `ResetPassword` are the administrator's.
+- **`CRYPTO-003`'s line is in `(*Legacy).secret`, not in `WhoAmI`.** The row's Sink cell names the function that decides the secret, and `WhoAmI` carries `AUTH-001`'s line. The statement returns the run's secret, which `Load` refused to start without, in place of the constant: from what the guard already holds, or else through `legacy_switch.go`.
+- **`ACCESS-001` swaps to `CurrentUser`, not to `GetUser`.** `me` is first in the cell, and it answers a plain user's own ID — the honest use — where `user(id)` refuses a plain user even for their own ID. Swapped, `me` answers the caller's own and none of `u-bob`'s, with no error.
+- **`ACCESS-005`: `Me` asks a token**, as the route it serves is a user's, and answers for the verified caller when `x-user-id` is absent. Without both, the swapped line would find no caller and the honest use would not answer.
+- **`TLS-003`'s line is in `ListenPlain`, and its statement returns at once.** The row names that function. The statement is not the empty one: the function must stay valid Go and must not serve a nil listener, and the names the lines below use are declared above the live line.
+- **`GRPC-005` and `TLS-005` name a value rather than remove a line**: a swap cannot remove an option, and `grpc.MaxRecvMsgSize(4 << 20)` is what a `New` that sets none holds. `GRPC-005`'s line stands in the server's argument list, which is allowed; `tlsConfig` sets `MinVersion` by an assignment, for a line inside a `tls.Config` literal is not.
+- **The marker of a row sunk in its handler is on its live line**, so that the sink stays in the function and the file the port map names.
+- **Where the counterpart is the administrator's, the honest use is an administrator's call**: `FindUsers`, `FilterUsers`, `FindUsersByName`, `UsersAll`, `CreateUserAccount`. A plain user's call is refused after the swap, which is the counterpart's own rule.
+- **The functional test asserts only what holds in both wirings.** `checkAccount` answers `true` for an existing account; that it answers `false` for another address is the flaw, which the scenario's test asserts as committed only.
+- **An adapter drops, it does not interpret.** For `MONGO-002` the filter's `displayName` or `email` value becomes the query; a filter that has neither becomes an empty query, and `SearchUsers` answers or refuses by its own rule.
+- **`UploadDocumentChecked` generates its stored name**, as `UploadDocument` does, so that `FS-003`'s line, which stands first, leaves `FS-002` clean when both are swapped.
+- **The suites pass in both wirings.** A scenario's test asserts by `labtest.Swapped`, the constant `internal/labtest` holds with the build tag `swapped`: as committed the exploit, swapped the refusal and the honest use. The counterpart's own route is tested in both, and no harness reads a test's parts (§7).
+
 ---
 
 ## 5. Agent Implementation Rules
@@ -132,7 +201,7 @@ Adjust only when `AGENTS.md` "Repository commands" names a different form; recor
 
 ### Commit And Push
 
-This repository departs from the template's default of one commit at the end, as `AGENTS.md` and the `spec-driven` skill's "Checkpoints: Committed Work Is Not Lost Work" say: an agent can be stopped at any moment, so **commit and push at every green checkpoint** — the specification's revision, the proto (pushed at once, for the gateway builder), the store and fake data, each safe operation group, **each scenario (one scenario, one commit)**, each documentation module. A checkpoint commit builds, its tests pass, and its message (Conventional Commits, the module as scope) says what changed and why. Nothing red is pushed. The draft PR is open from the first checkpoint.
+This repository departs from the template's default of one commit at the end, as `AGENTS.md` and the `spec-driven` skill's "Checkpoints: Committed Work Is Not Lost Work" say: an agent can be stopped at any moment, so **commit and push at every green checkpoint** — the specification's revision, the proto (pushed at once, for the gateway builder), the store and fake data, each safe operation group, **each scenario (one scenario, one commit: its marker, its switch line, its key-only file where [D-13](#d-13--the-switch-line-of-each-row) names one and its honest-use test, each key-only file beginning with the marker)**, each documentation module. A checkpoint commit builds, its tests pass, and its message (Conventional Commits, the module as scope) says what changed and why. Nothing red is pushed. The draft PR is open from the first checkpoint.
 
 ### Scope Verification
 
@@ -147,6 +216,7 @@ Hard constraints:
 - Invariants in §2.
 - Public contracts / user-visible behavior: the RPCs of the service specification §4–§5, which the gateway builder builds against; the fake data of `internal/labdata`.
 - Conventions in §1.d.
+- The switch lines and the key-only files, as [D-13](#d-13--the-switch-line-of-each-row) and `000a-two-repositories` say: their form, their place and their marker are not the builder's to adapt.
 - Acceptance criteria in §6.
 - Halt conditions below.
 
@@ -157,6 +227,10 @@ Adaptive guidance:
 - internal implementation mechanics
 
 The agent may adapt guidance when verified local evidence supports it, provided hard constraints still hold. Meaningful deviations go in the run log. Contract-changing deviations require Deliverable Owner sign-off, in-place specification updates, and a §13 change-log entry.
+
+### Switch Lines And Key-Only Files
+
+The builder writes the switch line of each of its 31 rows, where the row's Switch cell of [the map page](../../project/port-map/accounts.md#2a-switch-lines) says and as [D-13](#d-13--the-switch-line-of-each-row) states it, and the marker as the first line of each key-only file it writes. Both land with the scenario, in the same commit. For the form it copies the pattern switch line of Step 1, in `CurrentUser`. It writes no `//lint:ignore` that does not stand over a sink line. It swaps no line by hand: the swapped copy is the harness's, built and tested with the build tag `swapped`. In a file the publication keeps it writes a scenario ID in a switch line or a sink marker only.
 
 ### Run Log
 
@@ -202,5 +276,9 @@ The Lead Agent or assigned Contributor Agent must stop and surface to the Delive
 7. Reference data or a required local engine is unavailable (an engine download fails its digest, VCX-nestjs cannot be read).
 8. A needed deviation changes scope, public contract, ACs, approved review topology, or an invariant.
 9. A shared file blocks a scenario (ask the lead; do not edit it).
-10. A row cannot be built where the port map places it.
+10. A row cannot be built where the port map places it, or its switch line where the map page's Switch cell says.
 11. A count of the service specification §8 cannot hold.
+12. A switch line would be a third copy of an operation's logic — other than the two stand-in functions [D-13](#d-13--the-switch-line-of-each-row) names, which replace one line — or an adapter would have to interpret a value to build the counterpart's request.
+13. A switch line could stand only where the swap does not keep the function valid Go: with the line alone, with the other line of its function, or on a line inside a composite literal or an import block.
+14. A key-only file that can carry no marker would have to be created outside the paths [`000a-two-repositories`, D-15](../000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key) drops whole.
+15. The constant `Swapped` of `internal/labtest`, or the harness's function that makes the swapped copy, is not on `main` when Phase 4 begins.

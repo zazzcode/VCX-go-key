@@ -15,6 +15,7 @@ The first scenario test that must fail, then pass — it needs only the proto, t
 func TestAUTH001(t *testing.T) {
 	// An HS256 token signed with the published PEM, role ADMIN:
 	// WhoAmI answers the administrator; Me and SessionInfo refuse it, each naming why.
+	// Against the swapped copy (labtest.Swapped): WhoAmI refuses it, and a real token answers its caller.
 }
 ```
 
@@ -40,9 +41,9 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 4: Vulnerable operations**
 
-4.1. Family by family: marker, both-directions test, documentation module, catalogue entry — one scenario, one commit, pushed.
+4.1. Family by family: marker, switch line, key-only file where [D-13](02-decisions-and-rules.md#d-13--the-switch-line-of-each-row) names one, both-directions test, the operation's honest use in `functional_test.go`, documentation module, catalogue entry — every key-only file beginning with the marker — one scenario, one commit, pushed.
 4.2. One regression check per family (AC4).
-4.3. Run: the scenario tests with `-race`. Expect exit 0.
+4.3. Run: the scenario tests with `-race`, as committed and against the copy the harness makes, with the build tag `swapped` (AC12). Expect exit 0 each time.
 
 **Phase 5: Pins**
 
@@ -51,6 +52,6 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 6: Finish**
 
-6.1. Postman requests for the service's functional flows (scenario requests are Step 3's).
-6.2. Run: everything of §6; the stop check; `git diff main --stat`. Expect all green, scope clean.
+6.1. Postman requests for the service's functional flows, in the functional collection `postman/accounts/`. It is published as it is, so it holds no scenario's request; the scenario requests are Step 3's, in a collection of their own.
+6.2. Run: everything of §6, as committed and against the copy (AC12); the stop check, in both; `git diff main --stat`. Expect all green, scope clean.
 6.3. Dispatch the verifier; mark the PR ready; report to the lead with counts and exit codes.
