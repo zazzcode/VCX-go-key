@@ -1,0 +1,339 @@
+# 000a-two-repositories, part 2 — decisions and rules
+
+*Sections 4 and 5 of the specification's [index](README.md).*
+
+## Contents
+
+- [4. Decisions](#4-decisions)
+  - [D-1 — Two repositories, one application](#d-1--two-repositories-one-application)
+  - [D-2 — Where a switch line is](#d-2--where-a-switch-line-is)
+  - [D-3 — What the swapped line does](#d-3--what-the-swapped-line-does)
+  - [D-4 — Only the line is a comment, and as committed the weak operation is live](#d-4--only-the-line-is-a-comment-and-as-committed-the-weak-operation-is-live)
+  - [D-5 — A file that exists only for the key begins with the marker](#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker)
+  - [D-6 — The switch line's exact form](#d-6--the-switch-lines-exact-form)
+  - [D-7 — Both wirings are proven, and the harness makes the swapped copy](#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)
+  - [D-8 — The module path stays `github.com/zazzcode/VCX-go` in both](#d-8--the-module-path-stays-githubcomzazzcodevcx-go-in-both)
+  - [D-9 — Invariant 12 keeps its meaning](#d-9--invariant-12-keeps-its-meaning)
+  - [D-10 — The plan's words](#d-10--the-plans-words)
+  - [D-11 — No command that has not been run is documented](#d-11--no-command-that-has-not-been-run-is-documented)
+  - [D-12 — What the publication does, step by step](#d-12--what-the-publication-does-step-by-step)
+  - [D-13 — The check](#d-13--the-check)
+  - [D-14 — The folder of the application's own files](#d-14--the-folder-of-the-applications-own-files)
+  - [D-15 — Which files exist only for the key](#d-15--which-files-exist-only-for-the-key)
+  - [D-16 — Who publishes, when, and what changes on GitHub](#d-16--who-publishes-when-and-what-changes-on-github)
+  - [D-17 — This change writes no code](#d-17--this-change-writes-no-code)
+- [5. Agent Implementation Rules](#5-agent-implementation-rules)
+  - [Team Integration](#team-integration)
+  - [Command Working Directory](#command-working-directory)
+  - [Commit And Push](#commit-and-push)
+  - [Scope Verification](#scope-verification)
+  - [Autonomy Boundaries](#autonomy-boundaries)
+  - [Run Log](#run-log)
+  - [Execution Tracking](#execution-tracking)
+  - [Lead Agent / Contributor Agent Coordination](#lead-agent--contributor-agent-coordination)
+  - [Independent QA / Verification Agents](#independent-qa--verification-agents)
+  - [Halt Conditions](#halt-conditions)
+
+## 4. Decisions
+
+Each decision answers "why this over the obvious alternative?"
+
+### D-1 — Two repositories, one application
+
+**Decision.** `VCX-go-key` is the answer key: everything the plan describes today, plus one switch line for each row that has an entry ([D-2](#d-2--where-a-switch-line-is)). `VCX-go` is the weak application with no answers in it, produced from the key by the publication, which removes the five things of [D-12](#d-12--what-the-publication-does-step-by-step) and nothing else. **The application stays whole in both**: every operation the plan gives the exchange is in `VCX-go`, weak and safe alike, and no safe code is ever removed from it.
+
+This is the lead's default on the first open reading, awaiting the owner's word.
+
+**Why this over the alternative.** The owner's words for `VCX-go` — "we would not even have the safe twin routes and code" — read to the letter, remove from it every safe operation that is a counterpart: about 60 of the 117, by the lead's count from the port map's Counterparts cells. Those are also the exchange's ordinary features: `signIn`, an operation of its own, is `quickSignIn`'s counterpart. Removing them removes features, not answers. It would end API parity with `VCX-nestjs` (G1), put SC12 — `VCX-nestjs`'s own collection passing against `VCX-go` — out of reach, and break the one UI that is to serve both applications. What tells a student which operation is weak is not that the safe operation is there next to it; it is the five things. The literal reading stays open to the owner: [part 5, for the owner](05-completion-and-prompt.md#for-the-owner).
+
+### D-2 — Where a switch line is
+
+**Decision.** One switch line for a row, in the function that is the row's entry, directly under the live line it swaps with ([D-6](#d-6--the-switch-lines-exact-form) gives the form):
+
+- The weak operation's own handler: the service's `(*Server).X` method for a row sunk in a service; the gateway's resolver, handler or server package for a row sunk in the gateway.
+- Where the sink is a helper the port map says is "called by" a handler: that handler.
+- For a setting, an interceptor or an option: the line of the wiring that sets it.
+- Where nothing wires the weak operation to an entry and a direct gRPC caller picks the RPC: no switch line. The row says so in its Switch cell and names the counterpart RPC a caller uses instead.
+
+The port map's Switch column says, row by row, which of these the row has and what its line calls.
+
+**Why.** The owner's student is to "comment out the vulnerable route and uncomment the safe one", and sees the difference at the same route. A line anywhere else would do something else: in the counterpart's file it would hide code that both repositories need live ([D-4](#d-4--only-the-line-is-a-comment-and-as-committed-the-weak-operation-is-live)); in the route registration it would make the weak operation answer at the counterpart's route, and the API would change under the student; in a file read at start it would be a setting outside the code, which is what invariant 12 forbids as a counterpart. One line, at the entry, is also the least a tool must remove and the least a map can state.
+
+### D-3 — What the swapped line does
+
+**Decision.** The switch line's statement calls the row's protected counterpart — the function or RPC the row's Counterparts cell names — or, for a setting, applies the hardened value that counterpart holds. Where the request or the reply differs, it goes through a short **adapter**: a file of its own, key-only, named for its operation and never for its flaw. It is never a third copy of the operation's logic: the statement is one call, or one assignment.
+
+**Why.** The counterpart is already written, tested and claimed in its own right (ADR-012; invariant 3). A second implementation inside the switch line would be safe code that no scenario tests as a counterpart, and a safe copy that drifts from the tested one. An adapter converts values and nothing else, so the swapped entry does what the counterpart does when it is called directly. Rejected: keeping the weak handler running and only hiding the route, which leaves the flaw exploitable in the swapped tree.
+
+### D-4 — Only the line is a comment, and as committed the weak operation is live
+
+**Decision.** A switch line is the one thing commented out for a row. The counterpart's code is live code in both repositories: compiled, linted and tested on every change. Nothing safe is commented out. As committed in the key, the live line is the weak operation's, and the switch line stands directly under it.
+
+**Why.** The owner's words for the key are "all the twin safe routes commented out". Read as code, that would leave every counterpart uncompiled and untested until a student swapped it, and the shared UI calls the safe operations as they are. One commented call gives the student the same two lines to swap and keeps the counterpart proven every day. As committed the weak operation is live, because the key is still the lab scanners are measured on: every expected finding, every end-to-end attack and SC8's "No scenario can be removed by a well-meaning refactor without a test failing" depend on it (invariant 1). Rejected: the key committing the weak lines commented and the counterparts live at the twins' routes.
+
+### D-5 — A file that exists only for the key begins with the marker
+
+**Decision.** A **key-only file** is a file whose whole reason to exist is an answer, or what writes, checks or removes one; [D-15](#d-15--which-files-exist-only-for-the-key) lists them. The publication removes it whole. When it can carry a comment, its first line is the marker, and nothing else is on that line:
+
+| The file | The marker, as its first line |
+| --- | --- |
+| Go, and any text file whose line comment is `//` or `#` | `// key-only: <path>` or `# key-only: <path>` |
+| Markdown | `<!-- key-only: <path> -->` |
+
+`<path>` is the file's own path from the repository root, as `accounts/test/scenarios/auth_test.go`. In a Go file a blank line follows the marker unless a build constraint comes next, so that it is never the package's doc comment. The publication refuses a file whose marker names another path, naming the file. A marker anywhere but the first line marks nothing: the check refuses it in what would be published.
+
+A file that can carry no comment — JSON, a binary, a file that must begin with something else (front matter, a shebang) — is not marked. **It is removed by its path**: it sits under one of the paths of [D-15](#d-15--which-files-exist-only-for-the-key)'s second table, which the publication drops whole before it reads a file. A builder never creates such a file outside those paths; one it needs is the lead's to add there, and until then the builder stops ([Halt Conditions](#halt-conditions)).
+
+**Why.** A marker in the file travels with the file: a copy, a move or a rename keeps it key-only, and a reader of the key sees what it is without a list. A list alone would drift the first time a file was added. The files that cannot carry one are few and of one kind — the catalogue, the expected findings, the exploit requests, the plan — and each already sits in a folder of its own, so the path is the marker. Rejected: a sidecar file per key-only file (twice the files, and a sidecar that can go missing); a member of the JSON (the catalogue's schema and Postman's format are not this plan's to extend for this).
+
+### D-6 — The switch line's exact form
+
+**Decision.** A switch line is one physical line, a line comment whose text begins with the fixed prefix `//switch`, with no space after the slashes. Illustrative:
+
+```go
+	rows, err := s.searchBySymbol(ctx, q) // SQL-003 / CWE-89: the filter is placed in the query
+	//switch SQL-003: rows, err := s.listMarkets(ctx)
+```
+
+- The live line is the one physical line above it, in the same function. Each of the two lines is complete on its own: a statement, or a spec line of a `const` or `var` block. The statement takes the live line's place whole, declaration included, so that commenting one and uncommenting the other leaves a program that compiles. A line inside a call's argument list, a composite literal or an import block is never one of the two.
+- The scenario ID follows the prefix: a row's switch line always names it.
+- The statement is what [D-3](#d-3--what-the-swapped-line-does) says, after the colon. For a setting whose hardened value is that the line is not there, the statement is empty: `//switch <ID>:`.
+- Step 1's pattern switch line has no row, so it has no ID: `//switch: <statement>` ([§8.2](04-execution-sequence.md#82-where-later-work-lands)).
+
+The harness swaps the two lines in a copy ([D-7](#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)); nobody swaps them in the key.
+
+**In a file the publication keeps, a scenario ID is written in three places only, and the publication removes all three**: the switch line; the sink line's marker; and the `//lint:ignore` line directly over a sink line, whose reason the lint rule of `AGENTS.md` makes the scenario's ID. Nowhere else: not in another comment, a test name, a document under `docs/`, or a request. In a key-only file it may be written anywhere.
+
+**Why this form.** No space after the slashes is how a line addresses a tool in Go (`//go:build`, and the `//lint:ignore` the conventions of this repository already use), and no comment a person writes begins that way: the tool cannot mistake a sentence for a switch line, and nobody's comment is removed by accident. One physical line each is what makes the swap a mechanical act that parses no Go. The ID on the line is what lets a check count one switch line per row (AC16) without reading the port map.
+
+### D-7 — Both wirings are proven, and the harness makes the swapped copy
+
+**Decision.** As committed, the suites prove each attack succeeds. With every switch line swapped by the harness, in a copy of the tree and never by hand, the same requests are refused by the counterparts at the weak operations' own entries, and the honest use of every operation answers the same API: the functional suites pass against the copy. The swapped copy is built and tested, never linted and never committed. The proof is Step 3's; [001](../001-foundation/README.md)'s phase 7 lays the harness's part.
+
+The copy is made by **a function of `internal/labtest`**, not by a command of the tool. A test asks the harness for the swapped tree and builds from its root as it builds from the repository's; the harness tells the test which wiring is live. The function that recognises a switch line is the one `tools/publish` imports to remove it. A switch line whose line above is blank or a comment is refused before anything is built, naming the file and the line. The copy lives in the harness's temporary directory and goes with it: the stop check holds.
+
+**Why a function of the harness, and not a command of the tool.** One: the copy is used by tests only — a service's integration tests, the gateway's, the end-to-end suite — where the harness already builds each binary from a module directory and hands out its clients. A test asks for the swapped root and goes on as it always does; with a command, every test would run a binary and read its answer back. Two: a copy of the key must not outlive the suite that asked for it, and `internal/labtest` already owns the temporary directory of a run under the stop check; a command run by hand or by a job is bound by nothing. Three: the form of a switch line is parsed in one place. The root module requires `internal/labtest` for its end-to-end tests, so `tools/publish` imports the same function; with a command the form would be written twice, or the harness would call the tool. The price is that the publication depends on a test library for one pattern. Accepted: it is an import, and it keeps the two from drifting apart.
+
+### D-8 — The module path stays `github.com/zazzcode/VCX-go` in both
+
+**Decision.** No module path, import or generated file differs between the key and `VCX-go`. `VCX-go-key` is the name of a repository, never of a Go module.
+
+**Why.** The published tree is to differ from the key in the five things and in nothing else. A module path is in every import of every file and in the code `buf` and gqlgen write, which invariant 7 says is never edited by hand. Nobody imports these modules — each is reached through `replace` — so a path of the key's own would rewrite every file and write the generated code twice, to buy nothing. Rejected: `github.com/zazzcode/VCX-go-key/…` in the key.
+
+### D-9 — Invariant 12 keeps its meaning
+
+**Decision.** A `GRPC` scenario's counterpart is still an interceptor or a server option, never a comment. The hardened value is code that runs: in the services that are not the row's sink, as today, and in the row's own service once its switch line is swapped. The switch line is a comment that *calls* the counterpart; it is never the counterpart itself.
+
+**Why.** A commented line can be read as the counterpart "being there" while nothing runs, which is the fault invariant 12 was written against. Saying where the hardened value runs, in both wirings, keeps the invariant true in a repository whose live line is the weak one. Rejected: relaxing invariant 12 to admit a switch line as the counterpart, under which a row could be done with no protecting code running anywhere.
+
+### D-10 — The plan's words
+
+**Decision.** This design adds one term and one adjective, and coins nothing else.
+
+| Word | What it means here |
+| --- | --- |
+| **protected counterpart** | The safe operation a row's Counterparts cell names. The owner says "safe twin" |
+| **twin** | What it has meant in the plan: the weak near-copy, in files of its own |
+| **switch line** | The one new term: the line of [D-6](#d-6--the-switch-lines-exact-form) |
+| **key-only** | The one new adjective: a file of [D-5](#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker) |
+
+Everything else is a word the plan already uses, in its own meaning: the publication and the check are what the tool does; the swapped copy is the tree with its switch lines swapped; the five things are what invariant 15 lists; the application's own files are the files of `VCX-go` that are not copied from the key's root.
+
+**Why.** A builder, a reviewer and a student each read a dozen documents, and a second word for the same thing is read as a second thing. The owner's "safe twin" and the plan's "twin" already point two ways, which is the one place a reader can stumble, so the table says it once. Rejected: words of its own for the publication, the check, the copy and the folder.
+
+### D-11 — No command that has not been run is documented
+
+**Decision.** `go tool publish` does not exist; Step 1's phase 7 builds it. Until it has been run it is written as planned, and no document gives a command line for it, for the check or for the swapped copy. This specification says what each does and what proves it. The command lines enter `AGENTS.md` "Repository commands" and `docs/setup-and-testing.md` only after they have been run, with their output read.
+
+**Why.** Invariant 9. A command line written before the tool exists would be a guess, in the one section every agent trusts.
+
+### D-12 — What the publication does, step by step
+
+**Decision.** The publication is one run of the tool by which the tree of `VCX-go` is made from the key's. In order:
+
+1. **Read what is committed.** The tracked files of one commit of the key's `main`, given as a clean clone at that commit: nothing untracked, nothing from a working tree with a change to a tracked file. It writes into a new, empty directory, and nothing inside the key's tree.
+2. **Drop the paths** of [D-15](#d-15--which-files-exist-only-for-the-key)'s second table, whole, before any file is read.
+3. **Copy the rest, and drop every key-only file:** each file whose first line is the marker. A marker that names another path refuses the publication, naming the file.
+4. **Drop every switch line:** each line whose comment begins with the prefix.
+5. **Strip each sink marker and every `//lint:ignore` line; then `gofmt` the file.** By the lint rule of `AGENTS.md` each `//lint:ignore` stands over a sink line, so both are what marks a weak line. The marker's comment goes from its line; a line left empty goes; the file is formatted by `gofmt`.
+6. **Write the application's own files** from the folder of [D-14](#d-14--the-folder-of-the-applications-own-files), each to the path it has there, over what the copy holds.
+7. **Make the root module true.** The root module's `go.mod` names no tool the published tree no longer holds, and no requirement only that tool needed. It is written by a command in the published tree, never by hand: planned, `go mod tidy` with `GOWORK=off`. The publication refuses if a `require` line is added, or if one changes in any way but being removed. No other module's `go.mod` or `go.sum` may differ from the key's.
+8. **Build and test the result**, in the published directory, with `GOWORK=off` from each module: every module builds, `gofmt -l` prints nothing, `go vet` is clean, and every suite the application's own workflow runs passes, each exit code read. `staticcheck` is not among them: the lines the key silences with a `//lint:ignore` are the lines a scenario marks, their ignore went with the marker, and in `VCX-go` nothing silences the linter.
+9. **Run the check** ([D-13](#d-13--the-check)) over every file and every path of the published tree.
+10. **Refuse on any failure**, naming the file and the line; nothing is then written to any repository. When all pass, the published directory holds the tree, and the lead makes it `VCX-go`'s next commit on `main` ([D-16](#d-16--who-publishes-when-and-what-changes-on-github)).
+
+Two publications of one commit give byte-identical trees.
+
+**Why each step is where it is.** Paths before files: a file dropped by its path is never parsed, so a catalogue entry or a test fixture cannot be mistaken for code. Key-only files before switch lines and markers: a file removed whole needs no line read. `gofmt` after the marker, because removing a trailing comment can leave a space only the formatter sees. The application's own files after the copy, because they replace the files that say what the key is. The root module after the drops, because its `tool` lines name packages that are no longer there. The check last, on the finished tree, because it is the one proof that covers everything, including what no earlier step looked for.
+
+### D-13 — The check
+
+**Decision.** The check reads every file of the tree that would be published, as bytes, and every path. It fails the build — in the key's CI and in the publication itself — when it finds any of these, naming the file and the line:
+
+| Rule | It fails on | What it looks for |
+| --- | --- | --- |
+| 1 | A dropped path | Any path of [D-15](#d-15--which-files-exist-only-for-the-key)'s second table that exists |
+| 2 | A key-only marker | A line that begins, after `//`, `#` or `<!--`, with `key-only:` |
+| 3 | A switch line | A line that begins, after whitespace, with `//switch` |
+| 4 | A sink marker, or a silenced linter | A comment holding a scenario ID, then `/ CWE-`, a number and a colon; and any line that begins with `//lint:ignore` |
+| 5 | A catalogue ID | (a) An ID the key's catalogue holds — the 101 active and the 3 retired — as a whole word, in any case. (b) Any other token shaped like one: two to ten capital letters, a hyphen and three digits, with no letter or digit touching it |
+
+No allow-list applies to rule 5(a). Rule 5(b) passes a token on the allow-list, which begins with `SHA-256` and `SHA-512`. The lead adds a token to it in the same commit as the line that needs it, with the reason written beside it in the tool; an ID the catalogue holds is never added.
+
+**Why.** Five things removed, and five rules that each catch one coming back by another road: a catalogue copied under another name (1, 5a); a write-up pasted into a kept file (2); a switch line typed by hand into `VCX-go` (3); a sink whose marker was retyped, or a lint-ignore left to point at it (4); a scenario named in a comment, a document or a request (5). The shape in 5(b) catches an ID the key's catalogue does not hold: one from VCX-nestjs, a typo, an ID retired and reused. `SHA-256` is the one token of that shape the application needs on its first day — the engines' digests — and the allow-list keeps the rule strict and each exception visible. Rejected: refusing the catalogue's words ("scenario", "counterpart"), which would stop the application's own README from saying what the lab is.
+
+### D-14 — The folder of the application's own files
+
+**Decision.** One folder of the key, `application/`, holds the files of `VCX-go` that are not copied from the key's own root, each at the path it takes in `VCX-go`:
+
+```text
+application/
+├── README.md
+├── AGENTS.md
+├── LICENSE
+├── .github/workflows/ci.yml
+└── docs/setup-and-testing.md
+```
+
+The publication writes each to its path ([D-12](#d-12--what-the-publication-does-step-by-step), step 6). The folder is the lead's, and is never published as a folder. The application's workflow runs what the publication runs ([D-12](#d-12--what-the-publication-does-step-by-step), step 8): it holds `gofmt` and `go vet` as the key does, and it takes `staticcheck`'s findings as information, as the plan's CI takes `govulncheck`'s.
+
+**Why `application/`.** The plan names a folder by what it holds: `catalog/`, `postman/`, `tests/`, `tools/`, `docs/`. This one holds the application's own files, as the key's root holds the key's. Rejected: `publish/`, because the tool is `tools/publish` and a folder of that name at the root would read as its data; `release/`, which is Step 5's word; a dot folder, because it is not planning scratch: the published tree is built from it.
+
+**Why these files.** The key's `README.md`, `AGENTS.md` and workflow describe the key: its catalogue, its tools, its jobs. `LICENSE` is listed so that everything `VCX-go`'s root says of itself is in one place, even where the two texts are the same. `docs/setup-and-testing.md` is here because the key's documents commands `VCX-go` does not have ([D-15](#d-15--which-files-exist-only-for-the-key)), and a command that does not run is the last thing a student should be given. Rejected: copying these files as they are.
+
+### D-15 — Which files exist only for the key
+
+**Decision.** A file exists only for the key when what it holds is an answer, or what writes, checks or removes one. The publication removes each whole: by marker when it can carry one ([D-5](#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker)), and otherwise by path.
+
+| By marker | Why it is the key's |
+| --- | --- |
+| A scenario's test file | The file that holds an exploit test — one whose assertion is that an attack succeeds, or that a named counterpart refuses it — in any layer, with the helpers only it uses. A test of an operation's honest use is not one, and stays |
+| An adapter, and its test | [D-3](#d-3--what-the-swapped-line-does) |
+| A write-up | Under `docs/vulnerabilities/`: the scenario's write-up and its reproduction |
+| `tools/publish/` | The tool, its tests and its fixtures |
+| `tools/scenario/`, `tools/audit/`, `tools/coverage/` | The ground-truth tools: they read and write the catalogue, the expected findings and the markers |
+| The harness's copy | The file of `internal/labtest` that makes the swapped copy ([D-7](#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)), and its tests |
+
+| By path (a file that can carry no marker sits here) | Why it is the key's |
+| --- | --- |
+| `.zazz/` | The plan: `VCX-go` carries none of it |
+| `.agents/`, `.zcode/` | The skills and the agent definitions: the key's own, and they begin with front matter or are vendored copies |
+| `catalog/` | The catalogue: JSON |
+| `tests/expected-*.json` | The expected findings: JSON, generated |
+| `docs/vulnerabilities/` | Whole, for the images and the other files of a write-up that can carry no marker |
+| `postman/<service>/VCX-go.<service>.scenarios.postman_collection.json` | The exploit requests of a service: JSON. The service's other collection, of functional requests, is published as it is |
+| `.github/` | The key's workflows; the application's own is written over |
+
+The plan's other tools — `tools/start`, `tools/each`, `tools/size`, `tools/parity` — ask nothing of the answers and are published.
+
+**Why the ground-truth tools go.** They are the second thing's own tools: without the catalogue and the expected findings they check nothing, and their code and tests name the markers and the IDs. Published, they would fail the check and tell a student what shape an answer has.
+
+**Why the exploit requests are a collection of their own.** A Postman collection is JSON and carries no marker. One collection per service for the scenario requests — where the plan had one collection per service holding both kinds — makes the removal one file and leaves the functional collection byte-identical to the key's. Removing requests from inside a collection would mean parsing and rewriting it at every publication.
+
+### D-16 — Who publishes, when, and what changes on GitHub
+
+**Decision.** The lead publishes, by a local command, after the owner merges to the key's `main`: from a clean clone of the key at the tip of `main`, one publication, one commit on `VCX-go`'s `main` whose message names the key's commit. The evidence — the check's result, each suite's exit code, the two trees' hashes — goes in the key's run log. `VCX-go`'s `main` is written by nothing else: no branch, no pull request, no hand commit.
+
+On GitHub, nothing changes until the owner says so. Today's `zazzcode/VCX-go` — public, its history already holding the whole catalogue — becomes `VCX-go-key` by a rename the owner does before the first publication. `VCX-go` is then created new, with a history of its own, whose first commit is the first publication. Whether the key is private is the owner's choice; the lead recommends private.
+
+This is the lead's default on the second open reading, awaiting the owner's word. Until that word, a publication is proven into a directory and nothing is pushed.
+
+**Why.** `VCX-go` must be created new, and never by renaming the other way or by pushing the key's history: its history would then hold every answer, however clean its tree. One commit per publication, written by nothing else, is what makes "the tree of `VCX-go` is written by the publication, never by hand" (invariant 7) a thing a person can check: every commit on that `main` names a commit of the key. Rejected: publishing from CI (a job cannot be given the push to `main` without giving it the repository); publishing on each merge by a hook (the same, and before anyone has read the evidence).
+
+### D-17 — This change writes no code
+
+**Decision.** This step writes documents only. No switch line is written, no marker is placed, no tool is built. The edits to 001 and to the seven documents the Step 1 branch owns are written in [§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns), to be made on that branch.
+
+**Why.** Step 1 is being built, from a plan four builders will then build from in parallel. A design that a dozen documents must state is revised first; each piece of code is then written once, in the step that owns it. Step 1's phase 7 is the first place the tool can exist. Its contract is approved and in implementation, so it changes through that specification's own change log and under the owner's eye in its pull request. Rejected: placing the first markers and the pattern switch line in this change (a first commit of code on a branch whose deliverable is documents, ahead of the tool that reads them).
+
+---
+
+## 5. Agent Implementation Rules
+
+These rules apply throughout implementation. Specification-specific halt conditions add to this list.
+
+### Team Integration
+
+Commit only to `phase-0a-two-repositories`. The drafting run pushes nothing and opens no pull request: the lead does both when the documents are in. Do not merge to `main`; all integration happens through human PR review: the pull request goes to `main`, and the owner merges.
+
+### Command Working Directory
+
+No Go command runs in this change: there is no tool to run, and none is documented. The checks of [§6.1](03-criteria-and-tests.md#61-this-pull-request) are scripts over Markdown, run from the repository root as `python3 -I <script>`, stdlib only, reading the tree and writing nothing outside `.zazz/ephemeral/`.
+
+Adjust only when `AGENTS.md` "Repository commands" names a different form; record the difference in the run log.
+
+### Commit And Push
+
+This repository departs from the template's default of one commit at the end, as `AGENTS.md` and the `spec-driven` skill's "Checkpoints: Committed Work Is Not Lost Work" say: an agent can be stopped at any moment, so **commit at every green checkpoint** — this specification alone as the branch's first commit, then the decision record, `AGENTS.md` and the index row, in the order of [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order). A checkpoint commit's checks pass, and its message (Conventional Commits, the folder as scope) says what changed and why. **In the same command as each commit**, a line is appended to the run log, with the time of `date`. Nothing is pushed in the drafting run.
+
+### Scope Verification
+
+`git diff main --stat` lists exactly the paths of §3, all Markdown, unless the Deliverable Owner approved a contract change and the change is recorded in §13.
+
+### Autonomy Boundaries
+
+Hard constraints:
+
+- Scope in §3.
+- Approved review shape in §3.
+- Invariants in §2.
+- Public contracts: the texts of [D-5](#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker) and [D-6](#d-6--the-switch-lines-exact-form) as fixed here; the five things; the two repositories' names; the module path.
+- Conventions in §1.d.
+- Acceptance criteria in §6.
+- Halt conditions below.
+
+Adaptive guidance:
+
+- the wording of a document, its table layout and the order of its sentences, provided it says what §8.3 and §8.5 say it must
+- the order of the decisions inside another specification, and the numbers it gives them
+- the mechanics of the check scripts
+
+The agent may adapt guidance when verified local evidence supports it, provided hard constraints still hold. Meaningful deviations go in the run log. Contract-changing deviations require Deliverable Owner sign-off, in-place specification updates, and a §13 change-log entry.
+
+### Run Log
+
+Maintain the run log at `.zazz/ephemeral/000a-two-repositories-run-log.md`. Append entries after OQ resolutions, phase completions, every commit, every check with its exit code, deviations, manual evidence, QA findings, rework references, and load-bearing issues. A line's form is `<UTC time> [Phase] …`; a commit's line carries its short hash, its message and its files. The time of a line comes from `date`, in the same command as the append.
+
+### Execution Tracking
+
+Use the local run log only as the execution tracking system for this specification.
+
+- **Authoritative record:** `.zazz/ephemeral/000a-two-repositories-run-log.md` and the pull request.
+- **Required updates:** a line per commit; the PR body's evidence section filled from AC1 to AC9.
+- **Companion skill:** N/A — no tracker. `spec-driven` for the lifecycle, `pr-builder` for the PR body.
+- **Fallback:** N/A.
+
+### Lead Agent / Contributor Agent Coordination
+
+The lead drafted this change with Contributor Agents in one worktree. Each wrote only the files of its task, and one of them, this specification's writer, committed — its own files only, by explicit path. The Lead Agent remains responsible for file-conflict serialization, integration, evidence quality, run-log updates, and PR-ready output. Contributor Agents return concise evidence and changed-file summaries to the Lead Agent before integration.
+
+Order work so overlapping file ownership is serialized. No file is written by two tasks; a task that finds a file of its own changed by another stops and tells the lead.
+
+| Phase / task | Responsible agent | Allowed scope | Required evidence |
+| --- | --- | --- | --- |
+| This specification, ADR-015, `AGENTS.md`, the index row | Contributor Agent; commits its own files | `.zazz/specifications/000a-two-repositories/`, the record and its row, `AGENTS.md`, one row of the index | AC1 to AC3, AC8; a run-log line per commit |
+| The plan and architecture pages | Contributor Agent | `.zazz/project/`, `.zazz/architecture/`, as the lead's brief names | AC7 |
+| The four map pages; 002a to 002d; 003 to 005 | Contributor Agents | `.zazz/project/port-map/`, the eight specification folders | AC4, AC5 |
+| `README.md`; the agent definitions | Contributor Agent | `README.md`, `.zcode/agents/` | AC6, AC7 |
+| Integration and the pull request | Lead Agent | the remaining commits, in the order of §8.1 | AC8, AC9; the PR body |
+| Review | Verifier Agents | read only | PASS/FAIL per AC |
+
+### Independent QA / Verification Agents
+
+Two fresh-context reviewers, one per axis of `pr-review`, read the pull request before it is marked ready. One verifier runs the scripts of §7 on the finished branch and reports PASS/FAIL per AC. They modify nothing.
+
+### Halt Conditions
+
+The Lead Agent or an assigned Contributor Agent must stop and surface to the Deliverable Owner if any of these occur:
+
+1. An Open Question in §10 would be written as decided.
+2. A document of §3 can state the design only differently from this specification.
+3. Scope verification shows a file outside §3, or any file that is not Markdown.
+4. An operation or scenario table would have to change.
+5. A switch line could be placed only where it would be a third copy of the operation's logic, or only on a line that is not complete on its own ([D-6](#d-6--the-switch-lines-exact-form)).
+6. A key-only file that can carry no marker is needed outside the paths of [D-15](#d-15--which-files-exist-only-for-the-key).
+7. A check fails twice on the same file for a reason the obvious fix does not address.
+8. Anything would be pushed, renamed or created on GitHub.
+9. One of the documents the Step 1 branch owns would be edited here rather than on that branch.
+10. A word other than those of [D-10](#d-10--the-plans-words) seems needed for this design.
+11. An invariant of `AGENTS.md` would change beyond the edits [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order) lists.
