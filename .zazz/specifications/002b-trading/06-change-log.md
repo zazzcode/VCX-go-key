@@ -32,6 +32,16 @@ No changes recorded before 2026-12-06. Drafted on `phase-0-plan-and-port-map`, 2
 
 **Verification impact.** None: no criterion changes.
 
+### 2026-12-06 — The reconciliation's leftovers
+
+**Source.** The reconciliation's report of 2026-12-06, section 6, item 5, and the lead's brief to the finish agent.
+
+**Changed sections.** [Part 1](01-reading-and-scope.md): §1.d counts fifteen invariants. [Part 2](02-decisions-and-rules.md): §5's hard constraints hold one line for the switch lines, the fuller one. [Part 4](04-execution-sequence.md): step 4.3 no longer says a script of the builder's makes the copy until the harness exists; the harness's function is Step 1's phase 7's ([000a-two-repositories, D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)). This section.
+
+**Rationale.** Three texts of this revision disagreed with `AGENTS.md` or with 000a's rulings: a count, a line written twice, and a step older than the ruling that made the copy the harness's.
+
+**Verification impact.** None: no criterion changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

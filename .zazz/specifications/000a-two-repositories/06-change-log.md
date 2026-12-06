@@ -99,6 +99,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Verification Impact.** AC9's paths gain the three files of 000. Nothing else changes.
 
+### 2026-12-06 — The reconciliation's leftovers
+
+**Source.** The reconciliation's report of 2026-12-06, section 6, and the lead's brief to the finish agent: five judgment calls, and what the reconciliation would not decide without a ruling.
+
+**Changed Sections.** [Part 1](01-reading-and-scope.md): INVARIANT 1 and §3's row for the services pages. [Part 3](03-criteria-and-tests.md): AC9. [Part 4](04-execution-sequence.md): §8.1's row 12. Outside this specification: one cell of the accounts service specification; and in 002b to 002d the count of the invariants, two duplicated passages, one step of 002b's, and the sentences that said `VCX-go` keeps a file without saying whose reading that is.
+
+**Rationale.** The lead's ruling of 2026-12-06 is that the launcher's probe uses the mTLS listener in both wirings, and the owner's table of `accounts` still said the cleartext listener is for that probe: one sentence of one cell was untrue. The rest are places where two agents' texts stood side by side, or a text older than the rulings.
+
+**Summary.** `TLS-003`'s weakness in the accounts service specification now reads "A cleartext gRPC listener beside the TLS one, serving the same services"; the counterpart cell is as it was. The fourteen invariants are fifteen in 002b, 002c and 002d. 002b's hard constraints hold one line for the switch lines, 002d's helper rows one "Why", and 002b's step 4.3 makes the copy with the harness's function, as [D-7](02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy) rules. `DESER-002` keeps its one pair: its Sink cell names one site, the sink `Run`, and `CreateSmartAlert` only stores. In 002c parts 3 and 4, 002d part 3 and the notifications service specification's §9, the sentence that says `VCX-go` keeps a file now says whose reading it is.
+
+**Verification Impact.** AC9 admits that one cell and no other; INVARIANT 1 names it.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

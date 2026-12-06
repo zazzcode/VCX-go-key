@@ -229,7 +229,6 @@ Hard constraints:
 - Public contracts / user-visible behavior: the RPCs of the service specification §4–§5, including `PlaceOrder`'s `owner_id` rule (D-5); the fake data.
 - Conventions in §1.d.
 - Acceptance criteria in §6.
-- The switch lines, the adapters and the key-only files of §4 (D-11 to D-16): the map's Switch column is the code.
 - Halt conditions below.
 
 Adaptive guidance:

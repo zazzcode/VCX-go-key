@@ -31,7 +31,7 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 ### 8.1 This pull request's commits, in order
 
-The branch's commits, each made when the one before it is green. The first five are made in the drafting run, by this specification's writer, each by explicit path; the rest are made from the other agents' files, in this order, and the lead opens the pull request as a draft.
+The branch's commits, each made when the one before it is green. The first five are made in the drafting run, by this specification's writer, each by explicit path; the rest are made from the other agents' files, in this order, and the lead opens the pull request as a draft. Row 12 is four commits of the finish agent, one per kind of change.
 
 | # | Commit | Files |
 | --- | --- | --- |
@@ -46,6 +46,7 @@ The branch's commits, each made when the one before it is green. The first five 
 | 9 | The root `README.md` | `README.md` |
 | 10 | The agent definitions | `.zcode/agents/` |
 | 11 | The lead's rulings of 2026-12-06, made after seven agents had reported | This specification's [§13](06-change-log.md#13-implementation-and-review-change-log) entry and the sections it names; the record; `AGENTS.md` invariant 10; the four map pages and 002a to 002d, each service in a commit of its own; the plan pages and 003's one phrase, where a ruling made a sentence untrue; 005's paragraph on the rehearsal |
+| 12 | The owner's answers and decisions of 2026-12-06; the README rule and the mark; the links; the reconciliation's leftovers | This specification's [§13](06-change-log.md#13-implementation-and-review-change-log) entries after the third; [ADR-015](../../architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md) and its row; `AGENTS.md`; `README.md`; the plan pages; the four map pages; 002a to 002d; 003 to 005; `.zazz/project/services/` |
 
 **The edits of `AGENTS.md`** (commit 3, one word of commit 6's run, commit 11, and the owner's decisions of 2026-12-06, which reword the second and the fourth): these and no others. [AC2](03-criteria-and-tests.md#61-this-pull-request) compares the file with them.
 

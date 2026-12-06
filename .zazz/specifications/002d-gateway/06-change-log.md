@@ -44,6 +44,16 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None: no criterion changes.
 
+### 2026-12-06 — The reconciliation's leftovers
+
+**Source.** The reconciliation's report of 2026-12-06, section 6, items 3 and 5, and the lead's brief to the finish agent.
+
+**Changed sections.** [Part 1](01-reading-and-scope.md): §1.d counts fifteen invariants. [Part 2](02-decisions-and-rules.md): the helper rows hold one "Why". [Part 3](03-criteria-and-tests.md): AC10 says whose reading it is that `VCX-go` keeps a file. This section.
+
+**Rationale.** The count disagreed with `AGENTS.md`; two paragraphs under the helper rows said one thing twice; and one sentence stated what holds under the first reading without saying whose it was. The owner decided on 2026-12-06 that `VCX-go` holds no answer; that the application stays whole in it is the lead's reading of that decision, awaiting the owner's yes, and the sentence now says so.
+
+**Verification impact.** None: no criterion changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

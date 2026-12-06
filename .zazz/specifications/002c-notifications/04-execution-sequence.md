@@ -40,7 +40,7 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 3: Safe operations**
 
-3.1. The counterparts of §6.1 first, then the rest, each with its functional test, until the counts of the service specification §8 hold. A counterpart outranks the ratio. Each is live code behind its own route, in both repositories; none is written for a switch line alone.
+3.1. The counterparts of §6.1 first, then the rest, each with its functional test, until the counts of the service specification §8 hold. A counterpart outranks the ratio. Each is live code behind its own route, in both repositories, where the application is whole by the owner's decision of 2026-12-06 as the lead reads it ([000a, D-1](../000a-two-repositories/02-decisions-and-rules.md#d-1--two-repositories-one-application)); none is written for a switch line alone.
 3.2. Run: `functional_test.go`, `authz_test.go`. Expect exit 0.
 
 **Phase 4: Vulnerable operations**
