@@ -45,7 +45,7 @@ The branch's commits, each made when the one before it is green. The first five 
 | 8 | `docs(specs)`: 003 to 005 | The three specifications |
 | 9 | The root `README.md` | `README.md` |
 | 10 | The agent definitions | `.zcode/agents/` |
-| 11 | The lead's rulings of 2026-12-06, made after seven agents had reported | This specification's [§13](06-change-log.md#13-implementation-and-review-change-log) entry and the sections it names; the record; `AGENTS.md` invariant 10; the four map pages and 002a to 002d, each service in a commit of its own; the plan pages a ruling made untrue; 005's paragraph on the rehearsal |
+| 11 | The lead's rulings of 2026-12-06, made after seven agents had reported | This specification's [§13](06-change-log.md#13-implementation-and-review-change-log) entry and the sections it names; the record; `AGENTS.md` invariant 10; the four map pages and 002a to 002d, each service in a commit of its own; the plan pages and 003's one phrase, where a ruling made a sentence untrue; 005's paragraph on the rehearsal |
 
 **The edits of `AGENTS.md`** (commit 3, one word of commit 6's run, and commit 11): these and no others. [AC2](03-criteria-and-tests.md#61-this-pull-request) compares the file with them.
 
