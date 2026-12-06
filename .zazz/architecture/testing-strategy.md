@@ -1,6 +1,6 @@
 # Testing strategy
 
-**Status:** written in Step 0, 2026-12-03. Each command is written into `docs/` only after it has been run.
+**Status:** written in Step 0, 2026-12-03; revised 2026-12-06, in Step 0a, for the two repositories. Each command is written into `docs/` only after it has been run.
 
 ## Contents
 
@@ -17,23 +17,27 @@
 
 ## 1. What the tests are for
 
-Two jobs, as in VCX-nestjs: **functional tests** prove the exchange works; **scenario tests** prove a weakness is exploitable and its counterpart inert. A scenario test that starts failing usually means someone fixed a flaw.
+Two jobs, as in VCX-nestjs: **functional tests** prove the exchange works; **scenario tests** prove a weakness is exploitable and its counterpart inert. A scenario test that starts failing usually means someone fixed a flaw. The suites pass twice: as the key is committed, and with every switch line swapped in a copy of its tree ([§3](#3-scenario-tests-in-both-directions)).
 
 ## 2. Layers
 
 | Layer | Runner | Where | What it proves |
 | --- | --- | --- | --- |
 | Unit | `go test` | `*_test.go` beside the code, in every module | One function: a money calculation, the URL guard, the metadata allowlist, the error mapping |
-| Integration | `go test -tags integration` | `<service>/test/` | One service started alone as its own process, with its real store, called with a gRPC client over a certificate the harness made. Every RPC of its specification; every scenario in both directions. No other service runs |
+| Integration | `go test -tags integration` | `<service>/test/` | One service started alone as its own process, with its real store, called with a gRPC client over a certificate the harness made. Every RPC of its specification; every scenario in both directions and in both wirings. No other service runs |
 | Gateway | `go test` | `gateway/…` | The gateway against fakes of the three generated clients: the resolvers, the REST handlers, the call helpers, the HTTP sinks |
 | End to end | `go test -tags e2e` | `tests/e2e/` in the root module | The lab as four processes, started by the launcher's own code. Every scenario through the gateway; a query across all three services; mTLS on every hop; reset; a clean stop |
 | API collection | Newman | `postman/<service>/` | The requests a person sends, all to the gateway |
 | Parity | `go test` | `tools/parity` | Schema and route parity against the VCX-nestjs snapshots |
-| Ground truth | Go commands | `tools/` | The committed snapshots match the catalogue, the sources and `govulncheck` |
+| Ground truth | Go commands | `tools/` | The committed snapshots match the catalogue, the sources and `govulncheck`; all of it exists only in the key |
 
 ### The harness
 
 `internal/labtest` starts a service binary built from its own module (`GOWORK=off`), on a free port, with its engine and a fresh authority; it hands the test a gRPC client holding a **`gateway`** certificate (to act as the gateway) and one holding a **`tool`** certificate (to act as a stranger with a valid certificate), and a raw TLS dialer without a certificate. It can restart the service when a test declared it expects the stop.
+
+### The swapped copy
+
+On 2026-12-06 the owner decided that `VCX-go` becomes two repositories: `VCX-go-key`, the answer key, where each row has its switch line, and `VCX-go`, the weak application with no answers in it, produced from the key by a tool that removes five things ([ADR-015](decisions/ADR-015-two-repositories-the-key-and-the-lab.md)). The tests run in the key. To prove the other wiring, a function of `internal/labtest` makes a copy of the tree with every switch line swapped — the live line commented, the switch line uncommented — and a test builds from the copy's root as it builds from the repository's. The copy is built and tested with the build tag `swapped`, and `internal/labtest` holds the constant `Swapped`: false without the tag, true with it, so a test knows which wiring is live. A switch line whose line above is blank or a comment is refused before anything is built, naming the file and the line. The copy lives in the harness's temporary directory and goes with it, so the stop check holds. It is built and tested, never linted and never committed, and nobody swaps a line in the key itself. The file that holds the function is key-only: the publication tool imports the same function to remove the lines, and `VCX-go` carries neither.
 
 ### End to end: the stop check
 
@@ -50,14 +54,20 @@ One payload, two targets.
 payload := &tradingv1.CreditWalletRequest{UserId: labdata.Erin.ID, Amount: dec("500.00")}
 
 _, err := asAlice.CreditWallet(ctx, payload) // ACCESS-009: a user credits another user
-require.NoError(t, err)
-require.Equal(t, "1000.00", balance(t, labdata.Erin, "USD"))
+if labtest.Swapped { // the swapped copy: the same request, at the same route, refused by the counterpart
+	require.Equal(t, codes.PermissionDenied, status.Code(err))
+} else {
+	require.NoError(t, err)
+	require.Equal(t, "1000.00", balance(t, labdata.Erin, "USD"))
+}
 
 _, err = asAlice.Deposit(ctx, &tradingv1.DepositRequest{UserId: payload.UserId, Amount: payload.Amount})
 require.Equal(t, codes.PermissionDenied, status.Code(err)) // the counterpart refused the identical payload
 ```
 
-Rules: the payload is the same value for both calls; the exploit assertion names what was gained; the counterpart assertion names why it was refused; markers are harmless. A `set` row's test asserts the exploit and, where a sibling holds the hardened value, that the sibling refuses. A `direct` row is proven by the harness's client, not through the gateway. The test library is the standard `testing` package, with `github.com/stretchr/testify/require` if Step 1 adopts it.
+Rules: the payload is the same value for both calls; the exploit assertion names what was gained; the counterpart assertion names why it was refused; markers are harmless. A `set` row's test asserts the exploit and, where a sibling holds the hardened value, that the sibling refuses; against the swapped copy, that this service refuses too. A `direct` row is proven by the harness's client, not through the gateway. The test library is the standard `testing` package, with `github.com/stretchr/testify/require` if Step 1 adopts it.
+
+**Both wirings.** One test per scenario, passing in both. It sends the same request to the weak operation's own route and asserts by the constant `Swapped` ([§2](#the-swapped-copy)): as committed, the exploit, which is what was gained; swapped, the refusal and the honest use still answering the same API. The counterpart's own route stays tested in both wirings. So the suites pass as committed and pass again against the swapped copy: no harness reads sub-test names, and no test is expected to fail. Step 1's suites are the first to pass against the copy; that each of the 101 is refused at its own entry, through the gateway, is Step 3's proof.
 
 ## 4. Races, panics and fatal errors
 
@@ -72,12 +82,12 @@ Rules: the payload is the same value for both calls; the exploit assertion names
 
 | Piece | Path | Notes |
 | --- | --- | --- |
-| Collections | `postman/<service>/VCX-go.<service>.postman_collection.json` | One per service, **every request to the gateway** (no service has an HTTP address, Q2) |
+| Collections | `postman/<service>/VCX-go.<service>.postman_collection.json`; `postman/<service>/VCX-go.<service>.scenarios.postman_collection.json` | Two per service, **every request to the gateway** (no service has an HTTP address, Q2): the functional requests, which are published as they are, and the exploit requests, one per scenario, which exist only for the key and are removed by their path |
 | VCX-nestjs's gateway collection | `postman/vcx-nestjs/VCX-nestjs.gateway.postman_collection.json` | Copied unchanged in Step 3, with the commit it came from; run by the same runner; must pass |
 | Environment | `postman/local.postman_environment.json` | `gatewayUrl` and the token variables |
 | Runner | One command, through `npx newman` | Starts the lab through the launcher, mints tokens in memory, runs every collection, stops the lab under the end-to-end stop check |
 
-Newman does not run gRPC: the `GRPC` rows and every `direct` row are proven by the end-to-end suite, and the catalogue's rule that every scenario has a request under `postman/` is satisfied for them by a request that documents the gRPC call and asserts nothing over HTTP, as the catalogue entry says.
+Newman does not run gRPC: the `GRPC` rows and every `direct` row are proven by the end-to-end suite, and the catalogue's rule that every scenario has a request under `postman/` is satisfied for them by a request that documents the gRPC call and asserts nothing over HTTP, as the catalogue entry says. Against the swapped copy, Newman runs the functional collections.
 
 ## 6. Ground truth
 
@@ -90,6 +100,8 @@ Generated, committed, never edited by hand.
 | `tests/expected-scanner-findings.json` | `go tool scenario update` | A row for every scenario that must be reported and every counterpart that must not, each with its CWE, its `span` and its `labs` |
 | `tests/expected-audit.json` | `go tool audit update` | `govulncheck -json` over every module, reduced to one row per module and advisory: the version, the fixed version, and **reachability**: `called`, `imported`, or `required` |
 
+**All of it exists only in the key.** The catalogue and the expected findings are removed from `VCX-go` by their path. The tools that read and write them — `tools/scenario`, `tools/audit`, `tools/coverage` — and the publication, `tools/publish`, exist only for the key too: each of their files begins with the key-only marker, and the publication drops it whole. The plan's other tools — `tools/start`, `tools/each`, `tools/size`, `tools/parity` — ask nothing of the answers and are published. No score is computed for `VCX-go`: what a scanner reports there is the student's finding.
+
 | Check | Fails when |
 | --- | --- |
 | `go tool scenario check` | A registered file changed; an entry points at a file that does not exist; an entry has no `e2e` test, no request under `postman/`, no `span`; a marker named in an entry is not on a line of its source |
@@ -98,25 +110,31 @@ Generated, committed, never edited by hand.
 | `go tool coverage check` | An OWASP 2025, 2021 or API category has no scenario or pin; fewer than four modules are vulnerable in one service and patched in another |
 | `go tool size check` | A tracked document or hand-written `.go` file is 400 lines or more |
 
+The ground-truth check also counts the switch lines: a row holds those its cells in the port map say, one pair per site its Sink cell names, each naming its ID under its live line; and in a file the publication keeps, a scenario's ID is written nowhere but on a switch line and a sink marker ([000a, AC16](../specifications/000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps)). Step 1's phase 7 builds the count and proves it on a fixture entry; from Step 3 it is green over the 101.
+
 ## 7. The scanners, and what is not run
 
-Semgrep CE (registry rules for Go) and zazzles Code Scan and Dependency Audit are what the lab measures ([ADR-006](decisions/ADR-006-scanners-semgrep-ce-and-zazzles.md)). **Neither is run in CI, and nothing of theirs is committed.** The expected findings are written before any scanner is run; a tool that finds every `fn` row and no `store` row has been measured, not failed.
+Semgrep CE (registry rules for Go) and zazzles Code Scan and Dependency Audit are what the lab measures ([ADR-006](decisions/ADR-006-scanners-semgrep-ce-and-zazzles.md)). **Neither is run in CI, and nothing of theirs is committed.** The expected findings are written before any scanner is run; a tool that finds every `fn` row and no `store` row has been measured, not failed. They are measured against the key alone, where the expected findings are. No scanner is run against `VCX-go` by this plan: what a scanner reports there is the student's finding, not a check of the repository.
 
 ## 8. CI
 
-`.github/workflows/ci.yml`, on every pull request and on `main`:
+**In the key.** `.github/workflows/ci.yml`, on every pull request and on `main`:
 
 | Job | Runs |
 | --- | --- |
 | `test` | `gofmt -l` empty; `go vet` and `staticcheck` per module; unit; integration per service (the `SHARED` files with `-race`); end to end; Newman; parity. The engine binaries cached |
 | `ground-truth` | `go tool scenario check`, then `go tool audit check`. Its own job, so a new upstream advisory is visible and stops nothing else |
 | `audit` | `govulncheck` over every module, never blocking: its nonzero exit is the lab working |
+| The published tree | The tree of `VCX-go` as the publication makes it from the key's: made, checked, built and tested as the publication does. From Step 1's phase 7 |
+| The swapped copy | Built and tested with the build tag `swapped`: with Step 1's suites from its phase 7, with the whole suite from Step 3 |
 
 A job that started the lab fails if an engine process is still running afterwards.
 
+**In `VCX-go`.** Its own workflow is written in `application/` and published over the key's, and runs what the publication runs ([000a, D-14](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-14--the-folder-of-the-applications-own-files)): every module builds, `gofmt -l` prints nothing, `go vet` is clean, and every suite it holds passes — unit, integration, gateway, end to end, Newman over the functional collections and parity, each without the exploit tests, which exist only in the key. In `VCX-go` nothing silences the linter, because the `//lint:ignore` over a sink line goes with its marker: `staticcheck`'s findings are information there, as `govulncheck`'s are in the key. It runs nothing of the ground truth, which exists only in the key. That `VCX-go` holds the application whole is the lead's default on an open reading, awaiting the owner's word.
+
 ## 9. Definition of done
 
-For any change: format, vet, staticcheck, unit, the integration tests of what changed, end to end, Newman, parity, `go tool scenario check`, `go tool audit check` — each exit code read. For a change that adds a scenario: the both-directions test passes in CI; its Newman request exists; its documentation module exists and every command in it was run; its catalogue entry has its span; the snapshots were regenerated in the same commit.
+For any change: format, vet, staticcheck, unit, the integration tests of what changed, end to end, Newman, parity, `go tool scenario check`, `go tool audit check` — each exit code read — and, in CI, the published tree and the swapped copy green. For a change that adds a scenario: the both-directions test passes in CI in both wirings; its switch line is where its row's Switch cell says, and every file that exists only for the key begins with the marker, in the same commit; its Newman request exists; its documentation module exists and every command in it was run; its catalogue entry has its span; the snapshots were regenerated in the same commit.
 
 ## 10. What is not tested
 
