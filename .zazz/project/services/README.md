@@ -43,7 +43,8 @@ The client-facing operations are those VCX-nestjs serves today — its built sch
 2. **About one and a half safe operations for every vulnerable one** ([ADR-012](../../architecture/decisions/ADR-012-counterpart-and-one-and-a-half-safe-per-vulnerable.md)).
 3. **Names in code are neutral.** These tables are the answer key.
 4. **The vulnerable line carries a marker**: `// SQL-003 / CWE-89: …`.
-5. **A vulnerability is never fixed.**
+5. **In the key, each row has its switch line.** On 2026-12-06 the owner decided that `VCX-go` becomes two repositories: `VCX-go-key`, the answer key, and `VCX-go`, the weak application with no answers in it, produced from the key by a tool that removes five things. A row's switch line is the one commented-out line at the weak operation's own entry that swaps the weak operation for its protected counterpart; the port map's **Switch** column says where it stands. `VCX-go` keeps the weak operation and the counterpart alike (the lead's default, awaiting the owner's word), and carries neither the marker, the switch line nor these tables ([ADR-015](../../architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md)).
+6. **A vulnerability is never fixed.**
 
 ### How operations are counted
 
@@ -53,4 +54,4 @@ The consequence: most of the gateway's 26 rows have counterparts counted in a se
 
 ## How to read a scenario row
 
-The columns are the proposal's (its §5.1): **Operation** as the gateway serves it (*Go only* where VCX-nestjs has none); **Go sink**, the line that carries the marker; **CWE**; **Top 10** as `2025 / 2021 · API`; **Span** ([ADR-006](../../architecture/decisions/ADR-006-scanners-semgrep-ce-and-zazzles.md)); **Counterpart**, the protected operation or hardened value.
+The columns are the proposal's (its §5.1): **Operation** as the gateway serves it (*Go only* where VCX-nestjs has none); **Go sink**, the line that carries the marker; **CWE**; **Top 10** as `2025 / 2021 · API`; **Span** ([ADR-006](../../architecture/decisions/ADR-006-scanners-semgrep-ce-and-zazzles.md)); **Counterpart**, the protected operation or hardened value. Step 0's [port map](../port-map/README.md#2-how-to-read-a-row) adds the file and the function of each and, since 2026-12-06, the **Switch** column, which says where the row's switch line stands.
