@@ -25,6 +25,8 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Rationale.** The lab becomes an answer key and a weak application made from it. Step 5 is where the tool that makes the second from the first is run for real, and the only place that proves the published tree is the application and nothing else: built, started, exercised and stopped by a person who has the answers nowhere near.
 
+**Added the same day, by the lead's ruling.** D-9 says what happens if the key's `main` moves between the rehearsal of the publication and the publication itself: the publication takes the key's `main` at one commit, named in the publication's commit; a rehearsal made on another commit does not count, so if `main` moves, the publication waits for a new rehearsal and for the owner's word. It is the lead's default, awaiting the owner's word, as [`000a-two-repositories`, D-16](../000a-two-repositories/02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github) writes it; [part 4](04-execution-sequence.md)'s paragraph after the merge says the same.
+
 **Verification impact.** AC1 to AC4 stand as written. AC5 to AC9 are new; none can be verified in Step 0a's pull request. No command line is given for the publication or for its check: neither has been run ([invariant 3](01-reading-and-scope.md#invariant-3--never-document-a-command-that-has-not-been-run)). The scope gains `application/`.
 
 ---
