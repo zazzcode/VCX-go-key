@@ -19,6 +19,7 @@
   - [D-12 — The companion change to VCX-nestjs](#d-12--the-companion-change-to-vcx-nestjs)
   - [D-13 — The planned commands](#d-13--the-planned-commands)
   - [D-14 — The skeleton sits where the port map puts it](#d-14--the-skeleton-sits-where-the-port-map-puts-it)
+  - [D-15 — The pattern switch line and the swapped copy](#d-15--the-pattern-switch-line-and-the-swapped-copy)
 - [5. Agent Implementation Rules](#5-agent-implementation-rules)
   - [Team Integration](#team-integration)
   - [Command Working Directory](#command-working-directory)
@@ -29,6 +30,7 @@
   - [Execution Tracking](#execution-tracking)
   - [Lead Agent / Contributor Agent Coordination](#lead-agent--contributor-agent-coordination)
   - [Independent QA / Verification Agents](#independent-qa--verification-agents)
+  - [The Tests Of This Step](#the-tests-of-this-step)
   - [Halt Conditions](#halt-conditions)
 
 ## 4. Decisions
@@ -97,7 +99,7 @@ Each decision answers "why this over the obvious alternative?"
 
 ### D-11 — Ground truth tools in Go
 
-**Decision.** `tools/` holds `scenario` (`check`, `update`), `audit` (`check`, `update`, `lab`), `coverage`, `size`, `parity` (`check`, `snapshot`), `each`, `start`. Two rules of these tools are written here so that no later step has to add them. `audit update` adds advisories freely and lets one go only by name, `--retire <id>`: when an advisory the snapshot holds is gone and was not named, it exits 1 ([ADR-013](../../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md); 004's AC4 is proven with it). `coverage check` asks the two questions of the project plan's SC4 and SC7, whether every category of OWASP 2025, 2021 and the API list has a scenario or a pin and whether four modules are vulnerable in one service and patched in another ([ADR-008](../../architecture/decisions/ADR-008-owasp-dual-mapping.md), [ADR-013](../../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md)); over the three retired entries it exits 1, and must.
+**Decision.** `tools/` holds `scenario` (`check`, `update`), `audit` (`check`, `update`, `lab`), `coverage`, `size`, `parity` (`check`, `snapshot`), `each`, `start`, `publish` (the publication, which makes the tree of `VCX-go` from the key's and checks it: [000a-two-repositories, D-12](../000a-two-repositories/02-decisions-and-rules.md#d-12--what-the-publication-does-step-by-step)). Two rules of these tools are written here so that no later step has to add them. `audit update` adds advisories freely and lets one go only by name, `--retire <id>`: when an advisory the snapshot holds is gone and was not named, it exits 1 ([ADR-013](../../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md); 004's AC4 is proven with it). `coverage check` asks the two questions of the project plan's SC4 and SC7, whether every category of OWASP 2025, 2021 and the API list has a scenario or a pin and whether four modules are vulnerable in one service and patched in another ([ADR-008](../../architecture/decisions/ADR-008-owasp-dual-mapping.md), [ADR-013](../../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md)); over the three retired entries it exits 1, and must.
 
 **Why.** VCX-nestjs's `scripts/` did this in TypeScript; this repository has one toolchain. Step 4 cannot add to `tools/`, since its scope is `go.mod` lines and the snapshot, and its AC3 and AC4 are proven by these two rules.
 
@@ -128,6 +130,9 @@ Each decision answers "why this over the obvious alternative?"
 | Refresh the VCX-nestjs snapshots | `go tool parity snapshot` |
 | API collections | Newman through `npx`, by a script under `tools/` named in Step 1 |
 | A person's gRPC call | `go tool grpcurl -cacert … -cert … -key … 127.0.0.1:3101 list` |
+| The publication: the tree of `VCX-go`, made from the key's and checked | Planned, a `tool` directive of the root module in `tools/publish/`; its command line is written here only after it has been run ([`000a-two-repositories`, D-11](../000a-two-repositories/02-decisions-and-rules.md#d-11--no-command-that-has-not-been-run-is-documented)) |
+| The check on what would be published | Planned, in the same tool; its command line is written here only after it has been run |
+| The swapped copy | Not a command: a function of `internal/labtest` makes it, in the harness's temporary directory, and a test asks the harness for it ([`000a-two-repositories`, D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)) |
 
 **Why.** Naming them before they exist lets every later draft refer to one set; writing them into `AGENTS.md` before they run would break invariant 6.
 
@@ -136,6 +141,12 @@ Each decision answers "why this over the obvious alternative?"
 **Decision.** For everything Step 1 writes that a row of the port map names, the package, the file and the function are the map's. That covers the pattern handlers (`accounts/internal/api/users.go` holds `(*Server).CurrentUser` and `(*Server).GetUser`; `trading/internal/api/markets.go` holds `(*Server).ListMarkets`), each service's `internal/server/server.go` and its `New`, the two call helpers (`GraphCall` in `gateway/clients/graph_call.go`, `RestCall` in `rest_call.go`), the hardened settings (`strictSettings` in `gateway/server/graphql_strict.go`, `strictServer` in `server_strict.go`), a resolver's code in its domain file and never in gqlgen's (`(*Resolver).me` in `gateway/graph/accounts.go`), and nine files of the shared modules: `internal/labconfig/config.go` with `Load`; `internal/labtls/load.go` with `FromLauncher` and `server.go` with `ServerConfig`; `internal/labnet/client.go` with `Guarded` and `dialer.go` with `control`; `internal/rpcauth/recover.go` with `Recover`, `caller.go` with `CallerName`, `internal.go` with `InternalToken` and `token.go` with `(*Verifier).Verify`. Where the map is silent, the implementor names, inside the nearest package the map lists and neutral. A name that cannot be used is changed by updating its row in the same commit, as the map's [README §2](../../project/port-map/README.md#2-how-to-read-a-row) provides, and is recorded in §13; a change of span stops for the owner.
 
 **Why.** The map is where each Step 2 builder starts, and since 2026-12-04 a twin's code goes in files of its own (the owner, so that training and remediation are in different files). A Step 1 file that held a counterpart where the map puts a twin would make a builder move it before writing one line of its service, and in `internal/` no builder may write at all, so the nine shared files could be set right only by the lead. The alternative, a skeleton laid out by the implementor's judgment and re-filed in Step 2, would have four builders start by moving what Step 1 had placed.
+
+### D-15 — The pattern switch line and the swapped copy
+
+**Decision.** Each service's pattern RPC carries one switch line, a line comment on the physical line under the handler's own call, whose statement makes the same call, so that swapping the two changes nothing a test can see. It has no row, so it has no ID: `//switch: <statement>`. It stays in the key and is never published. The swapped copy is made by a function of `internal/labtest`, in a key-only file, and is built and tested with the build tag `swapped`; `internal/labtest` holds the constant `Swapped`, false without the tag and true with it ([`000a-two-repositories`, §8.2](../000a-two-repositories/04-execution-sequence.md#82-where-later-work-lands) and [D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy); [INVARIANT 7](01-reading-and-scope.md#invariant-7--a-key-only-file-begins-with-the-marker-a-switch-line-has-its-fixed-form) gives the line's form).
+
+**Why.** Three things are proven on real code before any row exists: the publication removes the line, the check passes on what is left, and the harness's copy builds and passes Step 1's suites. It is also the line a Step 2 builder copies.
 
 ---
 
@@ -220,6 +231,10 @@ Order work so overlapping file ownership is serialized. When two tasks may touch
 
 One fresh-context verifier after the DoD, as §12 prescribes; two `service-reviewer` agents (one per axis of `pr-review`) read the PR before the lead reports the work done to the owner.
 
+### The Tests Of This Step
+
+Every test Step 1 writes, in a file the publication keeps, sends only safe inputs, asserts no refusal and marks no weak operation. By the owner's decision of 2026-12-06, no test there sends an attack payload, asserts what an attack gains or asserts that an attack is refused, and none marks a weak operation by its name, a comment, a file of its own, a grouping or an order. That every test which asserts a refusal is key-only, whoever's operation it is, with the lab's own tests, which are of no operation, staying, is the lead's default reading of that decision, awaiting the owner's yes ([`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
+
 ### Halt Conditions
 
 The Lead Agent or assigned Contributor Agent must stop and surface to the Deliverable Owner if any of these occur:
@@ -237,3 +252,6 @@ The Lead Agent or assigned Contributor Agent must stop and surface to the Delive
 11. Parity cannot be green without editing `gql/schema.graphql` by hand.
 12. An ADR would have to change.
 13. A name [D-14](#d-14--the-skeleton-sits-where-the-port-map-puts-it) binds cannot be used, and no update of its row that keeps its span, its service and the rule that no file holds both sides of a scenario can free it.
+14. The check fails on the published tree.
+15. The swapped copy does not build.
+16. A module's `go.mod` other than the root's would change.

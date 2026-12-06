@@ -59,12 +59,16 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 7: Ground truth, collections, CI, docs**
 
-7.1. `catalog/` (its schema's two fields as [OQ-5](05-completion-and-prompt.md#10-open-questions) was answered) and `tools/{scenario,audit,coverage,size}` (AC16).
+7.1. `catalog/` (its schema's two fields as [OQ-5](05-completion-and-prompt.md#10-open-questions) was answered) and `tools/{scenario,audit,coverage,size}` (AC16). `tools/{scenario,audit,coverage}` and their tests are key-only from the day they are written: each file begins with the marker ([INVARIANT 7](01-reading-and-scope.md#invariant-7--a-key-only-file-begins-with-the-marker-a-switch-line-has-its-fixed-form); [`000a-two-repositories`, D-15](../000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key)).
 7.2. The companion PR on VCX-nestjs (D-12).
 7.3. `postman/` and the Newman script (AC17).
 7.4. CI (AC19).
 7.5. Documentation from the run log (AC20).
-7.6. Run: the whole of §6 from a clean clone in a temporary directory; `git diff main --stat` (AC21).
+7.6. `internal/labtest`: the function that makes the swapped copy, in a key-only file, built and tested with the build tag `swapped`, and the constant `Swapped` (D-15, AC26). Then the pattern switch line in each service's pattern RPC (D-15, AC22).
+7.7. `tools/publish/`: the publication and the check, key-only (AC22 to AC25).
+7.8. `application/` and its six files; the README's list rendered from the catalogue (AC22).
+7.9. CI's two jobs: the published tree and the swapped copy; the application's own workflow, written in `application/` (AC22).
+7.10. Run: the whole of §6 from a clean clone in a temporary directory; `git diff main --stat` (AC21).
 
 ### Skeleton: `module layout`
 
@@ -82,6 +86,13 @@ gateway/server/             # the HTTP listener and the GraphQL server; each har
 gateway/graph/              # a resolver's code in its domain file; generated/ is gqlgen's, committed
 gateway/rest/               # the REST handlers
 gateway/clients/            # the three gRPC clients; graph_call.go and rest_call.go
+application/                # the six files of VCX-go that are not copied from the key's root, each at the path it takes there (000a, D-14)
+├── README.md               #   where the answers are, in its first lines; its list of weaknesses, rendered from the catalogue
+├── AGENTS.md
+├── SECURITY.md
+├── LICENSE
+├── .github/workflows/ci.yml #   the application's own workflow
+└── docs/setup-and-testing.md
 ```
 
 The packages and files are the port map's for everything it names, as [D-14](02-decisions-and-rules.md#d-14--the-skeleton-sits-where-the-port-map-puts-it) says: Step 1 lays the safe side where Step 2 will find it.

@@ -26,6 +26,7 @@ Read this specification end to end first.
 
 - [`000-plan-and-port-map.md`](../../specifications/000-plan-and-port-map/README.md) — [§4](../../specifications/000-plan-and-port-map/02-decisions-and-rules.md#4-decisions) (D-3: where the map names its paths, and a twin's files of their own) and [§13](../../specifications/000-plan-and-port-map/06-change-log.md#13-implementation-and-review-change-log) (the owner's decisions of 2026-12-04).
 - The port map it produced, as re-filed on 2026-12-04: its [README §2](../../project/port-map/README.md#2-how-to-read-a-row), how to read a row and the rule that a twin's code is in files of its own, and each map's §1, the packages. [D-14](02-decisions-and-rules.md#d-14--the-skeleton-sits-where-the-port-map-puts-it) makes binding on Step 1 what their rows name of what it writes.
+- [`000a-two-repositories`](../000a-two-repositories/README.md) — [§4](../000a-two-repositories/02-decisions-and-rules.md#4-decisions) (its decisions: the switch line and its pair, the key-only file, the publication and its check), [§6.2](../000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps) (the criteria Step 1 carries) and [§8.4](../000a-two-repositories/04-execution-sequence.md#84-the-edits-the-step-1-branch-owns) (the edits this branch makes to this specification and to seven other documents).
 
 ### 1.d Standards
 
@@ -78,6 +79,10 @@ Never hand-edit `tests/expected-*.json`, the protos' generated code or gqlgen's;
 
 A command enters `AGENTS.md`, `docs/` or a documentation module only after it has been run, with its output read.
 
+### INVARIANT 7 — A key-only file begins with the marker; a switch line has its fixed form
+
+A file that exists only for the key begins with the marker and nothing else on that line: `// key-only: <path>`, `# key-only: <path>` or `<!-- key-only: <path> -->`, with the file's own path from the repository root. A switch line is one physical line, directly under the live line it swaps with: the two are a pair, and the line's comment begins `//switch` with no space after the slashes. The texts are fixed in [000a-two-repositories](../000a-two-repositories/02-decisions-and-rules.md#4-decisions), its [D-5](../000a-two-repositories/02-decisions-and-rules.md#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker) and [D-6](../000a-two-repositories/02-decisions-and-rules.md#d-6--the-switch-lines-exact-form).
+
 ---
 
 ## 3. Scope
@@ -101,15 +106,16 @@ Every file modification lives under the paths of the table below. If implementat
 | Path | New / Modified | Reason |
 | --- | --- | --- |
 | `.zazz/specifications/001-foundation/`, and its row in `.zazz/specifications/README.md` | Modified | This specification's revision, the first commit of the branch; then, in place, each contract change the work makes, recorded in §13 |
-| `go.mod`, `go.sum`, `tools/`, `tests/` | New | Root module: the `tool` directives, the lab's tools, repository tests |
-| `internal/{labdata,labconfig,labtls,rpcauth,labnet,labtest,launcher}/` | New | Shared modules, each with `go.mod` and unit tests; where the port map names them ([D-14](02-decisions-and-rules.md#d-14--the-skeleton-sits-where-the-port-map-puts-it)) |
+| `go.mod`, `go.sum`, `tools/`, `tests/` | New | Root module: the `tool` directives, the lab's tools, `tools/publish/` among them from phase 7's second half, repository tests |
+| `internal/{labdata,labconfig,labtls,rpcauth,labnet,labtest,launcher}/` | New | Shared modules, each with `go.mod` and unit tests; where the port map names them ([D-14](02-decisions-and-rules.md#d-14--the-skeleton-sits-where-the-port-map-puts-it)); in `internal/labtest`, from phase 7's second half, the key-only file that makes the swapped copy |
 | `proto/` | New | `go.mod`, `buf.yaml`, `buf.gen.yaml`, `common/v1/`, a skeleton per service, generated code |
 | `accounts/`, `trading/`, `notifications/` | New | `go.mod`, `cmd/<service>/main.go`, server, store, seed, pattern RPC, `test/`, in the packages each service's map names (D-14) |
 | `gateway/` | New | `go.mod`, `cmd/gateway/main.go`, gqlgen config and output, clients, call helpers, every operation as a stub, `test/`, in the packages its map names (D-14) |
 | `gql/` | New | Schema, Go-only lists, VCX-nestjs snapshots |
-| `catalog/` | New | Schema with the five new fields, as [ADR-008](../../architecture/decisions/ADR-008-owasp-dual-mapping.md) and the catalogue's §7 have agreed on them since OQ-5 was answered: `span` an array of one or two, `labs` the repositories' names; three retired entries |
+| `catalog/` | New | Schema with the six new fields: the five as [ADR-008](../../architecture/decisions/ADR-008-owasp-dual-mapping.md) and the catalogue's §7 have agreed on them since OQ-5 was answered, `span` an array of one or two, `labs` the repositories' names; and `signpost`, which says whether the weak operation's own name gives a hint, the lead's default awaiting the owner's yes ([`000a-two-repositories`, D-19](../000a-two-repositories/02-decisions-and-rules.md#d-19--the-catalogue-marks-a-name-that-gives-a-hint)); three retired entries |
+| `application/` | New | From phase 7's second half: the six files of `VCX-go` that are not copied from the key's root, each at the path it takes there ([`000a-two-repositories`, D-14](../000a-two-repositories/02-decisions-and-rules.md#d-14--the-folder-of-the-applications-own-files)) |
 | `postman/` | New | Environment; an empty collection per service folder |
-| `.github/workflows/ci.yml` | New | CI |
+| `.github/workflows/ci.yml` | New | CI; from phase 7's second half, two more jobs, the published tree made, checked, built and tested, and the swapped copy built and tested with the build tag `swapped` |
 | `docs/setup-and-testing.md`, `README.md`, `AGENTS.md` "Repository commands", `SECURITY.md` | New / Modified | Commands, each run before it was written |
 | `.zazz/architecture/repository-layout.md` | Modified | §3: versions, the generator pair, engine sizes and start times, with the date. §1 and §5: the tree as built and the commands, which the page's status line and its §5 assign to Step 1 |
 | `.zazz/architecture/service-communication.md`, and any other page under `.zazz/architecture/` that running the lab proves wrong | Modified, each correction recorded in §13 | What Step 1 proves untrue; the page's status line assigns it the correction. Known before any code is written: its §6 names the internal token `INTERNAL_TOKEN`, where the first lab's variable is `INTERNAL_SERVICE_TOKEN`; its §4 said A3 was open until pull request #4 corrected it, on 2026-12-05. A decision record's facts may be corrected, never its decision (halt condition 12) |
@@ -118,7 +124,7 @@ Every file modification lives under the paths of the table below. If implementat
 
 ### Out Of Scope
 
-- Any scenario; any safe operation beyond each service's pattern RPC.
+- Any scenario; any safe operation beyond each service's pattern RPC. The pattern switch line is no scenario: no marker, no ID, and both its lines safe ([`000a-two-repositories`, §8.2](../000a-two-repositories/04-execution-sequence.md#82-where-later-work-lands)).
 - Any pin.
 - Anything that only matters for an application that stays up.
 - A port map row's service, operation, counterpart or span. D-14 lets a name that cannot be used be changed in its row; a change of span stops for the owner.

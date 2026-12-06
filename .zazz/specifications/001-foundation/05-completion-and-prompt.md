@@ -2,6 +2,13 @@
 
 *Sections 9 to 12 of the specification's [index](README.md).*
 
+## Contents
+
+- [9. Definition Of Done](#9-definition-of-done)
+- [10. Open Questions](#10-open-questions)
+- [11. Run Log Protocol](#11-run-log-protocol)
+- [12. Agent Implementation Prompt](#12-agent-implementation-prompt)
+
 ## 9. Definition Of Done
 
 - [ ] All §1 required reading consumed; the §1.d conventions checked against §3.
@@ -15,6 +22,8 @@
 - [ ] All AC1–AC21 verified, with evidence cited.
 - [ ] Run log for this specification is up to date, including Contributor Agent outcomes when Contributor Agents were used.
 - [ ] Verifier sub-agent dispatched and returned all-pass.
+- [ ] The published tree's check green in CI.
+- [ ] The swapped copy's suites green in CI.
 - [ ] PR draft body links this specification, restates §2, and lists each AC's verification.
 
 ---
@@ -74,6 +83,8 @@ specification there.
 Your task is to implement Step 1, the foundation of VCX-go.
 
 Specification: .zazz/specifications/001-foundation/README.md
+The two repositories' plan: .zazz/specifications/000a-two-repositories/README.md — its §4 (the decisions), §6.2
+  (the criteria Step 1 carries) and §8.4 (the edits made to this specification on 2026-12-06)
 Shared run log: .zazz/ephemeral/001-foundation-run-log.md
 Execution tracking: local run log only
 Implementation coordination: Lead Agent working alone; the four services are Step 2, one builder each, after this PR lands
