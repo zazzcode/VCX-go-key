@@ -75,6 +75,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Verification Impact.** AC13 gains the branch, the pull request, and a refusal that pushes nothing. AC1 reads "the owner decided" of six decisions. AC17's boundary counts from the first publication.
 
+### 2026-12-06 — The README of `VCX-go`, and the mark of a name that gives a hint
+
+**Source.** The owner's decision of 2026-12-06, in chat, on what the README of `VCX-go` names, and the owner's question to the lead on the app's normal features staying beside the weak ones they were copied from ([§1.b](01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it)).
+
+**Changed Sections.** [Part 2](02-decisions-and-rules.md): D-12's step 6; D-13, a sixth rule; D-18 and D-19, new. [Part 3](03-criteria-and-tests.md): AC6, AC10, AC11, AC12, AC17 and §7. [Part 4](04-execution-sequence.md): §8.1's second edit of `AGENTS.md`, §8.2, §8.4 and §8.5. [Part 5](05-completion-and-prompt.md): for the owner, the links of two items. Outside this specification: `README.md`, `AGENTS.md`, ADR-015, the testing strategy and the implementation plan.
+
+**Rationale.** The owner decided what the README of `VCX-go` may say, and asked the lead what to do about the names of the safe operations. Each needed a decision here: the tool that renders the one and the catalogue that carries the other are written from this specification.
+
+**Summary.** D-18: the README of `VCX-go` names every weakness by class, with the CWE and a count, and no scenario ID, no file, no function and no route — the owner's decision; the publication renders the list from the catalogue — the lead's default, awaiting the owner's yes. D-19: the catalogue's field `signpost` says, per row, whether the weak operation's name gives a hint; fifteen rows carry it today, and two of the rough count's were dropped — the lead's default, awaiting the owner's yes. The check's rule 6 reads the published README.
+
+**Verification Impact.** AC6 asks the key's README for the rule. AC10 names the rendering among Step 1's pieces; AC12 gains the README's boundary; AC17 carries the rule and how it is verified. §7 names the fixture and the test's intent. None can be verified in this pull request but AC6.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

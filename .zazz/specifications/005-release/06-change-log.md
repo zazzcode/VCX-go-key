@@ -49,6 +49,16 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** AC7 carries AC13 of `000a-two-repositories` as it now reads: one branch, one pull request, and a refusal that pushes nothing. No command line is given for the publication's branch or for its pull request: neither has been run.
 
+### 2026-12-06 — The README of `VCX-go` names each weakness once
+
+**Source.** The owner's decision of 2026-12-06, in chat, on what the README of `VCX-go` names ([000a-two-repositories, D-18](../000a-two-repositories/02-decisions-and-rules.md#d-18--what-the-readme-of-vcx-go-names)).
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md): D-10, one sentence. [Part 3](03-criteria-and-tests.md): AC8. This section.
+
+**Rationale.** AC8 carries AC17 of `000a-two-repositories` by number, and AC17 now says what the published README holds.
+
+**Verification impact.** None here: the list is the publication's to render and the check's to read, in Step 1's phase 7 and at Step 5.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

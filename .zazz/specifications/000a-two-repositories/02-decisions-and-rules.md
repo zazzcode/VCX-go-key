@@ -22,6 +22,8 @@
   - [D-15 — Which files exist only for the key](#d-15--which-files-exist-only-for-the-key)
   - [D-16 — Who publishes, when, and what changes on GitHub](#d-16--who-publishes-when-and-what-changes-on-github)
   - [D-17 — This change writes no code](#d-17--this-change-writes-no-code)
+  - [D-18 — What the README of `VCX-go` names](#d-18--what-the-readme-of-vcx-go-names)
+  - [D-19 — The catalogue marks a name that gives a hint](#d-19--the-catalogue-marks-a-name-that-gives-a-hint)
 - [5. Agent Implementation Rules](#5-agent-implementation-rules)
   - [Team Integration](#team-integration)
   - [Command Working Directory](#command-working-directory)
@@ -172,7 +174,7 @@ Everything else is a word the plan already uses, in its own meaning: the publica
 3. **Copy the rest, and drop every key-only file:** each file whose first line is the marker. A marker that names another path refuses the publication, naming the file.
 4. **Drop every switch line:** each line whose comment begins with the prefix.
 5. **Strip each sink marker and every `//lint:ignore` line; then `gofmt` the file.** By the lint rule of `AGENTS.md` each `//lint:ignore` stands over a sink line, so both are what marks a weak line. The marker's comment goes from its line; a line left empty goes; the file is formatted by `gofmt`.
-6. **Write the application's own files** from the folder of [D-14](#d-14--the-folder-of-the-applications-own-files), each to the path it has there, over what the copy holds.
+6. **Write the application's own files** from the folder of [D-14](#d-14--the-folder-of-the-applications-own-files), each to the path it has there, over what the copy holds. The README's list is written into its place from the catalogue ([D-18](02-decisions-and-rules.md#d-18--what-the-readme-of-vcx-go-names)).
 7. **Make the root module true.** The root module's `go.mod` names no tool the published tree no longer holds, and no requirement only that tool needed. It is written by a command in the published tree, never by hand: planned, `go mod tidy` with `GOWORK=off`. The publication refuses if a `require` line is added, or if one changes in any way but being removed. No other module's `go.mod` or `go.sum` may differ from the key's.
 8. **Build and test the result**, in the published directory, with `GOWORK=off` from each module: every module builds, `gofmt -l` prints nothing, `go vet` is clean, and every suite the application's own workflow runs passes, each exit code read. `staticcheck` is not among them: the lines the key silences with a `//lint:ignore` are the lines a scenario marks, their ignore went with the marker, and in `VCX-go` nothing silences the linter.
 9. **Run the check** ([D-13](#d-13--the-check)) over every file and every path of the published tree.
@@ -193,10 +195,11 @@ Two publications of one commit give byte-identical trees.
 | 3 | A switch line | A line that begins, after whitespace, with `//switch` |
 | 4 | A sink marker, or a silenced linter | A comment holding a scenario ID, then `/ CWE-`, a number and a colon; and any line that begins with `//lint:ignore` |
 | 5 | A catalogue ID | (a) An ID the key's catalogue holds — the 101 active and the 3 retired — as a whole word, in any case. (b) Any other token shaped like one: two to ten capital letters, a hyphen and three digits, with no letter or digit touching it |
+| 6 | The README of `VCX-go` | A path of the published tree; a route of the application, or a field of its schema; a weakness the catalogue does not hold, one it holds and the README does not name, or a count that differs from the catalogue's ([D-18](02-decisions-and-rules.md#d-18--what-the-readme-of-vcx-go-names)) |
 
 No allow-list applies to rule 5(a). Rule 5(b) passes a token on the allow-list, which begins with `SHA-256` and `SHA-512`. The lead adds a token to it in the same commit as the line that needs it, with the reason written beside it in the tool; an ID the catalogue holds is never added.
 
-**Why.** Five things removed, and five rules that each catch one coming back by another road: a catalogue copied under another name (1, 5a); a write-up pasted into a kept file (2); a switch line typed by hand into `VCX-go` (3); a sink whose marker was retyped, or a lint-ignore left to point at it (4); a scenario named in a comment, a document or a request (5). The shape in 5(b) catches an ID the key's catalogue does not hold: one from VCX-nestjs, a typo, an ID retired and reused. `SHA-256` is the one token of that shape the application needs on its first day — the engines' digests — and the allow-list keeps the rule strict and each exception visible. Rejected: refusing the catalogue's words ("scenario", "counterpart"), which would stop the application's own README from saying what the lab is.
+**Why.** Five things removed, and five rules that each catch one coming back by another road: a catalogue copied under another name (1, 5a); a write-up pasted into a kept file (2); a switch line typed by hand into `VCX-go` (3); a sink whose marker was retyped, or a lint-ignore left to point at it (4); a scenario named in a comment, a document or a request (5). The shape in 5(b) catches an ID the key's catalogue does not hold: one from VCX-nestjs, a typo, an ID retired and reused. `SHA-256` is the one token of that shape the application needs on its first day — the engines' digests — and the allow-list keeps the rule strict and each exception visible. Rejected: refusing the catalogue's words ("scenario", "counterpart"), which would stop the application's own README from saying what the lab is. The sixth rule is of another kind: it bounds the one answer the README is allowed to give — a class, its CWE and a count — so that it cannot say where a flaw is.
 
 ### D-14 — The folder of the application's own files
 
@@ -268,6 +271,30 @@ The plan's other tools — `tools/start`, `tools/each`, `tools/size`, `tools/par
 **Decision.** This step writes documents only. No switch line is written, no marker is placed, no tool is built. The edits to 001 and to the seven documents the Step 1 branch owns are written in [§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns), to be made on that branch.
 
 **Why.** Step 1 is being built, from a plan four builders will then build from in parallel. A design that a dozen documents must state is revised first; each piece of code is then written once, in the step that owns it. Step 1's phase 7 is the first place the tool can exist. Its contract is approved and in implementation, so it changes through that specification's own change log and under the owner's eye in its pull request. Rejected: placing the first markers and the pattern switch line in this change (a first commit of code on a branch whose deliverable is documents, ahead of the tool that reads them).
+
+### D-18 — What the README of `VCX-go` names
+
+**Decision.** By the owner's decision of 2026-12-06, in chat — the README of `VCX-go` "can call out all the vulns demonstrated but not show where they are in code or what route" — the `README.md` of `VCX-go` names every weakness the application demonstrates, once each, by class, with its CWE and a count of its scenarios: "SQL injection, CWE-89: 7 scenarios". It names no scenario ID, and shows no file, no function and no route. No hand writes the list: the publication renders it from the catalogue, one line for each class the active entries hold and the count of the entries that carry it, into the place `application/README.md` leaves for it ([D-12](#d-12--what-the-publication-does-step-by-step), step 6). The rendering is the lead's default, awaiting the owner's yes.
+
+**How it is verified.** The check refuses a published README that names a scenario ID ([D-13](#d-13--the-check), rule 5), a path under the repository, or a route or a field of the application, and one whose list disagrees with the catalogue, class for class and count for count ([D-13](#d-13--the-check), rule 6). [AC17](03-criteria-and-tests.md#62-carried-into-later-steps) carries it.
+
+**Why.** In the owner's words, a reader of `VCX-go` "needs to look in the -key repo for how to solve or the answers", and a test given to an agent that can read the source must not say where a flaw is. A class, a CWE and a count say what the application is a test of, and no more. A list written by hand would drift from the catalogue, and could say more. Rejected: a README that names no weakness, which leaves a tester unable to tell a missed class from one the lab does not hold.
+
+### D-19 — The catalogue marks a name that gives a hint
+
+**Decision.** The catalogue carries, per row, whether the name of the weak operation itself gives a hint: the field `signpost`, `true` where it does and absent elsewhere. It is hand-recorded as `span` is: written by the builder with the row's catalogue entry, in the same commit, and read by the reviewer with the row. A hint is a word of the name that says the operation takes a short cut or is the old one — `Legacy`, `Quick`, `Raw`, `Fast`, `All`, `Plain`, and the like — and a row of two sites carries the mark when either name does. The names do not change: they are VCX-nestjs's, and parity with it would end ([ADR-009](../../architecture/decisions/ADR-009-go-only-operations-outside-parity.md)). The rows that carry it on 2026-12-06, read from the four map pages — fifteen of the 101:
+
+| The word | The rows, and the operation whose name carries it |
+| --- | --- |
+| `Legacy` | accounts `AUTH-001` (`(*Legacy).keyFunc`), `AUTH-004` (`SignOutLegacy`), `CRYPTO-003` (`VCX_LEGACY_JWT_SECRET`), `FS-002` and `FS-003` (`UploadDocumentLegacy`); gateway `RES-004` (`uploadLegacy`) |
+| `Quick` | accounts `AUTH-003` and `INFO-001` (`QuickSignIn`); trading `LOGIC-003` (`QuickBuy`) |
+| `Raw`, `Fast` | trading `INJECT-001` (`TradesRawCsv`), `ERR-001` (`WithdrawFast`) |
+| `All` | accounts `RES-001` (`UsersAll`), `MONGO-006` (`UpdatePreferencesAll`); trading `RES-002` (`AllTrades`) |
+| `Plain` | accounts `TLS-003` (`ListenPlain`) |
+
+Read and dropped: gateway `GRPC-003` and `GRPC-007`, whose `RestCall` and `GraphCall` name the gateway's two clients and say nothing of a flaw. This is the lead's default, awaiting the owner's yes ([part 5](05-completion-and-prompt.md#for-the-owner)); the schema page is the Step 1 branch's ([§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns)).
+
+**Why.** The safe operations stay beside the weak ones they were copied from, and their names cannot change. A tester who picks `quickSignIn` before `signIn` has been led by the name and not by the code, and a score read without knowing which rows are signposted overstates that finding. The mark is the least that lets a score be read knowing it. Rejected: renaming the operations, which ends parity; a list in a document, which drifts from the entries.
 
 ---
 
