@@ -2,6 +2,23 @@
 
 *Sections 1 to 3 of the specification's [index](README.md).*
 
+## Contents
+
+- [1. Required Reading For The Implementor](#1-required-reading-for-the-implementor)
+  - [1.a This Specification](#1a-this-specification)
+  - [1.b Feature / Milestone Context](#1b-feature--milestone-context)
+  - [1.c Prior Specifications In This Delivery Effort](#1c-prior-specifications-in-this-delivery-effort)
+  - [1.d Standards](#1d-standards)
+  - [1.e Existing Code References](#1e-existing-code-references)
+  - [1.f Project Orientation](#1f-project-orientation)
+- [2. Invariants](#2-invariants)
+- [3. Scope](#3-scope)
+  - [Approved Review Shape](#approved-review-shape)
+  - [Strict Scope Constraint](#strict-scope-constraint)
+  - [In Scope](#in-scope)
+  - [Two Repositories](#two-repositories)
+  - [Out Of Scope](#out-of-scope)
+
 ## 1. Required Reading For The Implementor
 
 Read these before opening an editor. Required reading is section-pinned context, not a license to load the whole repo.
@@ -13,7 +30,8 @@ Read this specification end to end first.
 ### 1.b Feature / Milestone Context
 
 - [The service specification](../../project/services/gateway.md) — all of it: the contract. This specification never restates it.
-- Its rows in the port map (`.zazz/project/port-map/gateway.md`) — the file and function of every sink and counterpart.
+- Its rows in the port map (`.zazz/project/port-map/gateway.md`) — the file and function of every sink and counterpart; its [§2a](../../project/port-map/gateway.md#2a-switch-lines): every switch line, its adapter and its key-only files.
+- [`000a-two-repositories`](../000a-two-repositories/README.md) — its D-2, D-3, D-5, D-6 and D-15: where a switch line is, what its statement does, the key-only marker and which files exist only for the key. It fixes the texts this specification only names.
 - [`implementation-plan.md`](../../project/implementation-plan.md) §4 — ownership, order of work, what done means.
 - [API design](../../architecture/api-design.md), all; [service communication](../../architecture/service-communication.md) §2, §8, §9; [ADR-011](../../architecture/decisions/ADR-011-http-response-sinks-in-the-gateway.md), [ADR-014](../../architecture/decisions/ADR-014-one-http-idiom.md); the three other service specifications §4–5, for the RPC behind every operation.
 - [`security-model.md`](../../architecture/security-model.md) §4–§6; [`testing-strategy.md`](../../architecture/testing-strategy.md) §2; [ADR-012](../../architecture/decisions/ADR-012-counterpart-and-one-and-a-half-safe-per-vulnerable.md).
@@ -29,7 +47,7 @@ None adopted: this repository has no `.zazz/standards/` and no `index.yaml`. The
 
 | Source | What it governs here |
 | --- | --- |
-| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fourteen invariants; modules, `GOWORK=off`, tools, lint, size |
+| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fifteen invariants; modules, `GOWORK=off`, tools, lint, size |
 | [`repository-layout.md`](../../architecture/repository-layout.md) §4 | Go conventions: formatting, packages, `context.Context`, neutral names, the sink marker, commits |
 | [`security-model.md`](../../architecture/security-model.md) §3–§6 | Safety rails, the functional baseline, how a flaw is added, the HTTP-sink rule |
 
@@ -74,7 +92,7 @@ The gateway talks to every service. No service module requires another service m
 
 ### INVARIANT 6 — Names stay neutral
 
-Identifiers, files, packages and RPCs describe the feature, never the flaw. The marker comment on the sink line (`// SQL-003 / CWE-89: …`) is the one place a flaw is named.
+Identifiers, files, packages and RPCs describe the feature, never the flaw. The marker comment on the sink line (`// SQL-003 / CWE-89: …`) and the switch line under the live one are the two places a flaw is named in the key.
 
 ### INVARIANT 7 — Generated ground truth and generated code are written by command
 
@@ -96,6 +114,10 @@ A sink that writes the HTTP response is in the gateway; a scenario kept in a ser
 
 An operation VCX-nestjs does not have is listed in `gql/go-only.graphql` or `gql/go-only-routes.txt`, or schema and route parity fail.
 
+### INVARIANT 12 — Only the switch line is a comment; as committed, the weak operation is live
+
+Each vulnerable operation has its switch line — a pair at each site of its sink — in the form [`000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md#d-6--the-switch-lines-exact-form) fixes, where its Switch cell says: directly under the live line it swaps with. The counterpart's code is live in both repositories — compiled, linted and tested on every change — and nothing safe is commented out. A file that exists only for the key begins with the marker.
+
 ---
 
 ## 3. Scope
@@ -108,7 +130,7 @@ This specification is approved for one PR, a sibling of the other three Step 2 P
 
 **Review units owned by this specification.**
 
-- The `gateway` PR — every scenario of §6 with its marker, test, documentation module and catalogue entry; evidence: AC1–ACn with exit codes, the counts, the regression checks.
+- The `gateway` PR — every scenario of §6 with its marker, a pair of lines at each site of its sink, its test, its documentation module and its catalogue entry, the marker on each of its key-only files, and the pair of `XSS-001`'s second site, in `announcementHTML`; evidence: AC1–ACn with exit codes, the counts, the regression checks.
 
 ### Strict Scope Constraint
 
@@ -118,14 +140,28 @@ Every file modification lives under `gateway/`, `postman/gateway/`, `docs/vulner
 
 | Path | New / Modified | Reason |
 | --- | --- | --- |
-| `gateway/` | New / Modified | Resolvers, REST handlers, helpers, clients, templates, tests |
+| `gateway/` | New / Modified | Resolvers, REST handlers, helpers, clients, templates, tests; the switch line of each of its 26 rows, each under the live line it swaps with, and the pair of `XSS-001`'s second site, in `rest/announcement_html.go` |
+| `gateway/graph/who_am_i_switch.go`; `gateway/rest/document_file_view_switch.go`, `remember_switch.go`, `revoke_sessions_switch.go`, `summary_switch.go`; `gateway/clients/graph_call_switch.go`, `rest_call_switch.go`; each with its `_test.go` | New | The two adapters and the five key-only copies that switch lines call, where the counterpart cannot serve the route directly (D-12, D-15); key-only files |
+| `gateway/test/scenarios/*_test.go` | New | The test of each row (§6.1); key-only files |
 | `gateway/graph/generated/` | Modified (by command) | gqlgen output |
-| `postman/gateway/` | New | Functional requests for its own endpoints |
-| `docs/vulnerabilities/{access,config,cookie,err,gql,grpc,info,redir,res,shared,tls,xss}/<ID>.md` | New | One documentation module per scenario of §6.1 |
+| `postman/gateway/` | New | Functional requests for its own endpoints, in the collection the publication keeps as it is; the scenario requests are Step 3's, in a collection of their own |
+| `docs/vulnerabilities/{access,config,cookie,err,gql,grpc,info,redir,res,shared,tls,xss}/<ID>.md` | New | One documentation module per scenario of §6.1; key-only files |
 | `.zazz/specifications/002d-gateway/` | Modified | The revision; the change log |
 | `.zazz/ephemeral/002d-gateway-catalogue.json` | New (ignored) | Catalogue entries, merged by the lead in Step 3 |
+
+### Two Repositories
+
+The owner decided on 2026-12-06 that VCX-go becomes two repositories. How they are made is [`000a-two-repositories`](../000a-two-repositories/README.md)'s to say; the owner answered the two readings on 2026-12-06, and everything below that goes beyond the owner's words is the lead's default, awaiting the owner's yes.
+
+- **This deliverable builds in the key, `VCX-go-key`**: everything the plan describes, and for each of its 26 rows its switch line. **`VCX-go` is produced from the key**, later and by a tool, never by writing less here: `go tool publish` (planned, Step 1's phase 7; it does not exist, so no command of it is written here) removes the switch lines, the catalogue and the expected findings, the write-ups, the exploit tests — those that send an attack payload, assert what an attack gains or assert that an attack is refused — and requests, and the markers on the sink lines.
+- **No safe code is written for the key alone, and none is removed from `VCX-go`.** Every operation of the service specification stays in both repositories, weak and safe alike: `signIn`, `me`, `placeOrder`, `status` and the other counterparts are features of the shared UI as much as answers. The literal reading, which would remove from `VCX-go` the safe operations that are counterparts too, would leave no normal sign-in, end API parity with VCX-nestjs (G1, SC12) and break the shared UI. It is the alternative the owner can still choose.
+- **The module path stays `github.com/zazzcode/VCX-go`** in both repositories. Nothing is renamed here.
+- **On GitHub the owner decided on 2026-12-06:** the repository was renamed that day, `zazzcode/VCX-go` to `zazzcode/VCX-go-key`, and the key is public by the owner's choice, who may change it. A publication is a branch pushed to `VCX-go` and one pull request there, which the owner merges. `VCX-go` does not exist on GitHub yet; that it is created, empty and public, at the first publication, when the lead asks, is the lead's default, awaiting the owner's yes.
 
 ### Out Of Scope
 
 - Verifying tokens (the services do), any service's store, a cache, persisted queries, subscriptions, anything that only matters for an application that stays up.
+- The two repositories as such: `go tool publish`, the harness that makes the copy of the tree with every switch line swapped, and the check that nothing key-only survives the publication ([`000a-two-repositories`](../000a-two-repositories/README.md); Step 1's phase 7 and Step 3); the creation of `VCX-go` on GitHub (the owner's, on the lead's ask).
+- The proof of both wirings. The copy with every switch line swapped is built by the key's CI job from Step 1's phase 7 and tested with the whole suite in Step 3 ([`003-integration`](../../specifications/003-integration/README.md)); this deliverable keeps each of its functions buildable in both wirings (D-11) and reads that job's result (AC13).
+- The switch lines of the rows sunk in `accounts`, `trading` and `notifications`. They stand in those services' own handlers, and their builders write them, in the same commit as each row. The 26 rows sunk here are this builder's, whoever counts them: `GQL-005`, `ACCESS-011`, `COOKIE-001` and `RES-004` are counted in `accounts` and are this deliverable's. `XSS-001` is counted in `notifications` and its sink is in both modules: its first pair, its test and its write-up are [`002c`](../002c-notifications/02-decisions-and-rules.md#d-15--the-17-switch-lines)'s, and its second site, where `announcementHTML` writes the page bytes as `text/html`, is here, so that pair is this deliverable's (D-15). A switch line of one of this deliverable's rows that seems to need a line in a service or in a shared file is a halt (§5).
 - Everything the lead owns: `internal/`, `proto/common/`, `gql/`, `catalog/`, `tests/`, `tools/`, the root `go.mod`, CI, `AGENTS.md`; `proto/` (built against the services' pushed protos); `gql/schema.graphql` is the parity contract and changes only with the lead.

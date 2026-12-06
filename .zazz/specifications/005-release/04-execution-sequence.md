@@ -14,6 +14,12 @@ No new code; the first record is SC1 from the cold clone:
 SC1: clone, build, start, stop on a cold cache → exit 0; nothing left behind (listing before and after)
 ```
 
+The same three acts are the first record of `VCX-go`, from the directory the publication wrote:
+
+```text
+SC1 on the published tree: build, start, stop on a cold cache → exit 0; nothing left behind (listing before and after)
+```
+
 ### Prescriptive Execution Sequence
 
 Follow this order unless verified local evidence shows a safer order. Log meaningful deviations.
@@ -27,10 +33,19 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 2.1. The cold clone (D-1); SC1 to SC13 in order, each recorded.
 2.2. The warm run for NFR-7; D-7's scratch run.
 
-**Phase 3: Documentation**
+**Phase 3: The publication**
 
-3.1. Documentation from the record; durable documents.
+3.1. From the same clean clone, the publication into a directory, twice; the two trees compared by hash (AC7).
+3.2. The diff of the two trees, read (AC5); one leak placed on a scratch copy, and the failing run of the check recorded (AC6).
+3.3. `VCX-go` in that directory: built, started, exercised and stopped, nothing left behind (AC8, AC9). Nothing is pushed.
 
-**Phase 4: Review**
+**Phase 4: Documentation**
 
-4.1. The two verifiers; ready for the owner; the tag proposed.
+4.1. Documentation from the record; durable documents; the application's own files in `application/`.
+4.2. The publication once more from the branch's new tip, so that the record is of what the owner merges.
+
+**Phase 5: Review**
+
+5.1. The two verifiers; ready for the owner; the tag proposed.
+
+**After the merge, and only on the owner's word** (D-9, D-11): from a clean clone of the key's `main`, one publication: one commit that names the key's commit, on a branch pushed to `VCX-go`, and one pull request there, which the owner merges; the evidence in the key's run log and in that pull request's body. The commit the publication takes is the one the last rehearsal was made on; if `main` has moved since, the publication waits for a new rehearsal and for the owner's word (D-9). Then, once `VCX-go` exists on GitHub, the record of a clean clone of its own, and its CI green on its `main` (AC9). Last the tag: one version number, by the owner's hand, on both repositories (D-9).

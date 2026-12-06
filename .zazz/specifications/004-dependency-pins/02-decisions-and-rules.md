@@ -42,6 +42,12 @@ Each decision answers "why this over the obvious alternative?"
 
 **Why.** Declared reachability is what dependency scanners get wrong most; the snapshot is their answer key.
 
+### D-7 — The same pins in both repositories; the snapshot and the tool are the key's
+
+**Decision.** A builder's pins change nothing between the two repositories. Every pin is installed in `VCX-go-key`, the answer key, by the commands of §5, and the `go.mod` and `go.sum` that hold it are copied to `VCX-go` byte for byte: the publication may change the root module's, and no other. So the dependency scanner meets every pin's advisory in both repositories, and what it is to report is known only in the key, where the snapshot is. `tests/expected-audit.json` is one of the expected findings, the second of the five things the tool removes, and it goes by its path; `tools/audit`, which writes and checks it, exists only for the key and goes by the marker on its files. Of Step 4, only the pins reach `VCX-go`. This holds under the lead's default — the application stays whole in `VCX-go` — which awaits the owner's yes.
+
+**Why.** A vulnerable version is the application's own dependency: a student who finds the advisory has found the flaw, and the pin is not what tells which line is weak. The snapshot is the answer: it names every advisory of every chosen version and whether the vulnerable symbol is called. The tool would check nothing without the catalogue and the expected findings, and its code and tests name the markers and the IDs ([`000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key), D-15). That the pins are the same in both repositories is verified at Step 5 with the rest of the published tree ([`005-release`](../005-release/README.md), which carries 000a's AC17).
+
 ---
 
 ## 5. Agent Implementation Rules

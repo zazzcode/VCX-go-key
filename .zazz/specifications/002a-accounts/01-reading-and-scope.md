@@ -21,6 +21,7 @@ Read this specification end to end first.
 ### 1.c Prior Specifications In This Delivery Effort
 
 - [`001-foundation`](../../specifications/001-foundation/README.md) — §4 (decisions, D-13 the commands) and §13 (what Step 1 changed).
+- [`000a-two-repositories`](../000a-two-repositories/README.md) — the switch line ([D-2](../000a-two-repositories/02-decisions-and-rules.md#d-2--where-a-switch-line-is), [D-3](../000a-two-repositories/02-decisions-and-rules.md#d-3--what-the-swapped-line-does), [D-6](../000a-two-repositories/02-decisions-and-rules.md#d-6--the-switch-lines-exact-form)), the key-only files ([D-5](../000a-two-repositories/02-decisions-and-rules.md#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker), [D-15](../000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key)), and both wirings ([D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)). This specification carries its part: [D-13](02-decisions-and-rules.md#d-13--the-switch-line-of-each-row).
 
 ### 1.d Standards
 
@@ -28,7 +29,7 @@ None adopted: this repository has no `.zazz/standards/` and no `index.yaml`. The
 
 | Source | What it governs here |
 | --- | --- |
-| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fourteen invariants; modules, `GOWORK=off`, tools, lint, size |
+| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fifteen invariants; modules, `GOWORK=off`, tools, lint, size; its bullet on the switch line and the key-only marker |
 | [`repository-layout.md`](../../architecture/repository-layout.md) §4 | Go conventions: formatting, packages, `context.Context`, neutral names, the sink marker, commits |
 | [`security-model.md`](../../architecture/security-model.md) §3–§6 | Safety rails, the functional baseline, how a flaw is added, the HTTP-sink rule |
 
@@ -61,7 +62,7 @@ Never upgrade or remove a vulnerable dependency pin. A shared module requires th
 
 ### INVARIANT 3 — A counterpart is a scoped claim, on the identical payload
 
-Every vulnerable operation has a protected counterpart that receives the identical payload and stays inert; a setting has its hardened value, proven by a test. "This pattern defeats this flaw for identical input" — never "secure in general".
+Every vulnerable operation has a protected counterpart that receives the identical payload and stays inert; a setting has its hardened value, proven by a test. "This pattern defeats this flaw for identical input" — never "secure in general". In the swapped copy the same request is refused at the weak operation's own route, and the counterpart's own route is tested in both wirings.
 
 ### INVARIANT 4 — Safety rails stay
 
@@ -73,7 +74,7 @@ The gateway talks to every service. No service module requires another service m
 
 ### INVARIANT 6 — Names stay neutral
 
-Identifiers, files, packages and RPCs describe the feature, never the flaw. The marker comment on the sink line (`// SQL-003 / CWE-89: …`) is the one place a flaw is named.
+Identifiers, files, packages and RPCs describe the feature, never the flaw. The marker comment on the sink line (`// SQL-003 / CWE-89: …`) and the switch line under the live one are the two places a flaw is named in the key. A scenario ID is written in its switch line and its sink marker only; in a key-only file it may be written anywhere.
 
 ### INVARIANT 7 — Generated ground truth and generated code are written by command
 
@@ -81,7 +82,7 @@ Never hand-edit `tests/expected-*.json`, the protos' generated code or gqlgen's;
 
 ### INVARIANT 8 — A builder writes only what it owns
 
-`accounts`'s builder writes only the paths of §3; everything shared is the lead's, and the shared changes it may make are made by command only.
+`accounts`'s builder writes only the paths of §3; everything shared is the lead's, and the shared changes it may make are made by command only. Of what is shared it writes two things and no more: the switch lines of its own rows and the marker of its own key-only files.
 
 ### INVARIANT 9 — Metadata is the request
 
@@ -90,6 +91,10 @@ A handler treats incoming gRPC metadata as the caller's, whatever the gateway me
 ### INVARIANT 10 — HTTP response sinks are the gateway's
 
 A sink that writes the HTTP response is in the gateway; a scenario kept in a service across that boundary is named as such in its specification.
+
+### INVARIANT 11 — Every weak operation has its switch line, and a key-only file begins with the marker
+
+Each vulnerable operation has its switch line, in the form [`000a-two-repositories`, D-6](../000a-two-repositories/02-decisions-and-rules.md#d-6--the-switch-lines-exact-form) fixes, where its Switch cell of [the port map](../../project/port-map/accounts.md#2a-switch-lines) says; as committed the weak operation is live, and only that line is a comment. A key-only file begins with the marker ([D-5](../000a-two-repositories/02-decisions-and-rules.md#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker)).
 
 ---
 
@@ -103,7 +108,7 @@ This specification is approved for one PR, a sibling of the other three Step 2 P
 
 **Review units owned by this specification.**
 
-- The `accounts` PR — every scenario of §6 with its marker, test, documentation module and catalogue entry; evidence: AC1–ACn with exit codes, the counts, the regression checks.
+- The `accounts` PR — every scenario of §6 with its marker, its switch line, its test, its documentation module and its catalogue entry, and the marker on each key-only file; evidence: AC1–AC13 with exit codes, the counts, the regression checks.
 
 ### Strict Scope Constraint
 
@@ -113,15 +118,20 @@ Every file modification lives under `accounts/`, `proto/accounts/`, `postman/acc
 
 | Path | New / Modified | Reason |
 | --- | --- | --- |
-| `accounts/` | New / Modified | Handlers, store (MongoDB), seed, listeners, tests |
+| `accounts/` | New / Modified | Handlers, store (MongoDB), seed, listeners, tests; the switch line of each of the 31 rows ([D-13](02-decisions-and-rules.md#d-13--the-switch-line-of-each-row)) |
+| `accounts/internal/api/*_switch.go`, `accounts/internal/tokens/legacy_switch.go` | New (key-only) | The adapters of the switch lines, and the two functions that stand in where the counterpart cannot serve the route ([D-13](02-decisions-and-rules.md#d-13--the-switch-line-of-each-row)) |
+| `accounts/test/scenarios/` | New (key-only) | The 31 rows' tests and the helpers only they use |
 | `proto/accounts/v1/` | Modified | Every RPC; generated code by command |
-| `postman/accounts/` | New | Functional requests |
+| `postman/accounts/` | New | Functional requests, in the functional collection; it is published as it is, so it holds no scenario's request |
 | `accounts/go.mod`, `go.sum` | Modified (by command) | The pins of D-9 |
-| `docs/vulnerabilities/{access,auth,crypto,deser,fs,gql,grpc,info,mongo,re,res,shared,ssrf,tls}/<ID>.md` | New | One documentation module per scenario of §6.1 |
+| `docs/vulnerabilities/{access,auth,crypto,deser,fs,gql,grpc,info,mongo,re,res,shared,ssrf,tls}/<ID>.md` | New (key-only) | One documentation module per scenario of §6.1 |
 | `.zazz/specifications/002a-accounts/` | Modified | The revision; the change log |
 | `.zazz/ephemeral/002a-accounts-catalogue.json` | New (ignored) | Catalogue entries, merged by the lead in Step 3 |
+
+**Key-only files.** A key-only file is a file whose whole reason to exist is an answer ([`000a-two-repositories`, D-5](../000a-two-repositories/02-decisions-and-rules.md#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker)): here the files of `accounts/test/scenarios/`, the adapters and the two stand-in functions, and the documentation modules. Each begins with the marker as its first line and is removed whole from `VCX-go`. The scenario requests, which Step 3 writes in `postman/accounts/VCX-go.accounts.scenarios.postman_collection.json`, and the catalogue are key-only by their path.
 
 ### Out Of Scope
 
 - Money, orders and alerts (the other services); the HTTP response of any route (the gateway's: `whoAmI`'s hash field is sent here, written there); anything that only matters for an application that stays up.
-- Everything the lead owns: `internal/`, `proto/common/`, `gql/`, `catalog/`, `tests/`, `tools/`, the root `go.mod`, CI, `AGENTS.md`; `proto/`'s other directories.
+- Everything the lead owns: `internal/`, `proto/common/`, `gql/`, `catalog/`, `tests/`, `tools/`, the root `go.mod`, CI, `AGENTS.md`; `proto/`'s other directories. Among them the publication (`go tool publish`, planned for Step 1's phase 7) with its check, and the harness's swapped copy of the tree.
+- A scenario's Postman request, and its entry in the merged catalogue: Step 3's. `GQL-007`'s second site, in `notifications`: that service's specification.

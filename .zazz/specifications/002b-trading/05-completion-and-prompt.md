@@ -10,11 +10,13 @@
 - [ ] The counts of the service specification §8 true in code and restated in the PR.
 - [ ] Any pin Step 4 places here installed by command and confirmed selected.
 - [ ] Every documentation module's reproduction run and recorded.
+- [ ] Every key-only file begins with its marker; a `//lint:ignore` stands over a sink line only.
+- [ ] The copy with every switch line swapped built and tested (AC10d); its lines in the run log, and the copy gone.
 - [ ] The ephemeral catalogue complete, with `span` and `top10_2025` on every entry.
 - [ ] After the service stops: no engine process, no temporary directory, no certificate file.
 - [ ] Scope verification lists exactly the files in §3.
 - [ ] PR shape matches the approved review shape in §3.
-- [ ] All AC1–AC9 verified, with evidence cited.
+- [ ] All AC1–AC10 verified, with evidence cited.
 - [ ] Run log for this specification is up to date, including Contributor Agent outcomes when Contributor Agents were used.
 - [ ] Verifier sub-agent dispatched and returned all-pass.
 - [ ] PR draft body links this specification, restates §2, and lists each AC's verification.
@@ -26,6 +28,7 @@
 Resolve these before code is written. Log each answer in the run log.
 
 - **OQ-1** — **A15**: whether `trading`'s ratio (1.4) must reach one and a half on its own. If it must, the owner chooses Go-only safe operations to add, and the gateway and parity lists change with the lead. Not blocking: the build starts with the default.
+- **OQ-2** — **The two readings of the owner's words of 2026-12-06**: what `VCX-go` loses, and what changes on GitHub. **Answered 2026-12-06, in chat:** the owner renamed the repository that day and chose that the key be public for now; that the application stays whole in both repositories is the lead's default, awaiting the owner's yes, as [`000a-two-repositories`](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it) writes it. Not blocking: the build starts on the default. Whether the four rows whose counterpart is another operation ([D-16](02-decisions-and-rules.md#d-16--the-switch-lines-of-the-27-rows)) are given a safe operation of their own is the owner's too; until then each has its pair, calling a key-only copy.
 
 ---
 
@@ -48,6 +51,7 @@ Required sections for this specification:
 - Manual Evidence Locations
 - QA Findings & Rework
 - Issues & Recoveries
+- Both wirings (the copy with every switch line swapped: AC10d)
 - Verifier Sub-Agent Report
 
 Session start protocol:
@@ -108,6 +112,7 @@ NON-NEGOTIABLE RULES
 4. Every Go command with GOWORK=off from the module it names.
 5. Tests and verification are not optional. Every AC must have evidence, every exit code read.
 6. Commit and push at every green checkpoint; nothing red is pushed.
+7. Each vulnerable operation has its switch line where its row's Switch cell of the port map says, in the same commit as its marker, its test, its documentation and its catalogue entry. Every file that exists only for the key begins with the marker. A `//lint:ignore` stands over a sink line only. (002b, D-11 to D-16 and AC10; 000a-two-repositories, D-2 to D-6.)
 
 ORDER OF WORK
 1. Read the specification, run log, required docs and code references.
@@ -128,7 +133,10 @@ After your own DoD checklist is green, dispatch a fresh sub-agent:
   .zazz/ephemeral/002b-trading-run-log.md. Follow the Implementation Rules. For each AC,
   independently verify it by running the cited test or command with GOWORK=off from its
   module. Cross-check deviations and QA findings logged in the run log against the code.
-  Verify the branch matches its scope with `git diff main --stat`. Do not modify code or
+  Verify the branch matches its scope with `git diff main --stat`. For AC10, search each row's
+  function for its switch line against the map's Switch column, search for the marker as each
+  key-only file's first line and for every `//lint:ignore`, and read the lines of the swapped
+  copy in the run log. Do not modify code or
   the run log. Return PASS/FAIL per AC with evidence."
 
 Only declare done after the verifier reports all-pass.
