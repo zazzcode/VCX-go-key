@@ -45,7 +45,7 @@ Until you answer, both are written in every document as the lead's default. Neit
 - [ ] AC1 to AC9 verified, each with the evidence §7 names, in the run log.
 - [ ] The script of AC8 exits 0 on every document of §3; its output is in the run log.
 - [ ] `git diff main --stat` lists exactly the paths of §3, all Markdown.
-- [ ] The branch's first four commits are those of [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order), in its order, the first alone with this specification.
+- [ ] The branch's first five commits are those of [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order), in its order, the first alone with this specification.
 - [ ] The run log has a line for every commit, written in the same command as the commit.
 - [ ] AC10 to AC18 are carried, by number, into the specifications named in [§8.2](04-execution-sequence.md#82-where-later-work-lands) and [§8.3](04-execution-sequence.md#83-what-each-revised-specification-carries); the edits of [§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns) are written for the Step 1 branch.
 - [ ] Two fresh-context reviewers, one per axis of `pr-review`, have reported, and no finding of theirs stands.

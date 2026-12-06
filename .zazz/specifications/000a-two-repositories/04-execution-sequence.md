@@ -31,7 +31,7 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 ### 8.1 This pull request's commits, in order
 
-The branch's commits, each made when the one before it is green. The first four are made in the drafting run, by this specification's writer, each by explicit path; the lead makes the rest from the other agents' files, in this order, and opens the pull request as a draft.
+The branch's commits, each made when the one before it is green. The first five are made in the drafting run, by this specification's writer, each by explicit path; the lead makes the rest from the other agents' files, in this order, and opens the pull request as a draft.
 
 | # | Commit | Files |
 | --- | --- | --- |
@@ -39,11 +39,12 @@ The branch's commits, each made when the one before it is green. The first four 
 | 2 | `docs(architecture): ADR-015, two repositories: the key and the lab` | The record; one row of `.zazz/architecture/decisions/README.md` |
 | 3 | `docs(agents): two repositories, invariant 15, the switch line and the key-only marker` | `AGENTS.md` |
 | 4 | `docs(specs): the index lists 000a` | One row of `.zazz/specifications/README.md` |
-| 5 | `docs(plan)`: the plan and the architecture pages | `.zazz/project/`, `.zazz/architecture/`, as §3's table names |
-| 6 | `docs(port-map)` and `docs(specs)`: the Switch column; 002a to 002d | The port map's README and four pages; the four specifications |
-| 7 | `docs(specs)`: 003 to 005 | The three specifications |
-| 8 | The root `README.md` | `README.md` |
-| 9 | The agent definitions | `.zcode/agents/` |
+| 5 | `docs(specs): 000a says what a swap leaves unused` | This specification's [§13](06-change-log.md#13-implementation-and-review-change-log) entry of the same day: D-3, D-6, AC4 and AC14 |
+| 6 | `docs(plan)`: the plan and the architecture pages | `.zazz/project/`, `.zazz/architecture/`, as §3's table names |
+| 7 | `docs(port-map)` and `docs(specs)`: the Switch column; 002a to 002d | The port map's README and four pages; the four specifications |
+| 8 | `docs(specs)`: 003 to 005 | The three specifications |
+| 9 | The root `README.md` | `README.md` |
+| 10 | The agent definitions | `.zcode/agents/` |
 
 **The edits of `AGENTS.md`** (commit 3): these and no others. [AC2](03-criteria-and-tests.md#61-this-pull-request) compares the file with them.
 
@@ -89,7 +90,7 @@ The branch's commits, each made when the one before it is green. The first four 
 | Specification | Section | What it says |
 | --- | --- | --- |
 | 002a, 002b, 002c, 002d — each | §2, the invariants | A new invariant: each vulnerable operation has its switch line, in the form fixed in this specification's [D-6](02-decisions-and-rules.md#d-6--the-switch-lines-exact-form), where its Switch cell says; a key-only file begins with the marker |
-| | §4, the decisions | The switch line lands in the same commit as its scenario — its marker, its test, its documentation and its catalogue entry. The adapter, where the request or the reply differs, is a key-only file named for its operation and never a third copy of the logic. The files that hold a scenario's exploit tests are key-only. A `//lint:ignore` stands over a sink line only |
+| | §4, the decisions | The switch line lands in the same commit as its scenario — its marker, its test, its documentation and its catalogue entry. The adapter, where the request or the reply differs or where the file does not already import the counterpart's package, is a key-only file named for its operation and never a third copy of the logic. The files that hold a scenario's exploit tests are key-only. A `//lint:ignore` stands over a sink line only |
 | | §5, the rules | The builder writes the switch lines of its own rows and the marker of its own key-only files. It halts on a switch line that would be a third copy of the logic, that could stand only on a line not complete on its own, or on a key-only file that can carry no marker outside the paths of this specification's [D-15](02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key) |
 | | §6 and §7 | Acceptance criteria, with what verifies each: every scenario of the service has its switch line as its cell says; every key-only file begins with the marker; a `//lint:ignore` stands over a sink line only. The scenario matrix is not changed |
 | | §8, the sequence | "One scenario, one commit" names the switch line and the marker among what the commit holds. The functional Postman requests are published as they are; the scenario requests are Step 3's |
