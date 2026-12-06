@@ -13,7 +13,9 @@ The plan was written for one repository that was both: the lab a scanner is meas
 
 ## Decision
 
-- **Two repositories.** `VCX-go-key` is the answer key: everything the plan describes today, plus one **switch line** for each row — a commented-out line at the weak operation's own entry that calls its protected counterpart. `VCX-go` is the weak application with no answers in it, produced from the key by a tool, planned as `go tool publish`.
+- **Two repositories.** `VCX-go-key` is the answer key: everything the plan describes today, plus, for every row a client can reach, a **switch line** — a commented-out line directly under the weak operation's live line; the two are a **pair**, one at each site the row names — that swaps the weak operation for its protected counterpart. `VCX-go` is the weak application with no answers in it, produced from the key by a tool, planned as `go tool publish`.
+- **What the swapped line calls.** The counterpart directly where the request and the reply are the same, or are made the same by the builder's proto; a short key-only adapter where they must be converted; and, where no short adapter can serve the route, a key-only function that is the weak operation's own code with its weak line replaced by the counterpart's technique, which the row's Note names. So no row a client can reach is left without its pair: "none" stands for the one row that nothing wires to an entry and a direct gRPC caller picks.
+- **A pair at each site.** A row whose sink has two sites has one pair at each, and a function that carries two rows carries two pairs; the publication removes them all. For a setting, the line is the wiring line or the sink's own weak line, whichever the row's cells name.
 - **The publication removes five things, and nothing else**: every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests and the exploit requests; the marker on each sink line. A check fails the build if any survives in what would be published.
 - **The application stays whole in both.** Every operation the plan gives the exchange is in `VCX-go`, weak and safe alike. Only the line is a comment, no safe code is removed, and as committed the weak operation is live: in `VCX-go` the counterparts exist as the application's own operations, and nothing names them.
 - The module path stays `github.com/zazzcode/VCX-go` in both, `VCX-go`'s `main` is written only by the publication, and invariant 12 keeps its meaning: the hardened value is code that runs, in the services that are not the row's sink and in the row's own service once its switch line is swapped.
@@ -36,11 +38,14 @@ The contract, with the exact texts of the switch line and of a key-only file's m
 | A `VCX-go` without the safe operations that are counterparts | Removes features, not answers: it would end API parity with VCX-nestjs and break the one UI that is to serve both |
 | The counterpart's code commented out in the key, as the owner's words read literally | It would be uncompiled and untested until a student swapped it, and the shared UI calls the safe operations as they are. One commented call gives the student the same two lines to swap |
 | A module path of the key's own | It is in every import and in the generated code, which is never edited by hand: the published tree would differ from the key in every file |
+| A row without a switch line where its counterpart is another operation | The student would have no two lines to swap at that route, and the weakness would stay live when every other line is swapped. The swapped line calls a key-only copy of the operation with its weak line replaced, so the route keeps its own API |
+| One switch line for a row, whatever the number of its sites | A second site would stay weak after the swap. A pair at each site is the least that leaves the row clean |
 
 ## Consequences
 
 - [`AGENTS.md`](../../../AGENTS.md) gains a fifteenth invariant, **`VCX-go` holds no answer**, and says in 4, 7 and 12 what the split changes.
-- Every row of the [port map](../../project/port-map/README.md) says where its switch line is. A builder writes that line with its scenario, in the same commit, and begins every file that exists only for the key with a marker.
+- Every row of the [port map](../../project/port-map/README.md) says where its pairs stand. A builder writes those lines with their scenario, in the same commit, and begins every file that exists only for the key with a marker.
+- One version number tags both repositories at Step 5, each by the owner's hand: `VCX-go`, the tree a scanner runs on, and `VCX-go-key`, the tree that scores it. The key's tag message names the commit the publication took, so the two trees one tag points at can be shown to be one publication.
 - Step 1's phase 7 builds the tool, the swapped copy in the harness and CI for both trees. That contract changes on Step 1's own branch, under the owner's eye in its pull request.
 - The tools that read and write the catalogue — `tools/scenario`, `tools/audit`, `tools/coverage` — and the publication itself exist only in the key, as do `.zazz/`, `.agents/` and `.zcode/`.
 - In `VCX-go` nothing silences the linter: the `//lint:ignore` over a sink line goes with its marker, and `staticcheck`'s findings are information there.
