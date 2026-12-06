@@ -37,6 +37,16 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None: no criterion changes.
 
+### 2026-12-06 — A publication is a branch and a pull request
+
+**Source.** The owner's decision of 2026-12-06, in chat, on how a publication reaches `VCX-go`, as the lead reads it ([000a-two-repositories, D-16](../000a-two-repositories/02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+
+**Changed sections.** [Part 1](01-reading-and-scope.md), §3's Out Of Scope, its line on `VCX-go` itself. This section.
+
+**Rationale.** That line said `VCX-go` has no branch of its own. The owner decided on 2026-12-06 that a publication is a branch pushed to it and one pull request there, which they merge, and that it has no other.
+
+**Verification impact.** None: no criterion changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

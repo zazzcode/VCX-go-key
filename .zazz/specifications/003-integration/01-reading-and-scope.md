@@ -122,6 +122,6 @@ Every file modification lives under `tests/`, `postman/`, `catalog/`, `docs/vuln
 - A service's code, except a fix to a counterpart that is not inert, with the owner's word.
 - A switch line, an adapter and their tests: a Step 2 builder's, in the service where the row is sunk. A fault in one is reported with the file and the line.
 - The publication, `tools/publish`, and its check: Step 1 builds them, Step 5 runs the publication.
-- `VCX-go` itself: it is produced from the key by the publication and has no branch of its own.
+- `VCX-go` itself: it is produced from the key by the publication — a publication is a branch pushed to `VCX-go` and one pull request there, which the owner merges — and it has no other branch or pull request.
 - A pin (Step 4).
 - The release verification (Step 5).

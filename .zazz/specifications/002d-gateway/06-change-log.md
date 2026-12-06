@@ -54,6 +54,16 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None: no criterion changes.
 
+### 2026-12-06 — A publication is a branch and a pull request
+
+**Source.** The owner's decision of 2026-12-06, in chat, on how a publication reaches `VCX-go`, as the lead reads it ([000a-two-repositories, D-16](../000a-two-repositories/02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+
+**Changed sections.** [Part 1](01-reading-and-scope.md), the last bullet of "Two Repositories". This section.
+
+**Rationale.** That bullet still said `VCX-go` is created new, with a history of its own, before the first publication, and said nothing of how a publication reaches it. The owner decided that on 2026-12-06: a branch and one pull request, which they merge. `VCX-go` does not exist on GitHub yet; that it is created, empty and public, at the first publication, is the lead's default, awaiting the owner's yes.
+
+**Verification impact.** None: no criterion changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*
