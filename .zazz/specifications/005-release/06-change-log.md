@@ -77,7 +77,7 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Rationale.** AC5 carries AC11 and AC8 carries AC17 of `000a-two-repositories`, and both now count six files where they counted five.
 
-**Summary.** The six files of `application/` are what differs from the key, besides the lines a switch line or a marker held and the root module, and the published tree holds them: its own `SECURITY.md` among them, saying do not deploy, loopback only, fake data, that the answers are in `VCX-go-key`, and naming no weakness by file, function or route. Step 5 rewrites the README and the setup document from the clone's run, and reads the warning as Step 1 wrote it.
+**Summary.** The six files of `application/` are what differs from the key in the tree of `VCX-go`, produced from the key by a tool that removes five things, besides the lines a switch line or a marker held and the root module, and the published tree holds them: its own `SECURITY.md` among them, saying do not deploy, loopback only, fake data, that the answers are in `VCX-go-key`, and naming no weakness by file, function or route. Step 5 rewrites the README and the setup document from the clone's run, and reads the warning as Step 1 wrote it.
 
 **Verification impact.** None new: each criterion carries what 000a's does, by number.
 
@@ -101,7 +101,7 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Rationale.** AC8 carries AC17 of `000a-two-repositories`, and that criterion now asks the same of every prose file of `application/`.
 
-**Summary.** The published tree's `AGENTS.md`, `SECURITY.md` and `docs/setup-and-testing.md` name no path under the repository, no route, no field and no weak operation, as its README names none of the three; the check's rule 6 reads all four.
+**Summary.** The published tree's `AGENTS.md`, `SECURITY.md` and `docs/setup-and-testing.md` name no path under the repository, no route, no field and no weak operation, as its README names none of the three; the check's rule 6 reads all four. And AC8 and the entry above on `SECURITY.md` say in one clause each what produces the tree of `VCX-go`, as the plan's words check asks of a file that names the key.
 
 **Verification impact.** None new: the same rule, read at the same run.
 
