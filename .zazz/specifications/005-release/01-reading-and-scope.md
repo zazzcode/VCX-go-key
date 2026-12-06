@@ -20,6 +20,7 @@ Read this specification end to end first.
 ### 1.c Prior Specifications In This Delivery Effort
 
 - Every earlier specification's §13.
+- [`000a-two-repositories`](../000a-two-repositories/README.md) — [D-12](../000a-two-repositories/02-decisions-and-rules.md#d-12--what-the-publication-does-step-by-step) (what the publication does, step by step), [D-13](../000a-two-repositories/02-decisions-and-rules.md#d-13--the-check) (the check), [D-14](../000a-two-repositories/02-decisions-and-rules.md#d-14--the-folder-of-the-applications-own-files) (the folder of the application's own files), [D-16](../000a-two-repositories/02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github) (who publishes, when, and what changes on GitHub), and [§6.2](../000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps)'s AC11, AC12, AC13 and AC17, which this specification carries. [ADR-015](../../architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md) is its record.
 
 ### 1.d Standards
 
@@ -27,15 +28,16 @@ None adopted: this repository has no `.zazz/standards/` and no `index.yaml`. The
 
 | Source | What it governs here |
 | --- | --- |
-| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fourteen invariants; modules, `GOWORK=off`, tools, lint, size |
-| [`repository-layout.md`](../../architecture/repository-layout.md) §4 | Go conventions: formatting, packages, `context.Context`, neutral names, the sink marker, commits |
+| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fifteen invariants; modules, `GOWORK=off`, tools, lint, size |
+| [`repository-layout.md`](../../architecture/repository-layout.md) §4 | Go conventions: formatting, packages, `context.Context`, neutral names, the sink marker, the switch line, the marker of a key-only file, commits |
 | [`security-model.md`](../../architecture/security-model.md) §3–§6 | Safety rails, the functional baseline, how a flaw is added, the HTTP-sink rule |
 
 **Verification step before writing code:** read the three against the file list in §3. If a convention there conflicts with this specification, stop and surface it to the Deliverable Owner.
 
 ### 1.e Existing Code References
 
-- The suites and tools as merged; nothing new.
+- The suites and tools as merged, the publication and its check among them from Step 1; nothing new is written.
+- `application/` — the five files of `VCX-go` that are not copied from the key's own root.
 
 ### 1.f Project Orientation
 
@@ -60,6 +62,10 @@ A fresh `git clone` with cold caches; nothing from the working checkout.
 
 A command enters `AGENTS.md`, `docs/` or a documentation module only after it has been run, with its output read.
 
+### INVARIANT 4 — The publication writes `VCX-go`, and nothing else does
+
+Until the owner says so, the publication is proven into a directory and nothing is pushed. On a refusal it writes nothing to any repository. The tree of `VCX-go` is never made or mended by hand: what the publication or its check refuses is fixed in the key, and published again.
+
 ---
 
 ## 3. Scope
@@ -72,11 +78,11 @@ This specification is approved for one PR. Implementation must follow this revie
 
 **Review units owned by this specification.**
 
-- The Step 5 PR — evidence: SC1–SC13 as printed by the clone.
+- The Step 5 PR — evidence: SC1–SC13 as printed by the clone, and the record of `VCX-go` beside it (AC5 to AC9).
 
 ### Strict Scope Constraint
 
-Every file modification lives under `docs/`, `README.md`, `AGENTS.md` "Repository commands", `.zazz/project/implementation-plan.md`, `.zazz/specifications/README.md` and `.zazz/project/scenario-catalog.md` §1. If implementation surfaces a need to modify outside this scope, stop and surface to the Deliverable Owner.
+Every file modification lives under `docs/`, `README.md`, `AGENTS.md` "Repository commands", `application/`, `.zazz/project/implementation-plan.md`, `.zazz/specifications/README.md` and `.zazz/project/scenario-catalog.md` §1. If implementation surfaces a need to modify outside this scope, stop and surface it to the Deliverable Owner.
 
 ### In Scope
 
@@ -84,9 +90,12 @@ Every file modification lives under `docs/`, `README.md`, `AGENTS.md` "Repositor
 | --- | --- | --- |
 | `docs/`, `README.md` | Modified | Rewritten from the clone |
 | `AGENTS.md` "Repository commands" | Modified | Dates of the last run |
+| `application/` | Modified | The application's own `README.md` and `docs/setup-and-testing.md`, rewritten from the published clone |
 | `.zazz/project/implementation-plan.md`, `.zazz/specifications/README.md` | Modified | Statuses |
 | `.zazz/project/scenario-catalog.md` §1 | Modified | Final totals |
 
 ### Out Of Scope
 
 - New scenarios, new pins, refactors.
+- A push to `VCX-go`, or a repository renamed or created on GitHub, before the owner says so.
+- A change made in the published tree: it is the publication's ([invariant 4](#invariant-4--the-publication-writes-vcx-go-and-nothing-else-does)).

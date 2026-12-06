@@ -2,6 +2,32 @@
 
 *Sections 4 and 5 of the specification's [index](README.md).*
 
+## Contents
+
+- [4. Decisions](#4-decisions)
+  - [D-1 — Cold caches](#d-1--cold-caches)
+  - [D-2 — One command per criterion](#d-2--one-command-per-criterion)
+  - [D-3 — Nothing left behind, shown](#d-3--nothing-left-behind-shown)
+  - [D-4 — Documentation from the clone](#d-4--documentation-from-the-clone)
+  - [D-5 — Step 4 recorded where it was delivered](#d-5--step-4-recorded-where-it-was-delivered)
+  - [D-6 — The tag follows the merge](#d-6--the-tag-follows-the-merge)
+  - [D-7 — SC8 by a deliberate breakage](#d-7--sc8-by-a-deliberate-breakage)
+  - [D-8 — Outside tools brought in](#d-8--outside-tools-brought-in)
+  - [D-9 — The publication is the lead's, after the merge, from a clean clone](#d-9--the-publication-is-the-leads-after-the-merge-from-a-clean-clone)
+  - [D-10 — `VCX-go` is verified beside the key](#d-10--vcx-go-is-verified-beside-the-key)
+  - [D-11 — Nothing reaches GitHub until the owner says so](#d-11--nothing-reaches-github-until-the-owner-says-so)
+- [5. Agent Implementation Rules](#5-agent-implementation-rules)
+  - [Team Integration](#team-integration)
+  - [Command Working Directory](#command-working-directory)
+  - [Commit And Push](#commit-and-push)
+  - [Scope Verification](#scope-verification)
+  - [Autonomy Boundaries](#autonomy-boundaries)
+  - [Run Log](#run-log)
+  - [Execution Tracking](#execution-tracking)
+  - [Lead Agent / Contributor Agent Coordination](#lead-agent--contributor-agent-coordination)
+  - [Independent QA / Verification Agents](#independent-qa--verification-agents)
+  - [Halt Conditions](#halt-conditions)
+
 ## 4. Decisions
 
 Each decision answers "why this over the obvious alternative?"
@@ -54,6 +80,26 @@ Each decision answers "why this over the obvious alternative?"
 
 **Why.** They are not files of the repository.
 
+### D-9 — The publication is the lead's, after the merge, from a clean clone
+
+**Decision.** `VCX-go` is produced from `VCX-go-key` by the publication: one run of the tool Step 1 builds, planned as `go tool publish`, which removes five things — every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests and the exploit requests; the marker on each sink line — and nothing else. The lead runs it, by a local command, after the owner merges this step's pull request: from a clean clone of the key at the tip of `main`, one publication, one commit on `VCX-go`'s `main` whose message names the key's commit. `VCX-go`'s `main` is written by nothing else: no branch, no pull request, no hand commit. No command line is written here for the publication or for its check: neither has been run ([invariant 3](01-reading-and-scope.md#invariant-3--never-document-a-command-that-has-not-been-run)); each enters `AGENTS.md` "Repository commands" and this specification when it has.
+
+It refuses, naming the file and the line, and writes nothing to any repository: when a key-only file's marker names another path; when the clone has a change to a tracked file; when a module does not build or a suite fails in the published tree; when the root module would gain or change a `require` line; and when the check finds any of the five things in what would be published. Two publications of one commit give byte-identical trees. A refusal here is a finding ([invariant 1](01-reading-and-scope.md#invariant-1--the-verification-changes-no-scenario-and-no-pin)): fixed in the key on a branch of its own with the owner's word, then published again — never mended in the published tree.
+
+**Why.** One commit per publication, written by nothing else, is what makes "the tree of `VCX-go` is written by the publication, never by hand" (`AGENTS.md`, invariant 7) a thing a person can check: every commit on that `main` names a commit of the key. A tag is the owner's hand on either repository (D-6); the lead proposes a name for the key's merge and for the commit the publication makes.
+
+### D-10 — `VCX-go` is verified beside the key
+
+**Decision.** On the branch, before the pull request is marked ready, the publication is proven: from the clean clone of the key at the commit under verification, into a directory. In that directory `VCX-go` is given the key's own record, with what the published tree holds: it passes the check; every module builds with `GOWORK=off`; it is started with one command on `127.0.0.1`, exercised and stopped, and nothing is left behind (SC1; the listing of D-3, before and after); VCX-nestjs's gateway collection passes against it (SC12, in the committed wiring, which is the published one); every suite its own workflow runs passes. Its documentation — `application/README.md` and `application/docs/setup-and-testing.md` — is rewritten from that run, as the key's is (D-4). The module path stays `github.com/zazzcode/VCX-go` in both. Once the owner has created `VCX-go` on GitHub, the same is done again from a clean clone of it, and its own CI is green on its `main`. No scanner is run against `VCX-go` by this plan: what a scanner reports there is the student's work, not a check of the repository.
+
+**Why.** What the publication removes is the plan's answers; that it removes nothing else is proven only by running what is left as a person will: built, started, exercised and stopped. That the application stays whole in `VCX-go` — the lead's default on the first open reading of the owner's decision of 2026-12-06, awaiting the owner's word — is what the one UI for both applications needs, and VCX-nestjs's collection passing against `VCX-go` is its proof at the edge.
+
+### D-11 — Nothing reaches GitHub until the owner says so
+
+**Decision.** Until the owner's word, the publication is proven into a directory and nothing is pushed: the evidence of this step is that proof. This is the lead's default on the second open reading of the owner's decision of 2026-12-06, awaiting the owner's word. On GitHub, nothing changes until then: today's `zazzcode/VCX-go`, whose history already holds the catalogue, becomes `VCX-go-key` by a rename the owner does before the first publication, and `VCX-go` is then created new, with a history of its own, whose first commit is the first publication. Whether the key is private is the owner's choice; the lead recommends private. The evidence — the check's result, each suite's exit code, the two trees' hashes — goes in the key's run log and in this step's pull request.
+
+**Why.** `VCX-go` must start with a history of its own: a repository whose history holds the answers holds the answers, however clean its files are. Rejected: publishing from CI, or on each merge by a hook — a job cannot be given the push to `main` without being given the repository.
+
 ---
 
 ## 5. Agent Implementation Rules
@@ -74,6 +120,8 @@ export GOMODCACHE=$PWD/.cold/mod GOCACHE=$PWD/.cold/cache VCX_ENGINE_CACHE=$PWD/
 # then every command of AGENTS.md "Repository commands", in the order of SC1–SC13
 ```
 
+The publication has no command line here ([D-9](#d-9--the-publication-is-the-leads-after-the-merge-from-a-clean-clone)). `VCX-go`, until it exists on GitHub, is verified in the directory the publication wrote, made from the same cold clone; then from `git clone` of its own, with the same cold caches.
+
 Adjust only when `AGENTS.md` "Repository commands" names a different form; record the difference in the run log.
 
 ### Commit And Push
@@ -91,7 +139,7 @@ Hard constraints:
 - Scope in §3.
 - Approved review shape in §3.
 - Invariants in §2.
-- Public contracts / user-visible behavior: the success criteria SC1–SC13.
+- Public contracts / user-visible behavior: the success criteria SC1–SC13; the five things; the two repositories' names; the module path `github.com/zazzcode/VCX-go`, in both.
 - Conventions in §1.d.
 - Acceptance criteria in §6.
 - Halt conditions below.
@@ -128,6 +176,7 @@ Order work so overlapping file ownership is serialized. When two tasks may touch
 | Phase / task | Responsible agent | Allowed scope | Required evidence |
 | --- | --- | --- | --- |
 | Verification | Lead Agent | the clone; §3 | SC1–SC13 as printed |
+| The publication, and the record of `VCX-go` | Lead Agent | the directory the publication writes; `application/` | AC5 to AC9 as printed |
 | Review | Verifier Agents (two) | read only | one report per axis |
 
 ### Independent QA / Verification Agents
@@ -147,3 +196,6 @@ The Lead Agent or assigned Contributor Agent must stop and surface to the Delive
 7. Reference data or a required local engine is unavailable (an engine download fails its digest, VCX-nestjs cannot be read).
 8. A needed deviation changes scope, public contract, ACs, approved review topology, or an invariant.
 9. A success criterion fails.
+10. The publication refuses, or its check fails on what would be published, and the file it names is not one this branch may change.
+11. Two publications of one commit differ.
+12. Anything would be pushed to `VCX-go`, or renamed or created on GitHub, before the owner's word.

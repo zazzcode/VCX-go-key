@@ -8,9 +8,10 @@
 - [ ] All §10 Open Questions resolved with the Deliverable Owner and logged.
 - [ ] Every criterion met, or recorded as not met with the owner's word.
 - [ ] The PR body holds the full record; nothing left running.
+- [ ] The record of `VCX-go` beside the key's: the diff of the two trees, the failing run, the two hashes, and the tree built, started, exercised and stopped (AC5 to AC9).
 - [ ] Scope verification lists exactly the files in §3.
 - [ ] PR shape matches the approved review shape in §3.
-- [ ] All AC1–AC4 verified, with evidence cited.
+- [ ] All AC1–AC9 verified, with evidence cited.
 - [ ] Run log for this specification is up to date, including Contributor Agent outcomes when Contributor Agents were used.
 - [ ] Verifier sub-agent dispatched and returned all-pass.
 - [ ] PR draft body links this specification, restates §2, and lists each AC's verification.
@@ -22,6 +23,8 @@
 Resolve these before code is written. Log each answer in the run log.
 
 - None at drafting. The revision lists any the merged steps before it raised.
+- **OQ-3** (2026-12-06) — Which success criteria of the project plan are recorded of `VCX-go` as well as of the key. Default: SC1 and SC12 (AC9), the two a person meets in the published application; the others read the catalogue, the expected findings or the exploit tests, which exist only in the key.
+- **OQ-4** (2026-12-06) — The second open reading of `000a-two-repositories`: when `VCX-go` is created on GitHub, and whether the key is private. Until the owner's word the publication is proven into a directory and nothing is pushed ([D-11](02-decisions-and-rules.md#d-11--nothing-reaches-github-until-the-owner-says-so)).
 
 ---
 
@@ -72,6 +75,7 @@ Companion skills to load: `spec-driven`, `pr-builder`, `doc-check`
 
 Read AGENTS.md first, then the specification end to end, then the shared run log in full.
 You are the Lead Agent of Step 5, working alone. Change no scenario and no pin.
+You publish into a directory and push nothing to VCX-go until the owner says so (D-11).
 
 FIRST COMMIT
 - Revise this specification against what is now on `main` (everything merged). Commit it as the
@@ -104,6 +108,7 @@ NON-NEGOTIABLE RULES
 4. Every Go command with GOWORK=off from the module it names.
 5. Tests and verification are not optional. Every AC must have evidence, every exit code read.
 6. Commit and push at every green checkpoint; nothing red is pushed.
+7. The publication and its check have no command line in this specification until they have been run; read each of their exit codes. Nothing is pushed to VCX-go, and nothing is renamed or created on GitHub, without the owner's word.
 
 ORDER OF WORK
 1. Read the specification, run log, required docs and code references.
@@ -124,7 +129,8 @@ After your own DoD checklist is green, dispatch a fresh sub-agent:
   .zazz/ephemeral/005-release-run-log.md. Follow the Implementation Rules. For each AC,
   independently verify it by running the cited test or command with GOWORK=off from its
   module. Cross-check deviations and QA findings logged in the run log against the code.
-  Verify the branch matches its scope with `git diff main --stat`. Do not modify code or
+  Verify the branch matches its scope with `git diff main --stat`. Read the diff of the two trees, the
+  recorded failing run of the check and the two hashes. Do not modify code or
   the run log. Return PASS/FAIL per AC with evidence."
 
 Only declare done after the verifier reports all-pass.

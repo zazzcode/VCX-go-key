@@ -8,6 +8,11 @@
 - **AC2** — **Documentation.** `docs/` and `README.md` rewritten from the clone; `doc-check` clean. Verified by: `doc-check`; review.
 - **AC3** — **Durable documents.** The implementation plan, the specifications index and the catalogue totals are current. Verified by: review.
 - **AC4** — **Independent review.** Two `service-reviewer` agents, one per axis of `pr-review`, find nothing blocking; their reports in the PR. Verified by: the reports.
+- **AC5** — **The publication removes the five things and nothing else.** Carries AC11 of [`000a-two-repositories`](../000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps). The published tree holds no switch line; no `catalog/` and no `tests/expected-*.json`; no write-up; no exploit test file and no exploit request; no sink marker and no `//lint:ignore`. Every other tracked file is there, byte-equal to the key's, except a Go file that held a switch line or a sink marker, the root module's `go.mod` and `go.sum`, and the five files of `application/`. Verified by: a diff of the two trees, read by the lead, its differing files listed by kind in the PR.
+- **AC6** — **The check fails on a leak.** Carries AC12 of `000a-two-repositories`. One leak placed on a scratch copy of what would be published fails the check, which names the file and the line; the same tree without it passes. Verified by: one recorded failing run, on a scratch copy that is never pushed.
+- **AC7** — **One commit, one tree; a refusal writes nothing.** Carries AC13 of `000a-two-repositories`. Two publications of one commit give byte-identical trees. Verified by: two runs from the clean clone compared by hash, both hashes in the PR and in the run log. The refusals are the tool's own tests' (Step 1), and none is provoked here.
+- **AC8** — **`VCX-go` holds no answer.** Carries AC17 of `000a-two-repositories`. The published tree passes the check; builds, and passes every suite its own workflow runs; carries `github.com/zazzcode/VCX-go` in every module line and every import; holds the `go.mod` and `go.sum` of every service, of `proto/` and of every `internal/` module byte-identical to the key's, and a root module that requires nothing the key's does not, at no version above it; holds no `.zazz/`; and its `README.md`, `AGENTS.md`, workflow, `LICENSE` and `docs/setup-and-testing.md` are those of `application/`. Verified by: each with its command and its output in the PR and in the key's run log.
+- **AC9** — **`VCX-go` built, started, exercised, stopped.** In the published tree SC1 holds, with the commands its own `docs/setup-and-testing.md` gives, and nothing is left behind (the listing of D-3, before and after); SC12 holds: VCX-nestjs's gateway collection passes against `VCX-go`. Until the owner has created `VCX-go` on GitHub, both are recorded from the directory the publication wrote, and nothing is pushed; once it exists, both are recorded again from a clean clone of it, and its own CI is green on its `main`. Verified by: the record in the PR, as for the key; then the clone's record in the key's run log.
 
 ---
 
@@ -21,16 +26,22 @@ Reference data sources:
 
 - The project plan §4.
 - The suites as merged.
+- The key's tree at the commit under verification, which the publication reads, and the five files of `application/`.
 
 Automated tests:
 
 - No new test; the suites as they are, on the clone (AC1).
+- No new test for `VCX-go` either: the publication's own run is the check, the build and the suites, each exit code read (AC8).
 
 Existing coverage intentionally reused:
 
 - Every suite and tool of Steps 1–4.
+- The publication's tests and the check's, from Step 1's phase 7: one leak per rule and one per boundary, two runs compared, one refusal per cause (000a's AC11 to AC13). This step records one failing run, two compared runs and the diff of the two trees on the real tree.
 
 Manual verification:
 
 - D-7's scratch run, recorded.
-- The before/after listing of D-3.
+- The before/after listing of D-3, in the published tree too.
+- The diff of the two trees, read by the lead (AC5).
+- One failing run of the check, on a scratch copy that is never pushed (AC6).
+- Two publications of one commit, compared by hash (AC7).
