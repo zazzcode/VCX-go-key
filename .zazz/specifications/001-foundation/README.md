@@ -7,7 +7,7 @@
 **Project Owner:** @zazzcode
 **Deliverable Owner:** @zazzcode
 **Delivery topology:** single-deliverable branch
-**Review artifact:** one PR for this specification and its implementation ([#3](https://github.com/zazzcode/VCX-go/pull/3)), opened as a draft from the specification's first commit, marked ready for review by the owner on 2026-12-05 and approved by them there the same day, in [the comment the Greenlight line names](https://github.com/zazzcode/VCX-go/pull/3#issuecomment-7439299703)
+**Review artifact:** one PR for this specification and its implementation ([#3](https://github.com/zazzcode/VCX-go-key/pull/3)), opened as a draft from the specification's first commit, marked ready for review by the owner on 2026-12-05 and approved by them there the same day, in [the comment the Greenlight line names](https://github.com/zazzcode/VCX-go-key/pull/3#issuecomment-7439299703)
 **Approved review shape:** one PR
 **Decomposition rationale:** one PR, because nothing in it can be reviewed on its own: a shared module is only proven by the service that uses it, a service only by the gateway that calls it, the launcher only by the four processes it starts. The PR body groups the diff by area so each area can be reviewed separately. Rejected: sibling PRs per module, a stack. Phase 7's second half — the publication, the swapped copy and CI for both trees — is this PR's as well: the publication imports from the harness the function that recognises a switch line, and both are proven by the suites this PR builds ([`000a-two-repositories`, D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy))
 **Integration branch:** `main` (confirmed: VCX-go's only long-lived branch)
@@ -18,7 +18,7 @@
 **Implementation coordination:** Lead Agent working alone; the four services are Step 2, one builder each, after this PR lands
 **Companion skills for implementation:** `spec-driven`, `pr-builder`, `doc-check`
 
-**Greenlight.** Given, in the pull request. On 2026-12-05 the owner answered [OQ-5](05-completion-and-prompt.md#10-open-questions) and marked the pull request ready for review; at 14:06:49 UTC the same day they wrote "Approved" on [#3](https://github.com/zazzcode/VCX-go/pull/3#issuecomment-7439299703): a comment by `zazzcode`, id 7439299703, not a review, asking for no change, on the revision at `bf9eff2`. That is the word this specification waited for: the revision is approved to implement as it stands, and no code was written before it. [§13](06-change-log.md#13-implementation-and-review-change-log)'s last entry is the record.
+**Greenlight.** Given, in the pull request. On 2026-12-05 the owner answered [OQ-5](05-completion-and-prompt.md#10-open-questions) and marked the pull request ready for review; at 14:06:49 UTC the same day they wrote "Approved" on [#3](https://github.com/zazzcode/VCX-go-key/pull/3#issuecomment-7439299703): a comment by `zazzcode`, id 7439299703, not a review, asking for no change, on the revision at `bf9eff2`. That is the word this specification waited for: the revision is approved to implement as it stands, and no code was written before it. [§13](06-change-log.md#13-implementation-and-review-change-log)'s last entry is the record.
 
 ---
 
