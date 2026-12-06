@@ -12,7 +12,7 @@
 **Decomposition rationale:** one PR per service, because each service is built and tested alone and its scenarios prove each other only through its own tests; the four Step 2 PRs are siblings with no shared files. Rejected: one PR per scenario family (each family needs the same store, fake data and safe operations), one PR for all four services (unreviewable, and serializes four builders)
 **Integration branch:** `main` (confirmed: VCX-go's only long-lived branch)
 **Merge policy:** PR review required — agents commit/push feature branches only; the owner merges
-**Drafted:** 2026-12-03, on `phase-0-plan-and-port-map`. Revised as the first commit of `phase-2b-trading`, against the merged Step 1 (its commands, paths and pattern) and the port map; approved there.
+**Drafted:** 2026-12-03, on `phase-0-plan-and-port-map`. Revised as the first commit of `phase-2b-trading`, against the merged Step 1 (its commands, paths and pattern) and the port map; approved there. Revised on 2026-12-06, on `phase-0a-two-repositories`, for the two repositories the owner decided that day ([000a-two-repositories](../000a-two-repositories/02-decisions-and-rules.md)); [§13](06-change-log.md#13-implementation-and-review-change-log) records it.
 **Shared run log:** `.zazz/ephemeral/002b-trading-run-log.md` (local only, ignored by Git) (`trading` section).
 **Execution tracking:** local run log only. `AGENTS.md` records that the repository has no work tracker
 **Implementation coordination:** Lead Agent (the `trading` builder, `.zcode/agents/service-builder.md`) working alone; the Step 2 coordinator owns shared files
@@ -24,7 +24,7 @@
 
 ## 0. Capability
 
-The `trading` service of VCX-go as its service specification defines it: its gRPC server over mutual TLS on MySQL (`database/sql` and GORM, a main and a legacy pool), wallets, orders, trades and reports, `WatchOrders`, and each of its 27 scenarios exploitable with a harmless marker and refused by its protected counterparts, with tests, documentation modules and catalogue entries.
+The `trading` service of VCX-go as its service specification defines it: its gRPC server over mutual TLS on MySQL (`database/sql` and GORM, a main and a legacy pool), wallets, orders, trades and reports, `WatchOrders`, and each of its 27 scenarios exploitable with a harmless marker and refused by its protected counterparts, with tests, documentation modules and catalogue entries. It is built as `VCX-go-key`: each row but `GRPC-006` also carries its switch line (26 rows), one test per scenario passes in both wirings, and each file that exists only for the key begins with its marker; `VCX-go` is produced from the key later, by a tool that removes five things.
 
 ---
 
