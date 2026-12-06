@@ -37,6 +37,12 @@ What the owner decided that day is the split itself: `VCX-go` becomes two reposi
 
 > once all done we will need to push both the -go and -go-key branches to GH and create PRs for each repo with updates
 
+> for VCX-go we will have tests in place that do not give clues to the vulnerabilities ... these tests should only be in the -key repo. we do not want the 'test' repo to give the student or agent how to find the flaws based on tests
+
+> tests in VCX-go should not pass in exploits ... only safe examples
+
+> there are tests in VCX-go but they do not demonstrate exploits ... only safe inputs payloads
+
 **What the owner decided and answered that day.** Each is written in every document as the owner's decision, with its date, and as no more than the owner's words say:
 
 - **`VCX-go` holds no answer, and is the test** — for an AI agent, a SAST tool or a person. `VCX-go-key` is the complete, separate answer key.
@@ -44,12 +50,13 @@ What the owner decided that day is the split itself: `VCX-go` becomes two reposi
 - **The key is public, by the owner's choice.** No document asks for private and none lists it as open; the owner may change it.
 - **The README of `VCX-go`** names every weakness demonstrated, by class, with the CWE and a count, and no scenario ID: it shows no file, no function and no route ([D-18](02-decisions-and-rules.md#d-18--what-the-readme-of-vcx-go-names)).
 - **A publication is a branch and a pull request.** As the lead reads the last of these words: a branch pushed to `VCX-go` and one pull request there, which the owner merges; nothing is ever written to that repository's `main` directly, and `VCX-go` has no other branch and no other pull request. The pull request's body carries the check's result ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
+- **The tests of `VCX-go` send only safe inputs.** The last three of these words: no test there sends an attack payload, asserts what an attack gains or asserts that an attack is refused, and none marks a weak operation by its name, a comment, a file of its own, a grouping or an order ([D-20](02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
 
 **What goes beyond the owner's words is the lead's default, awaiting the owner's yes.** In every document it is written as that, never as the owner's decision, and it is put to the owner first, in [part 5](05-completion-and-prompt.md#for-the-owner):
 
 - **The application stays whole in `VCX-go`**: only the five things are removed ([D-1](02-decisions-and-rules.md#d-1--two-repositories-one-application)). The owner restated the architecture — one gateway and three services in a star — and did not contradict the reading when the lead stated it. Asked for a suggestion on the app's normal features staying beside the weak ones they were copied from, the lead suggested that they stay, and that the key mark each name that gives a hint ([D-19](02-decisions-and-rules.md#d-19--the-catalogue-marks-a-name-that-gives-a-hint)). The owner's words read to the letter would also remove every safe operation that is a counterpart: about 60 of the 117.
 - **The publication** is run by the lead, by a local command, after a merge to the key's `main`. `VCX-go` does not exist on GitHub today: it is created, empty and public, at the first publication, when the lead asks, and only after [§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns)'s edits have repointed the texts that still send a reader or a command to `zazzcode/VCX-go` ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
-- **The rest of the design**: the switch line and its pair, the copy for eleven rows, the README's list rendered from the catalogue ([D-18](02-decisions-and-rules.md#d-18--what-the-readme-of-vcx-go-names)), one version number on both repositories, the launcher's probe on the mTLS listener — which would change one cell of the owner's `TLS-003` row, still reading "for the launcher's health check" until the owner answers, so it is the pull request's first question ([D-7](02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)).
+- **The rest of the design**: the switch line and its pair, the copy for eleven rows, the README's list rendered from the catalogue ([D-18](02-decisions-and-rules.md#d-18--what-the-readme-of-vcx-go-names)), one version number on both repositories, the launcher's probe on the mTLS listener — which would change one cell of the owner's `TLS-003` row, still reading "for the launcher's health check" until the owner answers, so it is the pull request's first question ([D-7](02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)). Of [D-20](02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs), the check that fails a test file exercising weak operations alone, which is the lead's default too.
 
 The design this specification changes:
 
@@ -122,7 +129,7 @@ The owner renamed the key on 2026-12-06. By this change nothing else does: it re
 
 ### INVARIANT 7 — "The owner decided" is written only of what the owner decided
 
-With its date, 2026-12-06, and as no more than the owner's words say: the two repositories; that `VCX-go` holds no answer; the rename; that the key is public for now; what the README of `VCX-go` names; how a publication reaches `VCX-go` ([§1.b](#1b-the-owners-decision-and-the-documents-around-it)). Everything else in this change is "the lead's default, awaiting the owner's yes".
+With its date, 2026-12-06, and as no more than the owner's words say: the two repositories; that `VCX-go` holds no answer; the rename; that the key is public for now; what the README of `VCX-go` names; how a publication reaches `VCX-go`; that the tests of `VCX-go` send only safe inputs ([§1.b](#1b-the-owners-decision-and-the-documents-around-it)). Everything else in this change is "the lead's default, awaiting the owner's yes".
 
 ---
 
@@ -137,7 +144,7 @@ This specification is approved for one PR. Implementation must follow this revie
 **Review units owned by this specification.**
 
 - The Step 0a PR — this specification and the documents of the table below; evidence: AC1 to AC9, each with what verified it.
-- The contract for later steps, carried into their specifications by number — AC10 to AC18; evidence: where it lands is [§8.2](04-execution-sequence.md#82-where-later-work-lands).
+- The contract for later steps, carried into their specifications by number — AC10 to AC19; evidence: where it lands is [§8.2](04-execution-sequence.md#82-where-later-work-lands).
 
 ### Strict Scope Constraint
 
@@ -149,7 +156,7 @@ Every file modification lives under the paths of the table below. If implementat
 | --- | --- | --- |
 | `.zazz/specifications/000a-two-repositories/` | New | This specification |
 | `.zazz/architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md`; `decisions/README.md` | New; Modified | The decision record, and one row for it |
-| `AGENTS.md` | Modified | The edits of [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order)'s list — the third commit's, its second item as the owner's answers of 2026-12-06 reword it, the preamble's one word and invariant 10's sentence — and no others |
+| `AGENTS.md` | Modified | The edits of [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order)'s list — the third commit's, its second item as the owner's answers of 2026-12-06 reword it, the preamble's one word, invariant 10's sentence and invariant 15's, by the owner's decision of that day on the tests — and no others |
 | `.zazz/specifications/README.md` | Modified | One index row; and the links to the key's pull requests in the rows of 000, rewritten to the renamed repository |
 | `.zazz/specifications/000-plan-and-port-map/README.md`, `01-reading-and-scope.md`, `06-change-log.md` | Modified | The links to the key's pull requests, and nothing else: each rewritten to the renamed repository |
 | `.zazz/specifications/002a-accounts/`, `002b-trading/`, `002c-notifications/`, `002d-gateway/`, `003-integration/`, `004-dependency-pins/`, `005-release/` | Modified | Each carries its part of the design: [§8.3](04-execution-sequence.md#83-what-each-revised-specification-carries) |

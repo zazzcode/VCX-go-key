@@ -76,7 +76,7 @@ Reference data sources:
 
 Automated tests:
 
-- `gateway/test/mapping_test.go` — AC1: table of operation → RPC → request → reply → body, grown service by service; the honest use of every operation, passing in both wirings (D-14). `VCX-go` keeps it.
+- `gateway/test/mapping_test.go` — AC1: table of operation → RPC → request → reply → body, grown service by service; the honest use of every operation, passing in both wirings (D-14). `VCX-go` keeps it. By the owner's decision of 2026-12-06 nothing in it says which operations are weak, and it sends only safe inputs ([D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
 - `gateway/test/helpers_test.go` — AC2.
 - `gateway/test/own_test.go` — AC3.
 - `gateway/test/scenarios/<family>_test.go` — AC4, AC7, AC10 to AC13: each row's one test, passing in both wirings (D-14). A key-only file: its first line is the marker, and it exists in `VCX-go-key` alone, `VCX-go` being produced from the key by a tool that removes five things.

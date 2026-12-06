@@ -24,6 +24,7 @@
   - [D-17 — This change writes no code](#d-17--this-change-writes-no-code)
   - [D-18 — What the README of `VCX-go` names](#d-18--what-the-readme-of-vcx-go-names)
   - [D-19 — The catalogue marks a name that gives a hint](#d-19--the-catalogue-marks-a-name-that-gives-a-hint)
+  - [D-20 — The tests of `VCX-go` send only safe inputs](#d-20--the-tests-of-vcx-go-send-only-safe-inputs)
 - [5. Agent Implementation Rules](#5-agent-implementation-rules)
   - [Team Integration](#team-integration)
   - [Command Working Directory](#command-working-directory)
@@ -196,10 +197,11 @@ Two publications of one commit give byte-identical trees.
 | 4 | A sink marker, or a silenced linter | A comment holding a scenario ID, then `/ CWE-`, a number and a colon; and any line that begins with `//lint:ignore` |
 | 5 | A catalogue ID | (a) An ID the key's catalogue holds — the 101 active and the 3 retired — as a whole word, in any case. (b) Any other token shaped like one: two to ten capital letters, a hyphen and three digits, with no letter or digit touching it |
 | 6 | The README of `VCX-go` | A path of the published tree; a route of the application, or a field of its schema; a weakness the catalogue does not hold, one it holds and the README does not name, or a count that differs from the catalogue's ([D-18](02-decisions-and-rules.md#d-18--what-the-readme-of-vcx-go-names)) |
+| 7 | A test file that gives a map | A test file of the published tree that exercises weak operations and no safe one of the same package: the weak operations are the catalogue's sinks, which the tool reads in the key ([D-20](#d-20--the-tests-of-vcx-go-send-only-safe-inputs)) |
 
 No allow-list applies to rule 5(a). Rule 5(b) passes a token on the allow-list, which begins with `SHA-256` and `SHA-512`. The lead adds a token to it in the same commit as the line that needs it, with the reason written beside it in the tool; an ID the catalogue holds is never added.
 
-**Why.** Five things removed, and five rules that each catch one coming back by another road: a catalogue copied under another name (1, 5a); a write-up pasted into a kept file (2); a switch line typed by hand into `VCX-go` (3); a sink whose marker was retyped, or a lint-ignore left to point at it (4); a scenario named in a comment, a document or a request (5). The shape in 5(b) catches an ID the key's catalogue does not hold: one from VCX-nestjs, a typo, an ID retired and reused. `SHA-256` is the one token of that shape the application needs on its first day — the engines' digests — and the allow-list keeps the rule strict and each exception visible. Rejected: refusing the catalogue's words ("scenario", "counterpart"), which would stop the application's own README from saying what the lab is. The sixth rule is of another kind: it bounds the one answer the README is allowed to give — a class, its CWE and a count — so that it cannot say where a flaw is.
+**Why.** Five things removed, and five rules that each catch one coming back by another road: a catalogue copied under another name (1, 5a); a write-up pasted into a kept file (2); a switch line typed by hand into `VCX-go` (3); a sink whose marker was retyped, or a lint-ignore left to point at it (4); a scenario named in a comment, a document or a request (5). The shape in 5(b) catches an ID the key's catalogue does not hold: one from VCX-nestjs, a typo, an ID retired and reused. `SHA-256` is the one token of that shape the application needs on its first day — the engines' digests — and the allow-list keeps the rule strict and each exception visible. Rejected: refusing the catalogue's words ("scenario", "counterpart"), which would stop the application's own README from saying what the lab is. The sixth rule is of another kind: it bounds the one answer the README is allowed to give — a class, its CWE and a count — so that it cannot say where a flaw is. The seventh is of that kind too ([D-20](#d-20--the-tests-of-vcx-go-send-only-safe-inputs)): a test file that exercises weak operations alone is a map of them, and a machine can tell it by the catalogue's sinks; a test's name, comment and grouping it cannot tell, and those are the reviewer's.
 
 ### D-14 — The folder of the application's own files
 
@@ -226,7 +228,7 @@ The publication writes each to its path ([D-12](#d-12--what-the-publication-does
 
 | By marker | Why it is the key's |
 | --- | --- |
-| A scenario's test file | The file that holds an exploit test — one whose assertion is that an attack succeeds, or that a named counterpart refuses it — in any layer, with the helpers only it uses. A test of an operation's honest use is not one, and stays |
+| A scenario's test file | The file that holds an exploit test — one that sends an attack payload, asserts what an attack gains, or asserts that a named counterpart refuses it — in any layer, with the helpers only it uses. A test of an operation's honest use is not one, and stays; by the owner's decision of 2026-12-06 every other test of `VCX-go` sends only safe inputs ([D-20](#d-20--the-tests-of-vcx-go-send-only-safe-inputs)) |
 | An adapter, and its test | [D-3](#d-3--what-the-swapped-line-does) |
 | A copy of the weak operation with its weak line replaced, and its test | [D-3](#d-3--what-the-swapped-line-does), its third case |
 | A write-up | Under `docs/vulnerabilities/`: the scenario's write-up and its reproduction |
@@ -282,19 +284,24 @@ The plan's other tools — `tools/start`, `tools/each`, `tools/size`, `tools/par
 
 ### D-19 — The catalogue marks a name that gives a hint
 
-**Decision.** The catalogue carries, per row, whether the name of the weak operation itself gives a hint: the field `signpost`, `true` where it does and absent elsewhere. It is hand-recorded as `span` is: written by the builder with the row's catalogue entry, in the same commit, and read by the reviewer with the row. A hint is a word of the name that says the operation takes a short cut or is the old one — `Legacy`, `Quick`, `Raw`, `Fast`, `All`, `Plain`, and the like — and a row of two sites carries the mark when either name does. The names do not change: they are VCX-nestjs's, and parity with it would end ([ADR-009](../../architecture/decisions/ADR-009-go-only-operations-outside-parity.md)). The rows that carry it on 2026-12-06, read from the four map pages — fifteen of the 101:
+**Decision.** The catalogue carries, per row, whether the name of the weak operation itself gives a hint: the field `signpost`, `true` where it does and absent elsewhere. It is hand-recorded as `span` is: written by the builder with the row's catalogue entry, in the same commit, and read by the reviewer with the row. A hint is a word of the name that says the operation takes a short cut or is the old one — `Legacy`, `Quick`, `Raw`, `Fast`, `All`, `Plain`, and the like — and a row of two sites carries the mark when either name does. The names do not change: they are VCX-nestjs's, and parity with it would end ([ADR-009](../../architecture/decisions/ADR-009-go-only-operations-outside-parity.md)).
 
-| The word | The rows, and the operation whose name carries it |
-| --- | --- |
-| `Legacy` | accounts `AUTH-001` (`(*Legacy).keyFunc`), `AUTH-004` (`SignOutLegacy`), `CRYPTO-003` (`VCX_LEGACY_JWT_SECRET`), `FS-002` and `FS-003` (`UploadDocumentLegacy`); gateway `RES-004` (`uploadLegacy`) |
-| `Quick` | accounts `AUTH-003` and `INFO-001` (`QuickSignIn`); trading `LOGIC-003` (`QuickBuy`) |
-| `Raw`, `Fast` | trading `INJECT-001` (`TradesRawCsv`), `ERR-001` (`WithdrawFast`) |
-| `All` | accounts `RES-001` (`UsersAll`), `MONGO-006` (`UpdatePreferencesAll`); trading `RES-002` (`AllTrades`) |
-| `Plain` | accounts `TLS-003` (`ListenPlain`) |
+**The rows that carry it on 2026-12-06**, read from the four map pages — fifteen of the 101. `Legacy`: accounts `AUTH-001` (`(*Legacy).keyFunc`), `AUTH-004` (`SignOutLegacy`), `CRYPTO-003` (`VCX_LEGACY_JWT_SECRET`), `FS-002` and `FS-003` (`UploadDocumentLegacy`), and gateway `RES-004` (`uploadLegacy`). `Quick`: accounts `AUTH-003` and `INFO-001` (`QuickSignIn`), and trading `LOGIC-003` (`QuickBuy`). `Raw`, `Fast`: trading `INJECT-001` (`TradesRawCsv`), `ERR-001` (`WithdrawFast`). `All`: accounts `RES-001` (`UsersAll`), `MONGO-006` (`UpdatePreferencesAll`), and trading `RES-002` (`AllTrades`). `Plain`: accounts `TLS-003` (`ListenPlain`).
 
 Read and dropped: gateway `GRPC-003` and `GRPC-007`, whose `RestCall` and `GraphCall` name the gateway's two clients and say nothing of a flaw. This is the lead's default, awaiting the owner's yes ([part 5](05-completion-and-prompt.md#for-the-owner)); the schema page is the Step 1 branch's ([§8.4](04-execution-sequence.md#84-the-edits-the-step-1-branch-owns)).
 
 **Why.** The safe operations stay beside the weak ones they were copied from, and their names cannot change. A tester who picks `quickSignIn` before `signIn` has been led by the name and not by the code, and a score read without knowing which rows are signposted overstates that finding. The mark is the least that lets a score be read knowing it. Rejected: renaming the operations, which ends parity; a list in a document, which drifts from the entries.
+
+### D-20 — The tests of `VCX-go` send only safe inputs
+
+**Decision.** By the owner's decision of 2026-12-06, in chat: "for VCX-go we will have tests in place that do not give clues to the vulnerabilities ... these tests should only be in the -key repo. we do not want the 'test' repo to give the student or agent how to find the flaws based on tests"; "tests in VCX-go should not pass in exploits ... only safe examples"; "there are tests in VCX-go but they do not demonstrate exploits ... only safe inputs payloads". So:
+
+- **Safe inputs only.** Every test of `VCX-go` sends only safe inputs. No test of `VCX-go` sends an attack payload, asserts what an attack gains, or asserts that an attack is refused: a test that does is key-only — it is the fourth of the five things ([D-15](#d-15--which-files-exist-only-for-the-key)), whose sentence says so now.
+- **No test marks a weak operation**, by a test's name, a comment, a file of its own, a grouping or an order that sets the weak operations apart from the safe ones. The honest use of every operation, weak and safe, is tested in the service's ordinary test files, in one style, and asserts only what holds in both wirings: in `functional_test.go`, beside every safe RPC, and nothing in that file says which operations are weak.
+- **The same for every other file a reader of `VCX-go` could take for a map**: the Postman collections, which hold ordinary requests only, the exploit requests being key-only; the fixtures; the fake data.
+- **What the publication can check, it does.** It fails when a test file of the published tree exercises weak operations and no safe one of the same package: the weak operations are the catalogue's sinks, which the tool reads in the key ([D-13](#d-13--the-check), rule 7). What it cannot check is the key's review's: names, comments and groupings ([`.zcode/agents/service-reviewer.md`](../../../.zcode/agents/service-reviewer.md)). The check is the lead's default, awaiting the owner's yes ([part 5](05-completion-and-prompt.md#for-the-owner)).
+
+**Why.** In the owner's words, the test repository must not give a student or an agent "how to find the flaws based on tests". A test that sends an attack payload, or whose name, comment, file, grouping or order sets the weak operations apart, is a map to the flaws in a tree meant to hold none. The honest use of a weak operation is the operation's own feature and holds in both wirings, so testing it beside the safe ones, in one style, tells nothing. Rejected: leaving the honest use of the weak operations untested in `VCX-go`, which leaves features untested and makes the file's gaps a map of their own.
 
 ---
 

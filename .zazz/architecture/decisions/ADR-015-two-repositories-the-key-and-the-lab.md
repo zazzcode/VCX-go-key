@@ -1,6 +1,6 @@
 # ADR-015 — Two repositories: the key and the lab
 
-**Status:** Proposed 2026-12-06 by the lead, on the owner's decision of that day. That day the owner also renamed the repository — `zazzcode/VCX-go` is `zazzcode/VCX-go-key` — chose that the key be public for now, said what the README of `VCX-go` names, and how a publication reaches it: each is the owner's decision, with its date. That the application stays whole in `VCX-go`, and the rest of this design, are the lead's defaults, awaiting the owner's yes, and are written here as that, never as the owner's decision.
+**Status:** Proposed 2026-12-06 by the lead, on the owner's decision of that day. That day the owner also renamed the repository — `zazzcode/VCX-go` is `zazzcode/VCX-go-key` — chose that the key be public for now, said what the README of `VCX-go` names, how a publication reaches it, and that the tests of `VCX-go` send only safe inputs: each is the owner's decision, with its date. That the application stays whole in `VCX-go`, and the rest of this design, are the lead's defaults, awaiting the owner's yes, and are written here as that, never as the owner's decision.
 **Date:** 2026-12-06
 
 ## Context
@@ -19,6 +19,14 @@ Later that day the owner answered the two readings these words had been given:
 
 > the answer-key repo can be public for now .. I can change later
 
+And of the tests of `VCX-go`, later that day:
+
+> for VCX-go we will have tests in place that do not give clues to the vulnerabilities ... these tests should only be in the -key repo. we do not want the 'test' repo to give the student or agent how to find the flaws based on tests
+
+> tests in VCX-go should not pass in exploits ... only safe examples
+
+> there are tests in VCX-go but they do not demonstrate exploits ... only safe inputs payloads
+
 The plan was written for one repository that was both: the lab a scanner is measured on, and the place a reader learns where each flaw is. Its catalogue, its write-ups and the marker on every weak line are in it by design. Later the same split is to be done to VCX-nestjs, so that both applications keep the same API and one UI repository serves both.
 
 ## Decision
@@ -26,7 +34,8 @@ The plan was written for one repository that was both: the lab a scanner is meas
 - **Two repositories.** `VCX-go-key` is the answer key: everything the plan describes today, plus, for every row a client can reach, a **switch line** — a commented-out line directly under the weak operation's live line; the two are a **pair**, one at each site the row names — that swaps the weak operation for its protected counterpart. `VCX-go` is the weak application with no answers in it, produced from the key by a tool, planned as `go tool publish`.
 - **What the swapped line calls.** The counterpart directly where the request and the reply are the same, or are made the same by the builder's proto; a short key-only adapter where they must be converted; and, where no short adapter can serve the route, a key-only function that is the weak operation's own code with its weak line replaced by the counterpart's technique, which the row's Note names. So no row a client can reach is left without its pair: "none" stands for the one row that nothing wires to an entry and a direct gRPC caller picks.
 - **A pair at each site.** A row whose sink has two sites has one pair at each, and a function that carries two rows carries two pairs; the publication removes them all. For a setting, the line is the wiring line or the sink's own weak line, whichever the row's cells name.
-- **The publication removes five things, and nothing else**: every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests and the exploit requests; the marker on each sink line. A check fails the build if any survives in what would be published.
+- **The publication removes five things, and nothing else**: every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests — those that send an attack payload, assert what an attack gains or assert that an attack is refused — and the exploit requests; the marker on each sink line. A check fails the build if any survives in what would be published.
+- **The tests of `VCX-go` send only safe inputs.** By the owner's decision of 2026-12-06, in chat: no test there sends an attack payload, asserts what an attack gains or asserts that an attack is refused, and none marks a weak operation by its name, a comment, a file of its own, a grouping or an order. The honest use of every operation, weak and safe, is tested in the service's ordinary test files, in one style; the functional Postman collections, the fixtures and the fake data are alike. The publication fails a test file that exercises weak operations and no safe one of the same package — the lead's default, awaiting the owner's yes.
 - **The application stays whole in both.** Every operation the plan gives the exchange is in `VCX-go`, weak and safe alike. Only the line is a comment, no safe code is removed, and as committed the weak operation is live: in `VCX-go` the counterparts exist as the application's own operations, and nothing names them. That the application stays whole is the lead's default, awaiting the owner's yes: the owner restated the architecture on 2026-12-06 and did not contradict the reading when the lead stated it.
 - **The README of `VCX-go` names every weakness once.** By the owner's decision of 2026-12-06: by class, with the CWE and a count, and no scenario ID, no file, no function and no route. The publication renders the list from the catalogue, which is the lead's default, awaiting the owner's yes.
 - **The catalogue marks a name that gives a hint.** Per row, `signpost` says whether the weak operation's own name gives a hint — `Legacy`, `Quick`, `Raw`, `Fast`, `All`, `Plain` — so that a score can be read knowing which rows are signposted. The lead's default, awaiting the owner's yes.
@@ -62,5 +71,6 @@ The contract, with the exact texts of the switch line and of a key-only file's m
 - Step 1's phase 7 builds the tool, the swapped copy in the harness and CI for both trees. That contract changes on Step 1's own branch, under the owner's eye in its pull request.
 - The tools that read and write the catalogue — `tools/scenario`, `tools/audit`, `tools/coverage` — and the publication itself exist only in the key, as do `.zazz/`, `.agents/` and `.zcode/`.
 - In `VCX-go` nothing silences the linter: the `//lint:ignore` over a sink line goes with its marker, and `staticcheck`'s findings are information there.
+- No test, fixture or functional request that reaches `VCX-go` says which operation is weak. The publication fails a test file that exercises weak operations alone; a name, a comment and a grouping are the reviewer's to find.
 - The scanners are measured against the key alone, where `tests/expected-*.json` is. What a scanner reports on `VCX-go` is the student's finding.
 - `zazzcode/VCX-go-key` holds the whole catalogue in its history, as `zazzcode/VCX-go` did before the owner renamed it on 2026-12-06. `VCX-go` must therefore be created new, never from that history.

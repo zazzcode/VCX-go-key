@@ -57,6 +57,16 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None: no criterion changes.
 
+### 2026-12-06 — No test of `VCX-go` gives a clue
+
+**Source.** the owner's decision of 2026-12-06, in chat, as [`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs) holds it.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-9's sentence on the functional collection and D-10's paragraph on the files that stay. This section.
+
+**Rationale.** The owner decided on 2026-12-06 that the tests of `VCX-go` send only safe inputs and do not demonstrate exploits. The functional collection holds ordinary requests only, and the end-to-end files that belong to no scenario say nothing of which operation is weak.
+
+**Verification impact.** None: no criterion changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

@@ -41,7 +41,7 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 4: Vulnerable operations**
 
-4.1. Family by family: marker, switch line, key-only file where [D-13](02-decisions-and-rules.md#d-13--the-switch-line-of-each-row) names one, both-directions test, the operation's honest use in `functional_test.go`, documentation module, catalogue entry — every key-only file beginning with the marker — one scenario, one commit, pushed.
+4.1. Family by family: marker, switch line, key-only file where [D-13](02-decisions-and-rules.md#d-13--the-switch-line-of-each-row) names one, both-directions test, the operation's honest use in `functional_test.go`, which sends only safe inputs and says nothing of which operations are weak, by the owner's decision of 2026-12-06 ([`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)), documentation module, catalogue entry — every key-only file beginning with the marker — one scenario, one commit, pushed.
 4.2. One regression check per family (AC4).
 4.3. Run: the scenario tests with `-race`, as committed and against the copy the harness makes, with the build tag `swapped` (AC12). Expect exit 0 each time.
 

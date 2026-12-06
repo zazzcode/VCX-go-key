@@ -70,7 +70,7 @@ Reference data sources:
 
 Automated tests:
 
-- `trading/test/functional_test.go` — AC1, counts, reset: every safe RPC against the fake data; reset after a write; the honest use of every vulnerable operation (§6.1, AC10d). Not key-only: `VCX-go` keeps it.
+- `trading/test/functional_test.go` — AC1, counts, reset: every safe RPC against the fake data; reset after a write; the honest use of every vulnerable operation (§6.1, AC10d). Not key-only: `VCX-go` keeps it. By the owner's decision of 2026-12-06 nothing in it says which operations are weak, and it sends only safe inputs ([D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
 - `trading/test/authz_test.go` — AC2: a matrix of RPC × caller (no token, `USER`, `ADMIN`, other user's object, `tool` certificate, no internal token). Not key-only; it asserts no setting a switch line changes ([D-15](02-decisions-and-rules.md#d-15--one-test-per-scenario-passing-in-both-wirings-and-the-honest-use-is-the-functional-suites)).
 - `trading/test/scenarios/<family>_test.go` — AC3, AC10: one test per row of §6.1, named after its ID, asserting by `labtest.Swapped` (D-15). A key-only file: its first line is the marker.
 - `scenarios/grpc_test.go` and `scenarios/tls_test.go` — `WatchOrders` and `PlaceOrder` called directly, and `TLS-004`, with the harness's `tool` client; `GRPC-002`'s counterpart is proven by the unary refusal, in both wirings.

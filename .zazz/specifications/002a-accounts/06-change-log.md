@@ -57,6 +57,16 @@ Drafted on `phase-0-plan-and-port-map`; the revision that opens this deliverable
 
 **Verification impact.** None: no criterion changes.
 
+### 2026-12-06 — No test that is published says which operations are weak
+
+**Source.** The owner's decision of 2026-12-06, in chat: the tests of `VCX-go` send only safe inputs, and do not give a clue to the flaws ([`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), the paragraph on the key-only files; [Part 3](03-criteria-and-tests.md), the line of `functional_test.go`; [Part 4](04-execution-sequence.md), step 4.1. This section.
+
+**Rationale.** The owner decided on 2026-12-06 that no test of `VCX-go` sends an attack payload or marks a weak operation. The honest use of every operation stays tested, in the service's ordinary test files, in one style.
+
+**Verification impact.** None: no criterion changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

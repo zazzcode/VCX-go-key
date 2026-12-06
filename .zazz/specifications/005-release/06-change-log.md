@@ -59,6 +59,16 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None here: the list is the publication's to render and the check's to read, in Step 1's phase 7 and at Step 5.
 
+### 2026-12-06 — The tests of `VCX-go` send only safe inputs
+
+**Source.** the owner's decision of 2026-12-06, in chat, as [`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs) holds it.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-9; [Part 3](03-criteria-and-tests.md), the criterion that carries AC11, which carries AC19 with it. This section.
+
+**Rationale.** What a publication verifies of `VCX-go` now includes that its tests give no clue.
+
+**Verification impact.** None new: the criterion carries one more of 000a's, by number.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

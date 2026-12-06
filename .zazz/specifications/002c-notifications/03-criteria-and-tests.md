@@ -58,7 +58,7 @@ Reference data sources:
 
 Automated tests:
 
-- `notifications/test/functional_test.go` — AC1, counts, reset: every safe RPC against the fake data; reset after a write; the honest use of every vulnerable operation (D-14, AC11d). Not key-only: `VCX-go` keeps it.
+- `notifications/test/functional_test.go` — AC1, counts, reset: every safe RPC against the fake data; reset after a write; the honest use of every vulnerable operation (D-14, AC11d). Not key-only: `VCX-go` keeps it. By the owner's decision of 2026-12-06 nothing in it says which operations are weak, and it sends only safe inputs ([D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
 - `notifications/test/authz_test.go` — AC2: a matrix of RPC × caller (no token, `USER`, `ADMIN`, other user's object, `tool` certificate, no internal token).
 - `notifications/test/scenarios/<family>_test.go` — AC3, AC11: one test per row of §6.1, named after its ID, asserting by `labtest.Swapped` (D-14). A key-only file, its first line the marker: it exists only in `VCX-go-key`, and `VCX-go` is produced from the key by a tool that removes five things ([`000a-two-repositories`](../../specifications/000a-two-repositories/02-decisions-and-rules.md)).
 - `notifications/internal/<package>/<operation>_switch_test.go` — AC11, D-13: each adapter's test, beside its adapter and key-only with it, and the adapter's one use as committed: the row's payload answers the counterpart's refusal, the honest request the twin's reply message.

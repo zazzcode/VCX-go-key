@@ -112,7 +112,7 @@ Since the owner's decision of 2026-12-06 there are two repositories: `VCX-go-key
 | FR-9.6 | `SHARED-001` and `SHARED-003` each have a test that fails under `-race` on the vulnerable operation and passes on the counterpart | 2 |
 | FR-9.7 | The gateway collection of VCX-nestjs, as committed there, runs unchanged against VCX-go and passes | 3 |
 | FR-9.8 | The suites pass in both wirings: as the key is committed, and against the swapped copy the harness makes, built and tested with the build tag `swapped` and never linted. One test per scenario passes in both | 1, 3 |
-| FR-9.9 | `VCX-go` holds no answer. The publication removes the five things — every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests and the exploit requests; the marker on each sink line — and nothing else, and a check fails the build if any survives | 1, 5 |
+| FR-9.9 | `VCX-go` holds no answer. The publication removes the five things — every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests — those that send an attack payload, assert what an attack gains or assert that an attack is refused — and the exploit requests; the marker on each sink line — and nothing else, and a check fails the build if any survives | 1, 5 |
 
 ## Non-functional requirements
 

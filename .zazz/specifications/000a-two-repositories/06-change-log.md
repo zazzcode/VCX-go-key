@@ -123,6 +123,16 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 
 **Verification Impact.** INVARIANT 1 and AC9: the operation and scenario tables byte-equal to `main`, no cell apart, and AC9's script admits none. Step 0's check, which holds those tables word for word against the proposal, refuses none of them.
 
+### 2026-12-06 — The tests of `VCX-go` send only safe inputs
+
+**Source.** the owner's decision of 2026-12-06, in chat, at about 17:50 UTC, as the lead relayed it: "for VCX-go we will have tests in place that do not give clues to the vulnerabilities ... these tests should only be in the -key repo. we do not want the 'test' repo to give the student or agent how to find the flaws based on tests"; "tests in VCX-go should not pass in exploits ... only safe examples"; "there are tests in VCX-go but they do not demonstrate exploits ... only safe inputs payloads".
+
+**Changed sections.** [Part 1](01-reading-and-scope.md): the owner's words, §1.b's two lists, [INVARIANT 7](01-reading-and-scope.md#invariant-7--the-owner-decided-is-written-only-of-what-the-owner-decided), §3's row for `AGENTS.md` and the range of the carried criteria. [Part 2](02-decisions-and-rules.md): [D-13](02-decisions-and-rules.md#d-13--the-check)'s seventh rule, [D-15](02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key)'s first row, [D-19](02-decisions-and-rules.md#d-19--the-catalogue-marks-a-name-that-gives-a-hint)'s rows in a sentence, and [D-20](02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs). [Part 3](03-criteria-and-tests.md): AC1, AC10, AC12, AC19 and §7. [Part 4](04-execution-sequence.md): §8.1's row 12 and its list of `AGENTS.md`'s edits, §8.2, §8.3, §8.4. [Part 5](05-completion-and-prompt.md): the owner's sixth decision, the lead's ninth default, §9. Outside this specification: the fourth of the five things, in every sentence that lists them; `AGENTS.md`'s invariant 15; the root `README.md`; ADR-015; the testing strategy; the implementation plan; the two agent definitions; 002a to 002d; 003; 005, each of the seven with an entry in its §13. This section.
+
+**Rationale.** The owner decided that day that the tests of `VCX-go` do not give a clue to the flaws: they send only safe inputs, and such tests as demonstrate exploits exist only in the key. A test that sends an attack payload, asserts what an attack gains or asserts that an attack is refused is among the exploit tests, the fourth of the five things. What the publication can check, it does; the check is the lead's default, awaiting the owner's yes, and what it cannot check — names, comments and groupings — is the key's review's. D-19's table became a sentence so that this part stays under 400 lines.
+
+**Verification impact.** AC1 counts seven decisions; AC10 gains (f); AC12 gains rule 7; AC19 is carried, by number, into 002a to 002d, 003 and 005, and verified in Steps 1, 2, 3 and 5.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

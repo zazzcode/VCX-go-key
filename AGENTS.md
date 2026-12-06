@@ -37,7 +37,7 @@ Violating any of these is a bad change, however green the tests. The first ten a
 12. **A `GRPC` scenario's counterpart is an interceptor or a server option, never a comment.** The hardened value is code that runs: in the services that are not the row's sink, and in the row's own service once its switch line is swapped (`rpcauth.Recover`, a message limit, reflection not registered), and its test proves it. A comment is never the counterpart itself.
 13. **A sink that writes the HTTP response is in the gateway**, and a scenario kept in a service across that boundary is named as such in its specification ([ADR-011](.zazz/architecture/decisions/ADR-011-http-response-sinks-in-the-gateway.md)).
 14. **An operation VCX-nestjs does not have is listed as Go only** in `gql/go-only.graphql` or `gql/go-only-routes.txt`, or schema and route parity fail ([ADR-009](.zazz/architecture/decisions/ADR-009-go-only-operations-outside-parity.md)).
-15. **`VCX-go` holds no answer.** The five things are removed by the publication, and a check fails the build if any survives.
+15. **`VCX-go` holds no answer.** The five things are removed by the publication, and a check fails the build if any survives. By the owner's decision of 2026-12-06, every test of `VCX-go` sends only safe inputs: no test there sends an attack payload, asserts what an attack gains or asserts that an attack is refused, and none marks a weak operation by its name, a comment, a file of its own, a grouping or an order.
 
 ## Go in this repository
 
