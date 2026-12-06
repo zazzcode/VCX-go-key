@@ -30,7 +30,7 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 
 **Phase 2: Cross-service and families**
 
-2.1. The launcher's probe of `accounts` as D-6 says: over the mTLS listener, in both wirings. The launcher is changed only where Step 1 did not build it so.
+2.1. The launcher's probe of `accounts` as D-6 says, once the owner has answered the lead's default: over the mTLS listener, in both wirings. The launcher is changed only where Step 1 did not build it so.
 2.2. The cross-service files (D-2). Each begins with the marker (D-10).
 2.3. One file per family, filling `e2e` in the catalogue. Each begins with the marker.
 2.4. Graph, transport, lab, determinism.

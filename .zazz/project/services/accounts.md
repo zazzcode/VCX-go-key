@@ -186,7 +186,7 @@ The proposal's §5.4, unchanged.
 | FS-003 | The same | Any extension, any content type, stored as the uploader says | 434 | A06 / A04 | logic | `/documents/checked`: `http.DetectContentType` and an allowlist |
 | SSRF-002 | `POST /api/v1/profile/avatar` | `http.Get(url)` on the default client, redirects followed | 918 | A01 / A10 · API7 | fn | `/profile/avatar/fetch`: the shared, guarded dialer |
 | GRPC-005 | `POST /api/v1/profile/documents/legacy` | `grpc.MaxRecvMsgSize(1 << 30)` and no `MaxConcurrentStreams` on the `accounts` server | 770 | A02 / A05 · API4 | set | Hardened: the defaults, on `trading` and `notifications` |
-| TLS-003 | The `accounts` process | A cleartext gRPC listener beside the TLS one, serving the same services | 319 | A04 / A02 | set, direct | One listener; the health check speaks TLS |
+| TLS-003 | The `accounts` process | A cleartext gRPC listener beside the TLS one, for the launcher's health check | 319 | A04 / A02 | set, direct | One listener; the health check speaks TLS |
 | TLS-005 | The `accounts` listener | `MinVersion: tls.VersionTLS10` | 326 | A04 / A02 | set | `tls.VersionTLS13` on every other listener and client |
 
 **OWASP 2025, after Step 0's check.** The table above is the proposal's, unchanged. Checked against OWASP's published CWE lists for 2025, 5 rows take another 2025 category: `MONGO-006` A05 → **A08** (CWE-915); `ACCESS-004` A01 → **A08** (CWE-915); `ACCESS-005` A01 → **A06** (CWE-807); `CRYPTO-003` A04 → **A07** (CWE-798); `GQL-007` A02 → **A07** (CWE-306). The catalogue holds the checked value; the reasons are in the [port map](../port-map/README.md#5-owasp-2025-checked) and its [`accounts` page](../port-map/accounts.md).

@@ -47,6 +47,16 @@ Drafted on `phase-0-plan-and-port-map`; the revision that opens this deliverable
 
 **Verification impact.** None: no criterion changes.
 
+### 2026-12-06 — The probe's ruling is the lead's default
+
+**Source.** The lead's instruction of 2026-12-06 ([003-integration, D-6](../003-integration/02-decisions-and-rules.md#d-6--the-launchers-probe-stays-off-the-cleartext-listener)).
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-7's Decision. This section.
+
+**Rationale.** The scenario's listener is the owner's row. That the launcher's probe stays off it is the lead's default, awaiting the owner's yes, and the owner's table still reads "for the launcher's health check" until the owner answers.
+
+**Verification impact.** None: no criterion changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

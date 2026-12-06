@@ -47,6 +47,16 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None: no criterion changes.
 
+### 2026-12-06 — The probe's ruling is the lead's default
+
+**Source.** The lead's instruction of 2026-12-06: the ruling on the launcher's probe is the lead's default, awaiting the owner's yes, and the owner's table is the owner's ([000a-two-repositories, D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)).
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-6's Decision and Why; [Part 3](03-criteria-and-tests.md), AC3; [Part 4](04-execution-sequence.md), step 2.1. This section.
+
+**Rationale.** D-6 said the probe stays off the cleartext listener as settled. The owner's proposal says the listener is there for the launcher's health check; until the owner answers, that reading stands in the owner's table, and D-6 says so.
+
+**Verification impact.** None: no criterion changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

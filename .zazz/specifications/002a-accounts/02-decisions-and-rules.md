@@ -73,7 +73,7 @@ Each decision answers "why this over the obvious alternative?"
 
 ### D-7 — `TLS-003`'s cleartext listener
 
-**Decision.** on `ACCOUNTS_PLAIN_PORT` (default `3201`) serves the same services as the TLS one with no credentials; `TLS-005`'s TLS listener accepts TLS 1.0. Both are opened here. The launcher's probe does not use the cleartext listener: it finds every service ready on the mTLS listener in both wirings, as [003-integration](../003-integration/README.md) says of the probe.
+**Decision.** on `ACCOUNTS_PLAIN_PORT` (default `3201`) serves the same services as the TLS one with no credentials; `TLS-005`'s TLS listener accepts TLS 1.0. Both are opened here. The launcher's probe does not use the cleartext listener: it finds every service ready on the mTLS listener in both wirings, as [003-integration](../003-integration/README.md) says of the probe: the lead's default, awaiting the owner's yes, for the owner's table still reads that the cleartext listener is "for the launcher's health check" until the owner answers.
 
 **Why.** The scenario needs a listener with no credentials; serving the same services makes it the same API. A service's readiness signal must not be one of the lab's weaknesses, so the probe stays on the mTLS listener; whether the cleartext listener is open is `TLS-003`'s own test.
 
