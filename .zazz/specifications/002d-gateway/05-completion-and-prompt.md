@@ -21,7 +21,7 @@
 - [ ] After the service stops: no engine process, no temporary directory, no certificate file.
 - [ ] Scope verification lists exactly the files in §3.
 - [ ] PR shape matches the approved review shape in §3.
-- [ ] Each row has its pair of lines at each site of its sink, where the map's Switch column says; every key-only file — a file of `VCX-go-key` alone, from which `VCX-go` is produced by a tool that removes five things — begins with its marker; no scenario's test is outside `gateway/test/scenarios/` (AC10 to AC12).
+- [ ] Each row has its pair of lines at each site of its sink, where the map's Switch column says, and `XSS-001`'s second site has its pair in `announcementHTML`; every key-only file — a file of `VCX-go-key` alone, from which `VCX-go` is produced by a tool that removes five things — begins with its marker; no scenario's test is outside `gateway/test/scenarios/` (AC10 to AC12).
 - [ ] The map page's Switch column equals the code, cell by cell (AC14).
 - [ ] The pull request's CI job that builds the copy with every pair of lines swapped is green (§8, step 5.3); recorded in the run log.
 - [ ] All AC1–AC12 and AC14 verified, with evidence cited; AC13's build half read from that CI job, its suite Step 3's.

@@ -130,7 +130,7 @@ This specification is approved for one PR, a sibling of the other three Step 2 P
 
 **Review units owned by this specification.**
 
-- The `gateway` PR — every scenario of §6 with its marker, a pair of lines at each site of its sink, its test, its documentation module and its catalogue entry, and the marker on each of its key-only files; evidence: AC1–ACn with exit codes, the counts, the regression checks.
+- The `gateway` PR — every scenario of §6 with its marker, a pair of lines at each site of its sink, its test, its documentation module and its catalogue entry, the marker on each of its key-only files, and the pair of `XSS-001`'s second site, in `announcementHTML`; evidence: AC1–ACn with exit codes, the counts, the regression checks.
 
 ### Strict Scope Constraint
 
@@ -140,7 +140,7 @@ Every file modification lives under `gateway/`, `postman/gateway/`, `docs/vulner
 
 | Path | New / Modified | Reason |
 | --- | --- | --- |
-| `gateway/` | New / Modified | Resolvers, REST handlers, helpers, clients, templates, tests; the switch line of each of its 26 rows, each under the live line it swaps with |
+| `gateway/` | New / Modified | Resolvers, REST handlers, helpers, clients, templates, tests; the switch line of each of its 26 rows, each under the live line it swaps with, and the pair of `XSS-001`'s second site, in `rest/announcement_html.go` |
 | `gateway/graph/who_am_i_switch.go`; `gateway/rest/document_file_view_switch.go`, `remember_switch.go`, `revoke_sessions_switch.go`, `summary_switch.go`; `gateway/clients/graph_call_switch.go`, `rest_call_switch.go`; each with its `_test.go` | New | The two adapters and the five key-only copies that switch lines call, where the counterpart cannot serve the route directly (D-12, D-15); key-only files |
 | `gateway/test/scenarios/*_test.go` | New | The test of each row (§6.1); key-only files |
 | `gateway/graph/generated/` | Modified (by command) | gqlgen output |
@@ -163,5 +163,5 @@ The owner decided on 2026-12-06 that VCX-go becomes two repositories. How they a
 - Verifying tokens (the services do), any service's store, a cache, persisted queries, subscriptions, anything that only matters for an application that stays up.
 - The two repositories as such: `go tool publish`, the harness that makes the copy of the tree with every switch line swapped, and the check that nothing key-only survives the publication ([`000a-two-repositories`](../000a-two-repositories/README.md); Step 1's phase 7 and Step 3); the rename on GitHub and the creation of `VCX-go` (the owner's).
 - The proof of both wirings. The copy with every switch line swapped is built by the key's CI job from Step 1's phase 7 and tested with the whole suite in Step 3 ([`003-integration`](../../specifications/003-integration/README.md)); this deliverable keeps each of its functions buildable in both wirings (D-11) and reads that job's result (AC13).
-- The switch lines of the rows sunk in `accounts`, `trading` and `notifications`. They stand in those services' own handlers, and their builders write them, in the same commit as each row. The 26 rows sunk here are this builder's, whoever counts them: `GQL-005`, `ACCESS-011`, `COOKIE-001` and `RES-004` are counted in `accounts` and are this deliverable's. `XSS-001` is the other way round: its page is written here, but its row and its switch line are `notifications`'. A switch line of one of this deliverable's rows that seems to need a line in a service or in a shared file is a halt (§5).
+- The switch lines of the rows sunk in `accounts`, `trading` and `notifications`. They stand in those services' own handlers, and their builders write them, in the same commit as each row. The 26 rows sunk here are this builder's, whoever counts them: `GQL-005`, `ACCESS-011`, `COOKIE-001` and `RES-004` are counted in `accounts` and are this deliverable's. `XSS-001` is counted in `notifications` and its sink is in both modules: its first pair, its test and its write-up are [`002c`](../002c-notifications/02-decisions-and-rules.md#d-15--the-17-switch-lines)'s, and its second site, where `announcementHTML` writes the page bytes as `text/html`, is here, so that pair is this deliverable's (D-15). A switch line of one of this deliverable's rows that seems to need a line in a service or in a shared file is a halt (§5).
 - Everything the lead owns: `internal/`, `proto/common/`, `gql/`, `catalog/`, `tests/`, `tools/`, the root `go.mod`, CI, `AGENTS.md`; `proto/` (built against the services' pushed protos); `gql/schema.graphql` is the parity contract and changes only with the lead.

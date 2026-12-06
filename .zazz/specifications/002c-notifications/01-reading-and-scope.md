@@ -105,7 +105,7 @@ The safe counterpart's code is live in both repositories: compiled, linted and t
 
 ### INVARIANT 12 — Each vulnerable operation has its switch line, and as committed the weak operation is live
 
-Each vulnerable operation has its pair — the live line and the switch line directly under it — in the form [`000a-two-repositories`](../../specifications/000a-two-repositories/02-decisions-and-rules.md) fixes, where its Switch cell says; and `GQL-007`, a row of the `accounts` page, has a pair at its second site, in this service. As committed, the weak operation is live. One test per scenario passes in both wirings, asserting by the constant `Swapped` of `internal/labtest`. The swapped wiring is proven by the harness, in a copy of the tree built and tested with the build tag `swapped`, never by hand in the key's working tree; a student swaps the two lines in a tree of their own.
+Each vulnerable operation has its pair — the live line and the switch line directly under it — in the form [`000a-two-repositories`](../../specifications/000a-two-repositories/02-decisions-and-rules.md) fixes, where its Switch cell says; and `GQL-007`, a row of the `accounts` page, has a pair at its second site, in this service. `XSS-001`'s second site is in the gateway, and its pair there is [`002d-gateway`](../002d-gateway/02-decisions-and-rules.md#d-15--the-switch-lines-of-the-26-rows)'s to write. As committed, the weak operation is live. One test per scenario passes in both wirings, asserting by the constant `Swapped` of `internal/labtest`. The swapped wiring is proven by the harness, in a copy of the tree built and tested with the build tag `swapped`, never by hand in the key's working tree; a student swaps the two lines in a tree of their own.
 
 ### INVARIANT 13 — A key-only file begins with its marker
 
@@ -155,6 +155,6 @@ Every file modification lives under `notifications/`, `proto/notifications/`, `p
 
 ### Out Of Scope
 
-- A delivery queue, retries beyond `SHARED-003`'s, real email or SMS, writing the announcement page's HTTP response (the gateway's), anything that only matters for an application that stays up.
+- A delivery queue, retries beyond `SHARED-003`'s, real email or SMS, writing the announcement page's HTTP response (the gateway's), and with it `XSS-001`'s second site, whose pair is [`002d-gateway`](../002d-gateway/02-decisions-and-rules.md#d-15--the-switch-lines-of-the-26-rows)'s; anything that only matters for an application that stays up.
 - Everything the lead owns: `internal/`, `proto/common/`, `gql/`, `catalog/`, `tests/`, `tools/`, the root `go.mod`, CI, `AGENTS.md`; `proto/`'s other directories.
 - The two repositories as such: `go tool publish`, the harness that swaps the switch lines and the check that nothing key-only survives publication (`000a-two-repositories`, Step 1 phase 7 and Step 3); the scenario requests of `postman/` (Step 3's); the rename on GitHub and the creation of `VCX-go` (the owner's).
