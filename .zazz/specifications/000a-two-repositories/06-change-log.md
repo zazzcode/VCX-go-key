@@ -18,6 +18,7 @@
 - [2026-12-06 — How D-20's first part is read](#2026-12-06--how-d-20s-first-part-is-read)
 - [2026-12-06 — The second site of `TLS-003` is named in its Sink cell](#2026-12-06--the-second-site-of-tls-003-is-named-in-its-sink-cell)
 - [2026-12-06 — `application/` holds `SECURITY.md`, the application's own](#2026-12-06--application-holds-securitymd-the-applications-own)
+- [2026-12-06 — The README of `VCX-go` says where the answers are](#2026-12-06--the-readme-of-vcx-go-says-where-the-answers-are)
 
 ## 13. Implementation And Review Change Log
 
@@ -197,6 +198,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **Summary.** `application/` holds six files, the sixth `SECURITY.md`, the application's own: do not deploy; loopback only; fake data; that the answers are in `VCX-go-key`; and no weakness named by file, function or route. The key's `SECURITY.md` is the key's own, and is never copied into `VCX-go`.
 
 **Verification Impact.** None can be verified in this pull request: the folder is Step 1's. AC10, AC11 and AC17 count six files where they counted five, and §7's fixture tree holds six.
+
+### 2026-12-06 — The README of `VCX-go` says where the answers are
+
+**Source.** The Spec axis's second rock of the two reviews of draft pull request #5 on 2026-12-06, and the lead's instruction to the fix agent of that day. The owner's words of that day — "the user needs to look in the -key repo for how to solve or the answers" — were carried only for what the README of `VCX-go` may not say; nothing said that the README tells its reader where the key is. It is the owner's decision, and no more than the owner's words.
+
+**Changed Sections.** [Part 1](01-reading-and-scope.md): the owner's fourth decision in §1.b. [Part 2](02-decisions-and-rules.md): D-18. [Part 3](03-criteria-and-tests.md): AC6, AC17 and §7's manual verification. [Part 4](04-execution-sequence.md): §8.1. [Part 5](05-completion-and-prompt.md): the owner's fourth decision. This section. Outside this specification: the testing strategy's §6, the implementation plan's Documentation row, 005's D-9 and AC8 with an entry in its §13, ADR-015 and the root `README.md`.
+
+**Rationale.** A student given `VCX-go` alone could not find the answers the owner says they need to look for. The README is the one place in that repository that may say where they are: a repository's name is neither a path of the published tree nor a route, so the check's rule 6 does not refuse it.
+
+**Summary.** By the owner's decision of 2026-12-06, in chat, the README of `VCX-go` says in its first lines that it is a test with no answers in it, and that the answers are in `VCX-go-key`, naming `https://github.com/zazzcode/VCX-go-key`. Beside its list of weaknesses, by class with the CWE and a count, it names nothing else of the flaws: no scenario ID, no file, no function and no route. The first lines are written in `application/README.md`, and Step 5's rewrite of the README leaves them as it leaves the list. INVARIANT 7's list of the owner's decisions is the same seven: this is the fourth, said whole.
+
+**Verification Impact.** AC6 asks the key's README for the sentence, and its script reads it there. AC17, at Step 5, reads the published README's first lines for it; none can be verified in this pull request but AC6.
 
 ---
 

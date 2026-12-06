@@ -81,6 +81,18 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None new: each criterion carries what 000a's does, by number.
 
+### 2026-12-06 — The README of `VCX-go` says where the answers are
+
+**Source.** The owner's decision of 2026-12-06, in chat — "the user needs to look in the -key repo for how to solve or the answers" — carried to this specification by the fix agent of that day, on the Spec axis's second rock of the two reviews of draft pull request #5 ([000a-two-repositories, D-18](../000a-two-repositories/02-decisions-and-rules.md#d-18--what-the-readme-of-vcx-go-names)).
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md): D-9, one clause. [Part 3](03-criteria-and-tests.md): AC8. This section.
+
+**Rationale.** The README's first lines say where the answers are, and Step 5 rewrites that README from its run; what is the owner's decision's is not rewritten, as the list is not.
+
+**Summary.** The publication's run leaves the README's first lines as it leaves its list, and AC8, which carries AC17 of `000a-two-repositories`, reads them: that the application is a test with no answers in it, and that the answers are in `VCX-go-key`.
+
+**Verification impact.** AC8 reads one more thing at the same run. No command is documented.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*
