@@ -37,7 +37,7 @@ None adopted: this repository has no `.zazz/standards/` and no `index.yaml`. The
 ### 1.e Existing Code References
 
 - The suites and tools as merged, the publication and its check among them from Step 1; nothing new is written.
-- `application/` — the five files of `VCX-go` that are not copied from the key's own root.
+- `application/` — the six files of `VCX-go` that are not copied from the key's own root.
 
 ### 1.f Project Orientation
 
@@ -90,7 +90,7 @@ Every file modification lives under `docs/`, `README.md`, `AGENTS.md` "Repositor
 | --- | --- | --- |
 | `docs/`, `README.md` | Modified | Rewritten from the clone |
 | `AGENTS.md` "Repository commands" | Modified | Dates of the last run |
-| `application/` | Modified | The application's own `README.md` and `docs/setup-and-testing.md`, rewritten from the published clone |
+| `application/` | Modified | The application's own `README.md` and `docs/setup-and-testing.md`, rewritten from the published clone; its `SECURITY.md`, the sixth file, as Step 1 wrote it ([000a-two-repositories, D-14](../000a-two-repositories/02-decisions-and-rules.md#d-14--the-folder-of-the-applications-own-files)) |
 | `.zazz/project/implementation-plan.md`, `.zazz/specifications/README.md` | Modified | Statuses |
 | `.zazz/project/scenario-catalog.md` §1 | Modified | Final totals |
 

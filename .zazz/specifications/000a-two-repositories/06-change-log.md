@@ -17,6 +17,7 @@
 - [2026-12-06 — The launcher's probe is `TLS-003`'s second site](#2026-12-06--the-launchers-probe-is-tls-003s-second-site)
 - [2026-12-06 — How D-20's first part is read](#2026-12-06--how-d-20s-first-part-is-read)
 - [2026-12-06 — The second site of `TLS-003` is named in its Sink cell](#2026-12-06--the-second-site-of-tls-003-is-named-in-its-sink-cell)
+- [2026-12-06 — `application/` holds `SECURITY.md`, the application's own](#2026-12-06--application-holds-securitymd-the-applications-own)
 
 ## 13. Implementation And Review Change Log
 
@@ -184,6 +185,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **Summary.** The `TLS-003` row's Sink cell names its second site, the launcher's probe of `accounts`, its dial line in `tools/start`, written in Step 3 with B5: `main`'s words, with the second site after them. INVARIANT 1 and AC4 admit that one changed Sink cell and no other; no row is added, dropped or moved, and no sink moves. INVARIANT 3, D-2 and D-4 say "a pair at each site its Sink cell names", and it is true of the seven rows with two sites; every exception sentence is gone. That the probe is the second site is still the lead's default, awaiting the owner's yes, and the owner's scenario table is untouched.
 
 **Verification Impact.** AC4: four cells of each row byte-equal to `main` — ID, Counterparts, Span and 2025 — one Sink cell, and twelve Note cells. Its script asks each of the seven rows with two sites for both sites in its Sink cell and in its Switch cell, and admits a Sink cell only as `main`'s words with a second site after them; its selftest refuses the cell without its second site, the cell whose first site moved, and a second Sink cell changed. AC16 counts a pair at each site the Sink cell names, with no exception. AC9 is as it was.
+
+### 2026-12-06 — `application/` holds `SECURITY.md`, the application's own
+
+**Source.** The Spec axis's first rock of the two reviews of draft pull request #5 on 2026-12-06, and the lead's instruction to the fix agent of that day. The plan's layout gives the root a `SECURITY.md`, and it was decided by nobody: not among the files of `application/`, not key-only, not removed. What it says is the lead's default, awaiting the owner's yes.
+
+**Changed Sections.** [Part 1](01-reading-and-scope.md): the last bullet of §1.b. [Part 2](02-decisions-and-rules.md): D-14, a decision beside the one on the folder. [Part 3](03-criteria-and-tests.md): AC10, AC11, AC17 and §7. [Part 4](04-execution-sequence.md): §8.1, §8.2. [Part 5](05-completion-and-prompt.md): the lead's eleventh default, and §12. This section. Outside this specification: the implementation plan's Documentation row; 005's scope, AC5, AC8 and §7, with an entry in its §13; the root `README.md` and `.zazz/README.md`.
+
+**Rationale.** [D-12](02-decisions-and-rules.md#d-12--what-the-publication-does-step-by-step)'s step 3 copies every tracked file that is neither dropped nor key-only, and D-14's list held five. The key's root holds a `SECURITY.md`, so the publication would have copied it: against D-14's own reason, that the key's root files describe the key. A deliberately vulnerable application carries a warning, and `VCX-go` needs one that is its own.
+
+**Summary.** `application/` holds six files, the sixth `SECURITY.md`, the application's own: do not deploy; loopback only; fake data; that the answers are in `VCX-go-key`; and no weakness named by file, function or route. The key's `SECURITY.md` is the key's own, and is never copied into `VCX-go`.
+
+**Verification Impact.** None can be verified in this pull request: the folder is Step 1's. AC10, AC11 and AC17 count six files where they counted five, and §7's fixture tree holds six.
 
 ---
 

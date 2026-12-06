@@ -10,7 +10,7 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 ### 2026-12-06 — Two repositories: the publication, and `VCX-go` verified beside the key
 
-**Source.** The owner's decision in chat on 2026-12-06 that VCX-go becomes two repositories (their words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it)); revised on `phase-0a-two-repositories` by the agent that wrote `003` to `005`, the root `README.md` and the agent definitions, before any code is written, as [000a's §8.3](../000a-two-repositories/04-execution-sequence.md#83-what-each-revised-specification-carries) lists. Two readings of that decision were open when this entry was written, and the owner answered both the same day, in the last entry of this section. This step rests on both: that the application stays whole in `VCX-go` is the lead's default, awaiting the owner's yes (D-10); on GitHub the owner decided (D-11).
+**Source.** The owner's decision in chat on 2026-12-06 that VCX-go becomes two repositories (their words are in [000a-two-repositories, §1.b](../000a-two-repositories/01-reading-and-scope.md#1b-the-owners-decision-and-the-documents-around-it)); revised on `phase-0a-two-repositories` by the agent that wrote `003` to `005`, the root `README.md` and the agent definitions, before any code is written, as [000a's §8.3](../000a-two-repositories/04-execution-sequence.md#83-what-each-revised-specification-carries) lists. Two readings of that decision were open when this entry was written, and the owner answered both the same day, in the last entry of this section. This step rests on both: that the application stays whole in `VCX-go` is the lead's default, awaiting the owner's yes (D-10); on GitHub the owner decided on 2026-12-06 what D-11 holds, the rename and that the key is public.
 
 **Changed sections.**
 
@@ -45,7 +45,7 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Changed sections.** [README](README.md), the Integration branch line; [Part 2](02-decisions-and-rules.md): D-9, D-9's "Why" and D-11; [Part 3](03-criteria-and-tests.md): AC7; [Part 4](04-execution-sequence.md), the paragraph after the merge; [Part 5](05-completion-and-prompt.md): OQ-4. This section.
 
-**Rationale.** A publication was one commit written straight to `VCX-go`'s `main`. The owner decided it is a branch and a pull request, which they merge: each publication is then a pull request a person can read, carrying the check's result, and nothing reaches that `main` by one hand alone.
+**Rationale.** A publication was one commit written straight to `VCX-go`'s `main`. The owner decided on 2026-12-06 that it is a branch and a pull request, which they merge: each publication is then a pull request a person can read, carrying the check's result, and nothing reaches that `main` by one hand alone.
 
 **Verification impact.** AC7 carries AC13 of `000a-two-repositories` as it now reads: one branch, one pull request, and a refusal that pushes nothing. No command line is given for the publication's branch or for its pull request: neither has been run.
 
@@ -68,6 +68,18 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 **Rationale.** What a publication verifies of `VCX-go` now includes that its tests give no clue.
 
 **Verification impact.** None new: the criterion carries one more of 000a's, by number.
+
+### 2026-12-06 — `application/` holds six files
+
+**Source.** The Spec axis's first rock of the two reviews of draft pull request #5 on 2026-12-06, and the lead's instruction to the fix agent of that day: `SECURITY.md` was decided by nobody in 000a, and the publication would have copied the key's own into `VCX-go` ([000a-two-repositories, D-14](../000a-two-repositories/02-decisions-and-rules.md#d-14--the-folder-of-the-applications-own-files)). What that file says is the lead's default, awaiting the owner's yes.
+
+**Changed sections.** [Part 1](01-reading-and-scope.md): §1.e, and the scope's row for `application/`. [Part 3](03-criteria-and-tests.md): AC5, AC8 and §7. This section; and two sentences of its first entries, which now carry their date in the sentence, as AC1 of `000a-two-repositories` asks of a document that names the key: this entry's one mention of the key made that criterion's script read this file, which it had never read.
+
+**Rationale.** AC5 carries AC11 and AC8 carries AC17 of `000a-two-repositories`, and both now count six files where they counted five.
+
+**Summary.** The six files of `application/` are what differs from the key, besides the lines a switch line or a marker held and the root module, and the published tree holds them: its own `SECURITY.md` among them, saying do not deploy, loopback only, fake data, that the answers are in `VCX-go-key`, and naming no weakness by file, function or route. Step 5 rewrites the README and the setup document from the clone's run, and reads the warning as Step 1 wrote it.
+
+**Verification impact.** None new: each criterion carries what 000a's does, by number.
 
 ---
 

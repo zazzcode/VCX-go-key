@@ -199,12 +199,13 @@ No allow-list applies to rule 5(a). Rule 5(b) passes a token on the allow-list, 
 
 ### D-14 — The folder of the application's own files
 
-**Decision.** One folder of the key, `application/`, holds the files of `VCX-go` that are not copied from the key's own root, each at the path it takes in `VCX-go`:
+**Decision.** One folder of the key, `application/`, holds the six files of `VCX-go` that are not copied from the key's own root, each at the path it takes in `VCX-go`:
 
 ```text
 application/
 ├── README.md
 ├── AGENTS.md
+├── SECURITY.md
 ├── LICENSE
 ├── .github/workflows/ci.yml
 └── docs/setup-and-testing.md
@@ -212,9 +213,11 @@ application/
 
 The publication writes each to its path ([D-12](#d-12--what-the-publication-does-step-by-step), step 6). The folder is the lead's, and is never published as a folder. The application's workflow runs what the publication runs ([D-12](#d-12--what-the-publication-does-step-by-step), step 8): it holds `gofmt` and `go vet` as the key does, and it takes `staticcheck`'s findings as information, as the plan's CI takes `govulncheck`'s.
 
+**`SECURITY.md`, the sixth file: a decision beside this one.** It is the application's own, and the lead's default, awaiting the owner's yes ([part 5](05-completion-and-prompt.md#for-the-owner)). It is the warning a deliberately vulnerable application carries, and it says: do not deploy; loopback only; fake data; that the answers are in `VCX-go-key`; and it names no weakness by file, function or route. The key's root `SECURITY.md` is the key's own, and is never copied into `VCX-go`: it describes the key, as the key's `README.md` does.
+
 **Why `application/`.** The plan names a folder by what it holds: `catalog/`, `postman/`, `tests/`, `tools/`, `docs/`. This one holds the application's own files, as the key's root holds the key's. Rejected: `publish/`, because the tool is `tools/publish` and a folder of that name at the root would read as its data; `release/`, which is Step 5's word; a dot folder, because it is not planning scratch: the published tree is built from it.
 
-**Why these files.** The key's `README.md`, `AGENTS.md` and workflow describe the key: its catalogue, its tools, its jobs. `LICENSE` is listed so that everything `VCX-go`'s root says of itself is in one place, even where the two texts are the same. `docs/setup-and-testing.md` is here because the key's documents commands `VCX-go` does not have ([D-15](#d-15--which-files-exist-only-for-the-key)), and a command that does not run is the last thing a student should be given. Rejected: copying these files as they are.
+**Why these files.** The key's `README.md`, `AGENTS.md`, `SECURITY.md` and workflow describe the key: its catalogue, its tools, its jobs. `LICENSE` is listed so that everything `VCX-go`'s root says of itself is in one place, even where the two texts are the same. `docs/setup-and-testing.md` is here because the key's documents commands `VCX-go` does not have ([D-15](#d-15--which-files-exist-only-for-the-key)), and a command that does not run is the last thing a student should be given. Rejected: copying these files as they are.
 
 ### D-15 — Which files exist only for the key
 

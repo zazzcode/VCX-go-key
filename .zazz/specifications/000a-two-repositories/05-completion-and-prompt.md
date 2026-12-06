@@ -37,6 +37,7 @@ On 2026-12-06 you decided, in chat, that `VCX-go` becomes two repositories:
 8. **One version number tags both repositories**, by your hand, at Step 5 ([D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github)).
 9. **The publication checks what it can.** It fails when a test file of `VCX-go` exercises weak operations and no safe one of the same package — the weak operations are the catalogue's sinks, which the tool reads in the key. What it cannot check — a test's name, a comment, a grouping — is the reviewer's ([D-20](02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
 10. **How the tests of `VCX-go` are read.** Every test that asserts a refusal is key-only, whoever's operation it is; `VCX-go` keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer; the lab's own tests, which are of no operation — mutual TLS, a clean stop, the outbound record — stay. So no operation stands out in `VCX-go` ([D-20](02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)).
+11. **`VCX-go` carries its own warning.** `application/` holds six files, the sixth `SECURITY.md`, the application's own: do not deploy; loopback only; fake data; that the answers are in `VCX-go-key`; and no weakness named by file, function or route. The key's `SECURITY.md` is the key's own, and is never copied into `VCX-go` ([D-14](02-decisions-and-rules.md#d-14--the-folder-of-the-applications-own-files)).
 
 *How to answer:* "approved", or the number of the item to change.
 
@@ -162,7 +163,7 @@ ORDER OF WORK
 3. Review 000a §6.2 and 001's acceptance criteria together; start with the harness's function and
    the pattern switch line, which is the entry point of this half.
 4. Build in the order of 000a §8.2: the harness's function and the pattern switch line; the tool,
-   its publication first and then its check; application/ and its five files; the marker on every
+   its publication first and then its check; application/ and its six files; the marker on every
    file that exists only for the key; CI's two jobs and the application's own workflow.
 5. Run the verification: 000a's AC10 to AC14 by the tests 000a §7 names, and 001's own.
 6. Complete 001's DoD, then dispatch a verifier sub-agent.

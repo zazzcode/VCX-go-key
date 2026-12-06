@@ -6,7 +6,7 @@ Since the owner's decision of 2026-12-06 there are two repositories: `VCX-go-key
 
 The source this plan was written from is the owner's proposal of 2026-12-03, *VCX-go — the same exchange, the same gateway API, gRPC inside*, which lives outside the repositories on purpose. Where this directory and the proposal disagree, this directory is the plan, and the disagreement is listed in [project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md](project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md).
 
-Documentation for people who *use* the lab will live in `docs/`, written in Steps 1 to 5. A file in `.zazz/` links to it instead of repeating it. The write-ups of the scenarios, under `docs/vulnerabilities/`, exist only in the key; the files `VCX-go` says of itself — its `README.md`, `AGENTS.md`, `LICENSE`, workflow and `docs/setup-and-testing.md` — are written in `application/` and published over.
+Documentation for people who *use* the lab will live in `docs/`, written in Steps 1 to 5. A file in `.zazz/` links to it instead of repeating it. The write-ups of the scenarios, under `docs/vulnerabilities/`, exist only in the key; the files `VCX-go` says of itself — its `README.md`, `AGENTS.md`, `SECURITY.md`, `LICENSE`, workflow and `docs/setup-and-testing.md` — are written in `application/` and published over; `SECURITY.md` is the application's own warning by the lead's default, awaiting the owner's yes ([000a-two-repositories, D-14](specifications/000a-two-repositories/02-decisions-and-rules.md#d-14--the-folder-of-the-applications-own-files)).
 
 ## Layout
 
