@@ -72,15 +72,15 @@ These are load-bearing and must hold verbatim. Restate them in the PR body.
 
 ### INVARIANT 1 — No row is added, dropped or moved; the operation and scenario tables are unchanged
 
-The port map keeps its 101 rows (gateway 26, accounts 31, trading 27, notifications 17), each with its sink, its counterparts, its span and its CWE. The Switch column says where a row's switch line is; it moves nothing. The scenario tables of the four service specifications, the catalogue's §3 and the scenario matrices of 002a to 002d stay as they are.
+The port map keeps its 101 rows (gateway 26, accounts 31, trading 27, notifications 17), each with its sink, its counterparts, its span and its CWE. The Switch column says where a row's pairs stand; it moves nothing. The scenario tables of the four service specifications, the catalogue's §3 and the scenario matrices of 002a to 002d stay as they are. A Note cell changes only where a sentence became untrue or the row uses a key-only copy; the other five cells of every row are as on `main`.
 
 ### INVARIANT 2 — No safe code is removed from the application
 
 Every operation the plan gives the exchange is in both repositories, weak and safe alike. The publication removes the five things and nothing else. This is the lead's default on the first open reading, awaiting the owner's word; until that word, no document says it was decided.
 
-### INVARIANT 3 — Only the line is a comment; as committed, the weak operation is live
+### INVARIANT 3 — Only the switch lines are comments; as committed, the weak operation is live
 
-A switch line is the one thing commented out for a row. The counterpart's code is live in both repositories: compiled, linted and tested on every change. As committed in the key, the weak operation answers: a test that proves a flaw stopped being exploitable is a regression.
+Only a switch line is commented out for a row: one pair at each site its Sink cell names, and nothing else of it. The counterpart's code is live in both repositories: compiled, linted and tested on every change. As committed in the key, the weak operation answers: a test that proves a flaw stopped being exploitable is a regression.
 
 ### INVARIANT 4 — `VCX-go` holds no answer
 
@@ -123,10 +123,11 @@ Every file modification lives under the paths of the table below. If implementat
 | --- | --- | --- |
 | `.zazz/specifications/000a-two-repositories/` | New | This specification |
 | `.zazz/architecture/decisions/ADR-015-two-repositories-the-key-and-the-lab.md`; `decisions/README.md` | New; Modified | The decision record, and one row for it |
-| `AGENTS.md` | Modified | The two repositories in its facts; invariant 15; the edits of [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order), and no others |
+| `AGENTS.md` | Modified | The edits of [§8.1](04-execution-sequence.md#81-this-pull-requests-commits-in-order)'s list — the third commit's, the preamble's one word and invariant 10's sentence — and no others |
 | `.zazz/specifications/README.md` | Modified | One index row |
 | `.zazz/specifications/002a-accounts/`, `002b-trading/`, `002c-notifications/`, `002d-gateway/`, `003-integration/`, `004-dependency-pins/`, `005-release/` | Modified | Each carries its part of the design: [§8.3](04-execution-sequence.md#83-what-each-revised-specification-carries) |
 | `.zazz/project/port-map/README.md`, `gateway.md`, `accounts.md`, `trading.md`, `notifications.md` | Modified | The Switch column, and how to read it |
+| `.zazz/project/services/<service>.md`; `.zazz/project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md` | Modified | Only what a ruling made untrue: the scenario tests are the key's (`notifications`, §9); and, under B5 of the note, one dated line saying the lead's ruling of 2026-12-06 replaced its last sentence, the launcher's probe staying off the cleartext listener in both wirings. No operation or scenario table changes |
 | `.zazz/project/` and `.zazz/architecture/`, their pages that state what the repository is, the implementation plan, the security model and the testing strategy | Modified | They say two repositories, as this specification does: [§8.5](04-execution-sequence.md#85-what-the-plan-the-architecture-and-the-agent-definitions-say) |
 | `README.md` | Modified | The two repositories |
 | `.zcode/agents/service-builder.md`, `service-reviewer.md` | Modified | What a builder writes of this design, and what a reviewer looks for |

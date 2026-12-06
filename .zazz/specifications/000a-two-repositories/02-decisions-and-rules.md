@@ -48,26 +48,33 @@ This is the lead's default on the first open reading, awaiting the owner's word.
 
 ### D-2 — Where a switch line is
 
-**Decision.** One switch line for a row, in the function that is the row's entry, directly under the live line it swaps with ([D-6](#d-6--the-switch-lines-exact-form) gives the form):
+**Decision.** A **pair** is a live line and the switch line directly under it. Every row a client can reach has at least one, in the function that is the row's entry ([D-6](#d-6--the-switch-lines-exact-form) gives the form):
 
 - The weak operation's own handler: the service's `(*Server).X` method for a row sunk in a service; the gateway's resolver, handler or server package for a row sunk in the gateway.
-- Where the sink is a helper the port map says is "called by" a handler: that handler.
-- For a setting, an interceptor or an option: the line of the wiring that sets it.
-- Where nothing wires the weak operation to an entry and a direct gRPC caller picks the RPC: no switch line. The row says so in its Switch cell and names the counterpart RPC a caller uses instead.
+- Where the sink is a helper the port map says is "called by" a handler: that handler. A helper that every handler of a surface calls has its pair in one caller of its own, which the row's Switch cell names by file and by route or field.
+- For a setting, an interceptor or an option: the wiring line or the sink's own weak line, whichever the row's Sink or Counterparts cell names.
+- A row whose Sink cell names two sites has one pair per site, and the publication removes all of them. A function that carries two rows carries two pairs; with both swapped, the first return answers.
+- **None** in one case alone: where nothing wires the weak operation to an entry and a direct gRPC caller picks the RPC. The row says so in its Switch cell and names the counterpart RPC a caller uses instead. One row of the 101 is of that case, `GRPC-006`.
 
-The port map's Switch column says, row by row, which of these the row has and what its line calls.
+The port map's Switch column, after Counterparts, says row by row where a row's pairs stand and what its line calls.
 
-**Why.** The owner's student is to "comment out the vulnerable route and uncomment the safe one", and sees the difference at the same route. A line anywhere else would do something else: in the counterpart's file it would hide code that both repositories need live ([D-4](#d-4--only-the-line-is-a-comment-and-as-committed-the-weak-operation-is-live)); in the route registration it would make the weak operation answer at the counterpart's route, and the API would change under the student; in a file read at start it would be a setting outside the code, which is what invariant 12 forbids as a counterpart. One line, at the entry, is also the least a tool must remove and the least a map can state.
+**Why.** The owner's student is to "comment out the vulnerable route and uncomment the safe one", and sees the difference at the same route. A line anywhere else would do something else: in the counterpart's file it would hide code that both repositories need live ([D-4](#d-4--only-the-line-is-a-comment-and-as-committed-the-weak-operation-is-live)); in the route registration it would make the weak operation answer at the counterpart's route, and the API would change under the student; in a file read at start it would be a setting outside the code, which is what invariant 12 forbids as a counterpart. A site left without its pair would stay weak when every other line is swapped, so each site the Sink cell names has one. A pair, at the entry, is also the least a tool must remove and the least a map can state.
 
 ### D-3 — What the swapped line does
 
-**Decision.** The switch line's statement calls the row's protected counterpart — the function or RPC the row's Counterparts cell names — or, for a setting, applies the hardened value that counterpart holds. It goes through a short **adapter** in two cases: where the request or the reply differs, and where the counterpart is reached through a package the handler's file does not already import for its live code. An adapter is a function of the handler's own package, in a file of its own, key-only, named for its operation and never for its flaw. It is never a third copy of the operation's logic: the statement is one call, or one assignment.
+**Decision.** The switch line's statement is one call, or one assignment, and it is one of three things:
 
-**Why.** The counterpart is already written, tested and claimed in its own right (ADR-012; invariant 3). A second implementation inside the switch line would be safe code that no scenario tests as a counterpart, and a safe copy that drifts from the tested one. An adapter converts values and nothing else, so the swapped entry does what the counterpart does when it is called directly. It also carries the import the commented statement would otherwise need: Go refuses an import that nothing uses, and a comment uses nothing. Rejected: keeping the weak handler running and only hiding the route, which leaves the flaw exploitable in the swapped tree.
+1. **The protected counterpart, called directly** — the function or RPC the row's Counterparts cell names — when the request and the reply are the same, or are made the same by the builder's proto: a twin RPC may reuse its counterpart's request and reply messages, which is preferred. For a setting, the statement applies the hardened value that counterpart holds.
+2. **The counterpart through a short adapter** where the API gives the twin and the counterpart different requests or replies, and where the counterpart is reached through a package the handler's file does not already import for its live code. An adapter is a function of the handler's own package, in a file of its own, key-only, named for its operation and never for its flaw. It composes existing safe operations and holds no logic of its own: it converts values and nothing else.
+3. **A key-only copy of the weak operation** where the counterpart cannot serve the route through a short adapter. The copy is the weak operation's own code with its weak line replaced by the counterpart's technique, so the route keeps its own API. The row's Note cell says so in one sentence and names the line that differs.
+
+The first two are one rule: the call is direct when nothing needs converting, and goes through an adapter when something does.
+
+**Why.** The counterpart is already written, tested and claimed in its own right (ADR-012; invariant 3). A second implementation inside the switch line would be safe code that no scenario tests as a counterpart, and a safe copy that drifts from the tested one. An adapter converts values and nothing else, so the swapped entry does what the counterpart does when it is called directly. It also carries the import the commented statement would otherwise need: Go refuses an import that nothing uses, and a comment uses nothing. The copy is admitted for one reason: a route whose counterpart cannot serve it would otherwise have no pair, and its weakness would stay live when every other line is swapped. The counterpart may be the administrator's where the route is public, or another operation altogether; an adapter that reshaped its answer would hold logic of its own. So the copy keeps every line of the weak operation but the weak one, which takes the counterpart's technique; its unit test is its one live caller as committed, as an adapter's is. Rejected: keeping the weak handler running and only hiding the route, which leaves the flaw exploitable in the swapped tree; a row without a pair because its counterpart is another operation, which leaves the student no two lines to swap there.
 
 ### D-4 — Only the line is a comment, and as committed the weak operation is live
 
-**Decision.** A switch line is the one thing commented out for a row. The counterpart's code is live code in both repositories: compiled, linted and tested on every change. Nothing safe is commented out. As committed in the key, the live line is the weak operation's, and the switch line stands directly under it.
+**Decision.** Only switch lines are commented out for a row: a pair at each site its Sink cell names, and nothing else of it. The counterpart's code is live code in both repositories: compiled, linted and tested on every change. Nothing safe is commented out. As committed in the key, the live line is the weak operation's, and the switch line stands directly under it.
 
 **Why.** The owner's words for the key are "all the twin safe routes commented out". Read as code, that would leave every counterpart uncompiled and untested until a student swapped it, and the shared UI calls the safe operations as they are. One commented call gives the student the same two lines to swap and keeps the counterpart proven every day. As committed the weak operation is live, because the key is still the lab scanners are measured on: every expected finding, every end-to-end attack and SC8's "No scenario can be removed by a well-meaning refactor without a test failing" depend on it (invariant 1). Rejected: the key committing the weak lines commented and the counterparts live at the twins' routes.
 
@@ -95,23 +102,30 @@ A file that can carry no comment — JSON, a binary, a file that must begin with
 	//switch SQL-003: rows, err := s.listMarkets(ctx)
 ```
 
-- The live line is the one physical line above it, in the same function. Each of the two lines is complete on its own: a statement, or a spec line of a `const` or `var` block. The statement takes the live line's place whole, declaration included, so that commenting one and uncommenting the other leaves a program that compiles. A line inside a call's argument list, a composite literal or an import block is never one of the two.
+- The live line is the one physical line above it, in the same function. Each of the two lines is complete on its own: a statement, or a spec line of a `const` or `var` block. The statement takes the live line's place whole, declaration included, so that commenting one and uncommenting the other leaves a program that compiles: the illustration's switch line declares its names as its live line does. A line inside a call's argument list may be one of the two (`GRPC-005`'s option stands in the server's). A line inside a composite literal is never one of the two, and a line of an import block is one only as the next bullet says.
+- **A pair may stand on an import line only where the import is the weakness itself**: `CONFIG-004`'s blank import of `net/http/pprof`, which puts pprof on the public scope. The switch line stands under the import and its statement is empty. The publication removes the switch line and keeps the import, so `VCX-go` builds as the key does.
 - The scenario ID follows the prefix: a row's switch line always names it.
-- The statement is what [D-3](#d-3--what-the-swapped-line-does) says, after the colon. For a setting whose hardened value is that the line is not there, the statement is empty: `//switch <ID>:`.
-- **Both wirings build.** As committed, nothing is imported for the statement alone: a statement that would need another package calls an adapter of the file's own package instead. Swapped, nothing the live line alone used is left unused: where the live line is the only use of an import, the statement keeps that name alive, as `_ = <name>;` before what follows, or `_ = reflection.Register` alone for a setting whose hardened value is an absence. Such a line is live only in the copy: it is a comment in the key and absent from `VCX-go`.
+- The statement is what [D-3](#d-3--what-the-swapped-line-does) says, after the colon. It is empty — `//switch <ID>:` — only on an import line, where nothing can take the import's place. Elsewhere a setting whose hardened value is an absence writes the least that keeps the function valid Go: `_ = reflection.Register` for `GRPC-001`, whose copy must still use the package; a `return` for `TLS-003`, whose swapped function must open no listener and serve no nil one.
+- **Both wirings build.** As committed, nothing is imported for the statement alone: a statement that would need another package calls an adapter of the file's own package instead. Swapped, nothing the live line alone used is left unused: where the live line is the only use of an import, the statement keeps that name alive, as `_ = <name>;` before what follows. Such a statement is live only in the copy: it is a comment in the key and absent from `VCX-go`.
 - Step 1's pattern switch line has no row, so it has no ID: `//switch: <statement>` ([§8.2](04-execution-sequence.md#82-where-later-work-lands)).
 
-The harness swaps the two lines in a copy ([D-7](#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)); nobody swaps them in the key.
+The harness swaps the two lines of every pair in a copy ([D-7](#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)); nobody swaps them in the key.
 
 **In a file the publication keeps, a scenario ID is written in three places only, and the publication removes all three**: the switch line; the sink line's marker; and the `//lint:ignore` line directly over a sink line, whose reason the lint rule of `AGENTS.md` makes the scenario's ID. Nowhere else: not in another comment, a test name, a document under `docs/`, or a request. In a key-only file it may be written anywhere.
 
-**Why this form.** No space after the slashes is how a line addresses a tool in Go (`//go:build`, and the `//lint:ignore` the conventions of this repository already use), and no comment a person writes begins that way: the tool cannot mistake a sentence for a switch line, and nobody's comment is removed by accident. One physical line each is what makes the swap a mechanical act that parses no Go. The ID on the line is what lets a check count one switch line per row (AC16) without reading the port map.
+**Why this form.** No space after the slashes is how a line addresses a tool in Go (`//go:build`, and the `//lint:ignore` the conventions of this repository already use), and no comment a person writes begins that way: the tool cannot mistake a sentence for a switch line, and nobody's comment is removed by accident. One physical line each is what makes the swap a mechanical act that parses no Go. The ID on the line is what lets a check count a row's switch lines against its Switch cell ([AC4](03-criteria-and-tests.md#61-this-pull-request), [AC16](03-criteria-and-tests.md#62-carried-into-later-steps)) without reading the port map.
 
 ### D-7 — Both wirings are proven, and the harness makes the swapped copy
 
-**Decision.** As committed, the suites prove each attack succeeds. With every switch line swapped by the harness, in a copy of the tree and never by hand, the same requests are refused by the counterparts at the weak operations' own entries, and the honest use of every operation answers the same API: the functional suites pass against the copy. The swapped copy is built and tested, never linted and never committed. The proof is Step 3's; [001](../001-foundation/README.md)'s phase 7 lays the harness's part.
+**Decision.** As committed, the suites prove each attack succeeds. With every pair swapped by the harness, in a copy of the tree and never by hand, the whole suite passes again: each scenario's test asserts the refusal at the weak operation's own route, and the honest use of every operation answers the same API. The swapped copy is built and tested with the build tag `swapped`; it is never linted and never committed. The proof is Step 3's; [001](../001-foundation/README.md)'s phase 7 lays the harness's part.
 
-The copy is made by **a function of `internal/labtest`**, not by a command of the tool. A test asks the harness for the swapped tree and builds from its root as it builds from the repository's; the harness tells the test which wiring is live. The function that recognises a switch line is the one `tools/publish` imports to remove it. A switch line whose line above is blank or a comment is refused before anything is built, naming the file and the line. The copy lives in the harness's temporary directory and goes with it: the stop check holds.
+**One test per scenario, passing in both wirings.** `internal/labtest` holds the constant `Swapped`: false without the tag, true with it. A scenario's test sends the same request to the weak operation's own route and asserts by that constant — as committed, the exploit, what was gained; swapped, the refusal, and the honest use still answering at that route. The counterpart's own route is tested in both wirings, with the identical payload. So no harness reads a test's name or its parts, and no test is expected to fail.
+
+**The scenario collections run as committed only.** The exploit requests are run by Newman against the committed lab: their scripts assert what was gained. The functional collections are run in both wirings, and VCX-nestjs's own gateway collection against each ([AC15](03-criteria-and-tests.md#62-carried-into-later-steps)).
+
+**A service's readiness signal is never one of the lab's weaknesses.** The launcher's probe uses a listener or a signal every service has in both wirings — the mTLS listener, through the lab's dialer — and never the cleartext one. Whether `TLS-003`'s cleartext listener is open is that row's own test: open as committed, closed in the swapped copy. A launcher that needed it would report a healthy swapped lab as not ready.
+
+The copy is made by **a function of `internal/labtest`**, not by a command of the tool. A test asks the harness for the swapped tree and builds from its root as it builds from the repository's, with the tag. The function that recognises a switch line is the one `tools/publish` imports to remove it. A switch line whose line above is blank or a comment is refused before anything is built, naming the file and the line. The copy lives in the harness's temporary directory and goes with it: the stop check holds.
 
 **Why a function of the harness, and not a command of the tool.** One: the copy is used by tests only — a service's integration tests, the gateway's, the end-to-end suite — where the harness already builds each binary from a module directory and hands out its clients. A test asks for the swapped root and goes on as it always does; with a command, every test would run a binary and read its answer back. Two: a copy of the key must not outlive the suite that asked for it, and `internal/labtest` already owns the temporary directory of a run under the stop check; a command run by hand or by a job is bound by nothing. Three: the form of a switch line is parsed in one place. The root module requires `internal/labtest` for its end-to-end tests, so `tools/publish` imports the same function; with a command the form would be written twice, or the harness would call the tool. The price is that the publication depends on a test library for one pattern. Accepted: it is an import, and it keeps the two from drifting apart.
 
@@ -129,18 +143,19 @@ The copy is made by **a function of `internal/labtest`**, not by a command of th
 
 ### D-10 — The plan's words
 
-**Decision.** This design adds one term and one adjective, and coins nothing else.
+**Decision.** This design adds two terms and one adjective, and coins nothing else.
 
 | Word | What it means here |
 | --- | --- |
 | **protected counterpart** | The safe operation a row's Counterparts cell names. The owner says "safe twin" |
 | **twin** | What it has meant in the plan: the weak near-copy, in files of its own |
-| **switch line** | The one new term: the line of [D-6](#d-6--the-switch-lines-exact-form) |
+| **switch line** | A new term: the line of [D-6](#d-6--the-switch-lines-exact-form) |
+| **pair** | A new term: a live line and the switch line directly under it, the two lines a swap exchanges ([D-2](#d-2--where-a-switch-line-is)) |
 | **key-only** | The one new adjective: a file of [D-5](#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker) |
 
-Everything else is a word the plan already uses, in its own meaning: the publication and the check are what the tool does; the swapped copy is the tree with its switch lines swapped; the five things are what invariant 15 lists; the application's own files are the files of `VCX-go` that are not copied from the key's root.
+Everything else is a word the plan already uses, in its own meaning: the publication and the check are what the tool does; the swapped copy is the tree with every pair swapped; the five things are what invariant 15 lists; the application's own files are the files of `VCX-go` that are not copied from the key's root.
 
-**Why.** A builder, a reviewer and a student each read a dozen documents, and a second word for the same thing is read as a second thing. The owner's "safe twin" and the plan's "twin" already point two ways, which is the one place a reader can stumble, so the table says it once. Rejected: words of its own for the publication, the check, the copy and the folder.
+**Why.** A builder, a reviewer and a student each read a dozen documents, and a second word for the same thing is read as a second thing. The owner's "safe twin" and the plan's "twin" already point two ways, which is the one place a reader can stumble, so the table says it once. "Pair" is named because a row now has one at each of its sites, and "its switch line" alone no longer says how many lines there are. Rejected: words of its own for the publication, the check, the copy and the folder.
 
 ### D-11 — No command that has not been run is documented
 
@@ -210,6 +225,7 @@ The publication writes each to its path ([D-12](#d-12--what-the-publication-does
 | --- | --- |
 | A scenario's test file | The file that holds an exploit test — one whose assertion is that an attack succeeds, or that a named counterpart refuses it — in any layer, with the helpers only it uses. A test of an operation's honest use is not one, and stays |
 | An adapter, and its test | [D-3](#d-3--what-the-swapped-line-does) |
+| A copy of the weak operation with its weak line replaced, and its test | [D-3](#d-3--what-the-swapped-line-does), its third case |
 | A write-up | Under `docs/vulnerabilities/`: the scenario's write-up and its reproduction |
 | `tools/publish/` | The tool, its tests and its fixtures |
 | `tools/scenario/`, `tools/audit/`, `tools/coverage/` | The ground-truth tools: they read and write the catalogue, the expected findings and the markers |
@@ -238,6 +254,10 @@ The plan's other tools — `tools/start`, `tools/each`, `tools/size`, `tools/par
 On GitHub, nothing changes until the owner says so. Today's `zazzcode/VCX-go` — public, its history already holding the whole catalogue — becomes `VCX-go-key` by a rename the owner does before the first publication. `VCX-go` is then created new, with a history of its own, whose first commit is the first publication. Whether the key is private is the owner's choice; the lead recommends private.
 
 This is the lead's default on the second open reading, awaiting the owner's word. Until that word, a publication is proven into a directory and nothing is pushed.
+
+**The tag.** Step 5 ends with one version number, by the owner's hand, on both repositories: `VCX-go`, the tree a scanner runs on, and `VCX-go-key`, the tree that scores it. The key's tag message names the commit the publication took, so that the two trees one tag points at can be shown to be one publication.
+
+**One commit, and the rehearsal of that commit.** The publication takes the key's `main` at one commit, and the publication's own commit names it. A rehearsal made on another commit does not count: if `main` moves between the rehearsal and the publication, the publication waits for a new rehearsal and for the owner's word. This is the lead's default, awaiting the owner's word; [`005-release`](../005-release/02-decisions-and-rules.md#d-9--the-publication-is-the-leads-after-the-merge-from-a-clean-clone) carries it.
 
 **Why.** `VCX-go` must be created new, and never by renaming the other way or by pushing the key's history: its history would then hold every answer, however clean its tree. One commit per publication, written by nothing else, is what makes "the tree of `VCX-go` is written by the publication, never by hand" (invariant 7) a thing a person can check: every commit on that `main` names a commit of the key. Rejected: publishing from CI (a job cannot be given the push to `main` without giving it the repository); publishing on each merge by a hook (the same, and before anyone has read the evidence).
 
@@ -331,7 +351,7 @@ The Lead Agent or an assigned Contributor Agent must stop and surface to the Del
 2. A document of §3 can state the design only differently from this specification.
 3. Scope verification shows a file outside §3, or any file that is not Markdown.
 4. An operation or scenario table would have to change.
-5. A switch line could be placed only where it would be a third copy of the operation's logic, or only on a line that is not complete on its own ([D-6](#d-6--the-switch-lines-exact-form)).
+5. A swapped line could be written only as logic of its own — neither a call to the counterpart, an adapter that composes safe operations, nor the weak operation's own code with its weak line replaced — or a pair could stand only on a line [D-6](#d-6--the-switch-lines-exact-form) does not allow.
 6. A key-only file that can carry no marker is needed outside the paths of [D-15](#d-15--which-files-exist-only-for-the-key).
 7. A check fails twice on the same file for a reason the obvious fix does not address.
 8. Anything would be pushed, renamed or created on GitHub.

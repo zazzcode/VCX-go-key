@@ -102,7 +102,8 @@ Paste this into a fresh implementation session, **started on the Step 1 branch a
 You are starting fresh in the worktree at <absolute path of the phase-1-foundation worktree>, on
 `phase-1-foundation`, where Step 1 is being built.
 Your task is Step 1's phase 7 as 000a-two-repositories extends it: the publication tool, the pattern
-switch line, the swapped copy in the harness, and CI for both trees.
+switch line, the swapped copy in the harness — built and tested with the build tag `swapped`, which the
+constant `Swapped` of `internal/labtest` names — and CI for both trees.
 
 Specification: .zazz/specifications/000a-two-repositories/README.md (its §4, §6.2 and §8), read with
   .zazz/specifications/001-foundation/README.md as it stands on the branch
