@@ -1,6 +1,6 @@
 # Scenario catalogue — VCX-go
 
-**101 scenarios in code, 3 retired IDs, and the dependency pins.** Every row of the four service specifications, by family, with what `catalog/catalog.json` will record for it. Written in Step 0, 2026-12-03, from the owner's proposal §5; Step 0's port map adds the file and the function, and Step 1 writes the catalogue from this page.
+**101 scenarios in code, 3 retired IDs, and the dependency pins.** Every row of the four service specifications, by family, with what `catalog/catalog.json` will record for it. Written in Step 0, 2026-12-03, from the owner's proposal §5; Step 0's port map adds the file and the function, and Step 1 writes the catalogue from this page. The page and the catalogue it describes are the key's own, and are never published: `VCX-go` is produced without them ([000a-two-repositories, D-15](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key)).
 
 The answer key for the lab. The service specifications are where each row is built; this page is where they are counted.
 
@@ -312,6 +312,7 @@ VCX-go's `catalog.schema.json` is VCX-nestjs's with five fields added (proposal 
 | `labs` | array of `"vcx-nestjs"`, `"vcx-go"` | The labs that carry the ID |
 | `formerly` | an ID | The retired ID whose operation this entry took (`SHARED-002`) |
 | `status` | adds `"not-ported"`, with a required `reason` | A retired ID |
+| `signpost` | `true` where the weak operation's own name gives a hint; absent elsewhere | The key's own sixth field, hand-recorded with the row as `span` is, so that a score can be read knowing which rows are signposted: the lead's default, awaiting the owner's yes ([000a-two-repositories, D-19](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-19--the-catalogue-marks-a-name-that-gives-a-hint)) |
 
 ```json
 {
@@ -345,4 +346,4 @@ VCX-go's `catalog.schema.json` is VCX-nestjs's with five fields added (proposal 
 }
 ```
 
-Every other field keeps its meaning from VCX-nestjs. `source` and `safeControl` hold the paths Step 0's port map names; a test under `<service>/test/` and an end-to-end test under `tests/e2e/` are required for every active entry.
+Every other field keeps its meaning from VCX-nestjs. `source` and `safeControl` hold the paths Step 0's port map names; a test under `<service>/test/` and an end-to-end test under `tests/e2e/` are required for every active entry. An entry's `test`, `e2e` and `documentation` name key-only files: a file whose whole reason to exist is an answer begins with the marker, and the publication removes it whole ([000a-two-repositories, D-5](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-5--a-file-that-exists-only-for-the-key-begins-with-the-marker)).
