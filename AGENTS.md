@@ -21,7 +21,7 @@
 
 ## Invariants
 
-Violating any of these is a bad change, however green the tests. The first ten are VCX-nestjs's, in Go's terms; the last four are new in Go.
+Violating any of these is a bad change, however green the tests. The first ten are VCX-nestjs's, in Go's terms; the last five are new in Go.
 
 1. **Never "fix" a vulnerable operation.** A test that proves a flaw stopped being exploitable is a regression: restore the flaw, do not weaken the test.
 2. **Never upgrade or remove a vulnerable dependency pin.** Every advisory in `tests/expected-audit.json` is a finding the dependency scanner must report. A shared module requires the **oldest** version any service pins, never a newer one, so it never raises a pin ([ADR-001](.zazz/architecture/decisions/ADR-001-go-modules-one-per-service.md)).
