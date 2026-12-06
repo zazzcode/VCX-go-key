@@ -61,7 +61,7 @@ Every specification is in the folder form, because each one filled in from the t
 - A specification may not add code that only matters for an application that stays up ([ADR-005](../architecture/decisions/ADR-005-ephemeral-stores-and-the-go-launcher.md)).
 - A specification may not let a service call another service ([ADR-002](../architecture/decisions/ADR-002-star-services-never-call-each-other.md)).
 - A builder's specification limits its writes to what it owns. Everything shared belongs to the lead.
-- A weakness is not done until its marker, its both-directions test, its Postman request, its documentation and its catalogue entry are in the same commit.
+- A weakness is not done until its marker, its switch line, its both-directions test, its Postman request, its documentation and its catalogue entry are in the same commit.
 - Every Go command runs with `GOWORK=off` from the module it names ([ADR-001](../architecture/decisions/ADR-001-go-modules-one-per-service.md)).
 - Commands are written into documentation only after they have been run.
 - When the `spec-builder` skill asks for a standards index under `.zazz/standards/`, this repository has none. The rules above and `AGENTS.md` stand in for it.
