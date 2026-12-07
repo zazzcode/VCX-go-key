@@ -224,7 +224,7 @@ Order work so overlapping file ownership is serialized. When two tasks may touch
 
 | Phase / task | Responsible agent | Allowed scope | Required evidence |
 | --- | --- | --- | --- |
-| All phases | Lead Agent | §3 | AC1–AC21 |
+| All phases | Lead Agent | §3 | AC1–AC26 |
 | Verification | Verifier Agent | read only | PASS/FAIL per AC |
 
 ### Independent QA / Verification Agents

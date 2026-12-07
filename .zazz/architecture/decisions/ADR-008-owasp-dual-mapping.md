@@ -1,6 +1,6 @@
-# ADR-008 — OWASP Top 10:2025 and 2021, beside the API Security Top 10; the catalogue's five new fields
+# ADR-008 — OWASP Top 10:2025 and 2021, beside the API Security Top 10; the catalogue's six new fields
 
-**Status:** Accepted as the default of Q11, 2026-12-03. Each row's 2025 value is checked in Step 0's port map. The table of the five fields was settled by the owner on 2026-12-05, answering [OQ-5 of 001](../../specifications/001-foundation/05-completion-and-prompt.md#10-open-questions): `span` an array of one or two values with `direct` only beside another, `labs` the repositories' names
+**Status:** Accepted as the default of Q11, 2026-12-03. Each row's 2025 value is checked in Step 0's port map. The table's first five fields were settled by the owner on 2026-12-05, answering [OQ-5 of 001](../../specifications/001-foundation/05-completion-and-prompt.md#10-open-questions): `span` an array of one or two values with `direct` only beside another, `labs` the repositories' names. The sixth, `signpost`, is the lead's default, awaiting the owner's yes ([000a-two-repositories, D-19](../../specifications/000a-two-repositories/02-decisions-and-rules.md#d-19--the-catalogue-marks-a-name-that-gives-a-hint)).
 **Date:** 2026-12-03
 
 ## Context
@@ -26,9 +26,9 @@ A carried row's 2025 value follows its 2021 category:
 
 A Go row better described by A10:2025 says so (`ERR-001`, `GRPC-008`). **Step 0 checked every row** against the CWE lists OWASP publishes for 2025: a CWE a 2025 category lists takes that category, and an unlisted one keeps the mechanical value above. 21 rows moved, CWE-209 to A10 among them (`SHARED-003` to A06 with CWE-362). The catalogue holds the checked value, and each service specification notes its moves under its table ([port map §5](../../project/port-map/README.md#5-owasp-2025-checked)).
 
-### The catalogue schema's five new fields
+### The catalogue schema's six new fields
 
-Added to VCX-nestjs's schema in a companion change, so one schema serves both labs:
+Five go to both labs: VCX-nestjs's schema takes them in the companion change of [OQ-4 of 001](../../specifications/001-foundation/05-completion-and-prompt.md#10-open-questions), so that one schema serves both labs. The sixth is the key's own, hand-recorded with the row as `span` is:
 
 | Field | Holds |
 | --- | --- |
@@ -37,6 +37,7 @@ Added to VCX-nestjs's schema in a companion change, so one schema serves both la
 | `labs` | The labs a scenario is built in: `["vcx-nestjs", "vcx-go"]`, `["vcx-go"]` |
 | `formerly` | The ID an operation carried in the other lab: `"PROTO-002"` |
 | `status: "not-ported"` with `reason` | An ID the other lab has and this one does not build |
+| `signpost` | `true` where the weak operation's own name gives a hint; absent elsewhere. The lead's default, awaiting the owner's yes |
 
 ## Options considered
 

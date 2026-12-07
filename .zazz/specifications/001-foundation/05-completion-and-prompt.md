@@ -19,7 +19,7 @@
 - [ ] Nothing left running; no temporary directory left.
 - [ ] Scope verification lists exactly the files in §3.
 - [ ] PR shape matches the approved review shape in §3.
-- [ ] All AC1–AC21 verified, with evidence cited.
+- [ ] All AC1–AC26 verified, with evidence cited.
 - [ ] Run log for this specification is up to date, including Contributor Agent outcomes when Contributor Agents were used.
 - [ ] Verifier sub-agent dispatched and returned all-pass.
 - [ ] The published tree's check green in CI.

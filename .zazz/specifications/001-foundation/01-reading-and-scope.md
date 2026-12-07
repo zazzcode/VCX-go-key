@@ -18,7 +18,7 @@ Read this specification end to end first.
 - [`api-design.md`](../../architecture/api-design.md) — §4–§7: the one schema, errors, parity, Go-only operations.
 - [`repository-layout.md`](../../architecture/repository-layout.md) — all.
 - [`testing-strategy.md`](../../architecture/testing-strategy.md) — all.
-- ADRs [001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md) (its rules and its verified facts), [003](../../architecture/decisions/ADR-003-grpc-over-mutual-tls-inside.md), [004](../../architecture/decisions/ADR-004-one-schema-in-the-gateway.md), [005](../../architecture/decisions/ADR-005-ephemeral-stores-and-the-go-launcher.md), [006](../../architecture/decisions/ADR-006-scanners-semgrep-ce-and-zazzles.md) (the span values), [008](../../architecture/decisions/ADR-008-owasp-dual-mapping.md) (the catalogue's five new fields), [009](../../architecture/decisions/ADR-009-go-only-operations-outside-parity.md), [013](../../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md) (the snapshot and its retire rule), [014](../../architecture/decisions/ADR-014-one-http-idiom.md).
+- ADRs [001](../../architecture/decisions/ADR-001-go-modules-one-per-service.md) (its rules and its verified facts), [003](../../architecture/decisions/ADR-003-grpc-over-mutual-tls-inside.md), [004](../../architecture/decisions/ADR-004-one-schema-in-the-gateway.md), [005](../../architecture/decisions/ADR-005-ephemeral-stores-and-the-go-launcher.md), [006](../../architecture/decisions/ADR-006-scanners-semgrep-ce-and-zazzles.md) (the span values), [008](../../architecture/decisions/ADR-008-owasp-dual-mapping.md) (the catalogue's six new fields), [009](../../architecture/decisions/ADR-009-go-only-operations-outside-parity.md), [013](../../architecture/decisions/ADR-013-vulnerable-pins-and-govulncheck-snapshot.md) (the snapshot and its retire rule), [014](../../architecture/decisions/ADR-014-one-http-idiom.md).
 - [`scenario-catalog.md`](../../project/scenario-catalog.md) — §4 (the retired IDs), §7 (the catalogue entry).
 - The four [service specifications](../../project/services/README.md) — §1–§6, for the RPC names the skeletons and stubs carry.
 
@@ -34,7 +34,7 @@ None adopted: this repository has no `.zazz/standards/` and no `index.yaml`. The
 
 | Source | What it governs here |
 | --- | --- |
-| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fourteen invariants; modules, `GOWORK=off`, tools, lint, size |
+| [`AGENTS.md`](../../../AGENTS.md) "Invariants" and "Go in this repository" | The fifteen invariants; modules, `GOWORK=off`, tools, lint, size |
 | [`repository-layout.md`](../../architecture/repository-layout.md) §4 | Go conventions: formatting, packages, `context.Context`, neutral names, the sink marker, commits |
 | [`security-model.md`](../../architecture/security-model.md) §3–§6 | Safety rails, the functional baseline, how a flaw is added, the HTTP-sink rule |
 
@@ -95,7 +95,7 @@ This specification is approved for one PR. Implementation must follow this revie
 
 **Review units owned by this specification.**
 
-- The Step 1 PR — the whole skeleton; evidence: AC1–AC21, each with its command and exit code, grouped by area in the PR body.
+- The Step 1 PR — the whole skeleton; evidence: AC1–AC26, each with its command and exit code, grouped by area in the PR body.
 
 ### Strict Scope Constraint
 
@@ -119,7 +119,7 @@ Every file modification lives under the paths of the table below. If implementat
 | `docs/setup-and-testing.md`, `README.md`, `AGENTS.md` "Repository commands", `SECURITY.md` | New / Modified | Commands, each run before it was written |
 | `.zazz/architecture/repository-layout.md` | Modified | §3: versions, the generator pair, engine sizes and start times, with the date. §1 and §5: the tree as built and the commands, which the page's status line and its §5 assign to Step 1 |
 | `.zazz/architecture/service-communication.md`, and any other page under `.zazz/architecture/` that running the lab proves wrong | Modified, each correction recorded in §13 | What Step 1 proves untrue; the page's status line assigns it the correction. Known before any code is written: its §6 names the internal token `INTERNAL_TOKEN`, where the first lab's variable is `INTERNAL_SERVICE_TOKEN`; its §4 said A3 was open until pull request #4 corrected it, on 2026-12-05. A decision record's facts may be corrected, never its decision (halt condition 12) |
-| `.zazz/architecture/decisions/ADR-008-owasp-dual-mapping.md` (its status line and the table of the five fields), `.zazz/project/scenario-catalog.md` §7 | Modified, by the owner's answer to [OQ-5](05-completion-and-prompt.md#10-open-questions), before any code | The two definitions made one: `span` an array of one or two, `direct` only beside another; `labs` `vcx-nestjs` and `vcx-go`. The owner's clarification of the ADR's table in answering OQ-5, with the status line that records it; not a change Step 1 makes to a decision (halt condition 12); [§13](06-change-log.md#13-implementation-and-review-change-log) records it |
+| `.zazz/architecture/decisions/ADR-008-owasp-dual-mapping.md` (its status line and the table of the catalogue's fields, six since the revision of 2026-12-06), `.zazz/project/scenario-catalog.md` §7 | Modified, by the owner's answer to [OQ-5](05-completion-and-prompt.md#10-open-questions), before any code; and, by [`000a-two-repositories`, D-19](../000a-two-repositories/02-decisions-and-rules.md#d-19--the-catalogue-marks-a-name-that-gives-a-hint), the sixth field | The two definitions made one: `span` an array of one or two, `direct` only beside another; `labs` `vcx-nestjs` and `vcx-go`. The owner's clarification of the ADR's table in answering OQ-5, with the status line that records it; not a change Step 1 makes to a decision (halt condition 12); [§13](06-change-log.md#13-implementation-and-review-change-log) records it. The sixth field is `signpost`, which says whether the weak operation's own name gives a hint, listed beside the five as the catalogue's §7 lists it: the lead's default, awaiting the owner's yes |
 | `.zazz/project/port-map/{accounts,trading,notifications,gateway}.md` | Modified, a row at a time | Only where a row names, for something Step 1 writes, a package, file or function that cannot be used: the row is updated in the same commit, as the map's README §2 provides (D-14) |
 
 ### Out Of Scope
