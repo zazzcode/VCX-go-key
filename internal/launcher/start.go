@@ -4,10 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io"
 	"net"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"time"
@@ -16,7 +14,8 @@ import (
 	"github.com/zazzcode/VCX-go/internal/labnet"
 )
 
-// StartTimeout is how long an engine is given from its start until it listens. A variable for a test to shorten.
+// StartTimeout is how long an engine is given from its start until it listens, and MySQL, before it is started, to
+// initialize its directory. A variable for a test to shorten.
 var StartTimeout = 60 * time.Second
 
 // An Instance is an engine a run started: where it listens, on the loopback, and the directory it keeps its data in.
@@ -33,26 +32,26 @@ func (i *Instance) Process() *Process {
 }
 
 // startEngine starts an engine from its executable, on a free port of the loopback, on a fresh directory of its own
-// in dir. MySQL is first told to initialize that directory, with an empty password for its root account: the account
-// exists for minutes, on the loopback. Every listener of the engine is on 127.0.0.1: MySQL's X plugin is switched
-// off, since with it on mysqld opens a second listener on every interface, and neither engine is given a socket or a
-// pid file outside its directory. An engine that ends before it listens, or that does not listen in StartTimeout, is
-// stopped and named, with the last of what it wrote.
-func startEngine(ctx context.Context, r Release, bin string, dir string, out io.Writer) (*Instance, error) {
+// in the run's directory. MySQL is first told to initialize that directory, with an empty password for its root
+// account: the account exists for minutes, on the loopback. Every listener of the engine is on 127.0.0.1: MySQL's X
+// plugin is switched off, since with it on mysqld opens a second listener on every interface, and neither engine is
+// given a socket or a pid file outside its directory. An engine that ends before it listens, or that does not listen in
+// StartTimeout, is stopped and named, with the last of what it wrote.
+func (r *Run) startEngine(ctx context.Context, release Release, bin string) (*Instance, error) {
 	port, err := FreePort()
 	if err != nil {
 		return nil, err
 	}
-	data := filepath.Join(dir, string(r.Engine))
+	data := filepath.Join(r.dir, string(release.Engine))
 	if err := os.MkdirAll(data, 0o700); err != nil {
 		return nil, err
 	}
 	var args []string
-	switch r.Engine {
+	switch release.Engine {
 	case MongoDB:
 		args = []string{"--dbpath", data, "--bind_ip", labconfig.Loopback, "--port", strconv.Itoa(port), "--nounixsocket"}
 	case MySQL:
-		if err := initialize(bin, data, out); err != nil {
+		if err := r.initialize(ctx, bin, data); err != nil {
 			return nil, err
 		}
 		args = []string{
@@ -61,13 +60,13 @@ func startEngine(ctx context.Context, r Release, bin string, dir string, out io.
 			"--mysqlx=OFF", "--skip-log-bin",
 		}
 	default:
-		return nil, fmt.Errorf("launcher: %q is not one of the lab's engines", r.Engine)
+		return nil, fmt.Errorf("launcher: %q is not one of the lab's engines", release.Engine)
 	}
-	proc, err := start(ctx, string(r.Engine), bin, args, nil, out)
+	proc, err := start(ctx, string(release.Engine), bin, args, nil, r.out)
 	if err != nil {
 		return nil, err
 	}
-	i := &Instance{Engine: r.Engine, Addr: net.JoinHostPort(labconfig.Loopback, strconv.Itoa(port)), Dir: data, proc: proc}
+	i := &Instance{Engine: release.Engine, Addr: net.JoinHostPort(labconfig.Loopback, strconv.Itoa(port)), Dir: data, proc: proc}
 	if err := i.listen(ctx); err != nil {
 		grace, cancel := context.WithTimeout(ctx, StartTimeout/4)
 		notEnded := proc.Stop(grace)
@@ -77,13 +76,38 @@ func startEngine(ctx context.Context, r Release, bin string, dir string, out io.
 	return i, nil
 }
 
-// initialize is `mysqld --initialize-insecure` into a fresh data directory.
-func initialize(bin, data string, out io.Writer) error {
-	kept := &tail{out: out}
-	cmd := exec.Command(bin, "--no-defaults", "--initialize-insecure", "--datadir="+data)
-	cmd.Stdout, cmd.Stderr = kept, kept
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("launcher: mysql did not initialize its directory: %w; it wrote:\n%s", err, kept.String())
+// initialize is `mysqld --initialize-insecure` into a fresh data directory. While it lasts the process is one of the
+// run's, as the engine is once it is started: begun under the run's context, in a process group of its own, and among
+// the processes the stop reaches. It is given StartTimeout. One that has not ended when the context ends or the
+// timeout passes is told to end, given the run's grace, and killed if it has not ended then, as the stop does; the
+// error names the engine, the context's error or how the process ended, a kill with ErrKilled, and the last of what it
+// wrote. When this answers the process has ended and been waited for, and is out of the run's processes: the stop
+// reports nothing of it.
+func (r *Run) initialize(ctx context.Context, bin, data string) error {
+	ctx, cancel := context.WithTimeout(ctx, StartTimeout)
+	defer cancel()
+	name := string(MySQL)
+	proc, err := start(ctx, name, bin, []string{"--no-defaults", "--initialize-insecure", "--datadir=" + data}, nil, r.out)
+	if err != nil {
+		return err
+	}
+	r.processes = append(r.processes, proc)
+	defer r.forget(proc)
+	select {
+	case <-proc.done:
+	case <-ctx.Done():
+		// Its grace is its own: a context that has ended does not cut it, or the signal would be a kill at once.
+		wait, free := context.WithTimeout(context.WithoutCancel(ctx), r.grace)
+		notEnded := proc.Stop(wait)
+		free()
+		cause := fmt.Errorf("launcher: %s did not initialize its directory: %w", name, ctx.Err())
+		if notEnded == nil {
+			cause = fmt.Errorf("%w; it wrote:\n%s", cause, proc.Tail())
+		}
+		return errors.Join(cause, notEnded)
+	}
+	if _, how := proc.Exited(); how != nil {
+		return fmt.Errorf("launcher: %s did not initialize its directory: %w; it wrote:\n%s", name, how, proc.Tail())
 	}
 	return nil
 }

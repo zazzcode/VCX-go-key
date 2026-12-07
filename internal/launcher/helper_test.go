@@ -26,7 +26,9 @@ import (
 // under that name it acts as one, by the arguments the launcher gave it, and refuses what the lab's rules refuse: a
 // listener anywhere but 127.0.0.1, a socket or a pid file outside its directory, and MySQL's X plugin left on, which
 // opens a second listener on every interface. VCX_TEST_ENGINE says how it behaves: absent, it listens; "die", it ends
-// at once; "hang", it never listens; "stubborn", it ignores SIGTERM. Copied under the name standin, it is a process
+// at once; "hang", it never listens; "stubborn", it ignores SIGTERM; "hang-stubborn", it never listens and ignores
+// SIGTERM. "die" and "hang" hold where mysqld is asked to initialize its directory, before any listener is opened, and
+// "hang-stubborn" hangs there and ignores SIGTERM. Copied under the name standin, it is a process
 // of the lab: it takes the launcher's pipe as a service does, and listens over TLS with what it was given, or refuses
 // to listen, as a service does, when the pipe does not carry what it needs; VCX_TEST_STANDIN "stubborn" makes it
 // ignore SIGTERM. VCX_TEST_NOTES names a file where each stand-in writes what happened to it, a line each.
@@ -92,22 +94,24 @@ func standInEngine() int {
 		noteAs(engine, "refused", strings.Join(refused, "; "))
 		return 2
 	}
+	// An engine told to die or to hang does so before anything else, at its initialization too: a mysqld can stall
+	// there, before any listener is opened. "hanging" is noted once the signal is waited for, so that a signal sent
+	// after the note is not lost to the default action.
+	switch mode := os.Getenv("VCX_TEST_ENGINE"); mode {
+	case "die":
+		fmt.Fprintln(os.Stderr, "the engine cannot start")
+		noteAs(engine, "died", "")
+		return 3
+	case "hang", "hang-stubborn":
+		standInEnds(mode == "hang-stubborn", func() { noteAs(engine, "hanging", "") })
+		return 0
+	}
 	if initialize {
 		if err := os.WriteFile(filepath.Join(data, "initialized"), []byte("yes\n"), 0o600); err != nil {
 			noteAs(engine, "refused", err.Error())
 			return 2
 		}
 		noteAs(engine, "initialized", data)
-		return 0
-	}
-	switch os.Getenv("VCX_TEST_ENGINE") {
-	case "die":
-		fmt.Fprintln(os.Stderr, "the engine cannot start")
-		noteAs(engine, "died", "")
-		return 3
-	case "hang":
-		noteAs(engine, "hanging", "")
-		standInEnds(false)
 		return 0
 	}
 	// It listens where it was told to, which the rules above made the loopback; the constant is on the line.
@@ -128,19 +132,22 @@ func standInEngine() int {
 			conn.Close()
 		}
 	}()
-	standInEnds(os.Getenv("VCX_TEST_ENGINE") == "stubborn")
+	standInEnds(os.Getenv("VCX_TEST_ENGINE") == "stubborn", nil)
 	return 0
 }
 
 // standInEnds waits to be told to end: by SIGTERM and SIGINT, or by SIGINT alone when stubborn, as an engine that
-// ignores the first does.
-func standInEnds(stubborn bool) {
+// ignores the first does. ready, when not nil, is called once the signal is waited for.
+func standInEnds(stubborn bool, ready func()) {
 	told := make(chan os.Signal, 1)
 	if stubborn {
 		signal.Ignore(syscall.SIGTERM)
 		signal.Notify(told, syscall.SIGINT)
 	} else {
 		signal.Notify(told, syscall.SIGTERM, syscall.SIGINT)
+	}
+	if ready != nil {
+		ready()
 	}
 	ended := <-told
 	noteAs(filepath.Base(os.Args[0]), "ended", ended.String())
@@ -267,7 +274,7 @@ func standInProcess() int {
 			conn.Close()
 		}
 	}()
-	standInEnds(os.Getenv("VCX_TEST_STANDIN") == "stubborn")
+	standInEnds(os.Getenv("VCX_TEST_STANDIN") == "stubborn", nil)
 	return 0
 }
 

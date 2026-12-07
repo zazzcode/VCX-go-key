@@ -146,7 +146,7 @@ func (r *Run) Engines(ctx context.Context, engines ...Engine) ([]*Instance, erro
 	var started []*Instance
 	for i, engine := range engines {
 		release, _ := r.release(engine)
-		instance, err := startEngine(ctx, release, bins[i], r.dir, r.out)
+		instance, err := r.startEngine(ctx, release, bins[i])
 		if err != nil {
 			// The one that failed is stopped already; those before it are told to end, and a kill is named with the error.
 			var leftovers []error
@@ -173,6 +173,17 @@ func (r *Run) enginesOf(instance *Instance) {
 	r.engines = append(r.engines, instance)
 	r.processes = append(r.processes, instance.proc)
 	r.made = append(r.made, instance.Dir)
+}
+
+// forget takes out of the run's processes one that has ended and been waited for, MySQL's initialization: the stop
+// has nothing left to do for it, and reports nothing of its end.
+func (r *Run) forget(p *Process) {
+	for i, one := range r.processes {
+		if one == p {
+			r.processes = append(r.processes[:i], r.processes[i+1:]...)
+			return
+		}
+	}
 }
 
 // Material is what the run gives a process: its certificate and key, and the run's authority. It is issued at the

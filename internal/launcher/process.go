@@ -13,7 +13,8 @@ import (
 // tailSize is how much of a process's output is kept, its last bytes, for an error.
 const tailSize = 4096
 
-// A Process is one the launcher started and will stop: an engine, or a service of the lab.
+// A Process is one the launcher started and will stop: an engine, MySQL's initialization of its directory, or a service
+// of the lab.
 type Process struct {
 	Name    string // what an error calls it: its engine, or the name on its certificate
 	cmd     *exec.Cmd
