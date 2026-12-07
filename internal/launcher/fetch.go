@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 )
@@ -27,12 +28,21 @@ type Source struct {
 	MySQL   string
 }
 
+// The two publishers, by the host an engine's archive is read from.
+const (
+	mongoDBHost = "fastdl.mongodb.org"
+	mySQLHost   = "cdn.mysql.com"
+)
+
+// publisherHosts are the two publishers' hosts, and the only ones a download is led to by a redirect.
+var publisherHosts = []string{mongoDBHost, mySQLHost}
+
 // Publishers is the source the releases are pinned against: MongoDB's download service and MySQL's archives on its
 // CDN.
 func Publishers() Source {
 	return Source{
-		MongoDB: "https://fastdl.mongodb.org",
-		MySQL:   "https://cdn.mysql.com/archives/mysql-8.4",
+		MongoDB: "https://" + mongoDBHost,
+		MySQL:   "https://" + mySQLHost + "/archives/mysql-8.4",
 	}
 }
 
@@ -61,11 +71,16 @@ func (s Source) archive(r Release) (*url.URL, error) {
 }
 
 // client is the launcher's own, for the two downloads of the engines: the lab's only client that dials off the
-// loopback. It is not internal/labnet's: that dialer records what it is asked for and reaches the loopback alone, and
-// it does not exist yet when an engine is fetched, which is before any listener opens.
+// loopback. It is the one exception to the rule that every outbound request of the lab goes through internal/labnet's
+// recorded dialer and resolver (AGENTS.md's invariant 5; the security model's section 3; ADR-005's consequences), and
+// nothing else is: those two downloads finish before any listener opens and before any recorder exists, so they cannot
+// be made with that dialer, which records what it is asked for and reaches the loopback alone. The client takes no
+// proxy from the environment. A redirect it is answered with is followed only when the URL it leads to is https and
+// its host is one of the two publishers' names, `fastdl.mongodb.org` or `cdn.mysql.com`, with no port named, and nine
+// times at the most: the tenth is refused as every other is, naming where it would have led.
 var client = &http.Client{
 	Transport: &http.Transport{
-		Proxy:                 http.ProxyFromEnvironment,
+		Proxy:                 nil, // none from the environment: a proxy would be one more place a download goes
 		DialContext:           (&net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}).DialContext,
 		TLSHandshakeTimeout:   15 * time.Second,
 		ResponseHeaderTimeout: 30 * time.Second,
@@ -73,6 +88,22 @@ var client = &http.Client{
 		IdleConnTimeout:       30 * time.Second,
 		ForceAttemptHTTP2:     true,
 	},
+	CheckRedirect: follows,
+}
+
+// follows is the client's rule on a redirect: to is where the redirect would lead, and via holds the requests made
+// already, the first being the one asked for. A rule of the package's own takes the place of net/http's, which gives a
+// download up after ten redirects; that bound is kept. A download is led to the two publishers over TLS and to nowhere
+// else: not to another host, which would be one more place the lab calls; not over cleartext, where what is read can
+// be seen and changed on the way; and not to the loopback, which is the lab's own and no publisher's.
+func follows(to *http.Request, via []*http.Request) error {
+	if len(via) >= 10 {
+		return fmt.Errorf("launcher: a download of %s is led by ten redirects, the last to %s, and is given up", via[0].URL.Redacted(), to.URL.Redacted())
+	}
+	if to.URL.Scheme != "https" || !slices.Contains(publisherHosts, to.URL.Host) {
+		return fmt.Errorf("launcher: a redirect to %s is not followed: only to %s, over TLS, is one followed", to.URL.Redacted(), strings.Join(publisherHosts, " and "))
+	}
+	return nil
 }
 
 // Fetch answers the path of an engine's executable in the cache directory, the one its release pins. The cache is
