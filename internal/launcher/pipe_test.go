@@ -169,7 +169,7 @@ func TestAProcessIsGivenItsOwnMaterialOnThePipeAndNothingIsWritten(t *testing.T)
 	}
 	writtenOf(t, r, filesUnder(t, dir))
 
-	person, err := r.PersonFiles()
+	person, err := r.PersonFiles(t.Context())
 	if err != nil {
 		t.Fatalf("PersonFiles: %v", err)
 	}
@@ -202,7 +202,7 @@ func TestAProcessIsGivenItsOwnMaterialOnThePipeAndNothingIsWritten(t *testing.T)
 	if info, err := os.Stat(filepath.Join(person, ToolKeyFile)); err != nil || info.Mode().Perm() != 0o600 {
 		t.Errorf("the tool key's mode: %v, %v", info, err)
 	}
-	if again, err := r.PersonFiles(); err != nil || again != person {
+	if again, err := r.PersonFiles(t.Context()); err != nil || again != person {
 		t.Errorf("a second PersonFiles answered %s, %v", again, err)
 	}
 
@@ -233,6 +233,35 @@ func read(t *testing.T, name string) string {
 		t.Fatal(err)
 	}
 	return string(data)
+}
+
+// TestAPersonsFilesAreWrittenUnderTheRunsContext: the context is read first, as it is wherever a run does I/O. One that
+// has ended writes nothing and answers its error; the run then stops as cleanly as one that wrote them.
+func TestAPersonsFilesAreWrittenUnderTheRunsContext(t *testing.T) {
+	dir := t.TempDir()
+	r, err := Begin(t.Context(), Options{Dir: dir, Cache: t.TempDir()})
+	if err != nil {
+		t.Fatalf("Begin: %v", err)
+	}
+	ended, cancel := context.WithCancel(t.Context())
+	cancel()
+	made := len(r.made)
+	person, err := r.PersonFiles(ended)
+	if !errors.Is(err, context.Canceled) || person != "" {
+		t.Errorf("PersonFiles with a context that has ended answered %q, %v", person, err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "tls")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("a context that has ended left a person's files behind: %v", err)
+	}
+	if len(r.made) != made {
+		t.Errorf("a context that has ended put %d path(s) among what the run made", len(r.made)-made)
+	}
+	if err := r.Stop(t.Context()); err != nil {
+		t.Errorf("Stop: %v", err)
+	}
+	if have := names(t, dir); !equal(have, []string{"."}) {
+		t.Errorf("after the stop the run's directory holds %q", have)
+	}
 }
 
 func TestAProcessThatIsNotGivenTheSecretsDoesNotListen(t *testing.T) {

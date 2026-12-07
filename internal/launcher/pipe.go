@@ -64,8 +64,12 @@ func (r *Run) Start(ctx context.Context, name labtls.Name, command []string, set
 // PersonFiles writes what a person's client needs to call into the lab: the run's authority, and the tool certificate
 // with its key, fake and made for this run. They are the only files a run writes: ca.pem, tool.pem and tool-key.pem
 // under tls/ in the run's directory, the key readable by its owner alone (FR-7.8). The directory is answered, to be
-// printed; the stop removes it with the rest.
-func (r *Run) PersonFiles() (string, error) {
+// printed; the stop removes it with the rest. The context is read first, as it is wherever a run does I/O: one that
+// has ended writes nothing and answers its error.
+func (r *Run) PersonFiles(ctx context.Context) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
 	dir := filepath.Join(r.dir, "tls")
 	if err := os.Mkdir(dir, 0o700); err != nil && !errors.Is(err, os.ErrExist) {
 		return "", err
