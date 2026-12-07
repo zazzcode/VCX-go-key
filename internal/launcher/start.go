@@ -24,6 +24,9 @@ type Instance struct {
 	Addr   string // 127.0.0.1:<port>, as a service is given it
 	Dir    string // its data directory, in the run's directory
 	proc   *Process
+	// The outbound record of the probe that waited for the engine to listen: the addresses it dialed, to be read at
+	// the stop, where they are that one address (AGENTS.md's invariant 5).
+	record *labnet.Recorder
 }
 
 // Process is the engine's.
@@ -113,7 +116,8 @@ func (r *Run) initialize(ctx context.Context, bin, data string) error {
 }
 
 // listen waits until the engine accepts a connection on its address, until it ends, or until ctx is done. The
-// connection is made with the lab's dialer, as every dial is, and reaches that one address.
+// connection is made with the lab's dialer, as every dial is, and reaches that one address; the probe's record of what
+// it dialed is kept on the instance, to be read at the stop.
 func (i *Instance) listen(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, StartTimeout)
 	defer cancel()
@@ -121,7 +125,8 @@ func (i *Instance) listen(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	dialer := labnet.NewRecorder().Dialer(origin...)
+	i.record = labnet.NewRecorder()
+	dialer := i.record.Dialer(origin...)
 	for {
 		conn, err := dialer.DialContext(ctx, "tcp", i.Addr)
 		if err == nil {

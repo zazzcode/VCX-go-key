@@ -89,8 +89,12 @@ func (h *Harness) launch(ctx context.Context, bin string, port int) error {
 	if err != nil {
 		return err
 	}
-	h.record = labnet.NewRecorder()
-	h.dialer = h.record.Dialer(origin...)
+	// One record for a harness, the first launch's and the next's: a restart starts the service again on the same
+	// address, and what was dialed before it stays in the record that is read at the stop.
+	if h.record == nil {
+		h.record = labnet.NewRecorder()
+		h.dialer = h.record.Dialer(origin...)
+	}
 	h.proc, err = h.run.Start(ctx, h.service.Name, append([]string{bin}, h.service.Args...), values)
 	if err != nil {
 		return err

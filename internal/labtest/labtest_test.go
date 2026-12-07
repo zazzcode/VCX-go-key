@@ -105,6 +105,8 @@ func TestTheHarnessStartsAServiceWithItsEngineAndStopsIt(t *testing.T) {
 			if err := h.Close(t.Context()); err != nil {
 				t.Fatalf("Close: %v", err)
 			}
+			// Read at the stop: what the harness dialed, to wait for the service and to call it, is on the loopback alone.
+			holdsTheLoopbackAlone(t, h)
 			if alive(pid) {
 				t.Errorf("the service, pid %d, is running after the close", pid)
 			}

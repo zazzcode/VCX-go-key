@@ -58,8 +58,12 @@ type Harness struct {
 	engine  string // where the service's engine listens; "" when it has none
 	run     *launcher.Run
 	proc    *launcher.Process
-	record  *labnet.Recorder
-	dialer  *labnet.Dialer
+	// The harness's outbound record, made once and kept across a restart, and the dialer that writes it: every address
+	// the harness's own clients and its probe dialed, and every name they looked up. It is read at the stop, where it
+	// holds the loopback alone (AGENTS.md's invariant 5; AC14 of the foundation's specification): the harness's own
+	// tests read it at their close, and the end-to-end suite's stop check is to read a service's.
+	record *labnet.Recorder
+	dialer *labnet.Dialer
 	// What a test calls the service with, made once the service serves and again after a restart.
 	gateway  *grpc.ClientConn
 	tool     *grpc.ClientConn

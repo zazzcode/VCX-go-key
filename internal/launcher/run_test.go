@@ -126,6 +126,17 @@ func TestBothEnginesAreFetchedBeforeEitherListensAndStoppedInReverseOrder(t *tes
 			t.Errorf("%s, pid %d, is still running after the stop", in.Engine, in.proc.Pid())
 		}
 	}
+	// Read at the stop: each engine's probe dialed that engine's address on the loopback, and looked nothing up.
+	for _, in := range got {
+		if len(in.record.Dialed()) == 0 || len(in.record.LookedUp()) != 0 {
+			t.Errorf("%s: the probe dialed %q and looked %q up", in.Engine, in.record.Dialed(), in.record.LookedUp())
+		}
+		for _, address := range in.record.Dialed() {
+			if address != in.Addr {
+				t.Errorf("%s: the probe dialed %s, and was looked for to dial %s alone", in.Engine, address, in.Addr)
+			}
+		}
+	}
 	if have := names(t, dir); !equal(have, []string{"."}) {
 		t.Errorf("after the stop the caller's directory holds %q", have)
 	}

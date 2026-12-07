@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -84,6 +85,9 @@ func TestTheHarnessHandsTheTestItsCallers(t *testing.T) {
 // a scenario would, and the harness starts it again on the same address; the declaration is spent by the restart.
 func TestTheHarnessRestartsAServiceWhoseStopWasDeclared(t *testing.T) {
 	h := started(t)
+	// The outbound record is the harness's and not the launch's: what was dialed before the restart is in it after.
+	callsTheService(t, h)
+	dialed := h.record.Dialed()
 	addr, first := h.Addr(), h.Pid()
 	h.ExpectStop()
 	if err := syscall.Kill(first, syscall.SIGTERM); err != nil {
@@ -121,6 +125,13 @@ func TestTheHarnessRestartsAServiceWhoseStopWasDeclared(t *testing.T) {
 	if h.Pid() != second {
 		t.Errorf("the refused restart changed the service: pid %d, not %d", h.Pid(), second)
 	}
+	if err := h.Close(t.Context()); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if got := h.record.Dialed(); len(got) <= len(dialed) || !slices.Equal(got[:len(dialed)], dialed) {
+		t.Errorf("after the restart the outbound record holds %d dials and was looked for to begin with the %d made before it: %q, %q", len(got), len(dialed), got, dialed)
+	}
+	holdsTheLoopbackAlone(t, h)
 }
 
 // TestACloseNamesAServiceThatEndedAndWhoseStopWasNotDeclared: an end nobody declared is not taken quietly. The close
