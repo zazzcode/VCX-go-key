@@ -29,11 +29,6 @@ type Instance struct {
 	record *labnet.Recorder
 }
 
-// Process is the engine's.
-func (i *Instance) Process() *Process {
-	return i.proc
-}
-
 // startEngine starts an engine from its executable, on a free port of the loopback, on a fresh directory of its own
 // in the run's directory. MySQL is first told to initialize that directory, with an empty password for its root
 // account: the account exists for minutes, on the loopback. Every listener of the engine is on 127.0.0.1: MySQL's X
