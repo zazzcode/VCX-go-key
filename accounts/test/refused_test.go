@@ -18,7 +18,9 @@ import (
 	"google.golang.org/grpc/status"
 
 	"github.com/zazzcode/VCX-go/accounts/internal/server"
+	"github.com/zazzcode/VCX-go/accounts/internal/store"
 	"github.com/zazzcode/VCX-go/internal/labdata"
+	"github.com/zazzcode/VCX-go/internal/labnet"
 	"github.com/zazzcode/VCX-go/internal/labtls"
 	"github.com/zazzcode/VCX-go/internal/rpcauth"
 
@@ -28,21 +30,65 @@ import (
 
 // TestTheToolsCertificateIsRefused: the tool is a stranger to the service. Its certificate is valid, and neither the
 // run's token nor a user's changes anything, since the table reads the certificate: PermissionDenied, with the lab's
-// detail, on the service's own calls, on the lab's and on the probe's.
+// detail, on the service's own calls, on the lab's and on the probe's, the probe's stream included, which the stream
+// chain answers as the unary chain answers a call.
 func TestTheToolsCertificateIsRefused(t *testing.T) {
 	h := start(t)
 	accounts := accountsv1.NewAccountsClient(h.Tool())
 	lab := commonv1.NewLabClient(h.Tool())
 	probe := grpc_health_v1.NewHealthClient(h.Tool())
 	user, admin, system := asUser(t, h, "u-bob"), asUser(t, h, "u-admin"), h.AsGateway(t.Context())
+	watch := func() error {
+		stream, err := probe.Watch(t.Context(), &grpc_health_v1.HealthCheckRequest{})
+		if err != nil {
+			return err
+		}
+		_, err = stream.Recv()
+		return err
+	}
 	for name, call := range map[string]func() error{
 		"Accounts/CurrentUser":        func() error { _, err := accounts.CurrentUser(user, &accountsv1.CurrentUserRequest{}); return err },
 		"Accounts/GetUser":            func() error { _, err := accounts.GetUser(admin, &accountsv1.GetUserRequest{Id: "u-bob"}); return err },
 		"Lab/Health":                  func() error { _, err := lab.Health(system, &commonv1.HealthRequest{}); return err },
 		"Lab/Reset":                   func() error { _, err := lab.Reset(system, &commonv1.ResetRequest{}); return err },
 		"grpc.health.v1.Health/Check": func() error { _, err := probe.Check(t.Context(), &grpc_health_v1.HealthCheckRequest{}); return err },
+		"grpc.health.v1.Health/Watch": watch,
 	} {
 		assertRefused(t, name, call(), codes.PermissionDenied, 403, "FORBIDDEN")
+	}
+	h.closed(t)
+}
+
+// TestTheStoresConnectionsAreTheDialers: every connection the store opens to the engine goes through the dialer it is
+// given. A record of its own in the test's hand holds the engine's address, and nothing else.
+func TestTheStoresConnectionsAreTheDialers(t *testing.T) {
+	h := start(t)
+	record := labnet.NewRecorder()
+	origins, err := labnet.OriginsOf(h.Engine())
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := store.Open(t.Context(), h.Engine(), record.Dialer(origins...))
+	if err != nil {
+		t.Fatalf("opening the store: %v", err)
+	}
+	if _, err := other.User(t.Context(), "u-bob"); err != nil {
+		t.Fatalf("reading a user: %v", err)
+	}
+	if err := other.Close(t.Context()); err != nil {
+		t.Fatalf("closing the store: %v", err)
+	}
+	dialed := record.Dialed()
+	if len(dialed) == 0 {
+		t.Fatalf("the record holds no address, and the store reached the engine")
+	}
+	for _, address := range dialed {
+		if address != h.Engine() {
+			t.Errorf("the record holds %q, and the store was to reach the engine alone, %s", address, h.Engine())
+		}
+	}
+	if looked := record.LookedUp(); len(looked) != 0 {
+		t.Errorf("the record holds names looked up, %q, and the engine's address is a number", looked)
 	}
 	h.closed(t)
 }
