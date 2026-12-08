@@ -51,9 +51,31 @@ func Open(ctx context.Context, address string, dialer *labnet.Dialer) (*Store, e
 	return s, nil
 }
 
-// Close ends both pools' connections to the engine.
+// ErrClosing says that the driver had not finished the close when the context ended. The close goes on; a failure the
+// caller names, as the launcher names a process it had to kill.
+var ErrClosing = errors.New("store: the driver did not finish the close before the context ended")
+
+// Close ends both pools' connections to the engine. It answers by the end of its context, whatever either pool's driver
+// is doing: database/sql's close takes no context, so each pool is closed in its own goroutine, and a close the driver
+// has not finished when the context ends goes on without it, the error saying so with ErrClosing.
 func (s *Store) Close(ctx context.Context) error {
-	return errors.Join(s.pools.Main.Close(), s.pools.Legacy.Close())
+	mainDone := make(chan error, 1)
+	legacyDone := make(chan error, 1)
+	go func() { mainDone <- s.pools.Main.Close() }()
+	go func() { legacyDone <- s.pools.Legacy.Close() }()
+	ended := make(chan error, 1)
+	go func() { ended <- errors.Join(<-mainDone, <-legacyDone) }()
+	select {
+	case err := <-ended:
+		return err
+	case <-ctx.Done():
+		select {
+		case err := <-ended:
+			return err
+		default:
+			return fmt.Errorf("%w: %w", ErrClosing, ctx.Err())
+		}
+	}
 }
 
 // Pools is the store's two pools, for a test that reads what each reaches.
