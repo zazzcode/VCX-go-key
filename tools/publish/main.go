@@ -23,16 +23,23 @@ Commands:
   make   Build the clean VCX-go tree from a clean checkout of the key at <sha>
          into an empty or absent <directory>, replacing the six application/
          files and rendering the README weakness list from catalog/catalog.json.
-  check  Verify a published tree contains no key-only markers, dropped paths,
-         switch lines, sink markers, //lint:ignore lines, catalogue IDs in Go
-         comments or application files, or "counterpart" in Go files, and that
-         all six application files exist.
+  check  Verify a published tree contains no key-only marker, no file of a folder
+         the key keeps for itself, no switch line, no //lint:ignore line, no sink
+         marker, no catalogue ID in any file (CWE-<n> in README.md alone, where
+         the list names it), no "counterpart" in a Go file, an unrendered marker
+         in no README, and all six application files.
 
 What check cannot see:
-  - A test or identifier name, a grouping, or an order that sets weak operations
-    apart from safe ones (those require human review in the key).
-  - A refusal asserted without naming a counterpart function, or a containment
-    test with no fixed token of its own.
+  - A name, a grouping or an order that sets weak operations apart from safe
+    ones: the key's review reads them; no rule here does.
+  - A test that asserts a refusal, or a containment, without naming a
+    counterpart or a scenario: rules 7 and 8 of the check are not written.
+  - What the README and the three other prose files may say of a route, a
+    field or a module path (rule 6), and whether the README's list agrees with
+    the catalogue: neither is read here.
+  - A catalogue ID of a family this tool does not name, written in lower case:
+    the shape is read in capitals alone (the 25 families are read in any case).
+  - The word "hardened" alone, in a Go file: the word "counterpart" is refused.
 `
 
 func main() {

@@ -112,31 +112,42 @@ func dropReason(relPath string) string {
 	if strings.HasPrefix(relPath, "tests/expected-") && strings.HasSuffix(relPath, ".json") {
 		return "path:tests/expected-*.json"
 	}
-	if strings.HasPrefix(relPath, "postman/") && strings.HasSuffix(relPath, ".scenarios.postman_collection.json") {
-		return "path:postman-scenarios"
+	if parts := strings.Split(relPath, "/"); len(parts) == 3 && parts[0] == "postman" &&
+		parts[2] == "VCX-go."+parts[1]+".scenarios.postman_collection.json" {
+		return "path:postman/<service>/scenarios collection"
 	}
 	return ""
 }
 
-// checkForbiddenPath returns the rule description if relPath must not appear in a published tree. Unlike dropReason,
-// .github/workflows/ci.yml is expected in the published tree (written from application/).
+// forbiddenDirectory names a folder the published tree must not hold at all: the key's working material (000a D-15's
+// second table) and the folder of the application's own files, which is written at its files' paths and never as a folder.
+func forbiddenDirectory(relPath string) string {
+	relPath = path.Clean(relPath)
+	for _, d := range []string{".zazz", ".agents", ".zcode", "catalog", "application", "docs/vulnerabilities"} {
+		if relPath == d || strings.HasPrefix(relPath, d+"/") {
+			return "a folder of the key's own, dropped whole: " + d + "/"
+		}
+	}
+	return ""
+}
+
+// checkForbiddenPath names a file the published tree must not hold: anything in a forbidden folder; anything under
+// .github/ but the application's own workflow, since the key's are written over; an expected-finding snapshot; and a
+// service's scenario collection, the exploit requests.
 func checkForbiddenPath(relPath string) string {
 	relPath = path.Clean(relPath)
-	for _, d := range []string{".zazz", ".agents", ".zcode", "catalog", "application"} {
-		if relPath == d || strings.HasPrefix(relPath, d+"/") {
-			return "forbidden directory " + d + "/"
-		}
+	if reason := forbiddenDirectory(relPath); reason != "" {
+		return reason
 	}
-	for _, d := range droppedNestedDirs {
-		if relPath == d || strings.HasPrefix(relPath, d+"/") {
-			return "forbidden directory " + d + "/"
-		}
+	if strings.HasPrefix(relPath, ".github/") && relPath != ".github/workflows/ci.yml" {
+		return "a file under .github/ that is not the application's own workflow"
 	}
 	if strings.HasPrefix(relPath, "tests/expected-") && strings.HasSuffix(relPath, ".json") {
-		return "forbidden ground-truth file " + relPath
+		return "an expected-finding snapshot"
 	}
-	if strings.HasPrefix(relPath, "postman/") && strings.HasSuffix(relPath, ".scenarios.postman_collection.json") {
-		return "forbidden scenario collection " + relPath
+	if parts := strings.Split(relPath, "/"); len(parts) == 3 && parts[0] == "postman" &&
+		parts[2] == "VCX-go."+parts[1]+".scenarios.postman_collection.json" {
+		return "a service's scenario collection, the exploit requests"
 	}
 	return ""
 }

@@ -22,12 +22,17 @@ type catalogEntry struct {
 	Class  string `json:"class,omitempty"`
 }
 
-// weaknessGroup is one aggregated line of the published README list: class name, CWE, and active scenario count.
+// weaknessGroup is one line of the published README's list: a class, the CWEs its active entries carry, and how many
+// active entries carry the class. No scenario ID, file, function or route is in it (000a D-18).
 type weaknessGroup struct {
 	Class string
-	CWE   string
+	CWEs  []string
 	Count int
 }
+
+// active says whether a catalogue entry demonstrates a weakness in this version. Only "active" does: an ID that is
+// "not-ported", or retired in any other way, is left out of the list.
+func (e catalogEntry) active() bool { return e.Status == "active" }
 
 const emptyWeaknessesText = "No weaknesses are written in code yet. This version holds the foundation only; deliberate weaknesses follow in later updates."
 
@@ -52,48 +57,48 @@ func readCatalog(ctx context.Context, repoRoot string) ([]catalogEntry, error) {
 	return entries, nil
 }
 
-// groupWeaknesses aggregates active catalogue entries by (class, CWE), skipping retired / non-active entries and
-// returning groups sorted deterministically by class then CWE.
+// groupWeaknesses aggregates the active catalogue entries by class: the CWEs they carry and their count, one group a
+// class, sorted by class. The class is the entry's `class` when it has one, and otherwise the name of its family, which
+// the entry's ID begins with and familyClasses gives.
 func groupWeaknesses(entries []catalogEntry) ([]weaknessGroup, error) {
-	type key struct{ class, cwe string }
-	counts := map[key]int{}
+	cwes, counts := map[string][]string{}, map[string]int{}
 	for i, e := range entries {
-		if e.Status != "active" {
+		if !e.active() {
 			continue
 		}
 		cls := strings.TrimSpace(e.Class)
 		if cls == "" {
 			prefix, _, ok := strings.Cut(e.ID, "-")
 			if !ok || prefix == "" {
-				return nil, fmt.Errorf("catalog entry %d (%q): cannot determine weakness class from id", i, e.ID)
+				return nil, fmt.Errorf("catalog entry %d (%q): neither a class nor an ID with a family", i, e.ID)
 			}
-			var found bool
-			cls, found = familyClasses[strings.ToUpper(prefix)]
-			if !found {
-				cls = strings.ToUpper(prefix)
+			name, known := familyClasses[strings.ToUpper(prefix)]
+			if !known {
+				name = strings.ToUpper(prefix)
 			}
+			cls = name
 		}
 		cwe := strings.TrimSpace(e.CWE)
 		if cwe == "" {
-			return nil, fmt.Errorf("catalog entry %d (%q): active entry has empty cwe", i, e.ID)
+			return nil, fmt.Errorf("catalog entry %d (%q): an active entry with no cwe", i, e.ID)
 		}
-		counts[key{cls, cwe}]++
+		if !slices.Contains(cwes[cls], cwe) {
+			cwes[cls] = append(cwes[cls], cwe)
+		}
+		counts[cls]++
 	}
 	groups := make([]weaknessGroup, 0, len(counts))
-	for k, n := range counts {
-		groups = append(groups, weaknessGroup{Class: k.class, CWE: k.cwe, Count: n})
+	for cls, n := range counts {
+		list := append([]string(nil), cwes[cls]...)
+		slices.Sort(list)
+		groups = append(groups, weaknessGroup{Class: cls, CWEs: list, Count: n})
 	}
-	slices.SortFunc(groups, func(a, b weaknessGroup) int {
-		if c := cmp.Compare(a.Class, b.Class); c != 0 {
-			return c
-		}
-		return cmp.Compare(a.CWE, b.CWE)
-	})
+	slices.SortFunc(groups, func(a, b weaknessGroup) int { return cmp.Compare(a.Class, b.Class) })
 	return groups, nil
 }
 
-// renderWeaknessesList produces the Markdown block inserted at ReadmeWeaknessesMarker in application/README.md.
-// No scenario ID, file, function, or route is emitted (000a D-18).
+// renderWeaknessesList produces the Markdown block make writes in place of ReadmeWeaknessesMarker: one line for each
+// class the active entries hold, with its CWEs and the count of the entries that carry it, and no ID.
 func renderWeaknessesList(entries []catalogEntry) (string, error) {
 	groups, err := groupWeaknesses(entries)
 	if err != nil {
@@ -105,13 +110,13 @@ func renderWeaknessesList(entries []catalogEntry) (string, error) {
 	var b strings.Builder
 	for i, g := range groups {
 		if i > 0 {
-			b.WriteByte('\n')
+			b.WriteString("\n")
 		}
 		unit := "scenarios"
 		if g.Count == 1 {
 			unit = "scenario"
 		}
-		fmt.Fprintf(&b, "- %s, %s: %d %s", g.Class, g.CWE, g.Count, unit)
+		fmt.Fprintf(&b, "- %s, %s: %d %s", g.Class, strings.Join(g.CWEs, ", "), g.Count, unit)
 	}
 	return b.String(), nil
 }

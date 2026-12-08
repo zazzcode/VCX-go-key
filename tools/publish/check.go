@@ -6,8 +6,6 @@ import (
 	"cmp"
 	"context"
 	"fmt"
-	"go/scanner"
-	"go/token"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -67,7 +65,7 @@ func Check(ctx context.Context, dir string) ([]Finding, error) {
 			if relSlash == ".git" {
 				return filepath.SkipDir
 			}
-			if reason := checkForbiddenPath(relSlash); reason != "" {
+			if reason := forbiddenDirectory(relSlash); reason != "" {
 				findings = append(findings, Finding{Rule: "dropped-path", File: relSlash, Message: reason})
 				return filepath.SkipDir
 			}
@@ -144,7 +142,6 @@ func findForbiddenIDInPath(relSlash string) string {
 func checkFileBytes(relSlash string, data []byte) []Finding {
 	var findings []Finding
 	isGo := strings.HasSuffix(relSlash, ".go")
-	isApp := isApplicationFile(relSlash)
 	isReadme := relSlash == "README.md"
 
 	lines := strings.Split(string(data), "\n")
@@ -201,13 +198,10 @@ func checkFileBytes(relSlash string, data []byte) []Finding {
 				Message: "unrendered weaknesses marker in README.md",
 			})
 		}
-		if isApp {
-			findings = append(findings, checkLineIDTokens(relSlash, lineNo, line, isReadme, "application-id")...)
-		}
-	}
-
-	if isGo {
-		findings = append(findings, checkGoCommentIDs(relSlash, data)...)
+		// A catalogue ID, as a whole word and in any case, is refused in every file read as bytes (000a D-13, rule 5):
+		// a comment, a test's name, a document, a request. The allow-list passes a token of the same shape; CWE-<n> is
+		// passed in README.md alone, where the rendered list names it.
+		findings = append(findings, checkLineIDTokens(relSlash, lineNo, line, isReadme, "catalogue-id")...)
 	}
 	return findings
 }
@@ -243,27 +237,4 @@ func checkLineIDTokens(relSlash string, lineNo int, text string, allowCWE bool, 
 		})
 	}
 	return out
-}
-
-// checkGoCommentIDs scans Go comments with go/scanner and reports any catalogue ID token (allowlisted tokens aside).
-func checkGoCommentIDs(relSlash string, data []byte) []Finding {
-	fset := token.NewFileSet()
-	file := fset.AddFile(relSlash, fset.Base(), len(data))
-	var s scanner.Scanner
-	var findings []Finding
-	s.Init(file, data, nil, scanner.ScanComments)
-	for {
-		pos, tok, lit := s.Scan()
-		if tok == token.EOF {
-			break
-		}
-		if tok != token.COMMENT {
-			continue
-		}
-		baseLine := fset.Position(pos).Line
-		for off, sub := range strings.Split(lit, "\n") {
-			findings = append(findings, checkLineIDTokens(relSlash, baseLine+off, sub, false, "catalogue-id-comment")...)
-		}
-	}
-	return findings
 }
