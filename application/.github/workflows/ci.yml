@@ -13,7 +13,9 @@ jobs:
   check:
     name: Format, vet, lint, and unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The unit tests of internal/labtest and internal/launcher start the engines, and a suite that starts MySQL takes
+    # long on a hosted runner: on 2026-12-08 the first took 382 seconds on GitHub's against 21 on a developer machine.
+    timeout-minutes: 45
     env:
       GOWORK: off
     steps:
@@ -23,8 +25,10 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: "**/go.sum"
       - name: System libraries the MySQL engine loads
-        # The unit tests of internal/labtest and the trading suite start the pinned MySQL binary, which loads libaio.so.1
-        # and libnuma.so.1. A fresh Ubuntu 24.04 runner has neither; it ships libaio as libaio.so.1t64.
+        # The unit tests of internal/labtest start the pinned MySQL binary, which loads libaio.so.1 and libnuma.so.1. The
+        # image of GitHub's Ubuntu runner (26.04 on 2026-12-08) holds libnuma1 and libaio1t64, whose file is
+        # libaio.so.1t64, and no libaio.so.1: the last line links that name to it. The two before give the packages to a
+        # runner that lacks them.
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q libaio1t64 libnuma1
@@ -47,7 +51,9 @@ jobs:
   integration:
     name: Integration (${{ matrix.service }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The trading suite starts MySQL once a test and takes long on a hosted runner: on 2026-12-08 it took 368 seconds
+    # on GitHub's against 30 on a developer machine.
+    timeout-minutes: 30
     env:
       GOWORK: off
     strategy:
@@ -61,8 +67,9 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: "**/go.sum"
       - name: System libraries the MySQL engine loads
-        # The trading suite starts the pinned MySQL binary, which loads libaio.so.1 and libnuma.so.1. A fresh Ubuntu 24.04
-        # runner has neither; it ships libaio as libaio.so.1t64.
+        # The trading suite starts the pinned MySQL binary, which loads libaio.so.1 and libnuma.so.1. The image of GitHub's
+        # Ubuntu runner (26.04 on 2026-12-08) holds libnuma1 and libaio1t64, whose file is libaio.so.1t64, and no
+        # libaio.so.1: the last line links that name to it. The two before give the packages to a runner that lacks them.
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q libaio1t64 libnuma1
