@@ -21,12 +21,12 @@ message Market {
 
 // Trading is the service of the markets, the wallets and the orders.
 service Trading {
-  // ListMarkets is every market, or those whose symbol matches the pattern asked for.
+  // ListMarkets is every market, or those whose symbol holds the text asked for.
   rpc ListMarkets(ListMarketsRequest) returns (ListMarketsResponse);
 }
 
 message ListMarketsRequest {
-  // A symbol, as "BTC-USD", or a pattern with `%` for any run of characters; empty for every market.
+  // A symbol, as "BTC-USD", or a text that a symbol holds, as "USD", matched as it is; empty for every market.
   string symbol = 1 [(buf.validate.field).string.max_len = 32];
 }
 

@@ -105,7 +105,7 @@ func (x *Market) GetTickedAt() *timestamppb.Timestamp {
 
 type ListMarketsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// A symbol, as "BTC-USD", or a pattern with `%` for any run of characters; empty for every market.
+	// A symbol, as "BTC-USD", or a text that a symbol holds, as "USD", matched as it is; empty for every market.
 	Symbol        string `protobuf:"bytes,1,opt,name=symbol,proto3" json:"symbol,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

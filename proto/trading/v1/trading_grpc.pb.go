@@ -28,7 +28,7 @@ const (
 //
 // Trading is the service of the markets, the wallets and the orders.
 type TradingClient interface {
-	// ListMarkets is every market, or those whose symbol matches the pattern asked for.
+	// ListMarkets is every market, or those whose symbol holds the text asked for.
 	ListMarkets(ctx context.Context, in *ListMarketsRequest, opts ...grpc.CallOption) (*ListMarketsResponse, error)
 }
 
@@ -56,7 +56,7 @@ func (c *tradingClient) ListMarkets(ctx context.Context, in *ListMarketsRequest,
 //
 // Trading is the service of the markets, the wallets and the orders.
 type TradingServer interface {
-	// ListMarkets is every market, or those whose symbol matches the pattern asked for.
+	// ListMarkets is every market, or those whose symbol holds the text asked for.
 	ListMarkets(context.Context, *ListMarketsRequest) (*ListMarketsResponse, error)
 	mustEmbedUnimplementedTradingServer()
 }
