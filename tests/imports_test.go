@@ -35,16 +35,12 @@ func TestServicesStandAlone(t *testing.T) {
 				}
 			})
 			t.Run("imports no other service's code", func(t *testing.T) {
-				// No service imports another's code. Of the generated packages, under proto/, a service behind the
-				// gateway imports the common one and its own; the gateway imports every service's, since it holds the clients.
-				gateway := service.at.Name() == "gateway"
+				// No service imports another's code: its own packages are its code. Of the generated packages, under
+				// proto/, a service imports the common one and its own, and the gateway every service's, as it holds the clients.
 				for file, imports := range service.imports(t) {
 					for _, path := range imports {
-						switch owner, generated := serviceOf(path); {
-						case !generated && owner != "":
-							t.Errorf("%s imports %s, the code of another service", file, path)
-						case generated && owner != "" && owner != service.at.Name() && !gateway:
-							t.Errorf("%s imports %s; a service's own generated packages are common/ and its own", file, path)
+						if anotherServiceCode(path, service.at.Name()) {
+							t.Errorf("%s imports %s, which is another service's code or not a generated package of its own", file, path)
 						}
 					}
 				}
@@ -90,6 +86,13 @@ func serviceOf(path string) (owner string, generated bool) {
 		return "", generated
 	}
 	return owner, generated
+}
+
+// anotherServiceCode says whether an import path is a service's to keep from the service named: the code of another
+// service, or a generated package that is neither the common one nor its own. The gateway holds every client.
+func anotherServiceCode(path, service string) bool {
+	owner, generated := serviceOf(path)
+	return owner != "" && owner != service && (!generated || service != "gateway")
 }
 
 // sources lists a module's Go files that are its own code: not tests, not generated, not under a directory whose name
@@ -316,6 +319,24 @@ func TestServiceOf(t *testing.T) {
 		if owner, generated := serviceOf(path); owner != want.owner || generated != want.generated {
 			t.Errorf("serviceOf(%q) is %q, %t; %q, %t was expected", path, owner, generated, want.owner, want.generated)
 		}
+	}
+}
+
+func TestAnotherServiceCode(t *testing.T) {
+	// What accounts may not import: another service's code, and a generated package that is neither the common one nor
+	// its own; its own packages are its code. The gateway imports every generated package, and no service's code.
+	root := modules.Root
+	for path, refuse := range map[string]bool{
+		root: false, root + "/internal/labnet": false, root + "/proto/common/v1": false,
+		root + "/accounts/internal/api": false, root + "/proto/accounts/v1": false,
+		root + "/trading/internal/api": true, root + "/proto/trading/v1": true, root + "/notifications/internal/api": true,
+	} {
+		if got := anotherServiceCode(path, "accounts"); got != refuse {
+			t.Errorf("anotherServiceCode(%q, accounts) is %t; %t was expected", path, got, refuse)
+		}
+	}
+	if anotherServiceCode(root+"/proto/trading/v1", "gateway") || !anotherServiceCode(root+"/trading/internal/api", "gateway") {
+		t.Errorf("for the gateway: every generated package is its own to import, and no service's code is")
 	}
 }
 
