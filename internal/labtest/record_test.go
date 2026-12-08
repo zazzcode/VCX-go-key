@@ -81,7 +81,7 @@ func callsTheService(t *testing.T, h *Harness) {
 // loopback, as many times as it was dialed, and nothing else. The reading is proven on a record that holds a name
 // looked up and one address off the loopback, each put there by a dial the lab's dialer refused before it connected.
 func TestTheHarnessesOutboundRecordHoldsTheLoopbackAloneAtTheStop(t *testing.T) {
-	folder := ownFolder(t)
+	folder := OwnFolder(t)
 	h := started(t)
 	callsTheService(t, h)
 	pid := h.Pid()
@@ -97,7 +97,7 @@ func TestTheHarnessesOutboundRecordHoldsTheLoopbackAloneAtTheStop(t *testing.T) 
 			t.Errorf("the harness dialed %s, which is not the service's address, %s", address, h.Addr())
 		}
 	}
-	holdsNothing(t, folder, "after the close")
+	HoldsNothing(t, folder, "after the close")
 
 	// The reading on a record that is not what it should be. The dialer is given no origin, so each dial is refused
 	// before it connects, and the record holds what was asked for all the same. "localhost" is answered from the

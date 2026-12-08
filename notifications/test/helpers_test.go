@@ -7,7 +7,6 @@ package test
 import (
 	"context"
 	"net"
-	"os"
 	"syscall"
 	"testing"
 	"time"
@@ -37,8 +36,8 @@ type running struct {
 // close by closed. A test ends with closed; should it end before, the test's own end closes what it left.
 func start(t *testing.T) *running {
 	t.Helper()
-	folder := ownFolder(t)
-	holdsNothing(t, folder, "before the start")
+	folder := labtest.OwnFolder(t)
+	labtest.HoldsNothing(t, folder, "before the start")
 	h, err := labtest.Start(t.Context(), service(), labtest.Options{})
 	if err != nil {
 		t.Fatalf("Start: %v", err)
@@ -76,42 +75,7 @@ func (r *running) closed(t *testing.T) {
 	if listens(t, engine) {
 		t.Errorf("the engine still listens on %s after the close", engine)
 	}
-	holdsNothing(t, r.folder, "after the close")
-}
-
-// ownFolder makes an empty temporary folder of the test's own and makes it the temporary folder of the test: TMPDIR is
-// it from here to the test's end, and os.TempDir() reads TMPDIR at each call, in this process and in each one it
-// starts. The run's directories are made there and nowhere else, so what the test reads at its close is its own, and no
-// directory of another run on the same machine can make it red.
-func ownFolder(t *testing.T) string {
-	t.Helper()
-	folder, err := os.MkdirTemp("", "lab-")
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = os.RemoveAll(folder) })
-	t.Setenv("TMPDIR", folder)
-	if os.TempDir() != folder {
-		t.Fatalf("the temporary folder is %s, not the test's folder %s", os.TempDir(), folder)
-	}
-	return folder
-}
-
-// holdsNothing fails the test when the folder holds an entry, naming what it holds.
-func holdsNothing(t *testing.T, folder, when string) {
-	t.Helper()
-	entries, err := os.ReadDir(folder)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(entries) == 0 {
-		return
-	}
-	found := make([]string, len(entries))
-	for i, one := range entries {
-		found[i] = one.Name()
-	}
-	t.Errorf("%s the test's temporary folder holds %q", when, found)
+	labtest.HoldsNothing(t, r.folder, "after the close")
 }
 
 // alive says whether a process is running.
