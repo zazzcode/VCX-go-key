@@ -109,13 +109,20 @@ func compareSchemas(snapshot, gateway *Schema, only *goOnly) ([]string, int) {
 	return append(diffs, listDifferences(snapshot, gateway, only)...), setAside
 }
 
-// typesOfBoth lists the names of the types of either schema, but introspection's own.
+// typesOfBoth lists the names of the types of either schema, leaving out introspection's own and GraphQL's five
+// built-in scalars (which introspection returns and valid GraphQL SDL does not redeclare).
 func typesOfBoth(a, b *Schema) []string {
 	names := map[string]bool{}
-	for name := range a.Types {
+	for name, t := range a.Types {
+		if t.Kind == Scalar && builtinScalar(name) {
+			continue
+		}
 		names[name] = true
 	}
-	for name := range b.Types {
+	for name, t := range b.Types {
+		if t.Kind == Scalar && builtinScalar(name) {
+			continue
+		}
 		names[name] = true
 	}
 	var out []string

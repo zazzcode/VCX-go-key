@@ -9,10 +9,28 @@ import (
 // defaultReason is why a field is deprecated when the schema gives no reason.
 const defaultReason = "No longer supported"
 
+// builtinScalar reports whether name is one of GraphQL's five built-in scalars, which SDL must not redeclare.
+func builtinScalar(name string) bool {
+	switch name {
+	case "Boolean", "Float", "ID", "Int", "String":
+		return true
+	}
+	return false
+}
+
+// builtinDirective reports whether name is one of GraphQL's five built-in directives, which SDL must not redeclare.
+func builtinDirective(name string) bool {
+	switch name {
+	case "deprecated", "include", "oneOf", "skip", "specifiedBy":
+		return true
+	}
+	return false
+}
+
 // printSchema writes the schema as GraphQL's type system language, in one form for one schema whatever order it was
-// read in: the operation types in their order, then the directives and the other types by name; in a type, its
-// values, fields and arguments by name; a description before what it describes. Introspection's own types are not
-// written.
+// read in: the operation types in their order, then the non-builtin directives and the other non-builtin types by name;
+// in a type, its values, fields and arguments by name; a description before what it describes. Introspection's own
+// types and GraphQL's built-in scalars and directives are not written.
 func printSchema(s *Schema) []byte {
 	var b strings.Builder
 	if len(s.Operations) > 0 {
@@ -25,11 +43,17 @@ func printSchema(s *Schema) []byte {
 		b.WriteString("}\n")
 	}
 	for _, d := range directivesByName(s.Directives) {
+		if builtinDirective(d.Name) {
+			continue
+		}
 		b.WriteString("\n")
 		writeDirective(&b, d)
 	}
 	for _, name := range s.typeNames() {
 		t := s.Types[name]
+		if t.Kind == Scalar && builtinScalar(t.Name) {
+			continue
+		}
 		b.WriteString("\n")
 		writeDescription(&b, "", t.Description)
 		switch t.Kind {

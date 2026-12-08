@@ -227,7 +227,7 @@ func TestCheckReadsTheGatewayAsIntrospectionAnswersIt(t *testing.T) {
 	write(t, dir, schemaName, schemaHeader(commit)+string(printSchema(schema)))
 	write(t, dir, introspectionName, `{"commit": "`+commit+`"}`)
 	write(t, dir, routesName, `{"commit": "`+commit+`", "routes": []}`)
-	answer := write(t, t.TempDir(), "answer.json", `{"data":{"__schema":`+smallSchema+`}}`)
+	answer := write(t, t.TempDir(), "answer.json", `{"data":{"__schema":`+strings.Replace(smallSchema, `"types": [`, `"types": [{"kind":"SCALAR","name":"String"},{"kind":"SCALAR","name":"Int"},{"kind":"SCALAR","name":"Boolean"},{"kind":"SCALAR","name":"ID"},{"kind":"SCALAR","name":"Float"},`, 1)+`}}`)
 	var out bytes.Buffer
 	exit := run(t.Context(), []string{"check", "-dir", dir, "-schema", answer}, &out, &out)
 	if exit != 0 || !strings.Contains(out.String(), "schema: the gateway's and the snapshot's agree: 5 types, 0 set aside by go-only.graphql") ||
