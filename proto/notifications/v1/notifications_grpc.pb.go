@@ -20,6 +20,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	Notifications_ListAnnouncements_FullMethodName = "/vcx.notifications.v1.Notifications/ListAnnouncements"
+	Notifications_UserAlerts_FullMethodName        = "/vcx.notifications.v1.Notifications/UserAlerts"
 )
 
 // NotificationsClient is the client API for Notifications service.
@@ -30,6 +31,8 @@ const (
 type NotificationsClient interface {
 	// ListAnnouncements is the announcements, a page of them.
 	ListAnnouncements(ctx context.Context, in *ListAnnouncementsRequest, opts ...grpc.CallOption) (*ListAnnouncementsResponse, error)
+	// UserAlerts is the alerts owned by the named user; called by the gateway when resolving User.alerts.
+	UserAlerts(ctx context.Context, in *UserAlertsRequest, opts ...grpc.CallOption) (*UserAlertsResponse, error)
 }
 
 type notificationsClient struct {
@@ -50,6 +53,16 @@ func (c *notificationsClient) ListAnnouncements(ctx context.Context, in *ListAnn
 	return out, nil
 }
 
+func (c *notificationsClient) UserAlerts(ctx context.Context, in *UserAlertsRequest, opts ...grpc.CallOption) (*UserAlertsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserAlertsResponse)
+	err := c.cc.Invoke(ctx, Notifications_UserAlerts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // NotificationsServer is the server API for Notifications service.
 // All implementations must embed UnimplementedNotificationsServer
 // for forward compatibility.
@@ -58,6 +71,8 @@ func (c *notificationsClient) ListAnnouncements(ctx context.Context, in *ListAnn
 type NotificationsServer interface {
 	// ListAnnouncements is the announcements, a page of them.
 	ListAnnouncements(context.Context, *ListAnnouncementsRequest) (*ListAnnouncementsResponse, error)
+	// UserAlerts is the alerts owned by the named user; called by the gateway when resolving User.alerts.
+	UserAlerts(context.Context, *UserAlertsRequest) (*UserAlertsResponse, error)
 	mustEmbedUnimplementedNotificationsServer()
 }
 
@@ -70,6 +85,9 @@ type UnimplementedNotificationsServer struct{}
 
 func (UnimplementedNotificationsServer) ListAnnouncements(context.Context, *ListAnnouncementsRequest) (*ListAnnouncementsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListAnnouncements not implemented")
+}
+func (UnimplementedNotificationsServer) UserAlerts(context.Context, *UserAlertsRequest) (*UserAlertsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UserAlerts not implemented")
 }
 func (UnimplementedNotificationsServer) mustEmbedUnimplementedNotificationsServer() {}
 func (UnimplementedNotificationsServer) testEmbeddedByValue()                       {}
@@ -110,6 +128,24 @@ func _Notifications_ListAnnouncements_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Notifications_UserAlerts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UserAlertsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).UserAlerts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_UserAlerts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).UserAlerts(ctx, req.(*UserAlertsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Notifications_ServiceDesc is the grpc.ServiceDesc for Notifications service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -120,6 +156,10 @@ var Notifications_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListAnnouncements",
 			Handler:    _Notifications_ListAnnouncements_Handler,
+		},
+		{
+			MethodName: "UserAlerts",
+			Handler:    _Notifications_UserAlerts_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

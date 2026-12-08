@@ -7,6 +7,7 @@
 package notificationsv1
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	v1 "github.com/zazzcode/VCX-go/proto/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -22,6 +23,56 @@ const (
 	// Verify that runtime/protoimpl is sufficiently up-to-date.
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
+
+// AlertDirection is whether a price alert fires above or below its threshold.
+type AlertDirection int32
+
+const (
+	AlertDirection_ALERT_DIRECTION_UNSPECIFIED AlertDirection = 0
+	AlertDirection_ALERT_DIRECTION_ABOVE       AlertDirection = 1
+	AlertDirection_ALERT_DIRECTION_BELOW       AlertDirection = 2
+)
+
+// Enum value maps for AlertDirection.
+var (
+	AlertDirection_name = map[int32]string{
+		0: "ALERT_DIRECTION_UNSPECIFIED",
+		1: "ALERT_DIRECTION_ABOVE",
+		2: "ALERT_DIRECTION_BELOW",
+	}
+	AlertDirection_value = map[string]int32{
+		"ALERT_DIRECTION_UNSPECIFIED": 0,
+		"ALERT_DIRECTION_ABOVE":       1,
+		"ALERT_DIRECTION_BELOW":       2,
+	}
+)
+
+func (x AlertDirection) Enum() *AlertDirection {
+	p := new(AlertDirection)
+	*p = x
+	return p
+}
+
+func (x AlertDirection) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AlertDirection) Descriptor() protoreflect.EnumDescriptor {
+	return file_notifications_v1_notifications_proto_enumTypes[0].Descriptor()
+}
+
+func (AlertDirection) Type() protoreflect.EnumType {
+	return &file_notifications_v1_notifications_proto_enumTypes[0]
+}
+
+func (x AlertDirection) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AlertDirection.Descriptor instead.
+func (AlertDirection) EnumDescriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{0}
+}
 
 // Announcement is a notice sent to the users of the lab.
 type Announcement struct {
@@ -110,6 +161,117 @@ func (x *Announcement) GetSentAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// Alert is one user's price alert on a market.
+type Alert struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId    string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Symbol    string                 `protobuf:"bytes,3,opt,name=symbol,proto3" json:"symbol,omitempty"`
+	Direction AlertDirection         `protobuf:"varint,4,opt,name=direction,proto3,enum=vcx.notifications.v1.AlertDirection" json:"direction,omitempty"`
+	Threshold *v1.Decimal            `protobuf:"bytes,5,opt,name=threshold,proto3" json:"threshold,omitempty"`
+	// An optional label for the alert.
+	Label   *string `protobuf:"bytes,6,opt,name=label,proto3,oneof" json:"label,omitempty"`
+	Enabled bool    `protobuf:"varint,7,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// When the alert last fired; absent while it has not.
+	LastTriggeredAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=last_triggered_at,json=lastTriggeredAt,proto3" json:"last_triggered_at,omitempty"`
+	CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *Alert) Reset() {
+	*x = Alert{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Alert) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Alert) ProtoMessage() {}
+
+func (x *Alert) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Alert.ProtoReflect.Descriptor instead.
+func (*Alert) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Alert) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Alert) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *Alert) GetSymbol() string {
+	if x != nil {
+		return x.Symbol
+	}
+	return ""
+}
+
+func (x *Alert) GetDirection() AlertDirection {
+	if x != nil {
+		return x.Direction
+	}
+	return AlertDirection_ALERT_DIRECTION_UNSPECIFIED
+}
+
+func (x *Alert) GetThreshold() *v1.Decimal {
+	if x != nil {
+		return x.Threshold
+	}
+	return nil
+}
+
+func (x *Alert) GetLabel() string {
+	if x != nil && x.Label != nil {
+		return *x.Label
+	}
+	return ""
+}
+
+func (x *Alert) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+func (x *Alert) GetLastTriggeredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.LastTriggeredAt
+	}
+	return nil
+}
+
+func (x *Alert) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
 type ListAnnouncementsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Which page; the first fifty when absent.
@@ -120,7 +282,7 @@ type ListAnnouncementsRequest struct {
 
 func (x *ListAnnouncementsRequest) Reset() {
 	*x = ListAnnouncementsRequest{}
-	mi := &file_notifications_v1_notifications_proto_msgTypes[1]
+	mi := &file_notifications_v1_notifications_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -132,7 +294,7 @@ func (x *ListAnnouncementsRequest) String() string {
 func (*ListAnnouncementsRequest) ProtoMessage() {}
 
 func (x *ListAnnouncementsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_notifications_v1_notifications_proto_msgTypes[1]
+	mi := &file_notifications_v1_notifications_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -145,7 +307,7 @@ func (x *ListAnnouncementsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAnnouncementsRequest.ProtoReflect.Descriptor instead.
 func (*ListAnnouncementsRequest) Descriptor() ([]byte, []int) {
-	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{1}
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ListAnnouncementsRequest) GetPage() *v1.Page {
@@ -164,7 +326,7 @@ type ListAnnouncementsResponse struct {
 
 func (x *ListAnnouncementsResponse) Reset() {
 	*x = ListAnnouncementsResponse{}
-	mi := &file_notifications_v1_notifications_proto_msgTypes[2]
+	mi := &file_notifications_v1_notifications_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -176,7 +338,7 @@ func (x *ListAnnouncementsResponse) String() string {
 func (*ListAnnouncementsResponse) ProtoMessage() {}
 
 func (x *ListAnnouncementsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_notifications_v1_notifications_proto_msgTypes[2]
+	mi := &file_notifications_v1_notifications_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -189,7 +351,7 @@ func (x *ListAnnouncementsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAnnouncementsResponse.ProtoReflect.Descriptor instead.
 func (*ListAnnouncementsResponse) Descriptor() ([]byte, []int) {
-	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{2}
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListAnnouncementsResponse) GetAnnouncements() []*Announcement {
@@ -199,11 +361,99 @@ func (x *ListAnnouncementsResponse) GetAnnouncements() []*Announcement {
 	return nil
 }
 
+type UserAlertsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserAlertsRequest) Reset() {
+	*x = UserAlertsRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserAlertsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserAlertsRequest) ProtoMessage() {}
+
+func (x *UserAlertsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserAlertsRequest.ProtoReflect.Descriptor instead.
+func (*UserAlertsRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *UserAlertsRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type UserAlertsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Alerts        []*Alert               `protobuf:"bytes,1,rep,name=alerts,proto3" json:"alerts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserAlertsResponse) Reset() {
+	*x = UserAlertsResponse{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserAlertsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserAlertsResponse) ProtoMessage() {}
+
+func (x *UserAlertsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserAlertsResponse.ProtoReflect.Descriptor instead.
+func (*UserAlertsResponse) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *UserAlertsResponse) GetAlerts() []*Alert {
+	if x != nil {
+		return x.Alerts
+	}
+	return nil
+}
+
 var File_notifications_v1_notifications_proto protoreflect.FileDescriptor
 
 const file_notifications_v1_notifications_proto_rawDesc = "" +
 	"\n" +
-	"$notifications/v1/notifications.proto\x12\x14vcx.notifications.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14common/v1/page.proto\"\xd5\x01\n" +
+	"$notifications/v1/notifications.proto\x12\x14vcx.notifications.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17common/v1/decimal.proto\x1a\x14common/v1/page.proto\"\xd5\x01\n" +
 	"\fAnnouncement\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x12\n" +
@@ -211,13 +461,35 @@ const file_notifications_v1_notifications_proto_rawDesc = "" +
 	"\tauthor_id\x18\x04 \x01(\tR\bauthorId\x129\n" +
 	"\n" +
 	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x123\n" +
-	"\asent_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x06sentAt\"C\n" +
+	"\asent_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x06sentAt\"\x84\x03\n" +
+	"\x05Alert\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x16\n" +
+	"\x06symbol\x18\x03 \x01(\tR\x06symbol\x12B\n" +
+	"\tdirection\x18\x04 \x01(\x0e2$.vcx.notifications.v1.AlertDirectionR\tdirection\x124\n" +
+	"\tthreshold\x18\x05 \x01(\v2\x16.vcx.common.v1.DecimalR\tthreshold\x12\x19\n" +
+	"\x05label\x18\x06 \x01(\tH\x00R\x05label\x88\x01\x01\x12\x18\n" +
+	"\aenabled\x18\a \x01(\bR\aenabled\x12F\n" +
+	"\x11last_triggered_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x0flastTriggeredAt\x129\n" +
+	"\n" +
+	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAtB\b\n" +
+	"\x06_label\"C\n" +
 	"\x18ListAnnouncementsRequest\x12'\n" +
 	"\x04page\x18\x01 \x01(\v2\x13.vcx.common.v1.PageR\x04page\"e\n" +
 	"\x19ListAnnouncementsResponse\x12H\n" +
-	"\rannouncements\x18\x01 \x03(\v2\".vcx.notifications.v1.AnnouncementR\rannouncements2\x85\x01\n" +
+	"\rannouncements\x18\x01 \x03(\v2\".vcx.notifications.v1.AnnouncementR\rannouncements\"7\n" +
+	"\x11UserAlertsRequest\x12\"\n" +
+	"\auser_id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x06userId\"I\n" +
+	"\x12UserAlertsResponse\x123\n" +
+	"\x06alerts\x18\x01 \x03(\v2\x1b.vcx.notifications.v1.AlertR\x06alerts*g\n" +
+	"\x0eAlertDirection\x12\x1f\n" +
+	"\x1bALERT_DIRECTION_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15ALERT_DIRECTION_ABOVE\x10\x01\x12\x19\n" +
+	"\x15ALERT_DIRECTION_BELOW\x10\x022\xe6\x01\n" +
 	"\rNotifications\x12t\n" +
-	"\x11ListAnnouncements\x12..vcx.notifications.v1.ListAnnouncementsRequest\x1a/.vcx.notifications.v1.ListAnnouncementsResponseBCZAgithub.com/zazzcode/VCX-go/proto/notifications/v1;notificationsv1b\x06proto3"
+	"\x11ListAnnouncements\x12..vcx.notifications.v1.ListAnnouncementsRequest\x1a/.vcx.notifications.v1.ListAnnouncementsResponse\x12_\n" +
+	"\n" +
+	"UserAlerts\x12'.vcx.notifications.v1.UserAlertsRequest\x1a(.vcx.notifications.v1.UserAlertsResponseBCZAgithub.com/zazzcode/VCX-go/proto/notifications/v1;notificationsv1b\x06proto3"
 
 var (
 	file_notifications_v1_notifications_proto_rawDescOnce sync.Once
@@ -231,26 +503,39 @@ func file_notifications_v1_notifications_proto_rawDescGZIP() []byte {
 	return file_notifications_v1_notifications_proto_rawDescData
 }
 
-var file_notifications_v1_notifications_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_notifications_v1_notifications_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_notifications_v1_notifications_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_notifications_v1_notifications_proto_goTypes = []any{
-	(*Announcement)(nil),              // 0: vcx.notifications.v1.Announcement
-	(*ListAnnouncementsRequest)(nil),  // 1: vcx.notifications.v1.ListAnnouncementsRequest
-	(*ListAnnouncementsResponse)(nil), // 2: vcx.notifications.v1.ListAnnouncementsResponse
-	(*timestamppb.Timestamp)(nil),     // 3: google.protobuf.Timestamp
-	(*v1.Page)(nil),                   // 4: vcx.common.v1.Page
+	(AlertDirection)(0),               // 0: vcx.notifications.v1.AlertDirection
+	(*Announcement)(nil),              // 1: vcx.notifications.v1.Announcement
+	(*Alert)(nil),                     // 2: vcx.notifications.v1.Alert
+	(*ListAnnouncementsRequest)(nil),  // 3: vcx.notifications.v1.ListAnnouncementsRequest
+	(*ListAnnouncementsResponse)(nil), // 4: vcx.notifications.v1.ListAnnouncementsResponse
+	(*UserAlertsRequest)(nil),         // 5: vcx.notifications.v1.UserAlertsRequest
+	(*UserAlertsResponse)(nil),        // 6: vcx.notifications.v1.UserAlertsResponse
+	(*timestamppb.Timestamp)(nil),     // 7: google.protobuf.Timestamp
+	(*v1.Decimal)(nil),                // 8: vcx.common.v1.Decimal
+	(*v1.Page)(nil),                   // 9: vcx.common.v1.Page
 }
 var file_notifications_v1_notifications_proto_depIdxs = []int32{
-	3, // 0: vcx.notifications.v1.Announcement.created_at:type_name -> google.protobuf.Timestamp
-	3, // 1: vcx.notifications.v1.Announcement.sent_at:type_name -> google.protobuf.Timestamp
-	4, // 2: vcx.notifications.v1.ListAnnouncementsRequest.page:type_name -> vcx.common.v1.Page
-	0, // 3: vcx.notifications.v1.ListAnnouncementsResponse.announcements:type_name -> vcx.notifications.v1.Announcement
-	1, // 4: vcx.notifications.v1.Notifications.ListAnnouncements:input_type -> vcx.notifications.v1.ListAnnouncementsRequest
-	2, // 5: vcx.notifications.v1.Notifications.ListAnnouncements:output_type -> vcx.notifications.v1.ListAnnouncementsResponse
-	5, // [5:6] is the sub-list for method output_type
-	4, // [4:5] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	7,  // 0: vcx.notifications.v1.Announcement.created_at:type_name -> google.protobuf.Timestamp
+	7,  // 1: vcx.notifications.v1.Announcement.sent_at:type_name -> google.protobuf.Timestamp
+	0,  // 2: vcx.notifications.v1.Alert.direction:type_name -> vcx.notifications.v1.AlertDirection
+	8,  // 3: vcx.notifications.v1.Alert.threshold:type_name -> vcx.common.v1.Decimal
+	7,  // 4: vcx.notifications.v1.Alert.last_triggered_at:type_name -> google.protobuf.Timestamp
+	7,  // 5: vcx.notifications.v1.Alert.created_at:type_name -> google.protobuf.Timestamp
+	9,  // 6: vcx.notifications.v1.ListAnnouncementsRequest.page:type_name -> vcx.common.v1.Page
+	1,  // 7: vcx.notifications.v1.ListAnnouncementsResponse.announcements:type_name -> vcx.notifications.v1.Announcement
+	2,  // 8: vcx.notifications.v1.UserAlertsResponse.alerts:type_name -> vcx.notifications.v1.Alert
+	3,  // 9: vcx.notifications.v1.Notifications.ListAnnouncements:input_type -> vcx.notifications.v1.ListAnnouncementsRequest
+	5,  // 10: vcx.notifications.v1.Notifications.UserAlerts:input_type -> vcx.notifications.v1.UserAlertsRequest
+	4,  // 11: vcx.notifications.v1.Notifications.ListAnnouncements:output_type -> vcx.notifications.v1.ListAnnouncementsResponse
+	6,  // 12: vcx.notifications.v1.Notifications.UserAlerts:output_type -> vcx.notifications.v1.UserAlertsResponse
+	11, // [11:13] is the sub-list for method output_type
+	9,  // [9:11] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_notifications_v1_notifications_proto_init() }
@@ -258,18 +543,20 @@ func file_notifications_v1_notifications_proto_init() {
 	if File_notifications_v1_notifications_proto != nil {
 		return
 	}
+	file_notifications_v1_notifications_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_notifications_v1_notifications_proto_rawDesc), len(file_notifications_v1_notifications_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   3,
+			NumEnums:      1,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_notifications_v1_notifications_proto_goTypes,
 		DependencyIndexes: file_notifications_v1_notifications_proto_depIdxs,
+		EnumInfos:         file_notifications_v1_notifications_proto_enumTypes,
 		MessageInfos:      file_notifications_v1_notifications_proto_msgTypes,
 	}.Build()
 	File_notifications_v1_notifications_proto = out.File

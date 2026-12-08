@@ -47,6 +47,10 @@ func TestTheToolsCertificateIsRefused(t *testing.T) {
 			_, err := notifications.ListAnnouncements(plain, &notificationsv1.ListAnnouncementsRequest{})
 			return err
 		},
+		"Notifications/UserAlerts": func() error {
+			_, err := notifications.UserAlerts(system, &notificationsv1.UserAlertsRequest{UserId: "u-alice"})
+			return err
+		},
 		"Lab/Health":                  func() error { _, err := lab.Health(system, &commonv1.HealthRequest{}); return err },
 		"Lab/Reset":                   func() error { _, err := lab.Reset(system, &commonv1.ResetRequest{}); return err },
 		"grpc.health.v1.Health/Check": func() error { _, err := probe.Check(t.Context(), &grpc_health_v1.HealthCheckRequest{}); return err },
@@ -70,8 +74,23 @@ func TestTheLabsCallsAskForTheRunsToken(t *testing.T) {
 		"Lab/Reset without the token":   func() error { _, err := lab.Reset(plain, &commonv1.ResetRequest{}); return err },
 		"Lab/Health with another token": func() error { _, err := lab.Health(other, &commonv1.HealthRequest{}); return err },
 		"Lab/Reset with another token":  func() error { _, err := lab.Reset(other, &commonv1.ResetRequest{}); return err },
+		"Notifications/UserAlerts without the token": func() error {
+			_, err := notificationsv1.NewNotificationsClient(h.Gateway()).UserAlerts(plain, &notificationsv1.UserAlertsRequest{UserId: "u-alice"})
+			return err
+		},
+		"Notifications/UserAlerts with another token": func() error {
+			_, err := notificationsv1.NewNotificationsClient(h.Gateway()).UserAlerts(other, &notificationsv1.UserAlertsRequest{UserId: "u-alice"})
+			return err
+		},
 	} {
 		assertRefused(t, name, call(), codes.PermissionDenied, 403, "FORBIDDEN")
+	}
+	for name, userID := range map[string]string{
+		"empty user_id":      "",
+		"sixty-five letters": strings.Repeat("a", 65),
+	} {
+		_, err := notificationsv1.NewNotificationsClient(h.Gateway()).UserAlerts(h.AsGateway(t.Context()), &notificationsv1.UserAlertsRequest{UserId: userID})
+		assertRefused(t, "UserAlerts with "+name, err, codes.InvalidArgument, 400, "BAD_USER_INPUT")
 	}
 	h.closed(t)
 }

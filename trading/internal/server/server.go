@@ -24,6 +24,7 @@ var table = rpcauth.Table{
 	"/vcx.common.v1.Lab/Health":           {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
 	"/vcx.common.v1.Lab/Reset":            {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
 	"/vcx.trading.v1.Trading/ListMarkets": {Callers: []labtls.Name{labtls.Gateway}, Public: true},
+	"/vcx.trading.v1.Trading/UserOrders":  {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
 }
 
 // Options are what the server is built with.

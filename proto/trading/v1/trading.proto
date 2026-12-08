@@ -8,6 +8,28 @@ import "buf/validate/validate.proto";
 import "google/protobuf/timestamp.proto";
 import "common/v1/decimal.proto";
 
+// Side is whether an order buys or sells the base asset.
+enum Side {
+  SIDE_UNSPECIFIED = 0;
+  SIDE_BUY = 1;
+  SIDE_SELL = 2;
+}
+
+// OrderType is whether an order fills at market or rests at a limit price.
+enum OrderType {
+  ORDER_TYPE_UNSPECIFIED = 0;
+  ORDER_TYPE_MARKET = 1;
+  ORDER_TYPE_LIMIT = 2;
+}
+
+// OrderStatus is where an order stands in its life.
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_OPEN = 1;
+  ORDER_STATUS_FILLED = 2;
+  ORDER_STATUS_CANCELLED = 3;
+}
+
 // Market is one asset against another, and where its price last was.
 message Market {
   string symbol = 1;
@@ -19,10 +41,27 @@ message Market {
   google.protobuf.Timestamp ticked_at = 5;
 }
 
+// Order is one user's order on a market.
+message Order {
+  string id = 1;
+  string user_id = 2;
+  string symbol = 3;
+  Side side = 4;
+  OrderType type = 5;
+  OrderStatus status = 6;
+  vcx.common.v1.Decimal limit_price = 7;
+  vcx.common.v1.Decimal quantity = 8;
+  // An optional note attached to the order.
+  optional string memo = 9;
+  google.protobuf.Timestamp created_at = 10;
+}
+
 // Trading is the service of the markets, the wallets and the orders.
 service Trading {
   // ListMarkets is every market, or those whose symbol holds the text asked for.
   rpc ListMarkets(ListMarketsRequest) returns (ListMarketsResponse);
+  // UserOrders is the orders placed by the named user; called by the gateway when resolving User.orders.
+  rpc UserOrders(UserOrdersRequest) returns (UserOrdersResponse);
 }
 
 message ListMarketsRequest {
@@ -32,4 +71,12 @@ message ListMarketsRequest {
 
 message ListMarketsResponse {
   repeated Market markets = 1;
+}
+
+message UserOrdersRequest {
+  string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message UserOrdersResponse {
+  repeated Order orders = 1;
 }

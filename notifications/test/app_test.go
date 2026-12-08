@@ -108,6 +108,20 @@ func TestResetAnswersAnEntitledCallerAndTheSeedIsServedAfter(t *testing.T) {
 	h.closed(t)
 }
 
+// TestUserAlertsAnswersEmptyList: called by the gateway with the run's token, UserAlerts answers an empty list while
+// no alerts are seeded.
+func TestUserAlertsAnswersEmptyList(t *testing.T) {
+	h := start(t)
+	answer, err := notificationsv1.NewNotificationsClient(h.Gateway()).UserAlerts(h.AsGateway(t.Context()), &notificationsv1.UserAlertsRequest{UserId: "u-alice"})
+	if err != nil {
+		t.Fatalf("UserAlerts: %v", err)
+	}
+	if len(answer.GetAlerts()) != 0 {
+		t.Errorf("UserAlerts answered %d alerts, and none are seeded: %v", len(answer.GetAlerts()), answer.GetAlerts())
+	}
+	h.closed(t)
+}
+
 // assertAnnouncements fails unless the answer holds `count` announcements and each is the fake data's one: the first
 // row, the administrator's welcome, the one moment, and no sending.
 func assertAnnouncements(t *testing.T, answer *notificationsv1.ListAnnouncementsResponse, count int) {

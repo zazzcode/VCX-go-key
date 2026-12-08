@@ -52,9 +52,9 @@ Each decision answers "why this over the obvious alternative?"
 
 ### D-3 — Skeleton protos with one pattern RPC
 
-**Decision.** `common/v1/` complete; per service a skeleton with its `Lab` and health registration and one feature RPC: `accounts.CurrentUser` (with `GetUser` to show the role check), `trading.ListMarkets`, `notifications.ListAnnouncements`.
+**Decision.** `common/v1/` complete; per service a skeleton with its `Lab` and health registration and one feature RPC: `accounts.CurrentUser` (with `GetUser` to show the role check), `trading.ListMarkets`, `notifications.ListAnnouncements`; plus the two gateway-only join RPCs AC8 needs (`trading.UserOrders` and `notifications.UserAlerts`), which validate first and answer an empty list in Step 1, nothing of orders or alerts being seeded.
 
-**Why.** Step 2's builders copy a working pattern; writing every RPC here would take the protos from their owners.
+**Why.** Step 2's builders copy a working pattern; writing every RPC here would take the protos from their owners. The two joins let `me { id email orders { id } alerts { id } }` reach all three services in Step 1 without taking the rest of Step 2's protos.
 
 ### D-4 — Local generation; the generator pair recorded
 

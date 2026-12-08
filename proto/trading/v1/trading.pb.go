@@ -24,6 +24,159 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// Side is whether an order buys or sells the base asset.
+type Side int32
+
+const (
+	Side_SIDE_UNSPECIFIED Side = 0
+	Side_SIDE_BUY         Side = 1
+	Side_SIDE_SELL        Side = 2
+)
+
+// Enum value maps for Side.
+var (
+	Side_name = map[int32]string{
+		0: "SIDE_UNSPECIFIED",
+		1: "SIDE_BUY",
+		2: "SIDE_SELL",
+	}
+	Side_value = map[string]int32{
+		"SIDE_UNSPECIFIED": 0,
+		"SIDE_BUY":         1,
+		"SIDE_SELL":        2,
+	}
+)
+
+func (x Side) Enum() *Side {
+	p := new(Side)
+	*p = x
+	return p
+}
+
+func (x Side) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Side) Descriptor() protoreflect.EnumDescriptor {
+	return file_trading_v1_trading_proto_enumTypes[0].Descriptor()
+}
+
+func (Side) Type() protoreflect.EnumType {
+	return &file_trading_v1_trading_proto_enumTypes[0]
+}
+
+func (x Side) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Side.Descriptor instead.
+func (Side) EnumDescriptor() ([]byte, []int) {
+	return file_trading_v1_trading_proto_rawDescGZIP(), []int{0}
+}
+
+// OrderType is whether an order fills at market or rests at a limit price.
+type OrderType int32
+
+const (
+	OrderType_ORDER_TYPE_UNSPECIFIED OrderType = 0
+	OrderType_ORDER_TYPE_MARKET      OrderType = 1
+	OrderType_ORDER_TYPE_LIMIT       OrderType = 2
+)
+
+// Enum value maps for OrderType.
+var (
+	OrderType_name = map[int32]string{
+		0: "ORDER_TYPE_UNSPECIFIED",
+		1: "ORDER_TYPE_MARKET",
+		2: "ORDER_TYPE_LIMIT",
+	}
+	OrderType_value = map[string]int32{
+		"ORDER_TYPE_UNSPECIFIED": 0,
+		"ORDER_TYPE_MARKET":      1,
+		"ORDER_TYPE_LIMIT":       2,
+	}
+)
+
+func (x OrderType) Enum() *OrderType {
+	p := new(OrderType)
+	*p = x
+	return p
+}
+
+func (x OrderType) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (OrderType) Descriptor() protoreflect.EnumDescriptor {
+	return file_trading_v1_trading_proto_enumTypes[1].Descriptor()
+}
+
+func (OrderType) Type() protoreflect.EnumType {
+	return &file_trading_v1_trading_proto_enumTypes[1]
+}
+
+func (x OrderType) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use OrderType.Descriptor instead.
+func (OrderType) EnumDescriptor() ([]byte, []int) {
+	return file_trading_v1_trading_proto_rawDescGZIP(), []int{1}
+}
+
+// OrderStatus is where an order stands in its life.
+type OrderStatus int32
+
+const (
+	OrderStatus_ORDER_STATUS_UNSPECIFIED OrderStatus = 0
+	OrderStatus_ORDER_STATUS_OPEN        OrderStatus = 1
+	OrderStatus_ORDER_STATUS_FILLED      OrderStatus = 2
+	OrderStatus_ORDER_STATUS_CANCELLED   OrderStatus = 3
+)
+
+// Enum value maps for OrderStatus.
+var (
+	OrderStatus_name = map[int32]string{
+		0: "ORDER_STATUS_UNSPECIFIED",
+		1: "ORDER_STATUS_OPEN",
+		2: "ORDER_STATUS_FILLED",
+		3: "ORDER_STATUS_CANCELLED",
+	}
+	OrderStatus_value = map[string]int32{
+		"ORDER_STATUS_UNSPECIFIED": 0,
+		"ORDER_STATUS_OPEN":        1,
+		"ORDER_STATUS_FILLED":      2,
+		"ORDER_STATUS_CANCELLED":   3,
+	}
+)
+
+func (x OrderStatus) Enum() *OrderStatus {
+	p := new(OrderStatus)
+	*p = x
+	return p
+}
+
+func (x OrderStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (OrderStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_trading_v1_trading_proto_enumTypes[2].Descriptor()
+}
+
+func (OrderStatus) Type() protoreflect.EnumType {
+	return &file_trading_v1_trading_proto_enumTypes[2]
+}
+
+func (x OrderStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use OrderStatus.Descriptor instead.
+func (OrderStatus) EnumDescriptor() ([]byte, []int) {
+	return file_trading_v1_trading_proto_rawDescGZIP(), []int{2}
+}
+
 // Market is one asset against another, and where its price last was.
 type Market struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
@@ -103,6 +256,124 @@ func (x *Market) GetTickedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// Order is one user's order on a market.
+type Order struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Id         string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId     string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Symbol     string                 `protobuf:"bytes,3,opt,name=symbol,proto3" json:"symbol,omitempty"`
+	Side       Side                   `protobuf:"varint,4,opt,name=side,proto3,enum=vcx.trading.v1.Side" json:"side,omitempty"`
+	Type       OrderType              `protobuf:"varint,5,opt,name=type,proto3,enum=vcx.trading.v1.OrderType" json:"type,omitempty"`
+	Status     OrderStatus            `protobuf:"varint,6,opt,name=status,proto3,enum=vcx.trading.v1.OrderStatus" json:"status,omitempty"`
+	LimitPrice *v1.Decimal            `protobuf:"bytes,7,opt,name=limit_price,json=limitPrice,proto3" json:"limit_price,omitempty"`
+	Quantity   *v1.Decimal            `protobuf:"bytes,8,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	// An optional note attached to the order.
+	Memo          *string                `protobuf:"bytes,9,opt,name=memo,proto3,oneof" json:"memo,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Order) Reset() {
+	*x = Order{}
+	mi := &file_trading_v1_trading_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Order) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Order) ProtoMessage() {}
+
+func (x *Order) ProtoReflect() protoreflect.Message {
+	mi := &file_trading_v1_trading_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Order.ProtoReflect.Descriptor instead.
+func (*Order) Descriptor() ([]byte, []int) {
+	return file_trading_v1_trading_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Order) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Order) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *Order) GetSymbol() string {
+	if x != nil {
+		return x.Symbol
+	}
+	return ""
+}
+
+func (x *Order) GetSide() Side {
+	if x != nil {
+		return x.Side
+	}
+	return Side_SIDE_UNSPECIFIED
+}
+
+func (x *Order) GetType() OrderType {
+	if x != nil {
+		return x.Type
+	}
+	return OrderType_ORDER_TYPE_UNSPECIFIED
+}
+
+func (x *Order) GetStatus() OrderStatus {
+	if x != nil {
+		return x.Status
+	}
+	return OrderStatus_ORDER_STATUS_UNSPECIFIED
+}
+
+func (x *Order) GetLimitPrice() *v1.Decimal {
+	if x != nil {
+		return x.LimitPrice
+	}
+	return nil
+}
+
+func (x *Order) GetQuantity() *v1.Decimal {
+	if x != nil {
+		return x.Quantity
+	}
+	return nil
+}
+
+func (x *Order) GetMemo() string {
+	if x != nil && x.Memo != nil {
+		return *x.Memo
+	}
+	return ""
+}
+
+func (x *Order) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
 type ListMarketsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// A symbol, as "BTC-USD", or a text that a symbol holds, as "USD", matched as it is; empty for every market.
@@ -113,7 +384,7 @@ type ListMarketsRequest struct {
 
 func (x *ListMarketsRequest) Reset() {
 	*x = ListMarketsRequest{}
-	mi := &file_trading_v1_trading_proto_msgTypes[1]
+	mi := &file_trading_v1_trading_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -125,7 +396,7 @@ func (x *ListMarketsRequest) String() string {
 func (*ListMarketsRequest) ProtoMessage() {}
 
 func (x *ListMarketsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_trading_v1_trading_proto_msgTypes[1]
+	mi := &file_trading_v1_trading_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -138,7 +409,7 @@ func (x *ListMarketsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMarketsRequest.ProtoReflect.Descriptor instead.
 func (*ListMarketsRequest) Descriptor() ([]byte, []int) {
-	return file_trading_v1_trading_proto_rawDescGZIP(), []int{1}
+	return file_trading_v1_trading_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ListMarketsRequest) GetSymbol() string {
@@ -157,7 +428,7 @@ type ListMarketsResponse struct {
 
 func (x *ListMarketsResponse) Reset() {
 	*x = ListMarketsResponse{}
-	mi := &file_trading_v1_trading_proto_msgTypes[2]
+	mi := &file_trading_v1_trading_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -169,7 +440,7 @@ func (x *ListMarketsResponse) String() string {
 func (*ListMarketsResponse) ProtoMessage() {}
 
 func (x *ListMarketsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_trading_v1_trading_proto_msgTypes[2]
+	mi := &file_trading_v1_trading_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -182,12 +453,100 @@ func (x *ListMarketsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMarketsResponse.ProtoReflect.Descriptor instead.
 func (*ListMarketsResponse) Descriptor() ([]byte, []int) {
-	return file_trading_v1_trading_proto_rawDescGZIP(), []int{2}
+	return file_trading_v1_trading_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListMarketsResponse) GetMarkets() []*Market {
 	if x != nil {
 		return x.Markets
+	}
+	return nil
+}
+
+type UserOrdersRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserOrdersRequest) Reset() {
+	*x = UserOrdersRequest{}
+	mi := &file_trading_v1_trading_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserOrdersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserOrdersRequest) ProtoMessage() {}
+
+func (x *UserOrdersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_trading_v1_trading_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserOrdersRequest.ProtoReflect.Descriptor instead.
+func (*UserOrdersRequest) Descriptor() ([]byte, []int) {
+	return file_trading_v1_trading_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *UserOrdersRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type UserOrdersResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Orders        []*Order               `protobuf:"bytes,1,rep,name=orders,proto3" json:"orders,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserOrdersResponse) Reset() {
+	*x = UserOrdersResponse{}
+	mi := &file_trading_v1_trading_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserOrdersResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserOrdersResponse) ProtoMessage() {}
+
+func (x *UserOrdersResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_trading_v1_trading_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserOrdersResponse.ProtoReflect.Descriptor instead.
+func (*UserOrdersResponse) Descriptor() ([]byte, []int) {
+	return file_trading_v1_trading_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *UserOrdersResponse) GetOrders() []*Order {
+	if x != nil {
+		return x.Orders
 	}
 	return nil
 }
@@ -204,13 +563,47 @@ const file_trading_v1_trading_proto_rawDesc = "" +
 	"\vquote_asset\x18\x03 \x01(\tR\n" +
 	"quoteAsset\x12?\n" +
 	"\x0freference_price\x18\x04 \x01(\v2\x16.vcx.common.v1.DecimalR\x0ereferencePrice\x127\n" +
-	"\tticked_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\btickedAt\"5\n" +
+	"\tticked_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\btickedAt\"\xa0\x03\n" +
+	"\x05Order\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x16\n" +
+	"\x06symbol\x18\x03 \x01(\tR\x06symbol\x12(\n" +
+	"\x04side\x18\x04 \x01(\x0e2\x14.vcx.trading.v1.SideR\x04side\x12-\n" +
+	"\x04type\x18\x05 \x01(\x0e2\x19.vcx.trading.v1.OrderTypeR\x04type\x123\n" +
+	"\x06status\x18\x06 \x01(\x0e2\x1b.vcx.trading.v1.OrderStatusR\x06status\x127\n" +
+	"\vlimit_price\x18\a \x01(\v2\x16.vcx.common.v1.DecimalR\n" +
+	"limitPrice\x122\n" +
+	"\bquantity\x18\b \x01(\v2\x16.vcx.common.v1.DecimalR\bquantity\x12\x17\n" +
+	"\x04memo\x18\t \x01(\tH\x00R\x04memo\x88\x01\x01\x129\n" +
+	"\n" +
+	"created_at\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAtB\a\n" +
+	"\x05_memo\"5\n" +
 	"\x12ListMarketsRequest\x12\x1f\n" +
 	"\x06symbol\x18\x01 \x01(\tB\a\xbaH\x04r\x02\x18 R\x06symbol\"G\n" +
 	"\x13ListMarketsResponse\x120\n" +
-	"\amarkets\x18\x01 \x03(\v2\x16.vcx.trading.v1.MarketR\amarkets2a\n" +
+	"\amarkets\x18\x01 \x03(\v2\x16.vcx.trading.v1.MarketR\amarkets\"7\n" +
+	"\x11UserOrdersRequest\x12\"\n" +
+	"\auser_id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x06userId\"C\n" +
+	"\x12UserOrdersResponse\x12-\n" +
+	"\x06orders\x18\x01 \x03(\v2\x15.vcx.trading.v1.OrderR\x06orders*9\n" +
+	"\x04Side\x12\x14\n" +
+	"\x10SIDE_UNSPECIFIED\x10\x00\x12\f\n" +
+	"\bSIDE_BUY\x10\x01\x12\r\n" +
+	"\tSIDE_SELL\x10\x02*T\n" +
+	"\tOrderType\x12\x1a\n" +
+	"\x16ORDER_TYPE_UNSPECIFIED\x10\x00\x12\x15\n" +
+	"\x11ORDER_TYPE_MARKET\x10\x01\x12\x14\n" +
+	"\x10ORDER_TYPE_LIMIT\x10\x02*w\n" +
+	"\vOrderStatus\x12\x1c\n" +
+	"\x18ORDER_STATUS_UNSPECIFIED\x10\x00\x12\x15\n" +
+	"\x11ORDER_STATUS_OPEN\x10\x01\x12\x17\n" +
+	"\x13ORDER_STATUS_FILLED\x10\x02\x12\x1a\n" +
+	"\x16ORDER_STATUS_CANCELLED\x10\x032\xb6\x01\n" +
 	"\aTrading\x12V\n" +
-	"\vListMarkets\x12\".vcx.trading.v1.ListMarketsRequest\x1a#.vcx.trading.v1.ListMarketsResponseB7Z5github.com/zazzcode/VCX-go/proto/trading/v1;tradingv1b\x06proto3"
+	"\vListMarkets\x12\".vcx.trading.v1.ListMarketsRequest\x1a#.vcx.trading.v1.ListMarketsResponse\x12S\n" +
+	"\n" +
+	"UserOrders\x12!.vcx.trading.v1.UserOrdersRequest\x1a\".vcx.trading.v1.UserOrdersResponseB7Z5github.com/zazzcode/VCX-go/proto/trading/v1;tradingv1b\x06proto3"
 
 var (
 	file_trading_v1_trading_proto_rawDescOnce sync.Once
@@ -224,25 +617,41 @@ func file_trading_v1_trading_proto_rawDescGZIP() []byte {
 	return file_trading_v1_trading_proto_rawDescData
 }
 
-var file_trading_v1_trading_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_trading_v1_trading_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_trading_v1_trading_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_trading_v1_trading_proto_goTypes = []any{
-	(*Market)(nil),                // 0: vcx.trading.v1.Market
-	(*ListMarketsRequest)(nil),    // 1: vcx.trading.v1.ListMarketsRequest
-	(*ListMarketsResponse)(nil),   // 2: vcx.trading.v1.ListMarketsResponse
-	(*v1.Decimal)(nil),            // 3: vcx.common.v1.Decimal
-	(*timestamppb.Timestamp)(nil), // 4: google.protobuf.Timestamp
+	(Side)(0),                     // 0: vcx.trading.v1.Side
+	(OrderType)(0),                // 1: vcx.trading.v1.OrderType
+	(OrderStatus)(0),              // 2: vcx.trading.v1.OrderStatus
+	(*Market)(nil),                // 3: vcx.trading.v1.Market
+	(*Order)(nil),                 // 4: vcx.trading.v1.Order
+	(*ListMarketsRequest)(nil),    // 5: vcx.trading.v1.ListMarketsRequest
+	(*ListMarketsResponse)(nil),   // 6: vcx.trading.v1.ListMarketsResponse
+	(*UserOrdersRequest)(nil),     // 7: vcx.trading.v1.UserOrdersRequest
+	(*UserOrdersResponse)(nil),    // 8: vcx.trading.v1.UserOrdersResponse
+	(*v1.Decimal)(nil),            // 9: vcx.common.v1.Decimal
+	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
 }
 var file_trading_v1_trading_proto_depIdxs = []int32{
-	3, // 0: vcx.trading.v1.Market.reference_price:type_name -> vcx.common.v1.Decimal
-	4, // 1: vcx.trading.v1.Market.ticked_at:type_name -> google.protobuf.Timestamp
-	0, // 2: vcx.trading.v1.ListMarketsResponse.markets:type_name -> vcx.trading.v1.Market
-	1, // 3: vcx.trading.v1.Trading.ListMarkets:input_type -> vcx.trading.v1.ListMarketsRequest
-	2, // 4: vcx.trading.v1.Trading.ListMarkets:output_type -> vcx.trading.v1.ListMarketsResponse
-	4, // [4:5] is the sub-list for method output_type
-	3, // [3:4] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	9,  // 0: vcx.trading.v1.Market.reference_price:type_name -> vcx.common.v1.Decimal
+	10, // 1: vcx.trading.v1.Market.ticked_at:type_name -> google.protobuf.Timestamp
+	0,  // 2: vcx.trading.v1.Order.side:type_name -> vcx.trading.v1.Side
+	1,  // 3: vcx.trading.v1.Order.type:type_name -> vcx.trading.v1.OrderType
+	2,  // 4: vcx.trading.v1.Order.status:type_name -> vcx.trading.v1.OrderStatus
+	9,  // 5: vcx.trading.v1.Order.limit_price:type_name -> vcx.common.v1.Decimal
+	9,  // 6: vcx.trading.v1.Order.quantity:type_name -> vcx.common.v1.Decimal
+	10, // 7: vcx.trading.v1.Order.created_at:type_name -> google.protobuf.Timestamp
+	3,  // 8: vcx.trading.v1.ListMarketsResponse.markets:type_name -> vcx.trading.v1.Market
+	4,  // 9: vcx.trading.v1.UserOrdersResponse.orders:type_name -> vcx.trading.v1.Order
+	5,  // 10: vcx.trading.v1.Trading.ListMarkets:input_type -> vcx.trading.v1.ListMarketsRequest
+	7,  // 11: vcx.trading.v1.Trading.UserOrders:input_type -> vcx.trading.v1.UserOrdersRequest
+	6,  // 12: vcx.trading.v1.Trading.ListMarkets:output_type -> vcx.trading.v1.ListMarketsResponse
+	8,  // 13: vcx.trading.v1.Trading.UserOrders:output_type -> vcx.trading.v1.UserOrdersResponse
+	12, // [12:14] is the sub-list for method output_type
+	10, // [10:12] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_trading_v1_trading_proto_init() }
@@ -250,18 +659,20 @@ func file_trading_v1_trading_proto_init() {
 	if File_trading_v1_trading_proto != nil {
 		return
 	}
+	file_trading_v1_trading_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_trading_v1_trading_proto_rawDesc), len(file_trading_v1_trading_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   3,
+			NumEnums:      3,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_trading_v1_trading_proto_goTypes,
 		DependencyIndexes: file_trading_v1_trading_proto_depIdxs,
+		EnumInfos:         file_trading_v1_trading_proto_enumTypes,
 		MessageInfos:      file_trading_v1_trading_proto_msgTypes,
 	}.Build()
 	File_trading_v1_trading_proto = out.File

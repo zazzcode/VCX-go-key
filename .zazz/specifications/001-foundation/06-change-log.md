@@ -19,6 +19,7 @@
 - [2026-12-08 — A comment of a kept Go file calls no function a counterpart; the first publication is brought forward](#2026-12-08--a-comment-of-a-kept-go-file-calls-no-function-a-counterpart-the-first-publication-is-brought-forward)
 - [2026-12-08 — The first publication: the tests moved (7.7), `tools/publish` (7.8), `application/` (7.9), and `VCX-go` on GitHub](#2026-12-08--the-first-publication-the-tests-moved-77-toolspublish-78-application-79-and-vcx-go-on-github)
 - [2026-12-08 — The Go-only lists cite no path of the key](#2026-12-08--the-go-only-lists-cite-no-path-of-the-key)
+- [2026-12-08 — D-3 gains the two gateway-only join RPCs AC8 needs (`trading.UserOrders`, `notifications.UserAlerts`)](#2026-12-08--d-3-gains-the-two-gateway-only-join-rpcs-ac8-needs-tradinguserorders-notificationsuseralerts)
 
 ## 13. Implementation And Review Change Log
 
@@ -315,6 +316,25 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **For the owner.** Nothing to decide; the ruling closes a clean-repository leak before `gateway/` is added.
 
 **Verification Impact.** No acceptance criterion changes. `tools/parity` unit tests pass under `-race`, and no `.zazz/` path remains in `gql/` or `tools/parity/`.
+
+### 2026-12-08 — D-3 gains the two gateway-only join RPCs AC8 needs (`trading.UserOrders`, `notifications.UserAlerts`)
+
+**Source.** The Lead Agent's reading of [D-3](02-decisions-and-rules.md#d-3--skeleton-protos-with-one-pattern-rpc) of 2026-12-08, carried in the brief for Phase 5's second half, before building `gateway/`.
+
+**Changed Sections.** [§4 D-3](02-decisions-and-rules.md#d-3--skeleton-protos-with-one-pattern-rpc); this entry and its line in the Contents.
+
+**Rationale.** AC8 requires `me { id email orders { id } alerts { id } }` to be answered from all three services, and the service specifications resolve `User.orders` through `trading.UserOrders` and `User.alerts` through `notifications.UserAlerts`. Neither RPC stood in Phase 2's skeleton protos.
+
+**Summary.**
+
+- Added `rpc UserOrders(UserOrdersRequest) returns (UserOrdersResponse)` with `Order`, `Side`, `OrderType` and `OrderStatus` to `proto/trading/v1/trading.proto`, and `rpc UserAlerts(UserAlertsRequest) returns (UserAlertsResponse)` with `Alert` and `AlertDirection` to `proto/notifications/v1/notifications.proto`; regenerated with `go tool buf generate`.
+- Added the `(*Server).UserOrders` handler in `trading/internal/api/orders.go` and `(*Server).UserAlerts` in `notifications/internal/api/alerts.go`: each validates `user_id` (`min_len: 1, max_len: 64`) first and answers an empty list in Step 1.
+- Added both RPCs to each service's caller table as gateway-only (`Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true`).
+- Added kept integration tests for the honest empty-list answer in `trading/test/app_test.go` and `notifications/test/app_test.go`, and key-only refusal tests (missing/wrong internal token, non-gateway caller, invalid `user_id`) in `trading/test/refused_test.go` and `notifications/test/refused_test.go`.
+
+**For the owner.** Nothing to decide; both RPCs are the ones the service specifications already name for `User.orders` and `User.alerts`.
+
+**Verification Impact.** No acceptance criterion changes. `buf lint`, `buf generate`, and both services' integration suites (kept and key-only) pass under `-race`.
 
 ---
 

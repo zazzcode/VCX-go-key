@@ -171,6 +171,20 @@ func TestTheStoreOpensTwoPoolsThatBothAnswer(t *testing.T) {
 	h.closed(t)
 }
 
+// TestUserOrdersAnswersEmptyList: called by the gateway with the run's token, UserOrders answers an empty list while
+// no orders are seeded.
+func TestUserOrdersAnswersEmptyList(t *testing.T) {
+	h := start(t)
+	answer, err := tradingv1.NewTradingClient(h.Gateway()).UserOrders(h.AsGateway(t.Context()), &tradingv1.UserOrdersRequest{UserId: "u-alice"})
+	if err != nil {
+		t.Fatalf("UserOrders: %v", err)
+	}
+	if len(answer.GetOrders()) != 0 {
+		t.Errorf("UserOrders answered %d orders, and none are seeded: %v", len(answer.GetOrders()), answer.GetOrders())
+	}
+	h.closed(t)
+}
+
 // bySymbol is the fake data's markets as the service answers them: by symbol.
 func bySymbol(markets []labdata.Market) []labdata.Market {
 	ordered := slices.Clone(markets)

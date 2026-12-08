@@ -20,6 +20,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	Trading_ListMarkets_FullMethodName = "/vcx.trading.v1.Trading/ListMarkets"
+	Trading_UserOrders_FullMethodName  = "/vcx.trading.v1.Trading/UserOrders"
 )
 
 // TradingClient is the client API for Trading service.
@@ -30,6 +31,8 @@ const (
 type TradingClient interface {
 	// ListMarkets is every market, or those whose symbol holds the text asked for.
 	ListMarkets(ctx context.Context, in *ListMarketsRequest, opts ...grpc.CallOption) (*ListMarketsResponse, error)
+	// UserOrders is the orders placed by the named user; called by the gateway when resolving User.orders.
+	UserOrders(ctx context.Context, in *UserOrdersRequest, opts ...grpc.CallOption) (*UserOrdersResponse, error)
 }
 
 type tradingClient struct {
@@ -50,6 +53,16 @@ func (c *tradingClient) ListMarkets(ctx context.Context, in *ListMarketsRequest,
 	return out, nil
 }
 
+func (c *tradingClient) UserOrders(ctx context.Context, in *UserOrdersRequest, opts ...grpc.CallOption) (*UserOrdersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserOrdersResponse)
+	err := c.cc.Invoke(ctx, Trading_UserOrders_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // TradingServer is the server API for Trading service.
 // All implementations must embed UnimplementedTradingServer
 // for forward compatibility.
@@ -58,6 +71,8 @@ func (c *tradingClient) ListMarkets(ctx context.Context, in *ListMarketsRequest,
 type TradingServer interface {
 	// ListMarkets is every market, or those whose symbol holds the text asked for.
 	ListMarkets(context.Context, *ListMarketsRequest) (*ListMarketsResponse, error)
+	// UserOrders is the orders placed by the named user; called by the gateway when resolving User.orders.
+	UserOrders(context.Context, *UserOrdersRequest) (*UserOrdersResponse, error)
 	mustEmbedUnimplementedTradingServer()
 }
 
@@ -70,6 +85,9 @@ type UnimplementedTradingServer struct{}
 
 func (UnimplementedTradingServer) ListMarkets(context.Context, *ListMarketsRequest) (*ListMarketsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListMarkets not implemented")
+}
+func (UnimplementedTradingServer) UserOrders(context.Context, *UserOrdersRequest) (*UserOrdersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UserOrders not implemented")
 }
 func (UnimplementedTradingServer) mustEmbedUnimplementedTradingServer() {}
 func (UnimplementedTradingServer) testEmbeddedByValue()                 {}
@@ -110,6 +128,24 @@ func _Trading_ListMarkets_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Trading_UserOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UserOrdersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).UserOrders(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_UserOrders_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).UserOrders(ctx, req.(*UserOrdersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Trading_ServiceDesc is the grpc.ServiceDesc for Trading service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -120,6 +156,10 @@ var Trading_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListMarkets",
 			Handler:    _Trading_ListMarkets_Handler,
+		},
+		{
+			MethodName: "UserOrders",
+			Handler:    _Trading_UserOrders_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

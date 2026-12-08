@@ -43,7 +43,11 @@ func TestTheToolsCertificateIsRefused(t *testing.T) {
 		return err
 	}
 	for name, call := range map[string]func() error{
-		"Trading/ListMarkets":         func() error { _, err := trading.ListMarkets(plain, &tradingv1.ListMarketsRequest{}); return err },
+		"Trading/ListMarkets": func() error { _, err := trading.ListMarkets(plain, &tradingv1.ListMarketsRequest{}); return err },
+		"Trading/UserOrders": func() error {
+			_, err := trading.UserOrders(system, &tradingv1.UserOrdersRequest{UserId: "u-alice"})
+			return err
+		},
 		"Lab/Health":                  func() error { _, err := lab.Health(system, &commonv1.HealthRequest{}); return err },
 		"Lab/Reset":                   func() error { _, err := lab.Reset(system, &commonv1.ResetRequest{}); return err },
 		"grpc.health.v1.Health/Check": func() error { _, err := probe.Check(t.Context(), &grpc_health_v1.HealthCheckRequest{}); return err },
@@ -101,8 +105,23 @@ func TestTheLabsCallsAskForTheRunsToken(t *testing.T) {
 		"Lab/Reset without the token":   func() error { _, err := lab.Reset(plain, &commonv1.ResetRequest{}); return err },
 		"Lab/Health with another token": func() error { _, err := lab.Health(other, &commonv1.HealthRequest{}); return err },
 		"Lab/Reset with another token":  func() error { _, err := lab.Reset(other, &commonv1.ResetRequest{}); return err },
+		"Trading/UserOrders without the token": func() error {
+			_, err := tradingv1.NewTradingClient(h.Gateway()).UserOrders(plain, &tradingv1.UserOrdersRequest{UserId: "u-alice"})
+			return err
+		},
+		"Trading/UserOrders with another token": func() error {
+			_, err := tradingv1.NewTradingClient(h.Gateway()).UserOrders(other, &tradingv1.UserOrdersRequest{UserId: "u-alice"})
+			return err
+		},
 	} {
 		assertRefused(t, name, call(), codes.PermissionDenied, 403, "FORBIDDEN")
+	}
+	for name, userID := range map[string]string{
+		"empty user_id":      "",
+		"sixty-five letters": strings.Repeat("a", 65),
+	} {
+		_, err := tradingv1.NewTradingClient(h.Gateway()).UserOrders(h.AsGateway(t.Context()), &tradingv1.UserOrdersRequest{UserId: userID})
+		assertRefused(t, "UserOrders with "+name, err, codes.InvalidArgument, 400, "BAD_USER_INPUT")
 	}
 	h.closed(t)
 }
