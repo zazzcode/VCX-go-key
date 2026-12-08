@@ -7,14 +7,15 @@ import "strings"
 // an executable definition. A refusal names where it stands: one of a definition at the definition's first word, one
 // of what a definition holds at the first token of that.
 type parser struct {
-	source string
-	tokens []token
-	at     int
-	loose  bool // a list read on its own: an extension of a type the documents do not define makes the type
+	source  string
+	tokens  []token
+	at      int
+	loose   bool              // a list read on its own: an extension of a type the documents do not define makes the type
+	waiting *map[string]error // the types an extension made before any definition of them, each with its refusal if none comes
 }
 
-// parseDocuments reads documents into one schema, each under its name for its errors: a type defined in one is
-// defined in none of the others, and an extension of it may stand in any.
+// parseDocuments reads documents into one schema, each under its name for its errors: a type is defined once, and an
+// extension of it may stand in any document, before the definition or after it.
 func parseDocuments(documents map[string]string) (*Schema, error) {
 	return parse(documents, false)
 }
@@ -25,18 +26,32 @@ func parseAlone(documents map[string]string) (*Schema, error) {
 	return parse(documents, true)
 }
 
-// parse reads documents into one schema, by the order of their names.
+// parse reads documents into one schema, by the order of their names. An extension that meets no type makes the
+// type and waits: the definition may stand in a document read later, and joined to it the extension is; if none
+// comes, the extension is refused where it stands. A schema that says not which type each operation has is given
+// GraphQL's own: the types named Query, Mutation and Subscription.
 func parse(documents map[string]string, loose bool) (*Schema, error) {
 	s := newSchema()
+	waiting := map[string]error{}
 	for _, source := range sortedKeys(documents) {
 		tokens, err := tokenize(source, documents[source])
 		if err != nil {
 			return nil, err
 		}
-		p := &parser{source: source, tokens: tokens, loose: loose}
+		p := &parser{source: source, tokens: tokens, loose: loose, waiting: &waiting}
 		for p.tok().kind != tkEnd {
 			if err := p.definition(s); err != nil {
 				return nil, err
+			}
+		}
+	}
+	for _, name := range sortedKeys(waiting) {
+		return nil, waiting[name]
+	}
+	if len(s.Operations) == 0 {
+		for _, operation := range strings.Fields(operations) {
+			if name := strings.ToUpper(operation[:1]) + operation[1:]; s.Types[name] != nil {
+				s.Operations[operation] = name
 			}
 		}
 	}
@@ -196,27 +211,34 @@ func (p *parser) schema(s *Schema) error {
 }
 
 // defined is the type of a definition: made with its kind and its description, or the one there when the definition
-// extends it. A type defined twice fails, and so does an extension of a type there is not, or of another kind.
+// extends it. A type defined twice fails, and so does an extension of a type of another kind. An extension that meets
+// no type makes it and has it wait for its definition, which may stand in a document read later; read on its own, a
+// list's extension needs no definition.
 func (p *parser) defined(s *Schema, start token, name, kind, description string, extended bool) (*Type, error) {
 	t := s.Types[name]
-	if !extended {
-		if t != nil {
-			return nil, p.failAt(start, "type %s is defined twice", name)
+	if t == nil {
+		if extended && !p.loose {
+			(*p.waiting)[name] = p.failAt(start, "type %s is extended, and it is not defined", name)
 		}
 		t = s.typeNamed(name, kind)
 		t.Description = description
 		return t, nil
 	}
-	if t == nil {
-		if p.loose {
-			return s.typeNamed(name, kind), nil
-		}
-		return nil, p.failAt(start, "type %s is extended, and it is not defined", name)
-	}
 	if t.Kind != kind {
-		return nil, p.failAt(start, "type %s is %s and is extended as %s", name, t.Kind, kind)
+		if extended {
+			return nil, p.failAt(start, "type %s is %s and is extended as %s", name, t.Kind, kind)
+		}
+		return nil, p.failAt(start, "type %s is defined twice", name)
 	}
-	return t, nil
+	if extended {
+		return t, nil
+	}
+	if _, waiting := (*p.waiting)[name]; waiting {
+		delete(*p.waiting, name)
+		t.Description = description
+		return t, nil
+	}
+	return nil, p.failAt(start, "type %s is defined twice", name)
 }
 
 // objectType reads an object or an interface type, after its first word: the interfaces it implements, the directives

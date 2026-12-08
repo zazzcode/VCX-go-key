@@ -137,7 +137,8 @@ func TestAListIsReadOnItsOwn(t *testing.T) {
 }
 
 // TestTheReaderJoinsDocumentsByName: documents are read in the order of their names, and an extension in one reaches
-// the type another defines.
+// the type another defines, whichever of the two is read first. A type extended and never defined is refused where
+// the extension stands.
 func TestTheReaderJoinsDocumentsByName(t *testing.T) {
 	schema, err := parseDocuments(map[string]string{
 		"b.graphql": "extend type Query { later: Int }",
@@ -150,9 +151,16 @@ func TestTheReaderJoinsDocumentsByName(t *testing.T) {
 	if !reflect.DeepEqual(schema.Operations, map[string]string{"mutation": "Mutation"}) || len(schema.Types["Query"].Fields) != 2 {
 		t.Errorf("the operations are %v and Query has the fields %+v", schema.Operations, schema.Types["Query"].Fields)
 	}
-	if _, err := parseDocuments(map[string]string{"a.graphql": "extend type Query { later: Int }", "b.graphql": "type Query { first: Int }"}); err == nil ||
+	reversed, err := parseDocuments(map[string]string{"a.graphql": "extend type Query { later: Int }", "b.graphql": "type Query { first: Int }"})
+	if err != nil {
+		t.Fatalf("an extension read before its definition: %v", err)
+	}
+	if fields := reversed.Types["Query"].Fields; len(fields) != 2 || fields[0].Name != "later" || fields[1].Name != "first" || reversed.Types["Query"].Description != "" {
+		t.Errorf("read after its extension, Query has the fields %+v", fields)
+	}
+	if _, err := parseDocuments(map[string]string{"a.graphql": "extend type Query { later: Int }"}); err == nil ||
 		!strings.Contains(err.Error(), "a.graphql:1:1: type Query is extended, and it is not defined") {
-		t.Errorf("an extension that stands before its type is refused with %v", err)
+		t.Errorf("a type extended and never defined is refused with %v", err)
 	}
 }
 

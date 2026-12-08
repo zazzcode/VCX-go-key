@@ -1,0 +1,3 @@
+extend type Mutation {
+  fast(amount: Int!): Int!
+}
