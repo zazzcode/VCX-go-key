@@ -1,6 +1,9 @@
 package rpcauth
 
 import (
+	"context"
+	"log/slog"
+
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -20,21 +23,48 @@ type refusal struct {
 var (
 	unauthenticated = refusal{codes.Unauthenticated, 401, "Unauthorized", "Unauthorized", "UNAUTHENTICATED"}
 	forbidden       = refusal{codes.PermissionDenied, 403, "Forbidden resource", "Forbidden", "FORBIDDEN"}
+	invalid         = refusal{codes.InvalidArgument, 400, "", "Bad Request", "BAD_USER_INPUT"}
+	missing         = refusal{codes.NotFound, 404, "", "Not Found", "NOT_FOUND"}
 	internal        = refusal{codes.Internal, 500, "Internal server error", "Internal Server Error", "INTERNAL_SERVER_ERROR"}
 )
 
-// plain is the refusal as a status alone.
-func (r refusal) plain() error {
-	return status.New(r.code, r.message).Err()
+// plain is the refusal as a status alone, carrying the message given.
+func (r refusal) plain(message string) error {
+	return status.New(r.code, message).Err()
 }
 
 // detailed is the refusal as a status with the lab's ErrorDetail attached: what a service answers, never a stack.
 func (r refusal) detailed() error {
-	detail, err := status.New(r.code, r.message).WithDetails(&commonv1.ErrorDetail{
-		StatusCode: r.status, Message: r.message, Error: r.error, Code: r.name,
+	return r.withMessage(r.message)
+}
+
+// withMessage is the refusal as a status carrying the message given and the lab's ErrorDetail.
+func (r refusal) withMessage(message string) error {
+	detail, err := status.New(r.code, message).WithDetails(&commonv1.ErrorDetail{
+		StatusCode: r.status, Message: message, Error: r.error, Code: r.name,
 	})
 	if err != nil {
-		return r.plain()
+		return r.plain(message)
 	}
 	return detail.Err()
+}
+
+// InvalidArgument answers a request the service cannot take as it came: InvalidArgument, with the body the first lab
+// gave a bad request. The message is for the client and says what is wrong with the request.
+func InvalidArgument(message string) error {
+	return invalid.withMessage(message)
+}
+
+// NotFound answers that the record asked for is not there: NotFound, with the body the first lab gave for a missing
+// record. The message is for the client.
+func NotFound(message string) error {
+	return missing.withMessage(message)
+}
+
+// Internal answers a failure of the service's own: Internal, with the body the first lab gave for one, and none of the
+// error in it. The error goes to the log, where a reader of the run finds it; a handler answers through this and never
+// with the error as it came.
+func Internal(ctx context.Context, err error) error {
+	slog.ErrorContext(ctx, "a call failed", "error", err)
+	return internal.detailed()
 }
