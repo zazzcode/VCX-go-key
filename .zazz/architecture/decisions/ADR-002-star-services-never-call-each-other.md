@@ -5,7 +5,7 @@
 
 ## Context
 
-VCX-nestjs is a star ([its ADR-010](https://github.com/zazzcode/VCX-nestjs/blob/main/.zazz/architecture/decisions/ADR-010-services-never-call-each-other.md)): the gateway talks to every service, and no service talks to another. gRPC makes a call between services cheap to write, and the proposal asked whether to keep the star.
+VCX-nestjs is a star ([its ADR-010](https://github.com/zazzcode/VCX-nestjs-key/blob/main/.zazz/architecture/decisions/ADR-010-services-never-call-each-other.md)): the gateway talks to every service, and no service talks to another. gRPC makes a call between services cheap to write, and the proposal asked whether to keep the star.
 
 ## Decision
 
