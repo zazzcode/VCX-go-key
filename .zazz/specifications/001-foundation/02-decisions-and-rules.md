@@ -124,10 +124,10 @@ Each decision answers "why this over the obvious alternative?"
 | End to end | `GOWORK=off go test -tags e2e ./tests/e2e/...` |
 | Races | the same commands with `-race` |
 | Generate protos | `go tool buf generate` from `proto/`, in the form Step 1 finds works |
-| Generate the gateway's code | `cd gateway && GOWORK=off go tool gqlgen generate` |
+| Generate the gateway's code | `cd gateway && GOWORK=off go tool gqlgen generate` (run on 2026-12-08; leaves a fresh clone unchanged) |
 | Ground truth | `go tool scenario check`, `go tool scenario update` |
 | The audit | `go tool audit check`, `go tool audit update` (`--retire <id>` lets an advisory go: D-11), `go tool audit lab` |
-| Coverage, size, parity | `go tool coverage check` (exits 1 until Steps 2 and 4 have filled the catalogue: D-11), `go tool size check`, `go tool parity check` |
+| Coverage, size, parity | `go tool coverage check` (exits 1 until Steps 2 and 4 have filled the catalogue: D-11), `go tool size check`, `GOWORK=off go tool parity check -dir gql -schema <file> [-schema <file>...] -routes <file>` (run on 2026-12-08 against both SDL + `gateway -print-routes` and a started gateway's admin introspection JSON + mux routes) |
 | Refresh the VCX-nestjs snapshots | `go tool parity snapshot` |
 | API collections | Newman through `npx`, by a script under `tools/` named in Step 1 |
 | A person's gRPC call | `go tool grpcurl -cacert … -cert … -key … 127.0.0.1:3101 list` |
