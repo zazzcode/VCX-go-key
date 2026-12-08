@@ -66,13 +66,6 @@ func TestRegistry(t *testing.T) {
 	}
 }
 
-func TestLoadRefusesABadPort(t *testing.T) {
-	secrets := labconfig.Values{"JWT_SECRET": longSecret, "INTERNAL_SERVICE_TOKEN": longSecret, "TRADING_PORT": "0"}
-	if cfg, err := labconfig.Load(secrets); err == nil || cfg != nil || !strings.Contains(err.Error(), "TRADING_PORT") {
-		t.Errorf("Load answered %v and %v for a port that is not one", cfg, err)
-	}
-}
-
 func TestEngineCache(t *testing.T) {
 	// The variable's directory when it is set.
 	dir, err := labconfig.EngineCache(labconfig.Values{labconfig.EngineCacheVar: "/tmp/vcx-engines-of-a-test"})

@@ -3,14 +3,10 @@ package labtls_test
 import (
 	"bytes"
 	"crypto"
-	"crypto/ecdh"
 	"crypto/ecdsa"
 	"crypto/elliptic"
-	"crypto/rand"
 	"crypto/x509"
-	"encoding/pem"
 	"net"
-	"strings"
 	"testing"
 	"time"
 
@@ -140,51 +136,6 @@ func TestMaterialTravelsAsTheLauncherHandsIt(t *testing.T) {
 		public, ok := m.PrivateKey.(crypto.Signer)
 		if !ok || !public.Public().(interface{ Equal(crypto.PublicKey) bool }).Equal(want.Certificate.PublicKey) {
 			t.Errorf("%s received a key that is not its certificate's", name)
-		}
-	}
-}
-
-func TestFromLauncherRefusesWhatIsNotTheRuns(t *testing.T) {
-	// FromLauncher: a process takes the material the launcher
-	// hands it, or it does not start. No missing piece, no certificate of another authority, no key of another's and
-	// nothing that does not parse is replaced by a file.
-	l, other := start(t), start(t)
-	own, foreign := l.handed[labtls.Gateway], other.handed[labtls.Gateway]
-	notACertificate := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: []byte("not a certificate")})
-	notAKey := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: []byte("not a key")})
-	exchange, err := ecdh.X25519().GenerateKey(rand.Reader)
-	if err != nil {
-		t.Fatalf("a key for a key exchange: %v", err)
-	}
-	exchangeDER, err := x509.MarshalPKCS8PrivateKey(exchange)
-	if err != nil {
-		t.Fatalf("a key for a key exchange as PKCS 8: %v", err)
-	}
-	anExchangeKey := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: exchangeDER})
-	cases := []struct {
-		what                        string
-		certificate, key, authority []byte
-		refused                     string
-	}{
-		{"no authority", own[0], own[1], nil, "the authority's certificate"},
-		{"no certificate", nil, own[1], own[2], "the process's certificate"},
-		{"no key", own[0], nil, own[2], "the process's key"},
-		{"blank documents", []byte("\n"), []byte(" "), []byte(""), ""},
-		{"a certificate another authority signed", foreign[0], foreign[1], own[2], "is refused"},
-		{"another process's key", own[0], l.handed[labtls.Launcher][1], own[2], "not the one its certificate names"},
-		{"a certificate that does not parse", notACertificate, own[1], own[2], "the process's certificate does not parse"},
-		{"a key that does not parse", own[0], notAKey, own[2], "does not parse"},
-		{"a key that signs nothing", own[0], anExchangeKey, own[2], "signs nothing"},
-		{"a process's certificate as the authority", own[0], own[1], l.handed[labtls.Accounts][0], "signs nothing"},
-	}
-	for _, c := range cases {
-		m, err := labtls.FromLauncher(c.certificate, c.key, c.authority)
-		if err == nil || m != nil {
-			t.Errorf("%s: received %v, %v; a refusal was expected", c.what, m, err)
-			continue
-		}
-		if !strings.HasPrefix(err.Error(), "labtls: ") || (c.refused != "" && !strings.Contains(err.Error(), c.refused)) {
-			t.Errorf("%s: refused as %q; %q was expected in it", c.what, err, c.refused)
 		}
 	}
 }

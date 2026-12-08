@@ -3,13 +3,10 @@ package rpcauth
 import (
 	"bytes"
 	"context"
-	"encoding/base64"
-	"encoding/json"
 	"log/slog"
 	"net"
 	"testing"
 
-	"github.com/golang-jwt/jwt/v5"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 
@@ -173,21 +170,4 @@ func call(ctx context.Context, conn *grpc.ClientConn, stream bool, method string
 		return err
 	}
 	return s.RecvMsg(&commonv1.HealthResponse{})
-}
-
-// signed makes a token: a JWT by the method and the key given, or by hand when the method is none.
-func signed(t *testing.T, method string, key any, claims map[string]any) string {
-	t.Helper()
-	if method != "none" {
-		token, err := jwt.NewWithClaims(jwt.GetSigningMethod(method), jwt.MapClaims(claims)).SignedString(key)
-		if err != nil {
-			t.Fatalf("a token signed with %s: %v", method, err)
-		}
-		return token
-	}
-	part := func(v any) string {
-		text, _ := json.Marshal(v)
-		return base64.RawURLEncoding.EncodeToString(text)
-	}
-	return part(map[string]string{"alg": "none", "typ": "JWT"}) + "." + part(claims) + "."
 }

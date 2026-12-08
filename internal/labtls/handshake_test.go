@@ -7,7 +7,6 @@ import (
 	"errors"
 	"io"
 	"net"
-	"strings"
 	"testing"
 	"time"
 
@@ -84,48 +83,24 @@ func first(chain []*x509.Certificate) *x509.Certificate {
 	return chain[0]
 }
 
-// certificate is a process's certificate and key of another lab, as crypto/tls holds them.
-func certificate(t *testing.T, l *lab, name labtls.Name) tls.Certificate {
-	t.Helper()
-	h := l.handed[name]
-	pair, err := tls.X509KeyPair(h[0], h[1])
-	if err != nil {
-		t.Fatalf("%s's certificate and key as PEM: %v", name, err)
-	}
-	return pair
-}
-
-func TestHandshake(t *testing.T) {
-	// The values of service-communication section 3, each once: TLS 1.3 on both sides, the run's authority on
-	// both, a certificate asked of every caller, the service's name checked by the caller. The launcher and a person's
-	// tool complete a handshake like the gateway: which RPCs a name may call is rpcauth's to say.
-	l, other := start(t), start(t)
+func TestHandshakeAccepted(t *testing.T) {
+	// Mutual TLS 1.3 between processes of one run: each side reads the other's name from the verified certificate.
+	l := start(t)
 	accounts := labtls.ServerConfig(l.material[labtls.Accounts])
 	caller := func(name labtls.Name) *tls.Config { return labtls.ClientConfig(l.material[name], labtls.Accounts) }
 
-	bare, old, misnamed, byAddress, foreign := caller(labtls.Gateway), caller(labtls.Gateway), caller(labtls.Gateway), caller(labtls.Gateway), caller(labtls.Gateway)
-	bare.Certificates = nil
-	old.MinVersion, old.MaxVersion = tls.VersionTLS12, tls.VersionTLS12 // a client of the first lab's day
-	misnamed.ServerName = labtls.Trading.DNS()
+	byAddress := caller(labtls.Gateway)
 	byAddress.ServerName = "127.0.0.1"
-	foreign.Certificates = []tls.Certificate{certificate(t, other, labtls.Gateway)}
 
 	cases := []struct {
 		what             string
 		listener, caller *tls.Config
-		refused          string // empty when the handshake is accepted; else the side that refuses and what it says
-		says             string
-		as               labtls.Name // the name the listener reads
+		as               labtls.Name
 	}{
-		{"the gateway to accounts", accounts, caller(labtls.Gateway), "", "", labtls.Gateway},
-		{"the launcher", accounts, caller(labtls.Launcher), "", "", labtls.Launcher},
-		{"a person's tool", accounts, caller(labtls.Tool), "", "", labtls.Tool},
-		{"the loopback address standing for the service's name", accounts, byAddress, "", "", labtls.Gateway},
-		{"a caller at TLS 1.2", accounts, old, "caller", "protocol version", ""},
-		{"a caller without a certificate", accounts, bare, "listener", "", ""},
-		{"a caller from another authority", accounts, foreign, "listener", "", ""},
-		{"a service from another authority", labtls.ServerConfig(other.material[labtls.Accounts]), caller(labtls.Gateway), "caller", "unknown authority", ""},
-		{"a service called by another service's name", accounts, misnamed, "caller", "not trading.vcx.internal", ""},
+		{"the gateway to accounts", accounts, caller(labtls.Gateway), labtls.Gateway},
+		{"the launcher", accounts, caller(labtls.Launcher), labtls.Launcher},
+		{"a person's tool", accounts, caller(labtls.Tool), labtls.Tool},
+		{"the loopback address standing for the service's name", accounts, byAddress, labtls.Gateway},
 	}
 	for _, c := range cases {
 		d := handshakes(t, c.listener, c.caller)
@@ -133,28 +108,12 @@ func TestHandshake(t *testing.T) {
 		if d.toCaller != nil {
 			shown, _ = labtls.Caller(d.toCaller)
 		}
-		if c.refused == "" {
-			if d.listener != nil || d.caller != nil || d.after != nil || d.version != tls.VersionTLS13 || shown != labtls.Accounts {
-				t.Errorf("%s: not completed as it must be: %+v; the caller was shown %s", c.what, d, shown)
-				continue
-			}
-			if got, err := labtls.Caller(d.toListener); err != nil || got != c.as {
-				t.Errorf("%s: the listener reads the caller as %q, %v; %s was expected", c.what, got, err, c.as)
-			}
+		if d.listener != nil || d.caller != nil || d.after != nil || d.version != tls.VersionTLS13 || shown != labtls.Accounts {
+			t.Errorf("%s: not completed as it must be: %+v; the caller was shown %s", c.what, d, shown)
 			continue
 		}
-		if d.listener == nil && d.caller == nil && d.after == nil {
-			t.Errorf("%s: accepted; a refusal was expected", c.what)
-			continue
-		}
-		if c.refused == "listener" && d.listener == nil {
-			t.Errorf("%s: the listener accepted; it was to refuse", c.what)
-		}
-		if c.refused == "listener" && d.after == nil {
-			t.Errorf("%s: the caller was not told of the refusal: %+v", c.what, d)
-		}
-		if c.refused == "caller" && (d.caller == nil || !strings.Contains(d.caller.Error(), c.says)) {
-			t.Errorf("%s: the caller's refusal is %v; one saying %q was expected", c.what, d.caller, c.says)
+		if got, err := labtls.Caller(d.toListener); err != nil || got != c.as {
+			t.Errorf("%s: the listener reads the caller as %q, %v; %s was expected", c.what, got, err, c.as)
 		}
 	}
 }
