@@ -50,7 +50,7 @@ A test that is key-only by [§7](03-criteria-and-tests.md#where-a-test-that-asse
 
 **Phase 5: Schema and gateway**
 
-5.1. `gql/`: `tools/parity snapshot` from VCX-nestjs on other ports; schema, snapshots, Go-only lists.
+5.1. `gql/`: `tools/parity snapshot` from VCX-nestjs on other ports; schema, snapshots, Go-only lists. `tools/parity check` is built in the same step, with its tests on fixtures; against the gateway it first runs in 5.3. The step ran on 2026-12-08, in a run of its own before 5.2 and 5.3: Phase 5 is in two runs, and the second is the next one's.
 5.2. `gateway`: gqlgen, clients, hardened helpers, every operation as a stub, health, reset; stub-service tests (AC7, AC9, AC11).
 5.3. Run: gateway tests; `go tool parity check`. Expect exit 0.
 
