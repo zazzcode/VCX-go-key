@@ -1,0 +1,97 @@
+// Command notifications is the notifications service of the lab: the announcements. The launcher starts it and gives it
+// its certificate and the run's secrets on its standard input. It opens its store, a database in its own memory, makes
+// its tables, loads the fake data, and serves over mutual TLS until it is told to end; then it stops and closes the store.
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net"
+	"os"
+	"os/signal"
+	"strconv"
+	"syscall"
+
+	"github.com/zazzcode/VCX-go/internal/labconfig"
+	"github.com/zazzcode/VCX-go/internal/labtls"
+	"github.com/zazzcode/VCX-go/internal/rpcauth"
+	"github.com/zazzcode/VCX-go/notifications/internal/api"
+	"github.com/zazzcode/VCX-go/notifications/internal/seed"
+	"github.com/zazzcode/VCX-go/notifications/internal/server"
+	"github.com/zazzcode/VCX-go/notifications/internal/store"
+)
+
+func main() {
+	if err := run(); err != nil {
+		slog.Error("notifications ends", "error", err)
+		os.Exit(1)
+	}
+}
+
+// run is the start of the service, in the lab's order: the pipe, the settings, the material, the store, the server and
+// its listener. The service has no setting of its own: its store is in its memory, and no engine is started for it.
+// However the service ends, the store is closed.
+func run() error {
+	values, err := labconfig.Pipe()
+	if err != nil {
+		return err
+	}
+	cfg, err := labconfig.Load(values)
+	if err != nil {
+		return err
+	}
+	material, err := labtls.FromLauncher([]byte(values[labconfig.CertificateVar]), []byte(values[labconfig.KeyVar]),
+		[]byte(values[labconfig.AuthorityVar]))
+	if err != nil {
+		return err
+	}
+	// Told to end by a signal, the service stops: the context ends and the stop below follows.
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	announcements, err := store.Open(ctx)
+	if err != nil {
+		return err
+	}
+	err = serve(ctx, cfg, material, announcements)
+	return errors.Join(err, announcements.Close())
+}
+
+// serve loads the fake data, builds the server and the handlers, opens the listener and serves on it until the context
+// ends. An error before the listener opens ends the service.
+func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material, announcements *store.Store) error {
+	if _, err := seed.Put(ctx, announcements); err != nil {
+		return err
+	}
+	handlers, err := api.New(announcements)
+	if err != nil {
+		return err
+	}
+	srv := server.New(server.Options{
+		Material:      material,
+		InternalToken: cfg.InternalToken,
+		Verifier:      rpcauth.NewVerifier(cfg.JWTSecret, nil),
+		Notifications: handlers,
+		Lab:           handlers,
+	})
+	port := strconv.Itoa(cfg.Registry[labconfig.Notifications].Port)
+	// Where it listens: the port the registry gives it, on the loopback and nowhere else. The constant is on the line
+	// that opens the listener, where the repository's measure of the invariant reads it.
+	listener, err := net.Listen("tcp", net.JoinHostPort(labconfig.Loopback, port))
+	if err != nil {
+		return fmt.Errorf("listening on %s, port %s: %w", labconfig.Loopback, port, err)
+	}
+	served := make(chan struct{})
+	go func() {
+		defer close(served)
+		_ = srv.Serve(listener)
+	}()
+	select {
+	case <-served: // the listener closed under the server
+	case <-ctx.Done():
+		srv.Stop()
+		<-served
+	}
+	return nil
+}
