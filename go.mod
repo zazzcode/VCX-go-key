@@ -7,6 +7,7 @@ tool (
 	github.com/fullstorydev/grpcurl/cmd/grpcurl
 	github.com/zazzcode/VCX-go/tools/each
 	github.com/zazzcode/VCX-go/tools/parity
+	github.com/zazzcode/VCX-go/tools/publish
 	golang.org/x/vuln/cmd/govulncheck
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc
 	google.golang.org/protobuf/cmd/protoc-gen-go

@@ -1,0 +1,376 @@
+// key-only: tools/publish/make.go
+
+package main
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"go/format"
+	"io/fs"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/zazzcode/VCX-go/tools/modules"
+)
+
+// MakeOptions configures one run of publish make.
+type MakeOptions struct {
+	RepoDir string // source key repository (default ".")
+	Commit  string // commit SHA or ref to publish
+	OutDir  string // destination directory (must not exist, or must be empty)
+}
+
+// Summary counts what publish make copied, replaced, and removed.
+type Summary struct {
+	Commit              string
+	CopiedFiles         int
+	ReplacedAppFiles    int
+	DroppedByRule       map[string]int
+	DroppedKeyOnly      int
+	DroppedSwitchLines  int
+	DroppedLintIgnores  int
+	StrippedSinkMarkers int
+	DroppedRootTools    []string
+	ActiveWeaknesses    int
+}
+
+// Make produces the clean VCX-go tree from a clean checkout of opts.RepoDir at opts.Commit and writes it into
+// opts.OutDir. On any refusal or error, opts.OutDir is left untouched.
+func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
+	var sum Summary
+	sum.DroppedByRule = map[string]int{}
+	if err := ctx.Err(); err != nil {
+		return sum, err
+	}
+	if opts.Commit == "" {
+		return sum, errors.New("make: -commit is required")
+	}
+	if opts.OutDir == "" {
+		return sum, errors.New("make: -out is required")
+	}
+	repoDir := opts.RepoDir
+	if repoDir == "" {
+		repoDir = "."
+	}
+	repoAbs, err := filepath.Abs(repoDir)
+	if err != nil {
+		return sum, fmt.Errorf("make: resolve repo %q: %w", repoDir, err)
+	}
+	outAbs, err := filepath.Abs(opts.OutDir)
+	if err != nil {
+		return sum, fmt.Errorf("make: resolve out %q: %w", opts.OutDir, err)
+	}
+	if err := ensureEmptyOrAbsent(outAbs); err != nil {
+		return sum, err
+	}
+
+	// Refuse if the source repository has modifications to tracked files (000a D-12 step 1, AC25).
+	dirty, err := gitOutput(ctx, repoAbs, "status", "--porcelain", "--untracked-files=no")
+	if err != nil {
+		return sum, fmt.Errorf("make: git status in %s: %w", repoAbs, err)
+	}
+	if strings.TrimSpace(dirty) != "" {
+		return sum, fmt.Errorf("make: source repository %s has uncommitted changes to tracked files", repoAbs)
+	}
+	fullSHA, err := gitOutput(ctx, repoAbs, "rev-parse", "--verify", opts.Commit+"^{commit}")
+	if err != nil {
+		return sum, fmt.Errorf("make: resolve commit %q: %w", opts.Commit, err)
+	}
+	sum.Commit = strings.TrimSpace(fullSHA)
+
+	// Step 1: clean checkout of the commit into a private temporary directory.
+	workRoot, err := os.MkdirTemp("", "vcx-publish-")
+	if err != nil {
+		return sum, fmt.Errorf("make: temp dir: %w", err)
+	}
+	defer os.RemoveAll(workRoot)
+
+	srcDir := filepath.Join(workRoot, "src")
+	stageDir := filepath.Join(workRoot, "stage")
+	if err := os.MkdirAll(stageDir, 0o755); err != nil {
+		return sum, err
+	}
+	if _, err := gitOutput(ctx, workRoot, "clone", "--quiet", "--no-hardlinks", repoAbs, srcDir); err != nil {
+		return sum, fmt.Errorf("make: clone source repo: %w", err)
+	}
+	if _, err := gitOutput(ctx, srcDir, "checkout", "--quiet", "--detach", sum.Commit); err != nil {
+		return sum, fmt.Errorf("make: checkout %s: %w", sum.Commit, err)
+	}
+
+	// List every tracked file in deterministic order.
+	rawList, err := gitOutput(ctx, srcDir, "ls-files", "-z")
+	if err != nil {
+		return sum, fmt.Errorf("make: git ls-files: %w", err)
+	}
+	tracked := strings.Split(strings.TrimSuffix(rawList, "\x00"), "\x00")
+	slices.Sort(tracked)
+
+	// Steps 2–5: drop by path, drop key-only files, strip switch lines / sink markers / lint:ignore.
+	for _, rel := range tracked {
+		if rel == "" {
+			continue
+		}
+		if reason := dropReason(rel); reason != "" {
+			sum.DroppedByRule[reason]++
+			continue
+		}
+		if isApplicationFile(rel) {
+			sum.DroppedByRule["replaced-by-application"]++
+			continue
+		}
+		srcPath := filepath.Join(srcDir, filepath.FromSlash(rel))
+		info, err := os.Lstat(srcPath)
+		if err != nil {
+			return sum, fmt.Errorf("make: stat %s: %w", rel, err)
+		}
+		if info.Mode()&os.ModeSymlink != 0 {
+			return sum, fmt.Errorf("make: unsupported symlink %s", rel)
+		}
+		data, err := os.ReadFile(srcPath)
+		if err != nil {
+			return sum, fmt.Errorf("make: read %s: %w", rel, err)
+		}
+		firstLine, _, _ := strings.Cut(string(data), "\n")
+		if named, isMarker := parseKeyOnlyFirstLine(firstLine); isMarker {
+			if named != rel {
+				return sum, fmt.Errorf("%s:1: key-only marker names %q, expected %q", rel, named, rel)
+			}
+			sum.DroppedKeyOnly++
+			sum.DroppedByRule["key-only"]++
+			continue
+		}
+		outData := data
+		if strings.HasSuffix(rel, ".go") {
+			var sw, li, sm int
+			outData, sw, li, sm, err = cleanGoSource(rel, data)
+			if err != nil {
+				return sum, err
+			}
+			sum.DroppedSwitchLines += sw
+			sum.DroppedLintIgnores += li
+			sum.StrippedSinkMarkers += sm
+		}
+		mode := fs.FileMode(0o644)
+		if info.Mode()&0o111 != 0 {
+			mode = 0o755
+		}
+		if err := writeFileClean(filepath.Join(stageDir, filepath.FromSlash(rel)), outData, mode); err != nil {
+			return sum, err
+		}
+		sum.CopiedFiles++
+	}
+
+	// Step 6: write application/'s six files over the staged tree, rendering README.md from catalog/catalog.json.
+	entries, err := readCatalog(ctx, srcDir)
+	if err != nil {
+		return sum, err
+	}
+	for _, e := range entries {
+		if e.Status == "active" {
+			sum.ActiveWeaknesses++
+		}
+	}
+	for _, appRel := range ApplicationFiles {
+		appSrc := filepath.Join(srcDir, "application", filepath.FromSlash(appRel))
+		data, err := os.ReadFile(appSrc)
+		if err != nil {
+			return sum, fmt.Errorf("make: missing application/%s: %w", appRel, err)
+		}
+		if appRel == "README.md" {
+			rendered, err := renderReadme(string(data), entries)
+			if err != nil {
+				return sum, err
+			}
+			data = []byte(rendered)
+		}
+		if err := writeFileClean(filepath.Join(stageDir, filepath.FromSlash(appRel)), data, 0o644); err != nil {
+			return sum, err
+		}
+		sum.ReplacedAppFiles++
+	}
+
+	// Step 7: make the root go.mod and go.sum true without adding or changing any require line (000a D-12 step 7).
+	droppedTools, err := tidyPublishedRootModule(ctx, srcDir, stageDir)
+	if err != nil {
+		return sum, err
+	}
+	sum.DroppedRootTools = droppedTools
+
+	// Commit staged tree to outAbs only now that every step succeeded.
+	if err := copyDirContents(stageDir, outAbs); err != nil {
+		return sum, fmt.Errorf("make: write output %s: %w", outAbs, err)
+	}
+	return sum, nil
+}
+
+// cleanGoSource removes switch lines, //lint:ignore lines, and sink markers from a kept Go file. If any line changes,
+// the file is formatted with go/format.Source; otherwise the original bytes are returned untouched.
+func cleanGoSource(rel string, src []byte) (out []byte, switches, lintIgnores, sinkMarkers int, err error) {
+	lines := strings.Split(string(src), "\n")
+	kept := make([]string, 0, len(lines))
+	changed := false
+	for _, line := range lines {
+		if reSwitchLine.MatchString(line) {
+			switches++
+			changed = true
+			continue
+		}
+		if reLintIgnore.MatchString(line) {
+			lintIgnores++
+			changed = true
+			continue
+		}
+		if loc := reSinkMarker.FindStringIndex(line); loc != nil {
+			sinkMarkers++
+			changed = true
+			trimmed := strings.TrimRight(line[:loc[0]], " \t")
+			if strings.TrimSpace(trimmed) == "" {
+				continue
+			}
+			kept = append(kept, trimmed)
+			continue
+		}
+		kept = append(kept, line)
+	}
+	if !changed {
+		return src, 0, 0, 0, nil
+	}
+	joined := []byte(strings.Join(kept, "\n"))
+	formatted, err := format.Source(joined)
+	if err != nil {
+		return nil, switches, lintIgnores, sinkMarkers, fmt.Errorf("%s: gofmt after stripping: %w", rel, err)
+	}
+	return formatted, switches, lintIgnores, sinkMarkers, nil
+}
+
+// tidyPublishedRootModule drops tool directives whose local packages were removed (such as tools/publish) from the
+// staged root go.mod, runs go mod tidy with GOWORK=off, and verifies that no require line was added or changed version.
+func tidyPublishedRootModule(ctx context.Context, srcDir, stageDir string) ([]string, error) {
+	if _, err := os.Stat(filepath.Join(stageDir, "go.mod")); errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	origMod, err := modules.Read(ctx, srcDir)
+	if err != nil {
+		return nil, fmt.Errorf("make: read source root go.mod: %w", err)
+	}
+	origReqs := map[string]string{}
+	for _, r := range origMod.Require {
+		origReqs[r.Path] = r.Version
+	}
+
+	var dropped []string
+	var editArgs []string
+	for _, t := range origMod.Tool {
+		relPkg, ok := strings.CutPrefix(t.Path, origMod.Module.Path+"/")
+		if !ok {
+			continue
+		}
+		if _, err := os.Stat(filepath.Join(stageDir, filepath.FromSlash(relPkg))); errors.Is(err, os.ErrNotExist) {
+			dropped = append(dropped, t.Path)
+			editArgs = append(editArgs, "-droptool="+t.Path)
+		}
+	}
+	if len(editArgs) > 0 {
+		args := append([]string{"mod", "edit"}, editArgs...)
+		if err := runGo(ctx, stageDir, args...); err != nil {
+			return nil, fmt.Errorf("make: drop removed tools from root go.mod: %w", err)
+		}
+	}
+	if err := runGo(ctx, stageDir, "mod", "tidy"); err != nil {
+		return nil, fmt.Errorf("make: go mod tidy in published root: %w", err)
+	}
+	newMod, err := modules.Read(ctx, stageDir)
+	if err != nil {
+		return nil, fmt.Errorf("make: read published root go.mod: %w", err)
+	}
+	for _, r := range newMod.Require {
+		origVer, existed := origReqs[r.Path]
+		if !existed {
+			return nil, fmt.Errorf("make: published root go.mod added require %s %s", r.Path, r.Version)
+		}
+		if origVer != r.Version {
+			return nil, fmt.Errorf("make: published root go.mod changed require %s from %s to %s", r.Path, origVer, r.Version)
+		}
+	}
+	return dropped, nil
+}
+
+func ensureEmptyOrAbsent(dir string) error {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
+		return fmt.Errorf("make: read output directory %s: %w", dir, err)
+	}
+	if len(entries) > 0 {
+		return fmt.Errorf("make: output directory %s is not empty", dir)
+	}
+	return nil
+}
+
+func writeFileClean(dst string, data []byte, mode fs.FileMode) error {
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(dst, data, mode)
+}
+
+func copyDirContents(srcDir, dstDir string) error {
+	if err := os.MkdirAll(dstDir, 0o755); err != nil {
+		return err
+	}
+	return filepath.WalkDir(srcDir, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(srcDir, p)
+		if err != nil || rel == "." {
+			return err
+		}
+		target := filepath.Join(dstDir, rel)
+		if d.IsDir() {
+			return os.MkdirAll(target, 0o755)
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(target, data, info.Mode().Perm())
+	})
+}
+
+func gitOutput(ctx context.Context, dir string, args ...string) (string, error) {
+	cmd := exec.CommandContext(ctx, "git", args...)
+	cmd.Dir = dir
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		msg := strings.TrimSpace(stderr.String())
+		if msg != "" {
+			return "", fmt.Errorf("git %s: %w: %s", strings.Join(args, " "), err, msg)
+		}
+		return "", fmt.Errorf("git %s: %w", strings.Join(args, " "), err)
+	}
+	return stdout.String(), nil
+}
+
+func runGo(ctx context.Context, dir string, args ...string) error {
+	cmd := exec.CommandContext(ctx, "go", args...)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GOWORK=off")
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("go %s: %w: %s", strings.Join(args, " "), err, strings.TrimSpace(string(out)))
+	}
+	return nil
+}
