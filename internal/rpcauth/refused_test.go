@@ -124,7 +124,7 @@ func TestACallerAMethodIsNotForIsAnsweredForbidden(t *testing.T) {
 		t.Errorf("the answer is %q with the detail %v", err.Error(), d)
 	}
 	// The package's own service, called with the tool's certificate on a method its row keeps to another name.
-	l := start(t)
+	l := startRefused(t)
 	chain := call(t.Context(), l.as(t, labtls.Tool), false, "Unary")
 	if chain == nil || chain.Error() != err.Error() {
 		t.Errorf("the chain answers %v, and the handler's answer is %v", chain, err)

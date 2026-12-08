@@ -44,7 +44,7 @@ func signed(t *testing.T, method string, key any, claims map[string]any) string 
 func TestTheChainsRefuseAndAdmit(t *testing.T) {
 	// The chains of a service, over mutual TLS, unary and stream alike. A row of the table for each thing the
 	// chains decide: the certificate, the internal token, the caller's token, and a handler's panic.
-	l := start(t)
+	l := startRefused(t)
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
 	if err != nil {
 		t.Fatalf("a key for RS256: %v", err)
