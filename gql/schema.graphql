@@ -1,0 +1,456 @@
+# VCX-nestjs at commit fbf436ac3923cadae80ccb52078857ea48c9dffb: its schema as its gateway answered introspection, printed by `go tool parity snapshot`.
+# The answer itself is in vcx-nestjs.introspection.json. The tool writes this file: do not edit.
+
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+"Marks an element of a GraphQL schema as no longer supported."
+directive @deprecated(
+    "Explains why this element was deprecated, usually also including a suggestion for how to access supported similar data. Formatted using the Markdown syntax, as specified by [CommonMark](https://commonmark.org/)."
+    reason: String = "No longer supported"
+  ) on FIELD_DEFINITION | ARGUMENT_DEFINITION | INPUT_FIELD_DEFINITION | ENUM_VALUE | DIRECTIVE_DEFINITION
+
+"Directs the executor to include this field or fragment only when the `if` argument is true."
+directive @include(
+    "Included when true."
+    if: Boolean!
+  ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+"Indicates exactly one field must be supplied and this field must not be `null`."
+directive @oneOf on INPUT_OBJECT
+
+"Directs the executor to skip this field or fragment when the `if` argument is true."
+directive @skip(
+    "Skipped when true."
+    if: Boolean!
+  ) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+
+"Exposes a URL that specifies the behavior of this scalar."
+directive @specifiedBy(
+    "The URL that specifies the behavior of this scalar."
+    url: String!
+  ) on SCALAR
+
+type Query {
+  alerts(limit: Int, offset: Int): [Alert!]!
+  alertsOf(userId: ID!): [Alert!]!
+  allTrades(limit: Int!, symbol: String!): [Trade!]!
+  announcements: [Announcement!]!
+  checkAccount(email: String!): Boolean!
+  convert(amount: Float!, asset: Asset!): Decimal!
+  documents: [DocumentType!]!
+  feesPaid(symbol: String!): Decimal!
+  findUsers(fields: JSON, filter: JSON, limit: Int, sortBy: String): [JSON!]!
+  findUsersByName(limit: Int, q: String!): [User!]!
+  highPrice(symbol: String!): Decimal!
+  ledger(asset: Asset, limit: Int, offset: Int): [LedgerEntry!]!
+  markets(q: String): [Market!]!
+  marketsByAssets(assets: [Asset!]!): [Market!]!
+  me: User!
+  order(id: ID!): Order
+  orderByReference(ref: String!): Order
+  orderDetails(id: ID!): Order
+  orderLookup(id: String!): Order
+  orders: [Order!]!
+  ordersAmong(ids: [ID!]!): [Order!]!
+  ordersByIds(ids: [ID!]!): [Order!]!
+  searchMarkets(q: String!): [Market!]!
+  searchUsers(limit: Int, offset: Int, query: UserSearchInput!): [User!]!
+  sessionInfo: Session
+  sessions: [Session!]!
+  settlementPrice(symbol: String!): Decimal!
+  tradeHistory(input: TradeHistoryInput!): [Trade!]!
+  trades(limit: Int, offset: Int, orderBy: TradeOrderBy, symbol: String!): [Trade!]!
+  tradesNamed(limit: Int, offset: Int, side: Side, symbol: String!): [Trade!]!
+  tradesSorted(sortBy: String!, sortDir: String!, symbol: String!): [Trade!]!
+  user(id: ID!): User
+  userPreferences(userId: ID!): JSON
+  userStats: UserStats!
+  users(limit: Int, offset: Int, orderBy: UserOrderBy, q: String, role: Role): [User!]!
+  usersAll(limit: Int): [User!]!
+  volumeFor(symbol: String!): Decimal!
+  wallet: [Wallet!]!
+  walletOf(userId: ID!): [Wallet!]!
+  wallets(userId: ID!): [Wallet!]!
+  whoAmI: UserRecord
+}
+
+type Mutation {
+  broadcastAnnouncement(input: AnnouncementInput!): Announcement!
+  buyAtMarket(quantity: Decimal!, symbol: String!): Order!
+  cancelOrder(id: ID!): Order!
+  changePassword(currentPassword: String!, newPassword: String!): Boolean!
+  convertExact(amount: Decimal!, asset: Asset!): Decimal!
+  createAlert(input: CreateAlertInput!): Alert!
+  createLabeledAlert(direction: AlertDirection!, label: String!, symbol: String!, threshold: Decimal!): Alert!
+  createRuleAlert(rule: RuleInput!): Alert!
+  createSmartAlert(expression: String!): Alert!
+  createUser(input: CreateUserInput!): User!
+  createUserAccount(input: CreateUserInput!): User!
+  creditWallet(amount: Decimal!, userId: ID!): [Wallet!]!
+  deleteAlert(id: ID!): Alert!
+  deleteSession(id: String!): Boolean!
+  deposit(amount: Decimal!, userId: ID!): [Wallet!]!
+  evaluateAlerts(prices: [PriceInput!]!): [Delivery!]!
+  giftOrder(input: PlaceOrderInput!, toUserId: ID!): Order!
+  importSettings(settings: String!): User!
+  matchOrder(orderId: ID!): Order!
+  payout(amount: Decimal!): [Wallet!]!
+  pingWebhook(url: String!): Delivery!
+  placeOrder(input: PlaceOrderInput!): Order!
+  previewWebhook(url: String!): Delivery!
+  quickBuy(price: Decimal!, quantity: Decimal!, symbol: String!): Order!
+  quickSignIn(email: String!, password: String!): AuthPayload!
+  recoverPassword(email: String!): String
+  registerWebhook(url: String!): UserSettings!
+  requestPasswordReset(email: String!): Boolean!
+  resetPassword(userId: ID!): String!
+  setAvatarUrl(url: String!): User!
+  setChannel(enabled: Boolean!, name: ChannelName!): UserSettings!
+  setChannelByPath(enabled: Boolean!, path: String!): UserSettings!
+  setChannels(input: ChannelsInput!): UserSettings!
+  setPreference(name: PreferenceName!, value: String!): User!
+  setPreferenceByPath(path: String!, value: String!): User!
+  setPreferencePath(path: String!, value: String!): User!
+  setReferencePrice(price: Decimal!, symbol: String!): Market!
+  setWebhookUrl(url: String!): UserSettings!
+  settleOrder(orderId: ID!, tickId: ID!): Order
+  signIn(email: String!, password: String!): AuthPayload!
+  signOut: Boolean!
+  signOutLegacy: Boolean!
+  signUp(displayName: String!, email: String!, password: String!): AuthPayload!
+  testWebhook(url: String!): Delivery!
+  tickPrices: [Market!]!
+  updateDisplayName(name: String!): User!
+  updateNotificationSettings(settings: String!): User!
+  updateOrder(id: ID!, input: UpdateOrderInput!): Order!
+  updatePreferences(input: UpdatePreferencesInput!): User!
+  updatePreferencesAll(prefs: JSON!): User!
+  updateProfile(input: UpdateProfileInput!): User!
+  withdraw(amount: Decimal!): [Wallet!]!
+}
+
+type Alert {
+  createdAt: DateTime!
+  direction: AlertDirection!
+  enabled: Boolean!
+  id: ID!
+  label: String
+  lastTriggeredAt: DateTime
+  symbol: String!
+  threshold: Decimal!
+  userId: ID!
+}
+
+enum AlertDirection {
+  ABOVE
+  BELOW
+}
+
+type Announcement {
+  authorId: ID!
+  body: String!
+  createdAt: DateTime!
+  id: ID!
+  sentAt: DateTime
+  title: String!
+}
+
+input AnnouncementInput {
+  body: String!
+  title: String!
+}
+
+"Every asset a wallet can hold: the dollar and five coins."
+enum Asset {
+  USD
+  BTC
+  ETH
+  SOL
+  XRP
+  DOGE
+}
+
+type AuthPayload {
+  accessToken: String!
+  user: User!
+}
+
+"The `Boolean` scalar type represents `true` or `false`."
+scalar Boolean
+
+enum ChannelName {
+  EMAIL
+  SMS
+  WEBHOOK
+}
+
+input ChannelsInput {
+  email: Boolean
+  sms: Boolean
+  webhook: Boolean
+}
+
+input CreateAlertInput {
+  direction: AlertDirection!
+  label: String
+  symbol: String!
+  threshold: Decimal!
+}
+
+input CreateUserInput {
+  displayName: String!
+  email: String!
+  password: String!
+  role: Role
+}
+
+"""
+  An ISO 8601 timestamp in UTC, such as "2026-11-26T17:25:15.000Z".
+"""
+scalar DateTime
+
+"""
+  A decimal number as a string, such as "65000.00". Never a float.
+"""
+scalar Decimal
+
+type Delivery {
+  alertId: ID
+  attempts: Float!
+  createdAt: DateTime!
+  deliveredAt: DateTime
+  id: ID!
+  lastError: String
+  status: DeliveryStatus!
+  url: String!
+}
+
+enum DeliveryStatus {
+  PENDING
+  DELIVERED
+  FAILED
+}
+
+type DocumentType {
+  createdAt: DateTime!
+  id: ID!
+  mimeType: String!
+  originalName: String!
+  size: Int!
+}
+
+"The `Float` scalar type represents signed double-precision fractional values as specified by [IEEE 754](https://en.wikipedia.org/wiki/IEEE_floating_point)."
+scalar Float
+
+"""
+  The `ID` scalar type represents a unique identifier, often used to refetch an object or as key for a cache. The ID type appears in a JSON response as a String; however, it is not intended to be human-readable. When expected as an input type, any string (such as `"4"`) or integer (such as `4`) input value will be accepted as an ID.
+"""
+scalar ID
+
+"The `Int` scalar type represents non-fractional signed whole numeric values. Int can represent values between -(2^31) and 2^31 - 1."
+scalar Int
+
+"Any JSON value: an object, an array, a string, a number, a boolean or null."
+scalar JSON
+
+type LedgerEntry {
+  amount: Decimal!
+  asset: Asset!
+  createdAt: DateTime!
+  id: ID!
+  kind: LedgerKind!
+  reference: String
+  userId: ID!
+}
+
+"What moved money."
+enum LedgerKind {
+  DEPOSIT
+  WITHDRAWAL
+  TRADE_BUY
+  TRADE_SELL
+  FEE
+  REFUND
+}
+
+type Market {
+  baseAsset: Asset!
+  quoteAsset: Asset!
+  referencePrice: Decimal!
+  symbol: String!
+  tickedAt: DateTime
+}
+
+type Order {
+  createdAt: DateTime!
+  id: ID!
+  limitPrice: Decimal!
+  memo: String
+  quantity: Decimal!
+  side: Side!
+  status: OrderStatus!
+  symbol: String!
+  type: OrderType!
+  user: User!
+  userId: ID!
+}
+
+"An open order, a filled one, a cancelled one."
+enum OrderStatus {
+  OPEN
+  FILLED
+  CANCELLED
+}
+
+"A market order or a limit order."
+enum OrderType {
+  MARKET
+  LIMIT
+}
+
+input PlaceOrderInput {
+  limitPrice: Decimal
+  memo: String
+  quantity: Decimal!
+  side: Side!
+  symbol: String!
+  type: OrderType!
+}
+
+enum PreferenceName {
+  THEME
+  LANGUAGE
+  CURRENCY
+  MARKETING_EMAILS
+}
+
+input PriceInput {
+  price: Decimal!
+  symbol: String!
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+input RuleInput {
+  direction: AlertDirection!
+  symbol: String!
+  threshold: Decimal!
+}
+
+type Session {
+  createdAt: DateTime!
+  expiresAt: DateTime!
+  id: ID!
+  userId: ID!
+}
+
+"BUY or SELL."
+enum Side {
+  BUY
+  SELL
+}
+
+"The `String` scalar type represents textual data, represented as UTF-8 character sequences. The String type is most often used by GraphQL to represent free-form human-readable text."
+scalar String
+
+type Trade {
+  executedAt: DateTime!
+  fee: Decimal!
+  id: ID!
+  orderId: ID!
+  price: Decimal!
+  quantity: Decimal!
+  side: Side!
+  symbol: String!
+}
+
+input TradeHistoryInput {
+  minPrice: Decimal
+  side: Side
+  symbol: String
+}
+
+"A trade list may be ordered by time or by price."
+enum TradeOrderBy {
+  NEWEST
+  OLDEST
+  PRICE_HIGH
+  PRICE_LOW
+}
+
+input UpdateOrderInput {
+  memo: String
+}
+
+input UpdatePreferencesInput {
+  currency: String
+  language: String
+  marketingEmails: String
+  theme: String
+}
+
+input UpdateProfileInput {
+  displayName: String
+  email: String
+}
+
+type User {
+  alerts: [Alert!]!
+  avatarUrl: String
+  createdAt: DateTime!
+  displayName: String!
+  email: String!
+  id: ID!
+  notificationSettings: JSON!
+  orders: [Order!]!
+  preferences: JSON!
+  role: Role!
+  webhookUrl: String
+}
+
+enum UserOrderBy {
+  NEWEST
+  OLDEST
+  EMAIL
+  DISPLAY_NAME
+}
+
+type UserRecord {
+  displayName: String!
+  email: String!
+  id: ID!
+  passwordHash: String!
+  role: Role!
+}
+
+input UserSearchInput {
+  q: String
+  role: Role
+}
+
+type UserSettings {
+  email: Boolean!
+  sms: Boolean!
+  userId: ID!
+  webhook: Boolean!
+  webhookUrl: String
+}
+
+type UserStats {
+  admins: Int!
+  total: Int!
+  users: Int!
+}
+
+type Wallet {
+  asset: Asset!
+  balance: Decimal!
+  id: ID!
+  userId: ID!
+}
