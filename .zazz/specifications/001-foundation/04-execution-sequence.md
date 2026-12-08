@@ -8,7 +8,7 @@ The execution sequence is derived from §6 Acceptance Criteria and §7 Test Stra
 
 ### TDD Entry Point
 
-The first test that must fail, then pass — the smallest piece every process depends on, proving AC15's refusal before any process exists:
+The first test that must fail, then pass — the smallest piece every process depends on, proving AC15's refusal before any process exists (a key-only test by [§7](03-criteria-and-tests.md#where-a-test-that-asserts-a-refusal-lives)'s rule: Phase 1 writes it where it is, and step 7.7 moves it):
 
 ```go
 // internal/labconfig/config_test.go
@@ -21,6 +21,8 @@ func TestLoadRefusesMissingSecret(t *testing.T) {
 ### Prescriptive Execution Sequence
 
 Follow this order unless verified local evidence shows a safer order. Log meaningful deviations.
+
+A test that is key-only by [§7](03-criteria-and-tests.md#where-a-test-that-asserts-a-refusal-lives)'s rule — it asserts a refusal of an operation, or a refusal or a containment of a counterpart — is written, from Phase 4 on, in a key-only file that begins with the marker. Phases 1 to 3 wrote some into files the publication keeps; step 7.7 moves them.
 
 **Phase 1: Repository and shared basics**
 
@@ -65,10 +67,11 @@ Follow this order unless verified local evidence shows a safer order. Log meanin
 7.4. CI (AC19).
 7.5. Documentation from the run log (AC20).
 7.6. `internal/labtest`: the function that makes the swapped copy, in a key-only file, built and tested with the build tag `swapped`, and the constant `Swapped` (D-15, AC26). Then the pattern switch line in each service's pattern RPC (D-15, AC22).
-7.7. `tools/publish/`: the publication and the check, key-only (AC22 to AC25).
-7.8. `application/` and its six files; the README's list rendered from the catalogue (AC22).
-7.9. CI's two jobs: the published tree and the swapped copy; the application's own workflow, written in `application/` (AC22).
-7.10. Run: the whole of §6 from a clean clone in a temporary directory; `git diff main --stat` (AC21).
+7.7. The tests that Phases 1 to 3 wrote into files the publication keeps and that assert a refusal or a containment of a counterpart — [§7](03-criteria-and-tests.md#where-a-test-that-asserts-a-refusal-lives)'s table names them — move to key-only files, each beginning with the marker, with the helpers only they use; what one holds of honest answers may stay (AC22). It is before the tree is first published, and the check's rule 8 proves it there.
+7.8. `tools/publish/`: the publication and the check, key-only (AC22 to AC25).
+7.9. `application/` and its six files; the README's list rendered from the catalogue (AC22).
+7.10. CI's two jobs: the published tree and the swapped copy; the application's own workflow, written in `application/` (AC22).
+7.11. Run: the whole of §6 from a clean clone in a temporary directory; `git diff main --stat` (AC21).
 
 ### Skeleton: `module layout`
 

@@ -303,7 +303,7 @@ Six are counted; `expr-lang/expr` becomes the seventh if `govulncheck` names an 
 
 ## 7. The catalogue entry
 
-VCX-go's `catalog.schema.json` is VCX-nestjs's with five fields added (proposal §7; the companion change to VCX-nestjs is A7 of the ambiguities note):
+VCX-go's `catalog.schema.json` is VCX-nestjs's with six fields added (proposal §7; the companion change to VCX-nestjs, A7 of the ambiguities note, adds the first five to both labs, and the sixth is the key's own):
 
 | Field | Type | Meaning |
 | --- | --- | --- |
