@@ -18,6 +18,7 @@
 - [2026-12-08 — Step 5.1 recorded: `tools/parity` and `gql/`; the proof of a clean stop in a folder of the test's own; two alignments of Phase 4](#2026-12-08--step-51-recorded-toolsparity-and-gql-the-proof-of-a-clean-stop-in-a-folder-of-the-tests-own-two-alignments-of-phase-4)
 - [2026-12-08 — A comment of a kept Go file calls no function a counterpart; the first publication is brought forward](#2026-12-08--a-comment-of-a-kept-go-file-calls-no-function-a-counterpart-the-first-publication-is-brought-forward)
 - [2026-12-08 — The first publication: the tests moved (7.7), `tools/publish` (7.8), `application/` (7.9), and `VCX-go` on GitHub](#2026-12-08--the-first-publication-the-tests-moved-77-toolspublish-78-application-79-and-vcx-go-on-github)
+- [2026-12-08 — The Go-only lists cite no path of the key](#2026-12-08--the-go-only-lists-cite-no-path-of-the-key)
 
 ## 13. Implementation And Review Change Log
 
@@ -296,6 +297,24 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **For the owner.** Nothing to decide. The pull request of `VCX-go` is a draft and waits for the owner to merge it; it changes nothing in `LICENSE`, and no weakness is written in its code.
 
 **Verification Impact.** No acceptance criterion changes. AC22, AC23, AC24 and AC25 are proved in part, as [§8's note](04-execution-sequence.md#8-tdd-entry-point--prescriptive-execution-sequence) lists, and wait for the rest of phase 7; AC19 in part, by the application's workflow on the clean repository. The clone check was green before each push: of `70c5dca` by the lead's script, of `afba235` and `51cc0d8` together at the head `51cc0d8`, and of `ff3ca80`.
+
+### 2026-12-08 — The Go-only lists cite no path of the key
+
+**Source.** The Lead Agent's ruling of 2026-12-08, on the Standards review's first pebble of step 5.1, carried in the brief for Phase 5's second half.
+
+**Changed Sections.** [§7](03-criteria-and-tests.md#7-test-strategy) (the reference-data line on `gql/go-only.graphql` and `gql/go-only-routes.txt`); this entry and its line in the Contents.
+
+**Rationale.** Both Go-only lists and `tools/parity/goonly_test.go` are published to `VCX-go`, which carries no `.zazz/`. The twelve per-entry citation comments pointed to lines under `.zazz/` that do not exist in `VCX-go` and pointed straight to the key's specifications and criteria.
+
+**Summary.**
+
+- Dropped the twelve `.zazz/` comment lines from `gql/go-only.graphql` and `gql/go-only-routes.txt` and the `from` column and citation assertions from `tools/parity/goonly_test.go`.
+- Kept all five GraphQL mutations and all seven routes in the same order, kept each header's sentence on where the operations come from without any path, and kept `tools/parity/goonly_test.go` holding each list to its fixture entry for entry and order for order.
+- Updated [§7](03-criteria-and-tests.md#7-test-strategy) to drop "each entry with the lines it comes from".
+
+**For the owner.** Nothing to decide; the ruling closes a clean-repository leak before `gateway/` is added.
+
+**Verification Impact.** No acceptance criterion changes. `tools/parity` unit tests pass under `-race`, and no `.zazz/` path remains in `gql/` or `tools/parity/`.
 
 ---
 
