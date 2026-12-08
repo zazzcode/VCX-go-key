@@ -4,7 +4,9 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"os"
@@ -23,10 +25,26 @@ import (
 const callTimeoutVar = "GATEWAY_CALL_TIMEOUT"
 
 func main() {
+	printRoutes := flag.Bool("print-routes", false, "write the mux's registered routes as JSON to stdout and exit without listening")
+	flag.Parse()
+	if *printRoutes {
+		if err := writeRoutes(); err != nil {
+			slog.Error("gateway print-routes", "error", err)
+			os.Exit(1)
+		}
+		return
+	}
 	if err := run(); err != nil {
 		slog.Error("gateway ends", "error", err)
 		os.Exit(1)
 	}
+}
+
+func writeRoutes() error {
+	_, routes := server.NewMux(server.Dependencies{})
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	return enc.Encode(map[string]any{"routes": routes})
 }
 
 func run() error {
