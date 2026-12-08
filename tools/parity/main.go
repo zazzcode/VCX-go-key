@@ -40,7 +40,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	case "snapshot":
 		status, err = takeSnapshot(ctx, args[1:], stdout, stderr)
 	case "check":
-		status, err = checkParity(args[1:], stdout, stderr)
+		status, err = checkParity(ctx, args[1:], stdout, stderr)
 	default:
 		err = fmt.Errorf("no command %q: snapshot or check", args[0])
 	}

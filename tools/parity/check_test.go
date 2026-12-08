@@ -175,6 +175,12 @@ func TestCheckNamesEachDifference(t *testing.T) {
 			exit:       1,
 			holds:      []string{"routes: go-only-routes.txt names DELETE /api/v1/gone, which the gateway does not register"},
 		},
+		{
+			name:   "a starred route the gateway registers nothing under",
+			routes: [2]string{"    {\"method\": \"GET\", \"path\": \"/debug/pprof/cmdline\"},\n", ""},
+			exit:   1,
+			holds:  []string{"routes: go-only-routes.txt names GET /debug/pprof/*, which the gateway does not register"},
+		},
 	} {
 		t.Run(one.name, func(t *testing.T) {
 			dir := t.TempDir()

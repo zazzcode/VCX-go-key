@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -19,7 +20,10 @@ var commitInLine = regexp.MustCompile(`[0-9a-f]{40}`)
 // checkParity compares the gateway's schema and routes with the snapshots in a folder, reading files only, and names
 // each difference. The gateway's side is given: nothing of it is assumed, and nothing is asked of what runs. The
 // exit is 1 when a difference is named, and 2 when something could not be read.
-func checkParity(args []string, stdout, stderr io.Writer) (int, error) {
+func checkParity(ctx context.Context, args []string, stdout, stderr io.Writer) (int, error) {
+	if err := ctx.Err(); err != nil {
+		return 2, err
+	}
 	flags := flag.NewFlagSet("check", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	dir := flags.String("dir", "gql", "the folder of the snapshots and of the lists of what exists in Go only")
@@ -35,16 +39,16 @@ func checkParity(args []string, stdout, stderr io.Writer) (int, error) {
 	if len(schemas) == 0 && *routesPath == "" {
 		return 2, errors.New("check needs the gateway's schema, -schema, or its routes, -routes")
 	}
-	snapshot, snapshotRoutes, commit, err := readSnapshot(*dir)
+	snapshot, snapshotRoutes, commit, err := readSnapshot(ctx, *dir)
 	if err != nil {
 		return 2, err
 	}
 	fmt.Fprintf(stdout, "snapshot: VCX-nestjs at commit %s, in %s\n", commit, *dir)
-	only, err := readGoOnlySchema(*dir)
+	only, err := readGoOnlySchema(ctx, *dir)
 	if err != nil {
 		return 2, err
 	}
-	routesOnly, err := readGoOnlyRoutes(*dir)
+	routesOnly, err := readGoOnlyRoutes(ctx, *dir)
 	if err != nil {
 		return 2, err
 	}
@@ -53,7 +57,7 @@ func checkParity(args []string, stdout, stderr io.Writer) (int, error) {
 	if len(schemas) == 0 {
 		summary = append(summary, "schema: not compared, no -schema given")
 	} else {
-		gateway, err := readGatewaySchema(schemas)
+		gateway, err := readGatewaySchema(ctx, schemas)
 		if err != nil {
 			return 2, err
 		}
@@ -64,7 +68,7 @@ func checkParity(args []string, stdout, stderr io.Writer) (int, error) {
 	if *routesPath == "" {
 		summary = append(summary, "routes: not compared, no -routes given")
 	} else {
-		gatewayRoutes, err := readRoutes(*routesPath)
+		gatewayRoutes, err := readRoutes(ctx, *routesPath)
 		if err != nil {
 			return 2, err
 		}
@@ -86,7 +90,10 @@ func checkParity(args []string, stdout, stderr io.Writer) (int, error) {
 
 // readSnapshot reads the snapshot's schema, the file the gateway's schema is compared with, its routes, and the
 // commit its three files name: one, or it is not read.
-func readSnapshot(dir string) (*Schema, routesFile, string, error) {
+func readSnapshot(ctx context.Context, dir string) (*Schema, routesFile, string, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, routesFile{}, "", err
+	}
 	printed, err := os.ReadFile(filepath.Join(dir, schemaName))
 	if err != nil {
 		return nil, routesFile{}, "", err
@@ -97,6 +104,9 @@ func readSnapshot(dir string) (*Schema, routesFile, string, error) {
 	}
 	first, _, _ := strings.Cut(string(printed), "\n")
 	inSchema := commitInLine.FindString(first)
+	if err := ctx.Err(); err != nil {
+		return nil, routesFile{}, "", err
+	}
 	data, err := os.ReadFile(filepath.Join(dir, introspectionName))
 	if err != nil {
 		return nil, routesFile{}, "", err
@@ -107,7 +117,7 @@ func readSnapshot(dir string) (*Schema, routesFile, string, error) {
 	if err := json.Unmarshal(data, &introspection); err != nil {
 		return nil, routesFile{}, "", fmt.Errorf("%s: %w", introspectionName, err)
 	}
-	routes, err := readRoutes(filepath.Join(dir, routesName))
+	routes, err := readRoutes(ctx, filepath.Join(dir, routesName))
 	if err != nil {
 		return nil, routesFile{}, "", err
 	}
@@ -120,10 +130,13 @@ func readSnapshot(dir string) (*Schema, routesFile, string, error) {
 
 // readGatewaySchema reads the gateway's schema from the files given: those in GraphQL's language as one schema, an
 // extension in one reaching the type another defines, and each introspection result beside them.
-func readGatewaySchema(paths []string) (*Schema, error) {
+func readGatewaySchema(ctx context.Context, paths []string) (*Schema, error) {
 	gateway := newSchema()
 	documents := map[string]string{}
 	for _, path := range paths {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		data, err := os.ReadFile(path)
 		if err != nil {
 			return nil, err
@@ -175,8 +188,8 @@ func merge(into, from *Schema) error {
 
 // readGoOnlySchema reads the list of the fields and types that exist in Go only. A list that is not there names
 // nothing.
-func readGoOnlySchema(dir string) (*goOnly, error) {
-	data, there, err := readOptional(filepath.Join(dir, goOnlySchemaName))
+func readGoOnlySchema(ctx context.Context, dir string) (*goOnly, error) {
+	data, there, err := readOptional(ctx, filepath.Join(dir, goOnlySchemaName))
 	if err != nil || !there {
 		return goOnlyFrom(newSchema()), err
 	}
@@ -188,8 +201,8 @@ func readGoOnlySchema(dir string) (*goOnly, error) {
 }
 
 // readGoOnlyRoutes reads the list of the routes that exist in Go only. A list that is not there names nothing.
-func readGoOnlyRoutes(dir string) ([]setAside, error) {
-	data, there, err := readOptional(filepath.Join(dir, goOnlyRoutesName))
+func readGoOnlyRoutes(ctx context.Context, dir string) ([]setAside, error) {
+	data, there, err := readOptional(ctx, filepath.Join(dir, goOnlyRoutesName))
 	if err != nil || !there {
 		return nil, err
 	}
@@ -227,7 +240,10 @@ func (l *list) Set(value string) error {
 }
 
 // readOptional reads a file that may not be there, and says whether it is.
-func readOptional(path string) ([]byte, bool, error) {
+func readOptional(ctx context.Context, path string) ([]byte, bool, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, false, err
+	}
 	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, false, nil
