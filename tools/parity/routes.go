@@ -100,3 +100,57 @@ func routeIn(routes []Route, route Route) bool {
 	}
 	return false
 }
+
+// A setAside is one line of gql/go-only-routes.txt: a method and a path, or a method and the start of a path, which a
+// star ends: that route and every route under it. The path is kept as the list writes it; a route is met by the
+// shape of it.
+type setAside struct {
+	method string
+	path   string // as the list writes it, the star included
+	below  bool   // a star ends the path: the route and every route under it
+}
+
+// covers says whether the route is the one set aside, or one under it.
+func (a setAside) covers(route Route) bool {
+	return a.method == route.Method && a.matches(shape(route.Path))
+}
+
+// matches says whether the shape of a path is the line's, or under the line's when a star ends it.
+func (a setAside) matches(path string) bool {
+	if a.below {
+		return strings.HasPrefix(path, shape(strings.TrimSuffix(a.path, "*")))
+	}
+	return path == shape(a.path)
+}
+
+// String is the line as the list writes it.
+func (a setAside) String() string {
+	return a.method + " " + a.path
+}
+
+// methods are the methods a line of the list may name.
+var methods = []string{"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE", "CONNECT"}
+
+// parseGoOnlyRoutes reads the list of the routes that exist in Go only: one route a line, a method and a path, with
+// what begins a comment and blank lines left out. A line written twice fails.
+func parseGoOnlyRoutes(text string) ([]setAside, error) {
+	var list []setAside
+	seen := map[string]bool{}
+	for n, line := range strings.Split(text, "\n") {
+		fields := strings.Fields(strings.TrimSpace(line))
+		if len(fields) == 0 || strings.HasPrefix(fields[0], "#") {
+			continue
+		}
+		if len(fields) != 2 || !contains(methods, fields[0]) || !strings.HasPrefix(fields[1], "/") {
+			return nil, fmt.Errorf("line %d: a route is a method and a path, %q is not one", n+1, line)
+		}
+		one := setAside{method: fields[0], path: fields[1]}
+		one.below = strings.HasSuffix(one.path, "*")
+		if seen[one.String()] {
+			return nil, fmt.Errorf("line %d: %s is written twice", n+1, one)
+		}
+		seen[one.String()] = true
+		list = append(list, one)
+	}
+	return list, nil
+}

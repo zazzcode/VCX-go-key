@@ -10,18 +10,30 @@ type parser struct {
 	source string
 	tokens []token
 	at     int
+	loose  bool // a list read on its own: an extension of a type the documents do not define makes the type
 }
 
 // parseDocuments reads documents into one schema, each under its name for its errors: a type defined in one is
 // defined in none of the others, and an extension of it may stand in any.
 func parseDocuments(documents map[string]string) (*Schema, error) {
+	return parse(documents, false)
+}
+
+// parseAlone reads documents that stand without the schema they belong to, a list of what a schema read elsewhere
+// gains: an extension of a type the documents do not define makes the type, and what it holds is the list's.
+func parseAlone(documents map[string]string) (*Schema, error) {
+	return parse(documents, true)
+}
+
+// parse reads documents into one schema, by the order of their names.
+func parse(documents map[string]string, loose bool) (*Schema, error) {
 	s := newSchema()
 	for _, source := range sortedKeys(documents) {
 		tokens, err := tokenize(source, documents[source])
 		if err != nil {
 			return nil, err
 		}
-		p := &parser{source: source, tokens: tokens}
+		p := &parser{source: source, tokens: tokens, loose: loose}
 		for p.tok().kind != tkEnd {
 			if err := p.definition(s); err != nil {
 				return nil, err
@@ -196,6 +208,9 @@ func (p *parser) defined(s *Schema, start token, name, kind, description string,
 		return t, nil
 	}
 	if t == nil {
+		if p.loose {
+			return s.typeNamed(name, kind), nil
+		}
 		return nil, p.failAt(start, "type %s is extended, and it is not defined", name)
 	}
 	if t.Kind != kind {

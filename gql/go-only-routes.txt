@@ -1,0 +1,26 @@
+# The routes the gateway registers and the first lab, VCX-nestjs, does not (ADR-009).
+#
+# Written by hand from the service specifications, each with the lines it comes from; a builder adds none. One route
+# a line: a method and a path. A path that ends in a star sets the route aside with every route under it.
+# `go tool parity check` sets aside what this file names.
+
+# .zazz/project/services/gateway.md:63; 002d-gateway/02-decisions-and-rules.md:77
+GET /debug/pprof/*
+
+# .zazz/project/services/gateway.md:67; 002d-gateway/03-criteria-and-tests.md:49
+DELETE /api/v1/admin/sessions/{userId}
+
+# .zazz/project/services/gateway.md:68; 002d-gateway/03-criteria-and-tests.md:50
+GET /api/v1/me/summary
+
+# .zazz/project/services/trading.md:118; 002b-trading/03-criteria-and-tests.md:46
+POST /api/v1/reports/bundle
+
+# .zazz/project/services/trading.md:119; 002b-trading/03-criteria-and-tests.md:46
+POST /api/v1/reports/bundle/checked
+
+# .zazz/project/services/notifications.md:95; 002c-notifications/03-criteria-and-tests.md:38
+POST /api/v1/alerts/import.gz
+
+# .zazz/project/services/notifications.md:96; 002c-notifications/03-criteria-and-tests.md:38
+POST /api/v1/alerts/import/gzip

@@ -119,6 +119,23 @@ func TestTheReaderReadsEveryDefinition(t *testing.T) {
 	}
 }
 
+// TestAListIsReadOnItsOwn: a document that extends a type it does not define is read, on its own, to the type and to
+// what the extension adds; read as a schema, it is refused.
+func TestAListIsReadOnItsOwn(t *testing.T) {
+	const list = "extend type Mutation {\n  quick(amount: Int!): Int!\n}\n"
+	read, err := parseAlone(map[string]string{goOnlySchemaName: list})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mutation := read.Types["Mutation"]
+	if mutation == nil || mutation.Kind != Object || len(read.Types) != 1 || len(mutation.Fields) != 1 || fieldText(mutation.field("quick")) != "quick(amount: Int!): Int!" {
+		t.Fatalf("the list is read as the types %+v", read.Types)
+	}
+	if _, err := parseDocuments(map[string]string{goOnlySchemaName: list}); err == nil || err.Error() != "go-only.graphql:1:1: type Mutation is extended, and it is not defined" {
+		t.Errorf("read as a schema, the list is refused with %v", err)
+	}
+}
+
 // TestTheReaderJoinsDocumentsByName: documents are read in the order of their names, and an extension in one reaches
 // the type another defines.
 func TestTheReaderJoinsDocumentsByName(t *testing.T) {

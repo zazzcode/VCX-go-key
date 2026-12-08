@@ -1,0 +1,22 @@
+# The operations the gateway serves and the first lab, VCX-nestjs, does not (ADR-009).
+#
+# Written by hand from the service specifications, each with the lines it comes from; a builder adds none. With
+# gql/schema.graphql this is the schema gqlgen is configured with, so it extends the types that file defines. The five
+# are mutations, where the first lab keeps their like. `go tool parity check` sets aside what this file names.
+
+extend type Mutation {
+  # .zazz/project/services/trading.md:99; 002b-trading/03-criteria-and-tests.md:44
+  withdrawFast(amount: Decimal!): [Wallet!]!
+
+  # .zazz/project/services/trading.md:100; 002b-trading/03-criteria-and-tests.md:45
+  placeLotOrder(symbol: String!, side: Side!, lots: Int!): Order!
+
+  # .zazz/project/services/notifications.md:75; 002c-notifications/03-criteria-and-tests.md:36
+  setWebhookSecret(secret: String!): UserSettings!
+
+  # .zazz/project/services/notifications.md:76; 002c-notifications/03-criteria-and-tests.md:36
+  rotateWebhookSecret(secret: String!): UserSettings!
+
+  # .zazz/project/services/notifications.md:77; 002c-notifications/03-criteria-and-tests.md:37
+  fetchAlertFeed(url: String!): [Alert!]!
+}
