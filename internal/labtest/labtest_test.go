@@ -3,10 +3,11 @@ package labtest
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
-	"sort"
 	"strings"
 	"syscall"
 	"testing"
@@ -19,10 +20,12 @@ import (
 	"google.golang.org/grpc/health/grpc_health_v1"
 )
 
-// The stand-in's two settings, the stand-in's own, written here.
+// The stand-in's two settings, the stand-in's own, written here; and the variable that makes the test binary the
+// process TestTheTemporaryFolderIsTheTestsOwn starts.
 const (
 	engineVar = "STANDIN_ENGINE"
 	delayVar  = "STANDIN_DELAY"
+	helperVar = "LABTEST_HELPER_PROCESS"
 )
 
 // standIn is the stand-in, started under the name of accounts and given the engine named, when there is one.
@@ -43,7 +46,8 @@ func TestTheHarnessStartsAServiceWithItsEngineAndStopsIt(t *testing.T) {
 			if !toBeHad(t, engine) {
 				return
 			}
-			before := dirs(t)
+			folder := ownFolder(t)
+			holdsNothing(t, folder, "before the start")
 			h, err := Start(t.Context(), standIn(engine), Options{})
 			if err != nil {
 				t.Fatalf("Start: %v", err)
@@ -116,9 +120,7 @@ func TestTheHarnessStartsAServiceWithItsEngineAndStopsIt(t *testing.T) {
 			if _, err := os.Stat(dir); !errors.Is(err, os.ErrNotExist) {
 				t.Errorf("the harness's directory %s is there after the close", dir)
 			}
-			if have := dirs(t); strings.Join(have, "\n") != strings.Join(before, "\n") {
-				t.Errorf("after the close the temporary directory holds %q, and held %q before", have, before)
-			}
+			holdsNothing(t, folder, "after the close")
 		})
 	}
 }
@@ -127,7 +129,7 @@ func TestTheHarnessStartsAServiceWithItsEngineAndStopsIt(t *testing.T) {
 // is not waited for until the timeout; the start fails naming the service and what it wrote last, and no process and
 // no directory is left.
 func TestAServiceThatEndsAtItsStartIsNamedWithItsLastWordsAndNothingIsLeft(t *testing.T) {
-	before := dirs(t)
+	folder := ownFolder(t)
 	service := standIn("")
 	service.Settings = func(string) labconfig.Values { return labconfig.Values{engineVar: "nowhere"} }
 	began := time.Now()
@@ -143,15 +145,13 @@ func TestAServiceThatEndsAtItsStartIsNamedWithItsLastWordsAndNothingIsLeft(t *te
 	if took := time.Since(began); took > 20*time.Second {
 		t.Errorf("the start took %s to name a service that had ended", took)
 	}
-	if have := dirs(t); strings.Join(have, "\n") != strings.Join(before, "\n") {
-		t.Errorf("after the failed start the temporary directory holds %q, and held %q before", have, before)
-	}
+	holdsNothing(t, folder, "after the failed start")
 }
 
 // TestAServiceThatCannotBeBuiltIsNamedAndNothingIsLeft: the error names the package that is not there, the build's
 // own words, and that the build was made alone, with GOWORK=off.
 func TestAServiceThatCannotBeBuiltIsNamedAndNothingIsLeft(t *testing.T) {
-	before := dirs(t)
+	folder := ownFolder(t)
 	service := standIn("")
 	service.Main = "./nowhere"
 	h, err := Start(t.Context(), service, Options{})
@@ -163,14 +163,12 @@ func TestAServiceThatCannotBeBuiltIsNamedAndNothingIsLeft(t *testing.T) {
 			t.Errorf("the error does not name %q:\n%v", want, err)
 		}
 	}
-	if have := dirs(t); strings.Join(have, "\n") != strings.Join(before, "\n") {
-		t.Errorf("after the failed start the temporary directory holds %q, and held %q before", have, before)
-	}
+	holdsNothing(t, folder, "after the failed start")
 }
 
 // TestAServiceWhosePortIsNotOneIsRefusedBeforeItStarts: the port is read by labconfig, which names what is wrong.
 func TestAServiceWhosePortIsNotOneIsRefusedBeforeItStarts(t *testing.T) {
-	before := dirs(t)
+	folder := ownFolder(t)
 	service := standIn("")
 	service.Settings = func(string) labconfig.Values { return labconfig.Values{"ACCOUNTS_PORT": "0"} }
 	h, err := Start(t.Context(), service, Options{})
@@ -180,14 +178,12 @@ func TestAServiceWhosePortIsNotOneIsRefusedBeforeItStarts(t *testing.T) {
 	if !strings.Contains(err.Error(), `ACCOUNTS_PORT is "0"`) {
 		t.Errorf("the error does not name the port:\n%v", err)
 	}
-	if have := dirs(t); strings.Join(have, "\n") != strings.Join(before, "\n") {
-		t.Errorf("after the refused start the temporary directory holds %q, and held %q before", have, before)
-	}
+	holdsNothing(t, folder, "after the refused start")
 }
 
 // TestOnlyAServiceIsStarted: the gateway is started by nobody's tests, and nor is the launcher or the tool.
 func TestOnlyAServiceIsStarted(t *testing.T) {
-	before := dirs(t)
+	folder := ownFolder(t)
 	for _, name := range []labtls.Name{labtls.Gateway, labtls.Launcher, labtls.Tool, labtls.Name("nobody")} {
 		service := standIn("")
 		service.Name = name
@@ -196,9 +192,35 @@ func TestOnlyAServiceIsStarted(t *testing.T) {
 			t.Errorf("%s: Start answered %v and %v", name, h, err)
 		}
 	}
-	if have := dirs(t); strings.Join(have, "\n") != strings.Join(before, "\n") {
-		t.Errorf("after the refused starts the temporary directory holds %q, and held %q before", have, before)
+	holdsNothing(t, folder, "after the refused starts")
+}
+
+// TestTheTemporaryFolderIsTheTestsOwn: a folder made while a test runs is the temporary folder of the rest of it.
+// os.TempDir() reads TMPDIR at each call, in this process and in a process it starts, so the folder ownFolder makes is
+// where the harness's directory, the run's and the engines' are made from then on, and nowhere else.
+func TestTheTemporaryFolderIsTheTestsOwn(t *testing.T) {
+	before := os.TempDir()
+	folder := ownFolder(t)
+	if got, set := os.TempDir(), os.Getenv("TMPDIR"); got != folder || set != folder {
+		t.Fatalf("with TMPDIR %q os.TempDir() is %q: the test's folder is %q, and it was %q before", set, got, folder, before)
 	}
+	// A process the test starts has the same one: this executable, asked for the folder it reads.
+	cmd := exec.Command(os.Args[0], "-test.run=^TestHelperProcess$")
+	cmd.Env = append(os.Environ(), helperVar+"=1")
+	out, err := cmd.CombinedOutput()
+	if got := strings.TrimSpace(string(out)); err != nil || got != folder {
+		t.Fatalf("a process the test started reads its temporary folder as %q, not %q: %v", got, folder, err)
+	}
+}
+
+// TestHelperProcess is not a test: it is the process the test above starts. Started with the variable set, it prints
+// its temporary folder and ends; without the variable, it ends at once.
+func TestHelperProcess(t *testing.T) {
+	if os.Getenv(helperVar) == "" {
+		return
+	}
+	fmt.Println(os.TempDir())
+	os.Exit(0)
 }
 
 // TestTheHarnessWaitsUntilTheServiceServes: Start answers only when the service listens. The stand-in is told to wait
@@ -284,15 +306,39 @@ func toBeHad(t *testing.T, engine launcher.Engine) bool {
 	return true
 }
 
-// dirs lists what stands under the temporary directory and is named vcx-*, sorted: nothing should, between two tests.
-func dirs(t *testing.T) []string {
+// ownFolder makes an empty temporary folder of the test's own and makes it the temporary folder of the test: TMPDIR is
+// it from here to the test's end, and os.TempDir() reads TMPDIR at each call, in this process and in each one it
+// starts. The run's directories are made there and nowhere else, so what the test reads at its close is its own, and no
+// directory of another run on the same machine can make it red.
+func ownFolder(t *testing.T) string {
 	t.Helper()
-	found, err := filepath.Glob(filepath.Join(os.TempDir(), "vcx-*"))
+	folder, err := os.MkdirTemp("", "lab-")
 	if err != nil {
 		t.Fatal(err)
 	}
-	sort.Strings(found)
-	return found
+	t.Cleanup(func() { _ = os.RemoveAll(folder) })
+	t.Setenv("TMPDIR", folder)
+	if os.TempDir() != folder {
+		t.Fatalf("the temporary folder is %s, not the test's folder %s", os.TempDir(), folder)
+	}
+	return folder
+}
+
+// holdsNothing fails the test when the folder holds an entry, naming what it holds.
+func holdsNothing(t *testing.T, folder, when string) {
+	t.Helper()
+	entries, err := os.ReadDir(folder)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) == 0 {
+		return
+	}
+	found := make([]string, len(entries))
+	for i, one := range entries {
+		found[i] = one.Name()
+	}
+	t.Errorf("%s the test's temporary folder holds %q", when, found)
 }
 
 // alive says whether a process is running.

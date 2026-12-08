@@ -8,9 +8,6 @@ import (
 	"context"
 	"net"
 	"os"
-	"path/filepath"
-	"slices"
-	"sort"
 	"syscall"
 	"testing"
 	"time"
@@ -29,22 +26,24 @@ func service() labtest.Service {
 	}
 }
 
-// A running is the service under test: the harness, and what stood under the temporary folder before it started.
+// A running is the service under test: the harness, and the temporary folder of the test, which the run writes in.
 type running struct {
 	*labtest.Harness
-	before []string
+	folder string
 	open   bool
 }
 
-// start starts the service. A test ends with closed; should it end before, the test's own end closes what it left.
+// start starts the service, in a temporary folder of the test's own: empty before the start, and proven empty after the
+// close by closed. A test ends with closed; should it end before, the test's own end closes what it left.
 func start(t *testing.T) *running {
 	t.Helper()
-	before := dirs(t)
+	folder := ownFolder(t)
+	holdsNothing(t, folder, "before the start")
 	h, err := labtest.Start(t.Context(), service(), labtest.Options{})
 	if err != nil {
 		t.Fatalf("Start: %v", err)
 	}
-	r := &running{Harness: h, before: before, open: true}
+	r := &running{Harness: h, folder: folder, open: true}
 	t.Cleanup(func() {
 		if !r.open {
 			return
@@ -59,8 +58,8 @@ func start(t *testing.T) *running {
 }
 
 // closed closes the harness and proves the clean stop, the lab's own: the service ends when it is told, within twenty
-// seconds; its process is gone; the engine no longer listens; the run's directory is removed; and no certificate file is
-// under the temporary folder.
+// seconds; its process is gone; the engine no longer listens; and the test's temporary folder is empty again, the run's
+// directories and every certificate file gone.
 func (r *running) closed(t *testing.T) {
 	t.Helper()
 	pid, engine := r.Pid(), r.Engine()
@@ -77,23 +76,42 @@ func (r *running) closed(t *testing.T) {
 	if listens(t, engine) {
 		t.Errorf("the engine still listens on %s after the close", engine)
 	}
-	if have := dirs(t); !slices.Equal(have, r.before) {
-		t.Errorf("after the close the temporary folder holds %q, and held %q before", have, r.before)
-	}
-	if certificates, err := filepath.Glob(filepath.Join(os.TempDir(), "vcx-*", "tls", "*.pem")); err != nil || len(certificates) > 0 {
-		t.Errorf("after the close a certificate file is under the temporary folder: %q, %v", certificates, err)
-	}
+	holdsNothing(t, r.folder, "after the close")
 }
 
-// dirs lists what stands under the temporary folder and is named vcx-*, sorted.
-func dirs(t *testing.T) []string {
+// ownFolder makes an empty temporary folder of the test's own and makes it the temporary folder of the test: TMPDIR is
+// it from here to the test's end, and os.TempDir() reads TMPDIR at each call, in this process and in each one it
+// starts. The run's directories are made there and nowhere else, so what the test reads at its close is its own, and no
+// directory of another run on the same machine can make it red.
+func ownFolder(t *testing.T) string {
 	t.Helper()
-	found, err := filepath.Glob(filepath.Join(os.TempDir(), "vcx-*"))
+	folder, err := os.MkdirTemp("", "lab-")
 	if err != nil {
 		t.Fatal(err)
 	}
-	sort.Strings(found)
-	return found
+	t.Cleanup(func() { _ = os.RemoveAll(folder) })
+	t.Setenv("TMPDIR", folder)
+	if os.TempDir() != folder {
+		t.Fatalf("the temporary folder is %s, not the test's folder %s", os.TempDir(), folder)
+	}
+	return folder
+}
+
+// holdsNothing fails the test when the folder holds an entry, naming what it holds.
+func holdsNothing(t *testing.T, folder, when string) {
+	t.Helper()
+	entries, err := os.ReadDir(folder)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) == 0 {
+		return
+	}
+	found := make([]string, len(entries))
+	for i, one := range entries {
+		found[i] = one.Name()
+	}
+	t.Errorf("%s the test's temporary folder holds %q", when, found)
 }
 
 // alive says whether a process is running.

@@ -137,7 +137,7 @@ func TestTheHarnessRestartsAServiceWhoseStopWasDeclared(t *testing.T) {
 // TestACloseNamesAServiceThatEndedAndWhoseStopWasNotDeclared: an end nobody declared is not taken quietly. The close
 // says which service ended, with ErrEnded; and what it started is stopped and removed all the same.
 func TestACloseNamesAServiceThatEndedAndWhoseStopWasNotDeclared(t *testing.T) {
-	before := dirs(t)
+	folder := ownFolder(t)
 	h := started(t)
 	pid, dir := h.Pid(), h.dir
 	if err := syscall.Kill(pid, syscall.SIGTERM); err != nil {
@@ -162,9 +162,7 @@ func TestACloseNamesAServiceThatEndedAndWhoseStopWasNotDeclared(t *testing.T) {
 	if _, err := os.Stat(dir); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("the harness's directory %s is there after the close", dir)
 	}
-	if have := dirs(t); strings.Join(have, "\n") != strings.Join(before, "\n") {
-		t.Errorf("after the close the temporary directory holds %q, and held %q before", have, before)
-	}
+	holdsNothing(t, folder, "after the close")
 }
 
 // started is a harness on the stand-in, with no engine, closed at the test's end should the test not close it.
