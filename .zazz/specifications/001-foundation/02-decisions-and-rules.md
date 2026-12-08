@@ -131,8 +131,8 @@ Each decision answers "why this over the obvious alternative?"
 | Refresh the VCX-nestjs snapshots | `go tool parity snapshot` |
 | API collections | Newman through `npx`, by a script under `tools/` named in Step 1 |
 | A person's gRPC call | `go tool grpcurl -cacert … -cert … -key … 127.0.0.1:3101 list` |
-| The publication: the tree of `VCX-go`, made from the key's and checked | Planned, a `tool` directive of the root module in `tools/publish/`; its command line is written here only after it has been run ([`000a-two-repositories`, D-11](../000a-two-repositories/02-decisions-and-rules.md#d-11--no-command-that-has-not-been-run-is-documented)) |
-| The check on what would be published | Planned, in the same tool; its command line is written here only after it has been run |
+| The publication: the tree of `VCX-go`, made from the key's and checked | `GOWORK=off go tool publish make -commit <sha> -out <directory>`, from the key's root (`-repo <directory>` names another); a `tool` directive of the root module in `tools/publish/`. Run on 2026-12-08: [§13](06-change-log.md#2026-12-08--the-first-publication-the-tests-moved-77-toolspublish-78-application-79-and-vcx-go-on-github) |
+| The check on what would be published | `GOWORK=off go tool publish check <directory>`; exit 0, or 1 with a finding for each: the file, the line and the rule. Run on 2026-12-08 |
 | The swapped copy | Not a command: a function of `internal/labtest` makes it, in the harness's temporary directory, and a test asks the harness for it ([`000a-two-repositories`, D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)) |
 
 **Why.** Naming them before they exist lets every later draft refer to one set; writing them into `AGENTS.md` before they run would break invariant 6.
