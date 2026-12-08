@@ -13,6 +13,7 @@ import (
 	"os/signal"
 	"strconv"
 	"syscall"
+	"time"
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 	"github.com/zazzcode/VCX-go/internal/labtls"
@@ -32,7 +33,7 @@ func main() {
 
 // run is the start of the service, in the lab's order: the pipe, the settings, the material, the store, the server and
 // its listener. The service has no setting of its own: its store is in its memory, and no engine is started for it.
-// However the service ends, the store is closed.
+// However the service ends, the store is closed, within ten seconds.
 func run() error {
 	values, err := labconfig.Pipe()
 	if err != nil {
@@ -55,7 +56,10 @@ func run() error {
 		return err
 	}
 	err = serve(ctx, cfg, material, announcements)
-	return errors.Join(err, announcements.Close())
+	// The store is closed after the service has stopped, and the close is waited for no longer than ten seconds.
+	end, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	return errors.Join(err, announcements.Close(end))
 }
 
 // serve loads the fake data, builds the server and the handlers, opens the listener and serves on it until the context

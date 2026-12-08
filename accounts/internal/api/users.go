@@ -18,7 +18,10 @@ import (
 
 // CurrentUser is the caller, from the credential the caller sent: the verified token names the caller, and the store
 // answers the record.
-func (s *Server) CurrentUser(ctx context.Context, _ *accountsv1.CurrentUserRequest) (*accountsv1.User, error) {
+func (s *Server) CurrentUser(ctx context.Context, req *accountsv1.CurrentUserRequest) (*accountsv1.User, error) {
+	if err := s.validate(ctx, req); err != nil {
+		return nil, err
+	}
 	claims, ok := rpcauth.FromContext(ctx)
 	if !ok {
 		return nil, rpcauth.Unauthenticated()

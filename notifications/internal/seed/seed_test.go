@@ -1,6 +1,7 @@
 package seed
 
 import (
+	"context"
 	"testing"
 
 	"github.com/zazzcode/VCX-go/internal/labdata"
@@ -32,7 +33,8 @@ func TestPutLoadsTheFakeDataIntoAnEmptyStore(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open: %v", err)
 	}
-	defer s.Close()
+	// The test's context has ended by the time a cleanup runs; the close takes one that has not.
+	t.Cleanup(func() { _ = s.Close(context.Background()) })
 	if records, err := Put(t.Context(), s); err != nil || records != 1 {
 		t.Fatalf("Put answers %d, %v, and not the one record of the fake data", records, err)
 	}
