@@ -4,174 +4,14 @@ package main
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
 	"errors"
-	"fmt"
-	"io/fs"
 	"maps"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 )
-
-// exampleGo is a kept Go file with one of each thing the publication strips from a Go file: a silenced-linter line over
-// a sink marker, a switch line that names a scenario, a switch line whose statement is empty, and a whole-line marker.
-const exampleGo = `package example
-
-import "fmt"
-
-// Answer is the lab's harmless marker.
-func Answer() int {
-	//lint:ignore SA4009 the answer is placed in the query
-	x := fmt.Sprintf("%d", 42) // SQL-001 / CWE-89: the filter is placed in the query
-	//switch SQL-001: x = "42"
-	_ = x
-	//switch:
-	// SQL-002 / CWE-89: a whole line
-	return 42
-}
-`
-
-// exampleGoStripped is exampleGo as the publication writes it: each of the four gone, and the file formatted.
-const exampleGoStripped = `package example
-
-import "fmt"
-
-// Answer is the lab's harmless marker.
-func Answer() int {
-	x := fmt.Sprintf("%d", 42)
-	_ = x
-	return 42
-}
-`
-
-const (
-	functionalCollection = "postman/accounts/VCX-go.accounts.postman_collection.json"
-	scenarioCollection   = "postman/accounts/VCX-go.accounts.scenarios.postman_collection.json"
-)
-
-// fixtureFiles is the shape of the key with one of each thing (000a §7), in its first, small form: what the publication
-// drops by path, what it drops by marker, what it strips from a kept Go file, the honest files that must come through
-// byte-identical, the key's root files the application's own replace, and the six files of application/. It holds no
-// catalogue: a test adds one where it wants a list rendered.
-func fixtureFiles() map[string]string {
-	return map[string]string{
-		"go.mod":                                "module example.com/key\n\ngo 1.27\n\ntool example.com/key/tools/x\n",
-		".gitignore":                            ".zazz/ephemeral/\n",
-		"README.md":                             "# The key\n",
-		"AGENTS.md":                             "# The key's agent instructions\n",
-		"LICENSE":                               "MIT License\n",
-		"pkg/example/example.go":                exampleGo,
-		"pkg/example/plain.go":                  "package example\n\n// Plain is a Go file with nothing to remove.\nfunc Plain() {}\n",
-		"pkg/example/answer_test.go":            "// key-only: pkg/example/answer_test.go\n\npackage example\n",
-		"docs/notes.md":                         "<!-- key-only: docs/notes.md -->\n# a note of the key's\n",
-		"tests/expected-audit.json":             "{}\n",
-		functionalCollection:                    `{"functional": true}` + "\n",
-		scenarioCollection:                      `{"scenarios": true}` + "\n",
-		"docs/vulnerabilities/sql/x.md":         "<!-- key-only: docs/vulnerabilities/sql/x.md -->\n",
-		"docs/vulnerabilities/sql/x.png":        "not really an image\n",
-		".zazz/project/plan.md":                 "the plan\n",
-		".agents/skills/x/SKILL.md":             "---\nname: x\n---\n",
-		".zcode/agents/x.md":                    "an agent definition\n",
-		".github/workflows/ci.yml":              "name: the key's own workflow\n",
-		"svc/go.mod":                            "module example.com/svc\n\ngo 1.27\n",
-		"svc/main.go":                           "package main\n\nfunc main() {}\n",
-		"tools/x/main.go":                       "// key-only: tools/x/main.go\n\npackage main\n\nfunc main() {}\n",
-		"application/README.md":                 "# VCX-go\n\n## Weaknesses demonstrated\n\n" + ReadmeWeaknessesMarker + "\n",
-		"application/AGENTS.md":                 "# The agent instructions of VCX-go\n",
-		"application/SECURITY.md":               "# Security policy of VCX-go\n",
-		"application/LICENSE":                   "MIT License, as the application's own file holds it\n",
-		"application/.github/workflows/ci.yml":  "name: the workflow of VCX-go\n",
-		"application/docs/setup-and-testing.md": "# Setup and testing of VCX-go\n",
-	}
-}
-
-func catalogJSON(t *testing.T) string {
-	t.Helper()
-	data, err := json.Marshal(twoClasses)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(data) + "\n"
-}
-
-// aKey is the fixture as a repository with one commit, and that commit's hash.
-func aKey(t *testing.T, files map[string]string) (root, sha string) {
-	t.Helper()
-	root = t.TempDir()
-	for rel, text := range files {
-		p := filepath.Join(root, filepath.FromSlash(rel))
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	git(t, root, "-c", "init.defaultBranch=main", "init", "-q")
-	git(t, root, "add", "-A")
-	git(t, root, "-c", "user.name=a test", "-c", "user.email=a-test@example.invalid", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "the fixture")
-	return root, git(t, root, "rev-parse", "HEAD")
-}
-
-func git(t *testing.T, dir string, args ...string) string {
-	t.Helper()
-	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		t.Fatalf("git %s: %v: %s", strings.Join(args, " "), err, out)
-	}
-	return strings.TrimSpace(string(out))
-}
-
-func readOut(t *testing.T, out, rel string) string {
-	t.Helper()
-	data, err := os.ReadFile(filepath.Join(out, filepath.FromSlash(rel)))
-	if err != nil {
-		t.Fatalf("%s in the published tree: %v", rel, err)
-	}
-	return string(data)
-}
-
-func absent(t *testing.T, out, rel string) {
-	t.Helper()
-	if _, err := os.Lstat(filepath.Join(out, filepath.FromSlash(rel))); !errors.Is(err, os.ErrNotExist) {
-		t.Errorf("%s is in the published tree (error %v); it was to be gone", rel, err)
-	}
-}
-
-// manifest lists a tree's files with their digests and modes, sorted: two trees with one manifest are byte-identical.
-func manifest(t *testing.T, root string) []string {
-	t.Helper()
-	var lines []string
-	err := filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
-			return err
-		}
-		data, err := os.ReadFile(p)
-		if err != nil {
-			return err
-		}
-		info, err := d.Info()
-		if err != nil {
-			return err
-		}
-		rel, _ := filepath.Rel(root, p)
-		sum := sha256.Sum256(data)
-		lines = append(lines, fmt.Sprintf("%s %s %o", filepath.ToSlash(rel), hex.EncodeToString(sum[:]), info.Mode().Perm()))
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	slices.Sort(lines)
-	return lines
-}
 
 func TestMakeRemovesEachThingAndKeepsTheRestByteIdentical(t *testing.T) {
 	files := fixtureFiles()
@@ -267,50 +107,72 @@ func TestMakeRefusesAndWritesNothing(t *testing.T) {
 		"lib/lib.go":          "package lib\n\n// N is the lab's harmless marker.\nconst N = 42\n",
 		"pkg/example/uses.go": "package example\n\nimport \"example.com/lib\"\n\n// N is what the library names.\nvar N = lib.N\n",
 	}
+	// nothingInTheRepository is read after each refusal to write inside the repository: nothing was made there.
+	nothingInTheRepository := func(t *testing.T, root, out string) {
+		t.Helper()
+		if status := git(t, root, "status", "--porcelain", "--ignored"); status != "" {
+			t.Errorf("the repository holds what was made in it:\n%s", status)
+		}
+		if _, err := os.Lstat(out); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("%s is there after the refusal (error %v); nothing was to be written", out, err)
+		}
+	}
 	cases := []struct {
 		name, errText string
-		edit          func(files map[string]string) string // before the commit; answers the commit to ask for, "" for HEAD
-		dirty         func(t *testing.T, root string)      // after the commit
-		prepare       func(t *testing.T, out string)       // before make
-		kept          []string                             // what may stand in the output directory afterwards
+		edit          func(files map[string]string) string   // before the commit; answers the commit to ask for, "" for HEAD
+		dirty         func(t *testing.T, root string)        // after the commit
+		prepare       func(t *testing.T, root, out string)   // before make
+		out           func(t *testing.T, root string) string // where the output directory is; the default when nil
+		left          func(t *testing.T, root, out string)   // what else is read after the refusal
+		kept          []string                               // what may stand in the output directory afterwards
 	}{
 		{"a marker that names another path", "pkg/example/answer_test.go:1: key-only marker names",
 			func(files map[string]string) string {
 				files["pkg/example/answer_test.go"] = "// key-only: pkg/example/other_test.go\n\npackage example\n"
 				return ""
-			}, nil, nil, nil},
+			}, nil, nil, nil, nil, nil},
 		{"a change to a tracked file after the commit", "uncommitted changes", nil,
 			func(t *testing.T, root string) {
 				if err := os.WriteFile(filepath.Join(root, "README.md"), []byte("# changed after the commit\n"), 0o644); err != nil {
 					t.Fatal(err)
 				}
-			}, nil, nil},
+			}, nil, nil, nil, nil},
 		{"a commit that is not there", "resolve commit",
-			func(map[string]string) string { return strings.Repeat("0", 40) }, nil, nil, nil},
+			func(map[string]string) string { return strings.Repeat("0", 40) }, nil, nil, nil, nil, nil},
 		{"an output directory that is not empty", "is not empty", nil, nil,
-			func(t *testing.T, out string) {
+			func(t *testing.T, _, out string) {
 				if err := os.MkdirAll(out, 0o755); err != nil {
 					t.Fatal(err)
 				}
 				if err := os.WriteFile(filepath.Join(out, "keep.txt"), []byte("kept\n"), 0o644); err != nil {
 					t.Fatal(err)
 				}
-			}, []string{"keep.txt"}},
+			}, nil, nil, []string{"keep.txt"}},
 		{"a require line the published root would gain", "added require example.com/lib",
 			func(files map[string]string) string {
 				maps.Copy(files, needsRequire)
 				return ""
-			}, nil, nil, nil},
+			}, nil, nil, nil, nil, nil},
+		{"an output directory inside the repository", "inside the repository", nil, nil, nil,
+			func(_ *testing.T, root string) string { return filepath.Join(root, "published") }, nothingInTheRepository, nil},
+		{"an output directory under a folder of the repository that is not there yet", "inside the repository", nil, nil, nil,
+			func(_ *testing.T, root string) string { return filepath.Join(root, "made", "later", "published") }, nothingInTheRepository, nil},
+		{"an output directory behind a symbolic link to the repository", "inside the repository", nil, nil,
+			func(t *testing.T, root, out string) {
+				if err := os.Symlink(root, filepath.Dir(out)); err != nil {
+					t.Fatal(err)
+				}
+			},
+			func(t *testing.T, _ string) string {
+				return filepath.Join(t.TempDir(), "to-the-repository", "published")
+			},
+			nothingInTheRepository, nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			files := fixtureFiles()
 			files["catalog/catalog.json"] = catalogJSON(t)
 			base := t.TempDir()
-			out := filepath.Join(base, "published")
-			if c.prepare != nil {
-				c.prepare(t, out)
-			}
 			commit := ""
 			if c.edit != nil {
 				commit = c.edit(files)
@@ -319,11 +181,21 @@ func TestMakeRefusesAndWritesNothing(t *testing.T) {
 			if commit != "" {
 				sha = commit
 			}
+			out := filepath.Join(base, "published")
+			if c.out != nil {
+				out = c.out(t, root)
+			}
+			if c.prepare != nil {
+				c.prepare(t, root, out)
+			}
 			if c.dirty != nil {
 				c.dirty(t, root)
 			}
 			if _, err := Make(context.Background(), MakeOptions{RepoDir: root, Commit: sha, OutDir: out}); err == nil || !strings.Contains(err.Error(), c.errText) {
 				t.Fatalf("Make answered %v; a refusal naming %q was expected", err, c.errText)
+			}
+			if c.left != nil {
+				c.left(t, root, out)
 			}
 			entries, err := os.ReadDir(out)
 			if errors.Is(err, os.ErrNotExist) {

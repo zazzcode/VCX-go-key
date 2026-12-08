@@ -67,9 +67,11 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: "**/go.sum"
       - name: System libraries the MySQL engine loads
-        # The trading suite starts the pinned MySQL binary, which loads libaio.so.1 and libnuma.so.1. The image of GitHub's
-        # Ubuntu runner (26.04 on 2026-12-08) holds libnuma1 and libaio1t64, whose file is libaio.so.1t64, and no
-        # libaio.so.1: the last line links that name to it. The two before give the packages to a runner that lacks them.
+        # Only the trading suite starts the pinned MySQL binary, which loads libaio.so.1 and libnuma.so.1; the accounts
+        # suite starts MongoDB and the notifications suite no engine. The image of GitHub's Ubuntu runner (26.04 on
+        # 2026-12-08) holds libnuma1 and libaio1t64, whose file is libaio.so.1t64, and no libaio.so.1: the last line
+        # links that name to it. The two before give the packages to a runner that lacks them.
+        if: matrix.service == 'trading'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q libaio1t64 libnuma1

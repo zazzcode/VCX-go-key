@@ -125,15 +125,11 @@ func Check(ctx context.Context, dir string) ([]Finding, error) {
 	return findings, nil
 }
 
+// findForbiddenIDInPath names the first ID token of a path that the allow-list does not pass, or "".
 func findForbiddenIDInPath(relSlash string) string {
-	for _, m := range reIDShape.FindAllStringSubmatch(relSlash, -1) {
-		if !isAllowedIDToken(m[1], false) {
-			return m[1]
-		}
-	}
-	for _, m := range reFamilyID.FindAllStringSubmatch(relSlash, -1) {
-		if !isAllowedIDToken(strings.ToUpper(m[1]), false) {
-			return m[1]
+	for _, tok := range idTokens(relSlash) {
+		if !isAllowedIDToken(strings.ToUpper(tok), false) {
+			return tok
 		}
 	}
 	return ""
@@ -182,7 +178,7 @@ func checkFileBytes(relSlash string, data []byte) []Finding {
 				Message: "sink marker comment survived",
 			})
 		}
-		if isGo && reCounterpart.MatchString(line) {
+		if isGo && strings.Contains(strings.ToLower(line), "counterpart") {
 			findings = append(findings, Finding{
 				Rule:    "counterpart-word",
 				File:    relSlash,
@@ -200,35 +196,24 @@ func checkFileBytes(relSlash string, data []byte) []Finding {
 		}
 		// A catalogue ID, as a whole word and in any case, is refused in every file read as bytes (000a D-13, rule 5):
 		// a comment, a test's name, a document, a request. The allow-list passes a token of the same shape; CWE-<n> is
-		// passed in README.md alone, where the rendered list names it.
+		// passed in README.md alone, where the rendered list names it. The check reads a substring of a Go file for the
+		// word counterpart in any case, a plural and an identifier holding it alike (001-foundation, section 5).
 		findings = append(findings, checkLineIDTokens(relSlash, lineNo, line, isReadme, "catalogue-id")...)
 	}
 	return findings
 }
 
+// checkLineIDTokens names, once each, the ID tokens of a line that the allow-list does not pass. A token found by
+// both shapes, in capitals and in another case, is named once.
 func checkLineIDTokens(relSlash string, lineNo int, text string, allowCWE bool, rule string) []Finding {
 	var out []Finding
 	seen := map[string]bool{}
-	for _, m := range reIDShape.FindAllStringSubmatch(text, -1) {
-		tok := m[1]
-		if isAllowedIDToken(tok, allowCWE) || seen[tok] {
-			continue
-		}
-		seen[tok] = true
-		out = append(out, Finding{
-			Rule:    rule,
-			File:    relSlash,
-			Line:    lineNo,
-			Message: fmt.Sprintf("scenario ID token %q", tok),
-		})
-	}
-	for _, m := range reFamilyID.FindAllStringSubmatch(text, -1) {
-		tok := m[1]
+	for _, tok := range idTokens(text) {
 		upper := strings.ToUpper(tok)
 		if isAllowedIDToken(upper, allowCWE) || seen[tok] || seen[upper] {
 			continue
 		}
-		seen[tok] = true
+		seen[tok], seen[upper] = true, true
 		out = append(out, Finding{
 			Rule:    rule,
 			File:    relSlash,

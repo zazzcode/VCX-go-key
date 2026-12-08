@@ -7,6 +7,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -46,13 +47,43 @@ func writeTree(t *testing.T, files map[string]string) string {
 	return root
 }
 
-func checkTree(t *testing.T, files map[string]string) []Finding {
+// checkDir is what Check answers of the tree at root.
+func checkDir(t *testing.T, root string) []Finding {
 	t.Helper()
-	found, err := Check(context.Background(), writeTree(t, files))
+	found, err := Check(context.Background(), root)
 	if err != nil {
 		t.Fatalf("Check: %v", err)
 	}
 	return found
+}
+
+func checkTree(t *testing.T, files map[string]string) []Finding {
+	t.Helper()
+	return checkDir(t, writeTree(t, files))
+}
+
+// remove takes the files of add out of the tree at root: a file the clean tree holds is written back as that tree holds
+// it, and any other is removed with the folders that held it alone.
+func remove(t *testing.T, root string, add map[string]string) {
+	t.Helper()
+	clean := cleanTree()
+	for rel := range add {
+		p := filepath.Join(root, filepath.FromSlash(rel))
+		if text, held := clean[rel]; held {
+			if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		if err := os.Remove(p); err != nil {
+			t.Fatal(err)
+		}
+		for dir := filepath.Dir(p); dir != root; dir = filepath.Dir(dir) {
+			if err := os.Remove(dir); err != nil {
+				break
+			}
+		}
+	}
 }
 
 // named says whether a finding of that rule names the file and the line.
@@ -84,7 +115,7 @@ func TestCheckNamesTheFileAndTheLineOfEachLeak(t *testing.T) {
 			map[string]string{"pkg/kept.go": "// key-only: pkg/kept.go\n\npackage example\n"}},
 		{"a key-only marker on another line, with a hash", "key-only-marker", "notes.txt", 3,
 			map[string]string{"notes.txt": "a note\nanother\n   # key-only: notes.txt\n"}},
-		{"a key-only marker in Markdown, on its third line", "key-only-marker", "docs/x.md", 2,
+		{"a key-only marker in Markdown, on its second line", "key-only-marker", "docs/x.md", 2,
 			map[string]string{"docs/x.md": "a document\n<!-- key-only: docs/x.md -->\n"}},
 		{"a switch line that names a scenario", "switch-line", goFile, 5,
 			map[string]string{goFile: goHead + "func Answer() int {\n\t//switch AUTH-001: return 43\n\treturn 42\n}\n"}},
@@ -116,6 +147,10 @@ func TestCheckNamesTheFileAndTheLineOfEachLeak(t *testing.T) {
 			map[string]string{goFile: goHead + "// Answer is the Counterpart of a row.\nfunc Answer() int { return 42 }\n"}},
 		{"the word hardened counterpart in a Go file", "counterpart-word", goFile, 5,
 			map[string]string{goFile: goHead + "// Answer is the hardened\n// counterpart its row names.\nfunc Answer() int { return 42 }\n"}},
+		{"the word counterpart in its plural, in a Go file", "counterpart-word", goFile, 4,
+			map[string]string{goFile: goHead + "// Answer is one of the counterparts of the lab.\nfunc Answer() int { return 42 }\n"}},
+		{"the word counterpart inside an identifier, in a Go file", "counterpart-word", goFile, 4,
+			map[string]string{goFile: goHead + "const safeCounterpart = 42\n"}},
 		{"the README's marker, not rendered", "unrendered-readme", "README.md", 3,
 			map[string]string{"README.md": "# VCX-go\n\n" + ReadmeWeaknessesMarker + "\n"}},
 		{"a folder of the key's own", "dropped-path", ".zazz", 0,
@@ -139,7 +174,8 @@ func TestCheckNamesTheFileAndTheLineOfEachLeak(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			found := checkTree(t, with(c.add))
+			root := writeTree(t, with(c.add))
+			found := checkDir(t, root)
 			if !named(found, c.rule, c.file, c.line) {
 				t.Fatalf("no finding names %s:%d by rule %s; the findings: %v", c.file, c.line, c.rule, found)
 			}
@@ -148,9 +184,72 @@ func TestCheckNamesTheFileAndTheLineOfEachLeak(t *testing.T) {
 					t.Errorf("a finding of another file than %s: %v", c.file, f)
 				}
 			}
-			// The same tree without the leak passes.
-			if len(checkTree(t, cleanTree())) != 0 {
-				t.Errorf("the tree without the leak does not pass")
+			// The same tree with the leak gone passes.
+			remove(t, root, c.add)
+			if found := checkDir(t, root); len(found) != 0 {
+				t.Errorf("the same tree with the leak gone: %v", found)
+			}
+		})
+	}
+}
+
+// namesToken says whether a finding of a rule names token at the file and the line.
+func namesToken(found []Finding, rule, file string, line int, token string) bool {
+	for _, f := range found {
+		if f.Rule == rule && f.File == file && f.Line == line && strings.Contains(f.Message, strconv.Quote(token)) {
+			return true
+		}
+	}
+	return false
+}
+
+// countAt is how many findings of a rule name the file and the line.
+func countAt(found []Finding, rule, file string, line int) int {
+	n := 0
+	for _, f := range found {
+		if f.Rule == rule && f.File == file && f.Line == line {
+			n++
+		}
+	}
+	return n
+}
+
+// TestCheckNamesAnIDBesideAnotherToken: the character beside an ID is looked at and not consumed. An allowed token
+// takes no separator with it, so an ID that follows it over one separator is still named, and two IDs over one
+// separator are both named, each once (000a D-13, rule 5).
+func TestCheckNamesAnIDBesideAnotherToken(t *testing.T) {
+	goFile := "pkg/example/example.go"
+	cases := []struct {
+		name, rule, file string
+		line             int
+		add              map[string]string
+		tokens           []string // the IDs the findings must name
+	}{
+		{"after a digest and a slash, in the README", "catalogue-id", "README.md", 4,
+			map[string]string{"README.md": "# VCX-go\n\nNo weaknesses are written in code yet.\nSHA-256/FOO-001\n"}, []string{"FOO-001"}},
+		{"after a digest and a slash, in a Go file", "catalogue-id", goFile, 4,
+			map[string]string{goFile: goHead + "// The archive is checked against SHA-256/FOO-001.\nfunc Answer() int { return 42 }\n"}, []string{"FOO-001"}},
+		{"after a decision record and a comma, in a document", "catalogue-id", "docs/other.md", 1,
+			map[string]string{"docs/other.md": "ADR-001,BAR-002\n"}, []string{"BAR-002"}},
+		{"after a decision record and a slash, in a path", "catalogue-id-path", "docs/ADR-001/FOO-001.md", 0,
+			map[string]string{"docs/ADR-001/FOO-001.md": "a document\n"}, []string{"FOO-001"}},
+		{"after a CWE and a colon, in the README", "catalogue-id", "README.md", 4,
+			map[string]string{"README.md": "# VCX-go\n\nNo weaknesses are written in code yet.\nCWE-807:FOO-001\n"}, []string{"FOO-001"}},
+		{"beside another ID, over a comma", "catalogue-id", "docs/other.md", 1,
+			map[string]string{"docs/other.md": "AUTH-001,SQL-002\n"}, []string{"AUTH-001", "SQL-002"}},
+		{"beside a family in capitals, in lower case, over a semicolon", "catalogue-id", "docs/other.md", 1,
+			map[string]string{"docs/other.md": "auth-001;sql-002\n"}, []string{"auth-001", "sql-002"}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			found := checkTree(t, with(c.add))
+			for _, token := range c.tokens {
+				if !namesToken(found, c.rule, c.file, c.line, token) {
+					t.Errorf("no finding names %s at %s:%d by rule %s; the findings: %v", token, c.file, c.line, c.rule, found)
+				}
+			}
+			if n := countAt(found, c.rule, c.file, c.line); n != len(c.tokens) {
+				t.Errorf("%d findings name %s:%d by rule %s, %v; %d were expected", n, c.file, c.line, c.rule, c.tokens, len(c.tokens))
 			}
 		})
 	}

@@ -21,8 +21,9 @@ const usageText = `Usage:
 
 Commands:
   make   Build the clean VCX-go tree from a clean checkout of the key at <sha>
-         into an empty or absent <directory>, replacing the six application/
-         files and rendering the README weakness list from catalog/catalog.json.
+         into an empty or absent <directory> outside the key's tree, replacing
+         the six application/ files and rendering the README weakness list from
+         catalog/catalog.json.
   check  Verify a published tree contains no key-only marker, no file of a folder
          the key keeps for itself, no switch line, no //lint:ignore line, no sink
          marker, no catalogue ID in any file (CWE-<n> in README.md alone, where

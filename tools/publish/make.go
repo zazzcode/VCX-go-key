@@ -22,7 +22,7 @@ import (
 type MakeOptions struct {
 	RepoDir string // source key repository (default ".")
 	Commit  string // commit SHA or ref to publish
-	OutDir  string // destination directory (must not exist, or must be empty)
+	OutDir  string // destination directory: outside the repository, and absent or empty
 }
 
 // Summary counts what publish make copied, replaced, and removed.
@@ -40,7 +40,8 @@ type Summary struct {
 }
 
 // Make produces the clean VCX-go tree from a clean checkout of opts.RepoDir at opts.Commit and writes it into
-// opts.OutDir. On any refusal or error, opts.OutDir is left untouched.
+// opts.OutDir, which is outside the key's tree (000a D-12 step 1). On any refusal or error, opts.OutDir is left
+// untouched.
 func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 	var sum Summary
 	sum.DroppedByRule = map[string]int{}
@@ -65,7 +66,16 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 	if err != nil {
 		return sum, fmt.Errorf("make: resolve out %q: %w", opts.OutDir, err)
 	}
-	if err := ensureEmptyOrAbsent(outAbs); err != nil {
+	// The publication writes into a new, empty directory, and nothing inside the key's tree (000a D-12 step 1): the
+	// output is judged before anything is cloned or written.
+	inside, err := outInside(ctx, repoAbs, outAbs)
+	if err != nil {
+		return sum, err
+	}
+	if inside {
+		return sum, fmt.Errorf("make: -out %s is inside the repository %s", opts.OutDir, repoDir)
+	}
+	if err := ensureEmptyOrAbsent(ctx, outAbs); err != nil {
 		return sum, err
 	}
 
@@ -112,6 +122,9 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 
 	// Steps 2–5: drop by path, drop key-only files, strip switch lines / sink markers / lint:ignore.
 	for _, rel := range tracked {
+		if err := ctx.Err(); err != nil {
+			return sum, err
+		}
 		if rel == "" {
 			continue
 		}
@@ -159,7 +172,7 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 		if info.Mode()&0o111 != 0 {
 			mode = 0o755
 		}
-		if err := writeFileClean(filepath.Join(stageDir, filepath.FromSlash(rel)), outData, mode); err != nil {
+		if err := writeFileClean(ctx, filepath.Join(stageDir, filepath.FromSlash(rel)), outData, mode); err != nil {
 			return sum, err
 		}
 		sum.CopiedFiles++
@@ -176,6 +189,9 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 		}
 	}
 	for _, appRel := range ApplicationFiles {
+		if err := ctx.Err(); err != nil {
+			return sum, err
+		}
 		appSrc := filepath.Join(srcDir, "application", filepath.FromSlash(appRel))
 		data, err := os.ReadFile(appSrc)
 		if err != nil {
@@ -188,7 +204,7 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 			}
 			data = []byte(rendered)
 		}
-		if err := writeFileClean(filepath.Join(stageDir, filepath.FromSlash(appRel)), data, 0o644); err != nil {
+		if err := writeFileClean(ctx, filepath.Join(stageDir, filepath.FromSlash(appRel)), data, 0o644); err != nil {
 			return sum, err
 		}
 		sum.ReplacedAppFiles++
@@ -202,7 +218,7 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 	sum.DroppedRootTools = droppedTools
 
 	// Commit staged tree to outAbs only now that every step succeeded.
-	if err := copyDirContents(stageDir, outAbs); err != nil {
+	if err := copyDirContents(ctx, stageDir, outAbs); err != nil {
 		return sum, fmt.Errorf("make: write output %s: %w", outAbs, err)
 	}
 	return sum, nil
@@ -298,55 +314,6 @@ func tidyPublishedRootModule(ctx context.Context, srcDir, stageDir string) ([]st
 		}
 	}
 	return dropped, nil
-}
-
-func ensureEmptyOrAbsent(dir string) error {
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return nil
-		}
-		return fmt.Errorf("make: read output directory %s: %w", dir, err)
-	}
-	if len(entries) > 0 {
-		return fmt.Errorf("make: output directory %s is not empty", dir)
-	}
-	return nil
-}
-
-func writeFileClean(dst string, data []byte, mode fs.FileMode) error {
-	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
-		return err
-	}
-	return os.WriteFile(dst, data, mode)
-}
-
-func copyDirContents(srcDir, dstDir string) error {
-	if err := os.MkdirAll(dstDir, 0o755); err != nil {
-		return err
-	}
-	return filepath.WalkDir(srcDir, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		rel, err := filepath.Rel(srcDir, p)
-		if err != nil || rel == "." {
-			return err
-		}
-		target := filepath.Join(dstDir, rel)
-		if d.IsDir() {
-			return os.MkdirAll(target, 0o755)
-		}
-		info, err := d.Info()
-		if err != nil {
-			return err
-		}
-		data, err := os.ReadFile(p)
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(target, data, info.Mode().Perm())
-	})
 }
 
 func gitOutput(ctx context.Context, dir string, args ...string) (string, error) {
