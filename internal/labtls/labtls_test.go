@@ -145,7 +145,7 @@ func TestMaterialTravelsAsTheLauncherHandsIt(t *testing.T) {
 }
 
 func TestFromLauncherRefusesWhatIsNotTheRuns(t *testing.T) {
-	// FromLauncher is the hardened counterpart its row of the port map names: a process takes the material the launcher
+	// FromLauncher: a process takes the material the launcher
 	// hands it, or it does not start. No missing piece, no certificate of another authority, no key of another's and
 	// nothing that does not parse is replaced by a file.
 	l, other := start(t), start(t)

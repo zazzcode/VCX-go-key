@@ -20,7 +20,7 @@ import (
 )
 
 func TestTheChainsRefuseAndAdmit(t *testing.T) {
-	// The hardened chains of a service, over mutual TLS, unary and stream alike. A row of the table for each thing the
+	// The chains of a service, over mutual TLS, unary and stream alike. A row of the table for each thing the
 	// chains decide: the certificate, the internal token, the caller's token, and a handler's panic.
 	l := start(t)
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
@@ -126,7 +126,7 @@ func TestTheChainsRefuseAndAdmit(t *testing.T) {
 }
 
 func TestTheInternalTokenIsComparedInConstantTime(t *testing.T) {
-	// The counterpart is written against a comparison of the header with ==. The counterpart's own source is read: the
+	// asSystem is written against a comparison of the header with ==. Its own source is read, in internal.go: the
 	// comparison is subtle.ConstantTimeCompare's, and the header is compared with nothing else.
 	source, err := os.ReadFile("internal.go")
 	if err != nil {

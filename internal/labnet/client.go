@@ -8,9 +8,9 @@ import (
 // Timeout is how long a guarded request may take, connection and answer together.
 const Timeout = 5 * time.Second
 
-// Guarded is the guarded HTTP client, the hardened counterpart its row of the port map names and the baseline of
-// service-communication section 10: http or https; every connection made by a dialer of the recorder's, which reaches
-// only the origins given, decided on the address actually dialed; no redirect followed; Timeout at the most for a request.
+// Guarded is the guarded HTTP client, the baseline of service-communication section 10: http or https; every connection
+// made by a dialer of the recorder's, which reaches only the origins given, decided on the address actually dialed, and
+// refuses every other address; no redirect followed; Timeout at the most for a request.
 func Guarded(record *Recorder, origins ...Origin) *http.Client {
 	return guarded(record.Dialer(origins...))
 }

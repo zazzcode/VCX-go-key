@@ -57,9 +57,8 @@ type bearer struct {
 	Role      string `json:"role"`
 }
 
-// Verify is the hardened counterpart its row of the port map names: a token is accepted only if it is signed with HS256
-// by the run's secret, is in its time, and names a live session. Every other token is refused alike, Unauthenticated, and
-// the reason is not told.
+// Verify accepts a token only if it is signed with HS256 by the run's secret, is in its time, and names a live session.
+// Every other token is refused alike, Unauthenticated, and the reason is not told.
 func (v *Verifier) Verify(ctx context.Context, token string) (*Claims, error) {
 	var claims bearer
 	parsed, err := jwt.NewParser(jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired(), jwt.WithTimeFunc(v.now)).

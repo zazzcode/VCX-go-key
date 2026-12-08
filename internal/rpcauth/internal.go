@@ -34,8 +34,8 @@ func asSystem(ctx context.Context, token []byte) bool {
 }
 
 // admitted marks the call as the system's when it carries the run's token, and refuses a gateway-only method to any
-// other call. It is the hardened counterpart its row of the port map names, and what enforces a service's gateway-only
-// setting, which the service makes its own by listing the methods.
+// other call. It is what enforces a service's gateway-only setting, which the service makes its own by listing the
+// methods.
 func admitted(ctx context.Context, token []byte, table Table) (context.Context, error) {
 	stream := grpc.ServerTransportStreamFromContext(ctx)
 	if stream == nil {

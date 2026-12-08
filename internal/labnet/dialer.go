@@ -44,9 +44,9 @@ func (r *Recorder) Dialer(origins ...Origin) *Dialer {
 	return d
 }
 
-// control is the hardened counterpart its row of the port map names: the dialer's Control, which runs on the address
-// about to be connected, after every lookup, and is where the decision is taken. The address goes to the record, then
-// passes only if it is one of the origins allowed. What a name resolved to a moment before counts for nothing here.
+// control is the dialer's Control, which runs on the address about to be connected, after every lookup, and is where
+// the decision is taken. The address goes to the record, then passes only if it is one of the origins allowed, and any
+// other is refused. What a name resolved to a moment before counts for nothing here.
 func control(record *Recorder, allow map[Origin]bool) func(network, address string, c syscall.RawConn) error {
 	return func(_, address string, _ syscall.RawConn) error {
 		record.dialed(address)

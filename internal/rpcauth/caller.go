@@ -35,9 +35,9 @@ func Caller(ctx context.Context) (labtls.Name, error) {
 	return labtls.Caller(state.State.PeerCertificates[0])
 }
 
-// admissible says whether the caller of a context may call the method, by the table. It is where CallerName, the
-// hardened counterpart its row of the port map names, takes the decision. The name is read from the verified certificate
-// and not from anything the caller sent; a method without a row, and a name the row does not list, are refused.
+// admissible says whether the caller of a context may call the method, by the table. It is where CallerName takes
+// the decision. The name is read from the verified certificate and not from anything the caller sent; a method without
+// a row, and a name the row does not list, are refused.
 func admissible(ctx context.Context, table Table) error {
 	stream := grpc.ServerTransportStreamFromContext(ctx)
 	if stream == nil {

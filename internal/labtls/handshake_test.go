@@ -96,7 +96,7 @@ func certificate(t *testing.T, l *lab, name labtls.Name) tls.Certificate {
 }
 
 func TestHandshake(t *testing.T) {
-	// The hardened values of service-communication section 3, each once: TLS 1.3 on both sides, the run's authority on
+	// The values of service-communication section 3, each once: TLS 1.3 on both sides, the run's authority on
 	// both, a certificate asked of every caller, the service's name checked by the caller. The launcher and a person's
 	// tool complete a handshake like the gateway: which RPCs a name may call is rpcauth's to say.
 	l, other := start(t), start(t)

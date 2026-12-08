@@ -31,6 +31,7 @@
   - [Lead Agent / Contributor Agent Coordination](#lead-agent--contributor-agent-coordination)
   - [Independent QA / Verification Agents](#independent-qa--verification-agents)
   - [The Tests Of This Step](#the-tests-of-this-step)
+  - [The Comments Of This Step](#the-comments-of-this-step)
   - [Halt Conditions](#halt-conditions)
 
 ## 4. Decisions
@@ -234,6 +235,10 @@ One fresh-context verifier after the DoD, as §12 prescribes; two `service-revie
 ### The Tests Of This Step
 
 Every test Step 1 writes, in a file the publication keeps, sends only safe inputs, asserts no refusal and no containment of a counterpart and marks no weak operation. By the owner's decision of 2026-12-06, no test there sends an attack payload, asserts what an attack gains or asserts that an attack is refused, and none marks a weak operation by its name, a comment, a file of its own, a grouping or an order. That every test which asserts a refusal of an operation is key-only, whoever's operation it is; that every test which asserts a refusal or a containment of a counterpart is key-only too, whoever wrote it — a counterpart being a function or a setting a row's Counterparts cell names, since such a test is the counterpart's proof; and that only the tests of the lab's machinery that no row names may assert a refusal and stay, are the lead's default readings of that decision, of 2026-12-06 and of 2026-12-07, awaiting the owner's yes ([`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)). [§7](03-criteria-and-tests.md#where-a-test-that-asserts-a-refusal-lives) names each test, where it lives, and when the ones already written move.
+
+### The Comments Of This Step
+
+A comment in a Go file the publication keeps does not call a function a counterpart. In `VCX-go` each such comment would say which technique guards which weakness, as a test that asserts a refusal of one does. The comment says what the function does and what it refuses, and never that a function is "the counterpart" or "the hardened counterpart" of a row; the check refuses the word `counterpart`, in any case, in a Go file of the published tree. This is the lead's default of 2026-12-08, awaiting the owner's yes, read from the owner's decision of 2026-12-06 on the tests of `VCX-go` ([`000a-two-repositories`, D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs)): what no test of `VCX-go` may say, no comment of it says either. The proof: `git grep -n -i counterpart -- '*.go'` prints no line but those of key-only files.
 
 ### Halt Conditions
 

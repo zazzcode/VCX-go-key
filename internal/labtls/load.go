@@ -8,10 +8,9 @@ import (
 )
 
 // FromLauncher reads the key material the launcher hands a process at start, each piece PEM: the process's certificate,
-// its key, and the authority's certificate. It is the only way a process gets its material, and the hardened counterpart
-// its row of the port map names: what is missing, what does not parse, what the authority did not sign, what is not the
-// process's own or what has expired is refused, and nothing committed is fallen back on. A process started without the
-// run's material does not start.
+// its key, and the authority's certificate. It is the only way a process gets its material: what is missing, what does
+// not parse, what the authority did not sign, what is not the process's own or what has expired is refused, and nothing
+// committed is fallen back on. A process started without the run's material does not start.
 func FromLauncher(certificate, key, authority []byte) (*Material, error) {
 	ca, err := readCertificate("the authority's certificate", authority)
 	if err != nil {

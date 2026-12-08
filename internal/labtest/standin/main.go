@@ -1,8 +1,8 @@
 // Command standin is the harness's stand-in for a service of the lab, and is not a service: no store, no seeded data
 // and no RPC of a specification is here. It does what every service does at its start, so that the harness is proven
 // before any service exists: it takes what the launcher gives on the pipe and refuses to start without what it needs;
-// it listens on the port its settings give, which is on the loopback; and it serves over mutual TLS, with the hardened
-// interceptor chains over a caller table.
+// it listens on the port its settings give, which is on the loopback; and it serves over mutual TLS, with the
+// interceptor chains of internal/rpcauth over a caller table.
 //
 // What it answers: grpc.health.v1, and the Lab service's Health and Reset. Health names the store by the address of
 // the engine it was given, and says the store serves only while a connection to that address opens. Reset answers
