@@ -30,6 +30,12 @@ func (h *Harness) Tool() *grpc.ClientConn {
 	return h.tool
 }
 
+// Launcher is a client connection to the service holding the launcher's certificate, as the probe that waited for the
+// service at its start is. A service's table answers it health alone. The connection is the caller's to close.
+func (h *Harness) Launcher() (*grpc.ClientConn, error) {
+	return h.connect(labtls.Launcher)
+}
+
 // AsGateway marks a call as the gateway's from inside: the run's token in its metadata, as the gateway sends it on a
 // method its row keeps to the gateway. The token is this run's alone and is held in memory.
 func (h *Harness) AsGateway(ctx context.Context) context.Context {

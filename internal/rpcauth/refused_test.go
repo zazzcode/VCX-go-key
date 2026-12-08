@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/zazzcode/VCX-go/internal/labtls"
 	commonv1 "github.com/zazzcode/VCX-go/proto/common/v1"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -89,5 +90,43 @@ func TestAFailureKeepsItsErrorFromTheAnswerAndLogsIt(t *testing.T) {
 	}
 	if !strings.Contains(logged.String(), "127.0.0.1:1") {
 		t.Errorf("the log holds %q, and not the error", logged.String())
+	}
+}
+
+// TestACallThatNamesNoCallerIsAnsweredAlike: Unauthenticated is the status Unauthenticated with the lab's detail, 401 and
+// UNAUTHENTICATED, and two of them are the same answer: nothing tells a caller why its token was not taken.
+func TestACallThatNamesNoCallerIsAnsweredAlike(t *testing.T) {
+	err := Unauthenticated()
+	if code := status.Code(err); code != codes.Unauthenticated {
+		t.Errorf("the code is %s, not Unauthenticated", code)
+	}
+	st, _ := status.FromError(err)
+	d := carried(t, err)
+	if st.Message() != "Unauthorized" || d.GetStatusCode() != 401 || d.GetError() != "Unauthorized" || d.GetCode() != "UNAUTHENTICATED" {
+		t.Errorf("the answer is %q with the detail %v", err.Error(), d)
+	}
+	if err.Error() != Unauthenticated().Error() {
+		t.Errorf("two of the same answer differ: %q and %q", err.Error(), Unauthenticated().Error())
+	}
+}
+
+// TestACallerAMethodIsNotForIsAnsweredForbidden: PermissionDenied is the status PermissionDenied with the lab's detail,
+// 403 and FORBIDDEN, and it is the answer the chain gives a caller the table does not list: a handler's own answer and the
+// chain's are one shape.
+func TestACallerAMethodIsNotForIsAnsweredForbidden(t *testing.T) {
+	err := PermissionDenied()
+	if code := status.Code(err); code != codes.PermissionDenied {
+		t.Errorf("the code is %s, not PermissionDenied", code)
+	}
+	st, _ := status.FromError(err)
+	d := carried(t, err)
+	if st.Message() != "Forbidden resource" || d.GetStatusCode() != 403 || d.GetError() != "Forbidden" || d.GetCode() != "FORBIDDEN" {
+		t.Errorf("the answer is %q with the detail %v", err.Error(), d)
+	}
+	// The package's own service, called with the tool's certificate on a method its row keeps to another name.
+	l := start(t)
+	chain := call(t.Context(), l.as(t, labtls.Tool), false, "Unary")
+	if chain == nil || chain.Error() != err.Error() {
+		t.Errorf("the chain answers %v, and the handler's answer is %v", chain, err)
 	}
 }

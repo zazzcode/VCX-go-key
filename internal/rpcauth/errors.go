@@ -61,6 +61,19 @@ func NotFound(message string) error {
 	return missing.withMessage(message)
 }
 
+// Unauthenticated answers a call that names no caller: Unauthenticated, with the body the first lab gave for one. The
+// reason is not told, here any more than in the interceptors: a token missing, wrongly signed, out of its time or of a
+// revoked session is refused alike.
+func Unauthenticated() error {
+	return unauthenticated.detailed()
+}
+
+// PermissionDenied answers a caller the method is not for, as a role check does: PermissionDenied, with the body the
+// first lab gave for one.
+func PermissionDenied() error {
+	return forbidden.detailed()
+}
+
 // Internal answers a failure of the service's own: Internal, with the body the first lab gave for one, and none of the
 // error in it. The error goes to the log, where a reader of the run finds it; a handler answers through this and never
 // with the error as it came.
