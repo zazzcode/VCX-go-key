@@ -2,10 +2,13 @@ package labtest
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/tls"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net"
+	"time"
 
 	"github.com/zazzcode/VCX-go/internal/labtls"
 	"github.com/zazzcode/VCX-go/internal/rpcauth"
@@ -31,6 +34,28 @@ func (h *Harness) Tool() *grpc.ClientConn {
 // method its row keeps to the gateway. The token is this run's alone and is held in memory.
 func (h *Harness) AsGateway(ctx context.Context) context.Context {
 	return metadata.AppendToOutgoingContext(ctx, rpcauth.InternalTokenHeader, string(h.run.InternalToken()))
+}
+
+// tokenLifetime is how long a token AsUser signs is good for: as long as the run's certificates, which no token outlives.
+const tokenLifetime = labtls.Lifetime
+
+// AsUser marks a call as a user's: a session token for the subject and the role, signed with the run's secret, in the
+// authorization metadata, as a client's token reaches a service through the gateway. The session is the token's own and no
+// service holds a record of it, which the services allow, as the first lab does. The token names no person: the subject is
+// one of the fake users.
+func (h *Harness) AsUser(ctx context.Context, subject, role string) (context.Context, error) {
+	session := make([]byte, 16)
+	if _, err := rand.Read(session); err != nil {
+		return ctx, fmt.Errorf("labtest: a session for %s's token: %w", subject, err)
+	}
+	now := time.Now()
+	token, err := rpcauth.Issue(h.run.JWTSecret(), &rpcauth.Claims{
+		Subject: subject, Session: hex.EncodeToString(session), Role: role, ExpiresAt: now.Add(tokenLifetime),
+	}, now)
+	if err != nil {
+		return ctx, err
+	}
+	return metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer "+token), nil
 }
 
 // bare is a client's settings for the service without any certificate: TLS 1.3 at the least, the run's authority as

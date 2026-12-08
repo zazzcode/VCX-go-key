@@ -207,6 +207,12 @@ func (r *Run) InternalToken() []byte {
 	return []byte(r.secrets[labconfig.InternalTokenVar])
 }
 
+// JWTSecret is the run's secret the services sign and verify the session tokens with. It is for whoever holds the run in
+// process, as the harness does to sign a caller's token for a test; it is never written anywhere.
+func (r *Run) JWTSecret() []byte {
+	return []byte(r.secrets[labconfig.JWTSecretVar])
+}
+
 // Stop ends the run. The processes are stopped in the reverse of the order they were started, each told to end and
 // waited for, as service-communication section 11 orders them; then what the run made in its directory is removed,
 // the engines' data and a person's files, and the directory itself when the run made it. The error joins what went

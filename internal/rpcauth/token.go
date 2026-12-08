@@ -2,6 +2,7 @@ package rpcauth
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -34,6 +35,21 @@ func NewVerifier(secret []byte, session Session) *Verifier {
 	return &Verifier{secret: secret, session: session, now: time.Now}
 }
 
+// Issue writes a session token for a caller: HS256, signed by the run's secret, and carrying what a token of the lab
+// carries, the caller's identifier, session and role, the moment it was made and the moment it ends. What Issue writes is
+// what Verify reads: a service that signs a caller in writes with it, and a test writes with it to call as a caller. The
+// token is the caller's to send in the authorization metadata of a call, and is never written anywhere by this.
+func Issue(secret []byte, claims *Claims, now time.Time) (string, error) {
+	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"sub": claims.Subject, "sid": claims.Session, "role": claims.Role,
+		"iat": now.Unix(), "exp": claims.ExpiresAt.Unix(),
+	}).SignedString(secret)
+	if err != nil {
+		return "", fmt.Errorf("rpcauth: the token: %w", err)
+	}
+	return token, nil
+}
+
 // A bearer is a token's claims as the lab writes them.
 type bearer struct {
 	jwt.RegisteredClaims
@@ -57,7 +73,8 @@ func (v *Verifier) Verify(ctx context.Context, token string) (*Claims, error) {
 			return nil, unauthenticated.detailed()
 		}
 	}
-	return &Claims{Subject: claims.Subject, Session: claims.SessionID, Role: claims.Role, ExpiresAt: claims.ExpiresAt.Time}, nil
+	// The time a token ends is an instant: it is answered in UTC, wherever the machine that reads it stands.
+	return &Claims{Subject: claims.Subject, Session: claims.SessionID, Role: claims.Role, ExpiresAt: claims.ExpiresAt.Time.UTC()}, nil
 }
 
 // bearerToken is the token of a call's authorization header, "Bearer <token>", or empty.
