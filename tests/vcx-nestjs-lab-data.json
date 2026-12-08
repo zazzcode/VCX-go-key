@@ -1,6 +1,6 @@
 {
   "source": {
-    "repository": "zazzcode/VCX-nestjs",
+    "repository": "zazzcode/VCX-nestjs-key",
     "commit": "fbf436ac3923cadae80ccb52078857ea48c9dffb",
     "path": "libs/lab-data/src/index.ts"
   },

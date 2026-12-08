@@ -82,7 +82,7 @@ func TestEqualsTheListTakenFromVCXNestjs(t *testing.T) {
 	if err := json.Unmarshal(raw, &want); err != nil {
 		t.Fatalf("the committed list does not decode: %v", err)
 	}
-	if want.Source.Repository != "zazzcode/VCX-nestjs" || len(want.Source.Commit) != 40 || want.Source.Path != "libs/lab-data/src/index.ts" {
+	if want.Source.Repository != "zazzcode/VCX-nestjs-key" || len(want.Source.Commit) != 40 || want.Source.Path != "libs/lab-data/src/index.ts" {
 		t.Errorf("the committed list does not say where it comes from: %+v", want.Source)
 	}
 
