@@ -22,6 +22,14 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: "**/go.sum"
+      - name: System libraries the MySQL engine loads
+        # The unit tests of internal/labtest and the trading suite start the pinned MySQL binary, which loads libaio.so.1
+        # and libnuma.so.1. A fresh Ubuntu 24.04 runner has neither; it ships libaio as libaio.so.1t64.
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libaio1t64 libnuma1
+          lib="$(dpkg -L libaio1t64 | grep -E '/libaio\.so\.1t64$')"
+          [ -e "${lib%t64}" ] || sudo ln -s "$lib" "${lib%t64}"
       - name: Format check
         run: go tool each -- gofmt -l .
       - name: Build every module
@@ -52,6 +60,14 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: "**/go.sum"
+      - name: System libraries the MySQL engine loads
+        # The trading suite starts the pinned MySQL binary, which loads libaio.so.1 and libnuma.so.1. A fresh Ubuntu 24.04
+        # runner has neither; it ships libaio as libaio.so.1t64.
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libaio1t64 libnuma1
+          lib="$(dpkg -L libaio1t64 | grep -E '/libaio\.so\.1t64$')"
+          [ -e "${lib%t64}" ] || sudo ln -s "$lib" "${lib%t64}"
       - name: Run integration tests
         working-directory: ${{ matrix.service }}
         run: go test -race -count=1 -tags integration ./...
