@@ -1,0 +1,77 @@
+// Command gateway is the lab's HTTP/1.1 edge: it serves the single GraphQL schema and every REST route on loopback,
+// forwarding calls to the three backend services over mutual TLS.
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/zazzcode/VCX-go/gateway/clients"
+	"github.com/zazzcode/VCX-go/gateway/server"
+	"github.com/zazzcode/VCX-go/internal/labconfig"
+	"github.com/zazzcode/VCX-go/internal/labnet"
+	"github.com/zazzcode/VCX-go/internal/labtls"
+)
+
+// callTimeoutVar optionally overrides clients.CallTimeout for tests exercising outbound deadline expiry.
+const callTimeoutVar = "GATEWAY_CALL_TIMEOUT"
+
+func main() {
+	if err := run(); err != nil {
+		slog.Error("gateway ends", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	values, err := labconfig.Pipe()
+	if err != nil {
+		return err
+	}
+	cfg, err := labconfig.Load(values)
+	if err != nil {
+		return err
+	}
+	material, err := labtls.FromLauncher(
+		[]byte(values[labconfig.CertificateVar]),
+		[]byte(values[labconfig.KeyVar]),
+		[]byte(values[labconfig.AuthorityVar]),
+	)
+	if err != nil {
+		return err
+	}
+	if raw := values[callTimeoutVar]; raw != "" {
+		d, err := time.ParseDuration(raw)
+		if err != nil || d <= 0 {
+			return fmt.Errorf("gateway: %s is %q, not a positive duration", callTimeoutVar, raw)
+		}
+		clients.CallTimeout = d
+	}
+
+	origins, err := labnet.OriginsOf(
+		cfg.Registry.Addr(labconfig.Accounts),
+		cfg.Registry.Addr(labconfig.Trading),
+		cfg.Registry.Addr(labconfig.Notifications),
+	)
+	if err != nil {
+		return err
+	}
+	dialer := labnet.NewRecorder().Dialer(origins...)
+	conns, err := clients.Dial(cfg, material, dialer)
+	if err != nil {
+		return err
+	}
+
+	mux, _ := server.NewMux(server.Dependencies{Clients: conns})
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	serveErr := server.Run(ctx, cfg.Registry[labconfig.Gateway].Port, mux)
+	return errors.Join(serveErr, conns.Close())
+}

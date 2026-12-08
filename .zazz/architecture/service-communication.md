@@ -149,10 +149,10 @@ Two helpers in the gateway, one per surface, so that two scenarios each have a c
 | `NotFound` | `NOT_FOUND` | 404 |
 | `AlreadyExists`, `FailedPrecondition` | `CONFLICT` | 409 |
 | `Unavailable`, `DeadlineExceeded` | `SERVICE_UNAVAILABLE` | 503 |
-| `ResourceExhausted` | `TOO_MANY_REQUESTS` | 429 |
+| `ResourceExhausted` | `INTERNAL_SERVER_ERROR` | 429 |
 | anything else | `INTERNAL_SERVER_ERROR` | 500 |
 
-Step 1 confirms each value against what VCX-nestjs answers today, because schema parity does not cover error bodies and the VCX-nestjs gateway collection does. `GRPC-004` is the one place a driver's text reaches the status message, and the gateway passes it on.
+Confirmed on 2026-12-08 against VCX-nestjs at `fbf436a` (`libs/graphql/src/errors.ts` `CODE_BY_STATUS` and `apps/gateway/src/edge/edge.ts`): REST rate limits answer HTTP 429 with `{ statusCode: 429, error: "Too Many Requests", message }`, whereas GraphQL's `CODE_BY_STATUS` has no 429 entry and maps 429 to `INTERNAL_SERVER_ERROR` (both 400 and 422 map to `BAD_USER_INPUT`). `GRPC-004` is the one place a driver's text reaches the status message, and the gateway passes it on.
 
 ## 10. Outbound requests
 
