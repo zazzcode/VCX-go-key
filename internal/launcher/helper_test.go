@@ -1,6 +1,7 @@
 package launcher
 
 import (
+	"context"
 	"crypto/sha256"
 	"crypto/tls"
 	"encoding/hex"
@@ -18,6 +19,7 @@ import (
 	"time"
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
+	"github.com/zazzcode/VCX-go/internal/labnet"
 	"github.com/zazzcode/VCX-go/internal/labtls"
 )
 
@@ -31,7 +33,11 @@ import (
 // "hang-stubborn" hangs there and ignores SIGTERM. Copied under the name standin, it is a process
 // of the lab: it takes the launcher's pipe as a service does, and listens over TLS with what it was given, or refuses
 // to listen, as a service does, when the pipe does not carry what it needs; VCX_TEST_STANDIN "stubborn" makes it
-// ignore SIGTERM. VCX_TEST_NOTES names a file where each stand-in writes what happened to it, a line each.
+// ignore SIGTERM; and at its end it hands its outbound record back to the launcher as a process of the lab does, as
+// VCX_TEST_RECORD asks: absent, a record that holds nothing; "elsewhere", one that holds a name looked up and an
+// address off the loopback; "withheld", none; "twice", two lines, the last holding nothing; "twice-elsewhere", two
+// lines, the last off the loopback. VCX_TEST_NOTES names a file where each stand-in writes what happened to it, a line
+// each.
 func TestMain(m *testing.M) {
 	switch filepath.Base(os.Args[0]) {
 	case "mongod", "mysqld":
@@ -227,7 +233,9 @@ func self(t *testing.T) []byte {
 // standInProcess is a process of the lab a stand-in makes of itself: it takes the launcher's pipe as a service does,
 // and, given what it needs, listens over mutual TLS on the loopback with its own certificate. It notes what it was
 // given, each certificate by a fingerprint and never a key: its name, its address, its certificate, the authority's,
-// and its own settings. VCX_TEST_EXIT "now" makes it end at once once it has read the pipe.
+// and its own settings. VCX_TEST_EXIT "now" makes it end at once once it has read the pipe. Told by VCX_TEST_RECORD to
+// ask for what is off the loopback, it does before it listens, through a dialer that reaches no origin: each dial is
+// refused before a connection is made, and recorded all the same.
 func standInProcess() int {
 	values, err := labconfig.Pipe()
 	if err == nil {
@@ -247,6 +255,13 @@ func standInProcess() int {
 	if values["VCX_TEST_EXIT"] == "now" {
 		noteAs("standin", "exited", string(material.Name))
 		return 7
+	}
+	record := labnet.NewRecorder()
+	if os.Getenv("VCX_TEST_RECORD") == "elsewhere" {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		_, _ = record.Dialer().DialContext(ctx, "tcp", "localhost:80")
+		_, _ = record.Dialer().DialContext(ctx, "tcp", "203.0.113.1:80")
+		cancel()
 	}
 	var own []string
 	for name, value := range values {
@@ -275,6 +290,19 @@ func standInProcess() int {
 		}
 	}()
 	standInEnds(os.Getenv("VCX_TEST_STANDIN") == "stubborn", nil)
+	// At its end the record is handed back on the launcher's pipe, as a process of the lab does.
+	pipe := os.NewFile(uintptr(labconfig.RecordFD), "record")
+	switch os.Getenv("VCX_TEST_RECORD") {
+	case "withheld":
+	case "twice":
+		_ = labconfig.WriteRecord(pipe, []string{"203.0.113.1:80"}, nil)
+		_ = labconfig.WriteRecord(pipe, record.Dialed(), record.LookedUp())
+	case "twice-elsewhere":
+		_ = labconfig.WriteRecord(pipe, record.Dialed(), record.LookedUp())
+		_ = labconfig.WriteRecord(pipe, []string{"203.0.113.1:80"}, nil)
+	default:
+		_ = labconfig.WriteRecord(pipe, record.Dialed(), record.LookedUp())
+	}
 	return 0
 }
 

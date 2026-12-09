@@ -2,7 +2,8 @@
 // and no RPC of a specification is here. It does what every service does at its start, so that the harness is proven
 // before any service exists: it takes what the launcher gives on the pipe and refuses to start without what it needs;
 // it listens on the port its settings give, which is on the loopback; and it serves over mutual TLS, with the
-// interceptor chains of internal/rpcauth over a caller table.
+// interceptor chains of internal/rpcauth over a caller table, until it is told to end. Then it stops, and hands its
+// outbound record back to the launcher.
 //
 // What it answers: grpc.health.v1, and the Lab service's Health and Reset. Health names the store by the address of
 // the engine it was given, and says the store serves only while a connection to that address opens. Reset answers
@@ -11,10 +12,13 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"os"
+	"os/signal"
 	"strconv"
+	"syscall"
 	"time"
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
@@ -28,11 +32,14 @@ import (
 	"google.golang.org/grpc/health/grpc_health_v1"
 )
 
-// The stand-in's two settings: the address of the engine it was given, and how long to wait before it listens, as a
-// service that opens its store slowly does.
+// The stand-in's settings: the address of the engine it was given; how long to wait before it listens, as a service
+// that opens its store slowly does; and how it is to end as to its outbound record, which a test asks for: "withheld",
+// it hands none back; "elsewhere", it asks first for a name and for an address off the loopback, each refused by its own
+// dialer before a connection is made and recorded all the same.
 const (
 	engineVar = "STANDIN_ENGINE"
 	delayVar  = "STANDIN_DELAY"
+	recordVar = "STANDIN_RECORD"
 )
 
 // table is the stand-in's caller table, as a service's is: the health probe is the launcher's, and the Lab service's
@@ -51,8 +58,10 @@ func main() {
 	}
 }
 
-// run is the start of a service: the pipe, the settings, the material, the listener, the server.
-func run() error {
+// run is the start of a service: the pipe, the settings, the material, the listener, the server. The stand-in keeps the
+// record of what it asks for outside itself and, however it ends, hands it back to the launcher when it ends, after the
+// server has stopped.
+func run() (err error) {
 	values, err := labconfig.Pipe()
 	if err != nil {
 		return err
@@ -65,6 +74,16 @@ func run() error {
 		[]byte(values[labconfig.AuthorityVar]))
 	if err != nil {
 		return err
+	}
+	record := labnet.NewRecorder()
+	if values[recordVar] != "withheld" {
+		defer func() { err = errors.Join(err, labconfig.HandBack(record.Dialed(), record.LookedUp())) }()
+	}
+	if values[recordVar] == "elsewhere" {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		_, _ = record.Dialer().DialContext(ctx, "tcp", "localhost:80")
+		_, _ = record.Dialer().DialContext(ctx, "tcp", "203.0.113.1:80")
+		cancel()
 	}
 	engine := values[engineVar]
 	var origins []labnet.Origin
@@ -94,7 +113,15 @@ func run() error {
 		grpc.ChainStreamInterceptor(chains.Stream...),
 	)
 	grpc_health_v1.RegisterHealthServer(server, health.NewServer())
-	commonv1.RegisterLabServer(server, &lab{name: material.Name, engine: engine, dialer: labnet.NewRecorder().Dialer(origins...)})
+	commonv1.RegisterLabServer(server, &lab{name: material.Name, engine: engine, dialer: record.Dialer(origins...)})
+	// Told to end by a signal, the stand-in stops, as a service does: the context ends, the server is stopped and Serve
+	// answers; then the record is handed back.
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	go func() {
+		<-ctx.Done()
+		server.Stop()
+	}()
 	return server.Serve(listener)
 }
 

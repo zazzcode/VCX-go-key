@@ -11,26 +11,18 @@ import (
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 	"github.com/zazzcode/VCX-go/internal/labnet"
 	"github.com/zazzcode/VCX-go/internal/labtls"
+	"github.com/zazzcode/VCX-go/internal/launcher"
 	commonv1 "github.com/zazzcode/VCX-go/proto/common/v1"
 	"google.golang.org/grpc/health/grpc_health_v1"
 )
 
-// offLoopback is what an outbound record holds that is not the loopback's: each address dialed whose host is not
-// 127.0.0.1, the lab's loopback address, which every listener of the lab binds and every client of it dials, ::1 not
-// being it, as labconfig.AssertLoopback says of a dial; and each name looked up, a name being asked of a resolver the
-// record cannot see. It is how the harness's tests read a record at the stop, where it is to hold the loopback alone,
-// and how the end-to-end suite's stop check reads one.
+// offLoopback is what the harness's outbound record holds that is not the loopback's, read as the launcher reads a
+// record at the stop: each name looked up, and each address dialed whose host is not 127.0.0.1, the lab's loopback
+// address, which every listener of the lab binds and every client of it dials, ::1 not being it, as
+// labconfig.AssertLoopback says of a dial. It is how the harness's tests read a record at the stop, and how the
+// end-to-end suite's stop check reads one.
 func offLoopback(record *labnet.Recorder) []string {
-	var off []string
-	for _, name := range record.LookedUp() {
-		off = append(off, "looked up "+name)
-	}
-	for _, address := range record.Dialed() {
-		if host, _, err := net.SplitHostPort(address); err != nil || host != labconfig.Loopback {
-			off = append(off, "dialed "+address)
-		}
-	}
-	return off
+	return launcher.OffLoopback(record.Dialed(), record.LookedUp())
 }
 
 // holdsTheLoopbackAlone fails when the harness's outbound record holds anything off the loopback, or nothing at all: a

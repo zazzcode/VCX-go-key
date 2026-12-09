@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
+	"github.com/zazzcode/VCX-go/internal/labnet"
 	"github.com/zazzcode/VCX-go/internal/labtls"
 	"github.com/zazzcode/VCX-go/internal/rpcauth"
 	"github.com/zazzcode/VCX-go/notifications/internal/api"
@@ -33,8 +34,9 @@ func main() {
 
 // run is the start of the service, in the lab's order: the pipe, the settings, the material, the store, the server and
 // its listener. The service has no setting of its own: its store is in its memory, and no engine is started for it.
-// However the service ends, the store is closed, within ten seconds.
-func run() error {
+// However the service ends, the store is closed, within ten seconds; and it keeps the record of what it asks for outside
+// itself and hands it back to the launcher when it ends, after the store is closed.
+func run() (err error) {
 	values, err := labconfig.Pipe()
 	if err != nil {
 		return err
@@ -48,6 +50,8 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	record := labnet.NewRecorder()
+	defer func() { err = errors.Join(err, labconfig.HandBack(record.Dialed(), record.LookedUp())) }()
 	// Told to end by a signal, the service stops: the context ends and the stop below follows.
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()

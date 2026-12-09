@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
+	"github.com/zazzcode/VCX-go/internal/labnet"
 	"github.com/zazzcode/VCX-go/internal/labtls"
 )
 
@@ -43,20 +44,22 @@ type Options struct {
 // pipe. The run's order is fixed: both engines are fetched and checked before one is started, and the processes of the
 // lab come after them.
 type Run struct {
-	dir       string
-	owned     bool // the run made its directory, and removes it
-	cache     string
-	source    Source
-	release   func(Engine) (Release, error)
-	out       io.Writer
-	grace     time.Duration
-	authority *labtls.Authority
-	materials map[labtls.Name]*labtls.Material
-	secrets   labconfig.Values
-	processes []*Process  // in the order started; stopped the other way round
-	engines   []*Instance // the engines the run started
-	made      []string    // what the run made in its directory, in the order made
-	listening bool        // a process of the lab has been started: no engine is fetched or started after it
+	dir         string
+	owned       bool // the run made its directory, and removes it
+	cache       string
+	source      Source
+	release     func(Engine) (Release, error)
+	out         io.Writer
+	grace       time.Duration
+	authority   *labtls.Authority
+	materials   map[labtls.Name]*labtls.Material
+	secrets     labconfig.Values
+	processes   []*Process         // in the order started; stopped the other way round
+	engines     []*Instance        // the engines the run started
+	made        []string           // what the run made in its directory, in the order made
+	kept        []*labnet.Recorder // the records of the run's own that the stop reads with those of the processes
+	recordsRead bool               // the records were read: a second stop does not read them again
+	listening   bool               // a process of the lab has been started: no engine is fetched or started after it
 }
 
 // Begin makes a run and nothing else: its directory, fresh; the run's authority; and the launcher's own certificate,
@@ -216,10 +219,14 @@ func (r *Run) JWTSecret() []byte {
 
 // Stop ends the run. The processes are stopped in the reverse of the order they were started, each told to end and
 // waited for, as service-communication section 11 orders them; then what the run made in its directory is removed,
-// the engines' data and a person's files, and the directory itself when the run made it. The error joins what went
-// wrong: a process that had to be killed, with ErrKilled; one that ended before the stop and whose own Stop was not
-// called, with ErrEnded, so that a caller which expected the end says so by calling it; a directory that would not
-// go. A second call has nothing left to do.
+// the engines' data and a person's files, and the directory itself when the run made it. Once every process has
+// stopped, the outbound records are read: those the processes of the lab handed back on their record pipes, those of
+// the probes that waited for the engines, and those the run keeps. The error joins what went wrong: a process that had
+// to be killed, with ErrKilled; one that ended before the stop and whose own Stop was not called, with ErrEnded, so
+// that a caller which expected the end says so by calling it; a record that is not the loopback's alone, or one that a
+// process this stop ended did not give, with ErrRecord; a directory that would not go. A process the caller itself
+// stopped, by Process.Stop, owes no record: a kill and an end at its start leave none to give, and one it gave is read
+// all the same. A second call has nothing left to do.
 func (r *Run) Stop(ctx context.Context) error {
 	var errs []error
 	for i := len(r.processes) - 1; i >= 0; i-- {
@@ -227,6 +234,7 @@ func (r *Run) Stop(ctx context.Context) error {
 		if p.stopped {
 			continue
 		}
+		p.told = true
 		if ended, how := p.Exited(); ended {
 			p.stopped = true
 			if how != nil {
@@ -243,6 +251,7 @@ func (r *Run) Stop(ctx context.Context) error {
 			errs = append(errs, err)
 		}
 	}
+	errs = append(errs, r.readRecords(ctx)...)
 	for i := len(r.made) - 1; i >= 0; i-- {
 		if err := os.RemoveAll(r.made[i]); err != nil {
 			errs = append(errs, err)

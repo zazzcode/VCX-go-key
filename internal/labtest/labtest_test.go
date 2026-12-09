@@ -20,11 +20,12 @@ import (
 	"google.golang.org/grpc/health/grpc_health_v1"
 )
 
-// The stand-in's two settings, the stand-in's own, written here; and the variable that makes the test binary the
-// process TestTheTemporaryFolderIsTheTestsOwn starts.
+// The stand-in's settings, the stand-in's own, written here; the variable that makes the test binary the process
+// TestTheTemporaryFolderIsTheTestsOwn starts.
 const (
 	engineVar = "STANDIN_ENGINE"
 	delayVar  = "STANDIN_DELAY"
+	recordVar = "STANDIN_RECORD"
 	helperVar = "LABTEST_HELPER_PROCESS"
 )
 
@@ -221,6 +222,62 @@ func TestHelperProcess(t *testing.T) {
 	}
 	fmt.Println(os.TempDir())
 	os.Exit(0)
+}
+
+// A service under test whose stand-in ends in a way of its own as to its outbound record: without handing it back, or
+// with one that holds a name looked up and an address off the loopback. A service hands its record to the launcher on
+// the record pipe when it stops; the stop reads it, and these two prove that it does.
+func standInEndingWith(record string) Service {
+	service := standIn("")
+	service.Settings = func(string) labconfig.Values { return labconfig.Values{recordVar: record} }
+	return service
+}
+
+// TestACloseNamesAServiceThatGaveNoRecord: the stand-in is told to end without handing its record back. The close, which
+// reads the records once every process has stopped, names the service with ErrRecord; and nothing is left.
+func TestACloseNamesAServiceThatGaveNoRecord(t *testing.T) {
+	folder := OwnFolder(t)
+	h, err := Start(t.Context(), standInEndingWith("withheld"), Options{})
+	if err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	pid := h.Pid()
+	err = h.Close(t.Context())
+	if !errors.Is(err, launcher.ErrRecord) || !strings.Contains(err.Error(), "accounts") || !strings.Contains(err.Error(), "no record") {
+		t.Errorf("the close does not name the service that gave no record with ErrRecord: %v", err)
+	}
+	if alive(pid) {
+		t.Errorf("the service, pid %d, is running after the close", pid)
+	}
+	HoldsNothing(t, folder, "after the close")
+}
+
+// TestACloseNamesAServiceWhoseRecordHoldsWhatIsNotTheLoopbacks: the stand-in asks for a name and for an address off the
+// loopback, each refused by its own dialer before a connection is made and recorded all the same, and hands that record
+// back. The close names the service, the name and the address; and nothing is left.
+func TestACloseNamesAServiceWhoseRecordHoldsWhatIsNotTheLoopbacks(t *testing.T) {
+	folder := OwnFolder(t)
+	h, err := Start(t.Context(), standInEndingWith("elsewhere"), Options{})
+	if err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	pid := h.Pid()
+	err = h.Close(t.Context())
+	if err == nil {
+		t.Fatal("the close answered no error for a service whose record holds what is not the loopback's")
+	}
+	if !errors.Is(err, launcher.ErrRecord) || !strings.Contains(err.Error(), "accounts") {
+		t.Errorf("the close does not name the service whose record is not the loopback's with ErrRecord: %v", err)
+	}
+	for _, want := range []string{"looked up localhost:80", "dialed 203.0.113.1:80"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("the close does not name %q:\n%v", want, err)
+		}
+	}
+	if alive(pid) {
+		t.Errorf("the service, pid %d, is running after the close", pid)
+	}
+	HoldsNothing(t, folder, "after the close")
 }
 
 // TestTheHarnessWaitsUntilTheServiceServes: Start answers only when the service listens. The stand-in is told to wait

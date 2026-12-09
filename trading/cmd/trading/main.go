@@ -35,8 +35,9 @@ func main() {
 }
 
 // run is the start of the service, in the lab's order: the pipe, the settings, the material, the store's two pools,
-// the server and its listener. However the service ends, the store is closed.
-func run() error {
+// the server and its listener. The service keeps the record of what it asks for outside itself and, however it ends,
+// hands it back to the launcher when it ends, after the store is closed.
+func run() (err error) {
 	values, err := labconfig.Pipe()
 	if err != nil {
 		return err
@@ -54,10 +55,12 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	record := labnet.NewRecorder()
+	defer func() { err = errors.Join(err, labconfig.HandBack(record.Dialed(), record.LookedUp())) }()
 	// Told to end by a signal, the service stops: the context ends and the stop below follows.
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
-	markets, err := store.Open(ctx, address, labnet.NewRecorder().Dialer(origins...))
+	markets, err := store.Open(ctx, address, record.Dialer(origins...))
 	if err != nil {
 		return err
 	}

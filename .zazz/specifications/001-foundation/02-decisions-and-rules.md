@@ -88,9 +88,9 @@ Each decision answers "why this over the obvious alternative?"
 
 ### D-9 — Authority and secrets handed on a pipe
 
-**Decision.** Certificates per service-communication §4; each child receives its certificate, key, the authority, `JWT_SECRET` and `INTERNAL_SERVICE_TOKEN` on a pipe. The only files a run writes are the three [OQ-2](05-completion-and-prompt.md#10-open-questions) lets it, as the owner approved them on 2026-12-04: the authority's certificate and the `tool` certificate with its key, fake and made for the run, in `<tmp>/vcx-run-<pid>/tls/`, printed to the person and removed at stop. Every service's key and both secrets stay in memory.
+**Decision.** Certificates per service-communication §4; each child receives its certificate, key, the authority, `JWT_SECRET` and `INTERNAL_SERVICE_TOKEN` on a pipe. The only files a run writes are the three [OQ-2](05-completion-and-prompt.md#10-open-questions) lets it, as the owner approved them on 2026-12-04: the authority's certificate and the `tool` certificate with its key, fake and made for the run, in `<tmp>/vcx-run-<pid>/tls/`, printed to the person and removed at stop. Every service's key and both secrets stay in memory. Since 2026-12-09 a process of the lab is given, beside that pipe, the write end of a second one as file descriptor 3: it hands its outbound record back on it, once, as one line, when it stops, and the stop reads every record once every process has stopped ([service-communication §10](../../architecture/service-communication.md#10-outbound-requests); the lead's design of 2026-12-08, made in Step 1's Phase 6).
 
-**Why.** Files would outlive a crash; environment variables leak into child processes and logs.
+**Why.** Files would outlive a crash; environment variables leak into child processes and logs. The record comes back the same way, since it is for whoever stops the lab to read, and a process that is killed cannot report it itself.
 
 ### D-10 — Hardened settings everywhere
 

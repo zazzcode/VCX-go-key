@@ -61,7 +61,7 @@ func (r *Run) startEngine(ctx context.Context, release Release, bin string) (*In
 	default:
 		return nil, fmt.Errorf("launcher: %q is not one of the lab's engines", release.Engine)
 	}
-	proc, err := start(ctx, string(release.Engine), bin, args, nil, r.out)
+	proc, err := start(ctx, string(release.Engine), bin, args, nil, r.out, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -86,7 +86,7 @@ func (r *Run) initialize(ctx context.Context, bin, data string) error {
 	ctx, cancel := context.WithTimeout(ctx, StartTimeout)
 	defer cancel()
 	name := string(MySQL)
-	proc, err := start(ctx, name, bin, []string{"--no-defaults", "--initialize-insecure", "--datadir=" + data}, nil, r.out)
+	proc, err := start(ctx, name, bin, []string{"--no-defaults", "--initialize-insecure", "--datadir=" + data}, nil, r.out, nil)
 	if err != nil {
 		return err
 	}

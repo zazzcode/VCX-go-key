@@ -25,4 +25,7 @@ var (
 	// ErrKilled says that a process did not end when it was told to and was killed. A kill is the last resort, and a
 	// failure the test or the run names.
 	ErrKilled = errors.New("launcher: a process did not end when it was told to, and was killed")
+	// ErrRecord says that an outbound record is not what the lab leaves: a process of the lab gave none back at its stop,
+	// or a record holds an address that is not on the loopback or a name that was looked up.
+	ErrRecord = errors.New("launcher: an outbound record is not what the lab leaves")
 )

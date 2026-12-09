@@ -48,7 +48,10 @@ func writeRoutes() error {
 	return enc.Encode(map[string]any{"routes": routes})
 }
 
-func run() error {
+// run is the start of the gateway: the pipe, the settings, the material, the connections to the three services, and the
+// listener. The gateway keeps the record of what it asks for outside itself and, however it ends, hands it back to the
+// launcher when it ends, after the listener is closed.
+func run() (err error) {
 	values, err := labconfig.Pipe()
 	if err != nil {
 		return err
@@ -65,6 +68,8 @@ func run() error {
 	if err != nil {
 		return err
 	}
+	record := labnet.NewRecorder()
+	defer func() { err = errors.Join(err, labconfig.HandBack(record.Dialed(), record.LookedUp())) }()
 	if raw := values[callTimeoutVar]; raw != "" {
 		d, err := time.ParseDuration(raw)
 		if err != nil || d <= 0 {
@@ -81,7 +86,7 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	dialer := labnet.NewRecorder().Dialer(origins...)
+	dialer := record.Dialer(origins...)
 	conns, err := clients.Dial(cfg, material, dialer)
 	if err != nil {
 		return err

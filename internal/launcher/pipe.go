@@ -23,7 +23,9 @@ const (
 // Start starts a process of the lab, name being the name on its certificate, with its own command. It is given its
 // certificate, its key, the authority, the run's two secrets and settings on a pipe, its standard input, which the
 // launcher writes once and closes: none of these is written anywhere (D-9). A process's own settings name neither
-// the secrets nor the material, which are the launcher's to give.
+// the secrets nor the material, which are the launcher's to give. Beside that pipe the process is given the write end of
+// a second one, as the descriptor labconfig.RecordFD: on it it hands its outbound record back, once, as one line, when
+// it stops, and the stop reads it.
 func (r *Run) Start(ctx context.Context, name labtls.Name, command []string, settings labconfig.Values) (*Process, error) {
 	if len(command) == 0 {
 		return nil, fmt.Errorf("launcher: %s has no command", name)
@@ -51,10 +53,25 @@ func (r *Run) Start(ctx context.Context, name labtls.Name, command []string, set
 	if err := labconfig.ToPipe(&pipe, given); err != nil {
 		return nil, err
 	}
-	proc, err := start(ctx, string(name), command[0], command[1:], &pipe, r.out)
+	front, back, err := os.Pipe()
 	if err != nil {
 		return nil, err
 	}
+	proc, err := start(ctx, string(name), command[0], command[1:], &pipe, r.out, back)
+	if err != nil {
+		_ = errors.Join(front.Close(), back.Close())
+		return nil, err
+	}
+	// The launcher's own copy of the write end goes at once: the pipe's end comes when the process has ended. Should it
+	// stay open, the pipe would never end, so the process is stopped and the failure named.
+	if open := back.Close(); open != nil {
+		wait, cancel := context.WithTimeout(context.WithoutCancel(ctx), r.grace)
+		notEnded := proc.Stop(wait)
+		cancel()
+		_ = front.Close()
+		return nil, errors.Join(open, notEnded)
+	}
+	go proc.keeps(front)
 	r.processes = append(r.processes, proc)
 	r.listening = true
 	return proc, nil
