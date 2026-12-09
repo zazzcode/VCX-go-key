@@ -2,7 +2,7 @@ package rest
 
 import "net/http"
 
-// Step 1 stubs for authentication and session routes.
+// Stubs for authentication and session routes.
 func (h *Handlers) SignIn(w http.ResponseWriter, r *http.Request)        { NotImplemented(w, r) }
 func (h *Handlers) PublicKey(w http.ResponseWriter, r *http.Request)     { NotImplemented(w, r) }
 func (h *Handlers) CreateSession(w http.ResponseWriter, r *http.Request) { NotImplemented(w, r) }

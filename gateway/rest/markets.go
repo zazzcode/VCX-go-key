@@ -43,6 +43,6 @@ func (h *Handlers) serveTicker(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, tickerJSON{Markets: markets})
 }
 
-// Step 1 stubs for the public ticker and diagnostics routes.
+// Stubs for the public ticker and diagnostics routes.
 func (h *Handlers) PublicTicker(w http.ResponseWriter, r *http.Request)      { NotImplemented(w, r) }
 func (h *Handlers) PublicDiagnostics(w http.ResponseWriter, r *http.Request) { NotImplemented(w, r) }

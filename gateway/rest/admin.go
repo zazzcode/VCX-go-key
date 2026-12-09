@@ -2,7 +2,7 @@ package rest
 
 import "net/http"
 
-// Step 1 stubs for administration, user directory, documentation, and diagnostics routes.
+// Stubs for administration, user directory, documentation, and diagnostics routes.
 func (h *Handlers) ListUsers(w http.ResponseWriter, r *http.Request)      { NotImplemented(w, r) }
 func (h *Handlers) SearchUsers(w http.ResponseWriter, r *http.Request)    { NotImplemented(w, r) }
 func (h *Handlers) FilterUsers(w http.ResponseWriter, r *http.Request)    { NotImplemented(w, r) }

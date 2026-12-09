@@ -88,13 +88,13 @@ func TestResetAnswersEachServiceAndNamesOneUnavailable(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("POST /api/v1/lab/reset: HTTP %d, body=%s", code, body)
 	}
-	var report map[string]string
-	if err := json.Unmarshal(body, &report); err != nil {
+	var byService map[string]string
+	if err := json.Unmarshal(body, &byService); err != nil {
 		t.Fatal(err)
 	}
 	for _, svc := range []string{"accounts", "trading", "notifications"} {
-		if report[svc] != "ok" {
-			t.Errorf("reset[%s] = %q, want ok", svc, report[svc])
+		if byService[svc] != "ok" {
+			t.Errorf("reset[%s] = %q, want ok", svc, byService[svc])
 		}
 	}
 	for name, calls := range map[string][]recordedCall{
@@ -111,11 +111,11 @@ func TestResetAnswersEachServiceAndNamesOneUnavailable(t *testing.T) {
 	if code != http.StatusOK {
 		t.Fatalf("POST /api/v1/lab/reset with one stopped: HTTP %d, want 200; body=%s", code, body)
 	}
-	if err := json.Unmarshal(body, &report); err != nil {
+	if err := json.Unmarshal(body, &byService); err != nil {
 		t.Fatal(err)
 	}
-	if report["accounts"] != "ok" || report["trading"] != "ok" || report["notifications"] != "unavailable" {
-		t.Errorf("unexpected partial reset report: %s", body)
+	if byService["accounts"] != "ok" || byService["trading"] != "ok" || byService["notifications"] != "unavailable" {
+		t.Errorf("unexpected partial reset answers: %s", body)
 	}
 
 	r.closed(t)

@@ -1,8 +1,7 @@
 # The routes the gateway registers and the first lab, VCX-nestjs, does not (ADR-009).
 #
-# Written by hand from the service specifications; a builder adds none. One route a line: a method and a path. A path
-# that ends in a star sets the route aside with every route under it. `go tool parity check` sets aside what this file
-# names.
+# The list is whole as it stands. One route a line: a method and a path. A path that ends in a star sets the route
+# aside with every route under it. `go tool parity check` sets aside what this file names.
 
 GET /debug/pprof/*
 DELETE /api/v1/admin/sessions/{userId}

@@ -2523,9 +2523,9 @@ type Wallet {
 `, BuiltIn: false},
 	{Name: "../../../gql/go-only.graphql", Input: `# The operations the gateway serves and the first lab, VCX-nestjs, does not (ADR-009).
 #
-# Written by hand from the service specifications; a builder adds none. With gql/schema.graphql this is the schema
-# gqlgen is configured with, so it extends the types that file defines. The five are mutations, where the first lab
-# keeps their like. ` + "`" + `go tool parity check` + "`" + ` sets aside what this file names.
+# The list is whole as it stands. With gql/schema.graphql this is the schema gqlgen is configured with, so it extends
+# the types that file defines. The five are mutations, where the first lab keeps their like. ` + "`" + `go tool parity check` + "`" + `
+# sets aside what this file names.
 
 extend type Mutation {
   withdrawFast(amount: Decimal!): [Wallet!]!

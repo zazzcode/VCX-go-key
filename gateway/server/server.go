@@ -135,7 +135,7 @@ func NewMux(deps Dependencies) (*http.ServeMux, []Route) {
 		Route{Method: http.MethodGet, Path: "/api/v1/profile/documents/{id}/view"},
 	)
 
-	// Admin, users, OpenAPI, docs, diagnostics, and pprof stub (net/http/pprof is not imported in Step 1)
+	// Admin, users, OpenAPI, docs, diagnostics, and pprof stub (net/http/pprof is not imported)
 	registerFunc("GET /api/v1/users", h.ListUsers)
 	registerFunc("GET /api/v1/users/search", h.SearchUsers)
 	registerFunc("GET /api/v1/users/filter", h.FilterUsers)

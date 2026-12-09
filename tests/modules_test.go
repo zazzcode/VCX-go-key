@@ -1,5 +1,4 @@
-// Package tests holds the repository's own tests: the shape of its Go modules, as ADR-001 rules it, and from Phase 6
-// the end-to-end suite.
+// Package tests holds the repository's own tests: the shape of its Go modules, as ADR-001 rules it.
 package tests
 
 import (

@@ -1,5 +1,5 @@
-# The protos of the lab: one module, the common packages the lead writes and one package per service its builder writes.
-# A builder writes only its own package; the lint runs over all of them (`go tool buf lint proto`, from the root).
+# The protos of the lab: one module, the common packages and one package per service.
+# The lint runs over all of them (`go tool buf lint proto`, from the root).
 version: v2
 modules:
   - path: .

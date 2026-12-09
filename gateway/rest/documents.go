@@ -2,7 +2,7 @@ package rest
 
 import "net/http"
 
-// Step 1 stubs for user document routes.
+// Stubs for user document routes.
 func (h *Handlers) ListDocuments(w http.ResponseWriter, r *http.Request)  { NotImplemented(w, r) }
 func (h *Handlers) UploadDocument(w http.ResponseWriter, r *http.Request) { NotImplemented(w, r) }
 func (h *Handlers) UploadDocumentChecked(w http.ResponseWriter, r *http.Request) {

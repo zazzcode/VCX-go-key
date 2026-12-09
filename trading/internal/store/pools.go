@@ -21,7 +21,7 @@ const database = "vcx_trading"
 const callTimeout = 10 * time.Second
 
 // A Pools are the service's two pools to the engine: the main one, through which the service reads and writes, and
-// the legacy one, which no call of Step 1 takes and which the service opens so that both are there from its start.
+// the legacy one, which no call takes yet and which the service opens so that both are there from its start.
 type Pools struct {
 	Main   *sql.DB
 	Legacy *sql.DB

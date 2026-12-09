@@ -52,7 +52,7 @@ func (h *Handlers) ProfileMe(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// Step 1 stubs for the remaining profile routes (and GET /api/v1/me/summary, POST /api/v1/profile/preferences).
+// Stubs for the remaining profile routes (and GET /api/v1/me/summary, POST /api/v1/profile/preferences).
 func (h *Handlers) MeSummary(w http.ResponseWriter, r *http.Request)           { NotImplemented(w, r) }
 func (h *Handlers) ReplaceProfile(w http.ResponseWriter, r *http.Request)      { NotImplemented(w, r) }
 func (h *Handlers) PatchProfile(w http.ResponseWriter, r *http.Request)        { NotImplemented(w, r) }

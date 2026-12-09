@@ -2,7 +2,7 @@ package rest
 
 import "net/http"
 
-// Step 1 stubs for trading REST routes (deposits, ticks, withdrawals, orders, and reports).
+// Stubs for trading REST routes (deposits, ticks, withdrawals, orders, and reports).
 func (h *Handlers) AdminDeposit(w http.ResponseWriter, r *http.Request)        { NotImplemented(w, r) }
 func (h *Handlers) AdminTickPrices(w http.ResponseWriter, r *http.Request)     { NotImplemented(w, r) }
 func (h *Handlers) Withdraw(w http.ResponseWriter, r *http.Request)            { NotImplemented(w, r) }

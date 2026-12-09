@@ -1,4 +1,5 @@
-// Package rest holds the gateway's REST handlers: health, reset, pass-through endpoints, and Step 1 stubs.
+// Package rest holds the gateway's REST handlers: health, reset, pass-through endpoints, and stubs for the routes not
+// answering yet.
 package rest
 
 import (

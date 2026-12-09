@@ -11,7 +11,7 @@ type Resolver struct {
 	Clients *clients.Clients
 }
 
-// notImplemented returns the standard Step 1 stub error for operations not yet backed by a service RPC.
+// notImplemented is the error an operation answers while no service RPC backs it.
 func notImplemented() error {
 	return &gqlerror.Error{
 		Message:    "Not implemented",

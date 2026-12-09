@@ -47,7 +47,7 @@ func (h *Handlers) ListAnnouncements(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// Step 1 stubs for the remaining announcement routes.
+// Stubs for the remaining announcement routes.
 func (h *Handlers) GetAnnouncement(w http.ResponseWriter, r *http.Request)  { NotImplemented(w, r) }
 func (h *Handlers) AnnouncementHTML(w http.ResponseWriter, r *http.Request) { NotImplemented(w, r) }
 func (h *Handlers) AnnouncementPage(w http.ResponseWriter, r *http.Request) { NotImplemented(w, r) }

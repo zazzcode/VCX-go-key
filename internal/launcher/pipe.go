@@ -13,8 +13,7 @@ import (
 	"github.com/zazzcode/VCX-go/internal/labtls"
 )
 
-// The files a person's client reads, under tls/ of the run's directory, named as the port map names a service's
-// committed material.
+// The files a person's client reads, under tls/ of the run's directory.
 const (
 	AuthorityFile = "ca.pem"
 	ToolFile      = "tool.pem"
