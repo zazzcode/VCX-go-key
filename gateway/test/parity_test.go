@@ -11,6 +11,7 @@ import (
 
 	"github.com/zazzcode/VCX-go/gateway/server"
 	"github.com/zazzcode/VCX-go/internal/labdata"
+	accountsv1 "github.com/zazzcode/VCX-go/proto/accounts/v1"
 )
 
 // fullIntrospectionQuery asks the started gateway for its complete schema via GraphQL introspection.
@@ -101,12 +102,17 @@ func TestStartedGatewayMatchesSnapshotByIntrospection(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	r.accounts.ResetCalls()
 	code, _, introJSON := r.doRequest(t, t.Context(), http.MethodPost, "/graphql", map[string]string{
 		"Content-Type":  "application/json",
 		"Authorization": "Bearer " + adminToken,
 	}, reqBody)
 	if code != http.StatusOK {
 		t.Fatalf("admin introspection HTTP %d: %s", code, introJSON)
+	}
+	// The administrator is asked once for the one introspection.
+	if calls := r.accounts.Arrivals(accountsv1.Accounts_CurrentUser_FullMethodName); calls != 1 {
+		t.Errorf("the introspection asked accounts.CurrentUser %d times; once was expected", calls)
 	}
 
 	r.closed(t)

@@ -82,7 +82,7 @@ func TestNotFoundAndConflictErrorsMapped(t *testing.T) {
 }
 
 // TestHangingStubTimesOutWithNoRetry proves a service that never answers yields SERVICE_UNAVAILABLE in GraphQL and 503
-// in REST once the call deadline expires, with one call made and no retry.
+// in REST once the call deadline expires, with one call made, no retry, and the call not left hanging.
 func TestHangingStubTimesOutWithNoRetry(t *testing.T) {
 	const shortDeadline = 350 * time.Millisecond
 	r := startGateway(t, withCallTimeout(shortDeadline))
@@ -104,6 +104,11 @@ func TestHangingStubTimesOutWithNoRetry(t *testing.T) {
 	if calls := len(r.trading.Calls()); calls != 1 {
 		t.Errorf("GraphQL hanging stub made %d calls, want 1 (no retry)", calls)
 	}
+	// The call is not left hanging: once the gateway has given up, the stub's handler sees its context end, by the
+	// deadline or by the cancel that follows it at once.
+	if _, reported := r.trading.awaitEnd(); !reported {
+		t.Errorf("the call the stub held was still waiting after the gateway gave up")
+	}
 
 	// REST timeout
 	r.trading.ResetCalls()
@@ -118,6 +123,9 @@ func TestHangingStubTimesOutWithNoRetry(t *testing.T) {
 	}
 	if calls := len(r.trading.Calls()); calls != 1 {
 		t.Errorf("REST hanging stub made %d calls, want 1 (no retry)", calls)
+	}
+	if _, reported := r.trading.awaitEnd(); !reported {
+		t.Errorf("the call the stub held was still waiting after the gateway gave up")
 	}
 
 	r.closed(t)

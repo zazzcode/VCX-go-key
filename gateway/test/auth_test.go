@@ -6,7 +6,9 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -15,6 +17,7 @@ import (
 
 	"github.com/zazzcode/VCX-go/internal/labdata"
 	"github.com/zazzcode/VCX-go/internal/rpcauth"
+	accountsv1 "github.com/zazzcode/VCX-go/proto/accounts/v1"
 )
 
 // TestAuthRefusalsThroughGateway proves AC7 through the gateway: me and GET /api/v1/profile/me without a token answer
@@ -171,18 +174,17 @@ func TestClientCancellationEndsDownstreamCall(t *testing.T) {
 			_ = resp.Body.Close()
 			t.Fatalf("%s: expected cancelled request error", tc.name)
 		}
-		select {
-		case <-r.trading.cancelledCh:
-		case <-time.After(3 * time.Second):
-			t.Errorf("%s: downstream gRPC call context was not cancelled after client went away", tc.name)
+		if how, reported := r.trading.awaitEnd(); !reported || !errors.Is(how, context.Canceled) {
+			t.Errorf("%s: downstream gRPC call context was not cancelled after client went away (reported %v: %v)", tc.name, reported, how)
 		}
 	}
 
 	r.closed(t)
 }
 
-// TestStrictServerSettingsEnforced proves security headers, 5 MiB body limit (413), query depth limit, batch array
-// refusal, and admin-only introspection & playground on the live gateway.
+// TestStrictServerSettingsEnforced proves security headers and the two policies, 5 MiB body limit (413) with the first
+// lab's reason phrase, query depth limit, batch array refusal, and admin-only introspection & playground on the live
+// gateway, each introspection asking accounts.CurrentUser once.
 func TestStrictServerSettingsEnforced(t *testing.T) {
 	r := startGateway(t)
 	aliceToken, err := r.Token("u-alice", string(labdata.RoleUser))
@@ -194,20 +196,30 @@ func TestStrictServerSettingsEnforced(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Security headers present on responses (including public scope in Step 1).
+	// Every route carries the one policy, and the three headers beside it: exact values.
 	code, hdrs, _ := r.doRequest(t, t.Context(), http.MethodGet, "/api/v1/public/status", nil, nil)
 	if code != http.StatusNotImplemented {
 		t.Fatalf("GET /api/v1/public/status: HTTP %d", code)
 	}
-	if hdrs.Get("Content-Security-Policy") == "" || hdrs.Get("X-Content-Type-Options") != "nosniff" || hdrs.Get("X-Frame-Options") == "" {
-		t.Errorf("missing security headers: CSP=%q XCTO=%q XFO=%q", hdrs.Get("Content-Security-Policy"), hdrs.Get("X-Content-Type-Options"), hdrs.Get("X-Frame-Options"))
+	if csp := hdrs.Get("Content-Security-Policy"); csp != everyRoutePolicy {
+		t.Errorf("GET /api/v1/public/status answers the policy %q; %q was expected", csp, everyRoutePolicy)
+	}
+	if hdrs.Get("X-Content-Type-Options") != "nosniff" || hdrs.Get("X-Frame-Options") != "DENY" || hdrs.Get("Referrer-Policy") != "no-referrer" {
+		t.Errorf("the headers beside the policy: XCTO=%q XFO=%q RP=%q", hdrs.Get("X-Content-Type-Options"), hdrs.Get("X-Frame-Options"), hdrs.Get("Referrer-Policy"))
 	}
 
-	// Body over 5 MiB -> 413 Payload Too Large.
+	// Body over 5 MiB -> 413, with the reason phrase of the first lab.
 	oversize := bytes.Repeat([]byte("a"), (5<<20)+1)
 	code, _, body := r.doRequest(t, t.Context(), http.MethodPost, "/api/v1/profile/documents/legacy", map[string]string{"Content-Type": "application/octet-stream"}, oversize)
 	if code != http.StatusRequestEntityTooLarge {
 		t.Errorf("oversize body: HTTP %d, want 413; body=%s", code, body)
+	}
+	var tooLarge struct {
+		StatusCode int    `json:"statusCode"`
+		Error      string `json:"error"`
+	}
+	if err := json.Unmarshal(body, &tooLarge); err != nil || tooLarge.StatusCode != 413 || tooLarge.Error != "Payload Too Large" {
+		t.Errorf("the 413 body is %s; statusCode 413 and error %q were expected", body, "Payload Too Large")
 	}
 
 	// Query deeper than 5 levels -> refused BAD_USER_INPUT.
@@ -223,36 +235,64 @@ func TestStrictServerSettingsEnforced(t *testing.T) {
 		t.Errorf("array batch was accepted: HTTP %d, body=%s", code, body)
 	}
 
-	// Introspection refused for anonymous and USER callers, allowed for ADMIN.
+	// Introspection refused for anonymous and USER callers, allowed for ADMIN: each request asks accounts.CurrentUser once.
 	for name, tok := range map[string]string{"anonymous": "", "USER": aliceToken} {
+		r.accounts.ResetCalls()
 		_, resp = r.doGraphQL(t, tok, `{ __schema { queryType { name } } }`, nil)
 		if len(resp.Errors) == 0 || resp.Errors[0].Extensions["code"] != "FORBIDDEN" {
 			t.Errorf("introspection as %s = %+v, want FORBIDDEN", name, resp.Errors)
 		}
+		if calls := r.accounts.Arrivals(accountsv1.Accounts_CurrentUser_FullMethodName); calls != 1 {
+			t.Errorf("introspection as %s asked accounts.CurrentUser %d times; once was expected", name, calls)
+		}
 	}
+	r.accounts.ResetCalls()
 	_, resp = r.doGraphQL(t, adminToken, `{ __schema { queryType { name } } }`, nil)
 	if len(resp.Errors) != 0 || !bytes.Contains(resp.Data, []byte(`"Query"`)) {
 		t.Errorf("introspection as ADMIN failed: errors=%+v data=%s", resp.Errors, resp.Data)
 	}
+	if calls := r.accounts.Arrivals(accountsv1.Accounts_CurrentUser_FullMethodName); calls != 1 {
+		t.Errorf("introspection as ADMIN asked accounts.CurrentUser %d times; once was expected", calls)
+	}
 
-	// Playground (GET /graphql) refused for anonymous and USER callers, served for ADMIN.
+	// Playground (GET /graphql) refused for anonymous and USER callers under the policy of every route, served for ADMIN
+	// under the policy of the playground page alone.
 	for name, tok := range map[string]string{"anonymous": "", "USER": aliceToken} {
 		hdr := map[string]string{"Accept": "text/html"}
 		if tok != "" {
 			hdr["Authorization"] = "Bearer " + tok
 		}
-		code, _, _ = r.doRequest(t, t.Context(), http.MethodGet, "/graphql", hdr, nil)
+		code, hdrs, _ = r.doRequest(t, t.Context(), http.MethodGet, "/graphql", hdr, nil)
 		if code != http.StatusForbidden {
 			t.Errorf("GET /graphql as %s: HTTP %d, want 403", name, code)
 		}
+		if csp := hdrs.Get("Content-Security-Policy"); csp != everyRoutePolicy {
+			t.Errorf("GET /graphql as %s answers the policy %q; the one of every route was expected", name, csp)
+		}
 	}
-	code, _, body = r.doRequest(t, t.Context(), http.MethodGet, "/graphql", map[string]string{
+	code, hdrs, body = r.doRequest(t, t.Context(), http.MethodGet, "/graphql", map[string]string{
 		"Accept":        "text/html",
 		"Authorization": "Bearer " + adminToken,
 	}, nil)
 	if code != http.StatusOK || !bytes.Contains(body, []byte("<!DOCTYPE html>")) {
 		t.Errorf("GET /graphql as ADMIN: HTTP %d, body len=%d", code, len(body))
 	}
+	csp := hdrs.Get("Content-Security-Policy")
+	if csp != playgroundPolicy {
+		t.Errorf("GET /graphql as ADMIN answers the policy %q; the playground page policy was expected", csp)
+	}
+	for _, wanted := range []string{"https://cdn.jsdelivr.net", "'unsafe-inline'", "connect-src 'self'", "frame-ancestors 'none'"} {
+		if !strings.Contains(csp, wanted) {
+			t.Errorf("GET /graphql as ADMIN: the policy %q lacks %q", csp, wanted)
+		}
+	}
 
 	r.closed(t)
 }
+
+// The two content security policies of the gateway: the one of every route, and the one of the playground page alone.
+const (
+	everyRoutePolicy = "default-src 'self'; frame-ancestors 'none'"
+	playgroundPolicy = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; " +
+		"style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'"
+)

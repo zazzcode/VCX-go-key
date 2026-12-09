@@ -43,7 +43,9 @@ func withCallTimeout(d time.Duration) startOption {
 	}
 }
 
-func startStubGRPC(t *testing.T, run *launcher.Run, name labtls.Name, table rpcauth.Table, register func(*grpc.Server)) (*grpc.Server, int) {
+// startStubGRPC starts a stub service behind the chains of the lab, on a free port of the loopback, and stops it when
+// the test ends. Each RPC that reaches it is counted before its chains decide anything.
+func startStubGRPC(t *testing.T, run *launcher.Run, stub *stubBase, name labtls.Name, table rpcauth.Table, register func(*grpc.Server)) (*grpc.Server, int) {
 	t.Helper()
 	mat, err := run.Material(name)
 	if err != nil {
@@ -52,7 +54,7 @@ func startStubGRPC(t *testing.T, run *launcher.Run, name labtls.Name, table rpca
 	chains := rpcauth.NewChains(table, run.InternalToken(), rpcauth.NewVerifier(run.JWTSecret(), nil))
 	srv := grpc.NewServer(
 		grpc.Creds(credentials.NewTLS(labtls.ServerConfig(mat))),
-		grpc.ChainUnaryInterceptor(chains.Unary...),
+		grpc.ChainUnaryInterceptor(append([]grpc.UnaryServerInterceptor{stub.arriving()}, chains.Unary...)...),
 		grpc.ChainStreamInterceptor(chains.Stream...),
 	)
 	register(srv)
@@ -70,13 +72,13 @@ func startGateway(t *testing.T, opts ...startOption) *running {
 	folder := labtest.OwnFolder(t)
 	labtest.HoldsNothing(t, folder, "before the start")
 
-	acc := &accountsStub{stubBase: stubBase{name: "accounts", engine: "mongodb", storeUp: true, cancelledCh: make(chan struct{}, 4)}}
-	trd := &tradingStub{stubBase: stubBase{name: "trading", engine: "mysql", storeUp: true, cancelledCh: make(chan struct{}, 4)}}
-	ntf := &notificationsStub{stubBase: stubBase{name: "notifications", engine: "sqlite", storeUp: true, cancelledCh: make(chan struct{}, 4)}}
+	acc := &accountsStub{stubBase: newStubBase("accounts", "mongodb")}
+	trd := &tradingStub{stubBase: newStubBase("trading", "mysql")}
+	ntf := &notificationsStub{stubBase: newStubBase("notifications", "sqlite")}
 
 	h, err := labtest.StartGateway(t.Context(), labtest.GatewaySpec{
 		Backends: func(run *launcher.Run) (labconfig.Values, error) {
-			acc.server, acc.port = startStubGRPC(t, run, labtls.Accounts, rpcauth.Table{
+			acc.server, acc.port = startStubGRPC(t, run, &acc.stubBase, labtls.Accounts, rpcauth.Table{
 				"/vcx.common.v1.Lab/Health":             {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
 				"/vcx.common.v1.Lab/Reset":              {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
 				"/vcx.accounts.v1.Accounts/CurrentUser": {Callers: []labtls.Name{labtls.Gateway}},
@@ -85,7 +87,7 @@ func startGateway(t *testing.T, opts ...startOption) *running {
 				commonv1.RegisterLabServer(s, acc)
 				accountsv1.RegisterAccountsServer(s, acc)
 			})
-			trd.server, trd.port = startStubGRPC(t, run, labtls.Trading, rpcauth.Table{
+			trd.server, trd.port = startStubGRPC(t, run, &trd.stubBase, labtls.Trading, rpcauth.Table{
 				"/vcx.common.v1.Lab/Health":           {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
 				"/vcx.common.v1.Lab/Reset":            {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
 				"/vcx.trading.v1.Trading/ListMarkets": {Callers: []labtls.Name{labtls.Gateway}, Public: true},
@@ -94,7 +96,7 @@ func startGateway(t *testing.T, opts ...startOption) *running {
 				commonv1.RegisterLabServer(s, trd)
 				tradingv1.RegisterTradingServer(s, trd)
 			})
-			ntf.server, ntf.port = startStubGRPC(t, run, labtls.Notifications, rpcauth.Table{
+			ntf.server, ntf.port = startStubGRPC(t, run, &ntf.stubBase, labtls.Notifications, rpcauth.Table{
 				"/vcx.common.v1.Lab/Health":                             {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
 				"/vcx.common.v1.Lab/Reset":                              {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
 				"/vcx.notifications.v1.Notifications/ListAnnouncements": {Callers: []labtls.Name{labtls.Gateway}, Public: true},
@@ -211,26 +213,4 @@ func (r *running) doGraphQL(t *testing.T, token, query string, vars map[string]a
 		t.Fatalf("unmarshal GraphQL response (HTTP %d): %v\nbody: %s", code, err, data)
 	}
 	return code, parsed
-}
-
-func reachedElsewhere(t *testing.T, port string) []string {
-	t.Helper()
-	addresses, err := net.InterfaceAddrs()
-	if err != nil {
-		t.Fatal(err)
-	}
-	var reached []string
-	for _, one := range addresses {
-		ipnet, ok := one.(*net.IPNet)
-		if !ok || ipnet.IP.IsLoopback() {
-			continue
-		}
-		address := net.JoinHostPort(ipnet.IP.String(), port)
-		dialer := net.Dialer{Timeout: 300 * time.Millisecond}
-		if conn, err := dialer.Dial("tcp", address); err == nil {
-			_ = conn.Close()
-			reached = append(reached, address)
-		}
-	}
-	return reached
 }

@@ -11,11 +11,11 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler"
 	"github.com/99designs/gqlgen/graphql/handler/extension"
 	"github.com/99designs/gqlgen/graphql/handler/transport"
-	"github.com/99designs/gqlgen/graphql/playground"
 	"github.com/vektah/gqlparser/v2/ast"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 
 	"github.com/zazzcode/VCX-go/gateway/graph"
+	"github.com/zazzcode/VCX-go/gateway/rest"
 )
 
 const (
@@ -32,8 +32,10 @@ func strictSettings(srv *handler.Server, isAdmin func(context.Context) bool) htt
 	srv.AddTransport(transport.POST{})
 	srv.Use(extension.Introspection{})
 	srv.Use(&extension.ComplexityLimit{
-		Func: func(ctx context.Context, rc *graphql.OperationContext) int {
-			if rc != nil && rc.Operation != nil && hasIntrospection(rc.Operation.SelectionSet, rc.Doc.Fragments) && isAdmin(ctx) {
+		// An introspection query is long: its limit is raised for the request, whoever sends it. Who may send one is
+		// decided once, below, before anything is executed.
+		Func: func(_ context.Context, rc *graphql.OperationContext) int {
+			if rc != nil && rc.Operation != nil && hasIntrospection(rc.Operation.SelectionSet, rc.Doc.Fragments) {
 				return 5000
 			}
 			return maxQueryComplex
@@ -85,10 +87,10 @@ func strictSettings(srv *handler.Server, isAdmin func(context.Context) bool) htt
 		}
 	})
 
-	ui := playground.Handler("VCX GraphQL", "/graphql")
+	ui := playgroundPage()
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !isAdmin(r.Context()) {
-			writeStatusError(w, http.StatusForbidden, "Forbidden resource")
+			rest.WriteError(w, http.StatusForbidden, "Forbidden resource")
 			return
 		}
 		ui.ServeHTTP(w, r)

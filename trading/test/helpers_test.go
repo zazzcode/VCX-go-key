@@ -96,27 +96,3 @@ func listens(t *testing.T, address string) bool {
 	}
 	return conn.Close() == nil
 }
-
-// reachedElsewhere tries the port on every address of this machine that is not the loopback's, and lists those that
-// reach it.
-func reachedElsewhere(t *testing.T, port string) []string {
-	t.Helper()
-	addresses, err := net.InterfaceAddrs()
-	if err != nil {
-		t.Fatal(err)
-	}
-	var reached []string
-	for _, one := range addresses {
-		ipnet, ok := one.(*net.IPNet)
-		if !ok || ipnet.IP.IsLoopback() {
-			continue
-		}
-		address := net.JoinHostPort(ipnet.IP.String(), port)
-		dialer := net.Dialer{Timeout: 300 * time.Millisecond}
-		if conn, err := dialer.Dial("tcp", address); err == nil {
-			_ = conn.Close()
-			reached = append(reached, address)
-		}
-	}
-	return reached
-}

@@ -8,6 +8,7 @@ import (
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 	"github.com/zazzcode/VCX-go/internal/labdata"
+	"github.com/zazzcode/VCX-go/internal/labtest"
 	"google.golang.org/grpc/health/grpc_health_v1"
 
 	commonv1 "github.com/zazzcode/VCX-go/proto/common/v1"
@@ -55,7 +56,7 @@ func TestTheListenerIsTheLoopbacks(t *testing.T) {
 	if err != nil || host != labconfig.Loopback {
 		t.Errorf("the service listens on %q, and not on the loopback, %s", h.Addr(), labconfig.Loopback)
 	}
-	if elsewhere := reachedElsewhere(t, port); len(elsewhere) > 0 {
+	if elsewhere := labtest.ReachedElsewhere(t, port); len(elsewhere) > 0 {
 		t.Errorf("the service is reached on %q, and not on the loopback alone", elsewhere)
 	}
 	h.closed(t)

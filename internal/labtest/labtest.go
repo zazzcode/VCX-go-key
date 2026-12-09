@@ -13,7 +13,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"time"
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
@@ -51,13 +50,13 @@ type Options struct {
 // A Harness is one service under test, started, and what a test calls it with.
 type Harness struct {
 	service Service
-	dir     string // short, and the harness's own: the service's binary and the run's directory are in it
-	bin     string // the service's binary, built once: the restart starts it again
-	port    int
-	addr    string
-	engine  string // where the service's engine listens; "" when it has none
-	run     *launcher.Run
-	proc    *launcher.Process
+	runFolder
+	bin    string // the service's binary, built once: the restart starts it again
+	port   int
+	addr   string
+	engine string // where the service's engine listens; "" when it has none
+	run    *launcher.Run
+	proc   *launcher.Process
 	// The harness's outbound record, made once and kept across a restart, and the dialer that writes it: every address
 	// the harness's own clients and its probe dialed, and every name they looked up. It is read at the stop, where it
 	// holds the loopback alone (AGENTS.md's invariant 5; AC14 of the foundation's specification): the harness's own
@@ -80,11 +79,11 @@ func Start(ctx context.Context, service Service, o Options) (*Harness, error) {
 	if !service.Name.IsServer() {
 		return nil, fmt.Errorf("labtest: %s is not a service of the lab", service.Name)
 	}
-	dir, err := os.MkdirTemp("", "vcx-")
+	own, err := makeRunFolder(ctx)
 	if err != nil {
 		return nil, err
 	}
-	h := &Harness{service: service, dir: dir}
+	h := &Harness{service: service, runFolder: own}
 	if err = h.begin(ctx, o); err != nil {
 		// What was started is stopped, whatever it takes, before the error is returned.
 		if h.proc != nil {
@@ -146,9 +145,6 @@ func (h *Harness) Close(ctx context.Context) error {
 	if h.run != nil {
 		errs = append(errs, h.run.Stop(ctx))
 	}
-	if h.dir != "" {
-		errs = append(errs, os.RemoveAll(h.dir))
-	}
-	h.dir = ""
+	errs = append(errs, h.remove())
 	return errors.Join(errs...)
 }

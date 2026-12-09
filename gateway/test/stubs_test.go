@@ -3,6 +3,7 @@ package test
 import (
 	"context"
 	"sync"
+	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
@@ -24,18 +25,24 @@ type recordedCall struct {
 	Req    any
 }
 
+// newStubBase is the base of a stub of the service named, on the engine named.
+func newStubBase(name, engine string) stubBase {
+	return stubBase{name: name, engine: engine, storeUp: true, arrivals: map[string]int{}, ended: make(chan error, 4)}
+}
+
 type stubBase struct {
 	commonv1.UnimplementedLabServer
-	name        string
-	engine      string
-	mu          sync.Mutex
-	calls       []recordedCall
-	storeUp     bool
-	healthErr   error
-	resetErr    error
-	server      *grpc.Server
-	port        int
-	cancelledCh chan struct{}
+	name      string
+	engine    string
+	mu        sync.Mutex
+	calls     []recordedCall
+	arrivals  map[string]int // by method, each RPC that reached the stub: the chains' refusals among them
+	storeUp   bool
+	healthErr error
+	resetErr  error
+	server    *grpc.Server
+	port      int
+	ended     chan error // how the context of a call ended, from each handler that waited for it
 }
 
 func (b *stubBase) record(ctx context.Context, method string, req any) {
@@ -53,16 +60,48 @@ func (b *stubBase) Calls() []recordedCall {
 	return out
 }
 
+// ResetCalls forgets the calls recorded and the arrivals counted.
 func (b *stubBase) ResetCalls() {
 	b.mu.Lock()
 	b.calls = nil
+	clear(b.arrivals)
 	b.mu.Unlock()
 }
 
-func (b *stubBase) signalCancelled() {
+// arriving is an interceptor of the stub's server, before its chains: it counts each RPC that reaches the stub, a call
+// the chains refuse among them, which its handler then never records.
+func (b *stubBase) arriving() grpc.UnaryServerInterceptor {
+	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, next grpc.UnaryHandler) (any, error) {
+		b.mu.Lock()
+		b.arrivals[info.FullMethod]++
+		b.mu.Unlock()
+		return next(ctx, req)
+	}
+}
+
+// Arrivals is how many RPCs reached the stub for the method.
+func (b *stubBase) Arrivals(method string) int {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.arrivals[method]
+}
+
+// sawEnd is the report of a handler that waited for the context of its call and saw it end: how the context ended.
+func (b *stubBase) sawEnd(err error) {
 	select {
-	case b.cancelledCh <- struct{}{}:
+	case b.ended <- err:
 	default:
+	}
+}
+
+// awaitEnd waits up to three seconds for the report of a handler that waited for its context, and answers how the
+// context ended; ok is false when no report came.
+func (b *stubBase) awaitEnd() (err error, ok bool) {
+	select {
+	case err = <-b.ended:
+		return err, true
+	case <-time.After(3 * time.Second):
+		return nil, false
 	}
 }
 
@@ -102,19 +141,13 @@ type accountsStub struct {
 	accountsv1.UnimplementedAccountsServer
 	currentUserErr error
 	getUserErr     error
-	hangCurrent    bool
 }
 
 func (s *accountsStub) CurrentUser(ctx context.Context, req *accountsv1.CurrentUserRequest) (*accountsv1.User, error) {
 	s.record(ctx, accountsv1.Accounts_CurrentUser_FullMethodName, req)
 	s.mu.Lock()
-	hang, err := s.hangCurrent, s.currentUserErr
+	err := s.currentUserErr
 	s.mu.Unlock()
-	if hang {
-		<-ctx.Done()
-		s.signalCancelled()
-		return nil, ctx.Err()
-	}
 	if err != nil {
 		return nil, err
 	}
@@ -179,7 +212,7 @@ func (s *tradingStub) ListMarkets(ctx context.Context, req *tradingv1.ListMarket
 	s.mu.Unlock()
 	if hang {
 		<-ctx.Done()
-		s.signalCancelled()
+		s.sawEnd(ctx.Err())
 		return nil, ctx.Err()
 	}
 	if err != nil {

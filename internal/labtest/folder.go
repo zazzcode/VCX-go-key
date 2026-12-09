@@ -1,9 +1,38 @@
 package labtest
 
 import (
+	"context"
 	"os"
 	"testing"
 )
+
+// A runFolder is the folder a harness makes for one run: short, and its own, holding the service's binary, the run's
+// directory and what they write. It is removed at the close.
+type runFolder struct {
+	dir string // empty once removed: a second close has nothing left to do
+}
+
+// makeRunFolder makes the folder of a run when the context has not ended.
+func makeRunFolder(ctx context.Context) (runFolder, error) {
+	if err := ctx.Err(); err != nil {
+		return runFolder{}, err
+	}
+	dir, err := os.MkdirTemp("", "vcx-")
+	if err != nil {
+		return runFolder{}, err
+	}
+	return runFolder{dir: dir}, nil
+}
+
+// remove removes the folder of the run; on a second call there is nothing left to do.
+func (f *runFolder) remove() error {
+	if f.dir == "" {
+		return nil
+	}
+	err := os.RemoveAll(f.dir)
+	f.dir = ""
+	return err
+}
 
 // OwnFolder makes an empty temporary folder of the test's own and makes it the temporary folder of the test: TMPDIR is
 // it from here to the test's end, and os.TempDir() reads TMPDIR at each call, in this process and in each one it

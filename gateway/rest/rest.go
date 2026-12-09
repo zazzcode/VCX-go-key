@@ -24,6 +24,28 @@ type errorBody struct {
 	Error      string `json:"error,omitempty"`
 }
 
+// nodeReasons are the reason phrases of the HTTP statuses where Node's table, which VCX-nestjs writes, differs from Go's.
+var nodeReasons = map[int]string{
+	http.StatusRequestEntityTooLarge:        "Payload Too Large",
+	http.StatusRequestURITooLong:            "URI Too Long",
+	http.StatusRequestedRangeNotSatisfiable: "Range Not Satisfiable",
+}
+
+// StatusText is the reason phrase VCX-nestjs writes with an HTTP status, Node's table: "Payload Too Large" for 413,
+// where Go's table holds the older phrase.
+func StatusText(code int) string {
+	if reason, ok := nodeReasons[code]; ok {
+		return reason
+	}
+	return http.StatusText(code)
+}
+
+// WriteError answers an error of the gateway's own in VCX-nestjs's REST shape: the status, the message and the reason
+// phrase. It is the one writer of that shape beside writeGRPCError.
+func WriteError(w http.ResponseWriter, code int, message string) {
+	writeJSON(w, code, errorBody{StatusCode: code, Message: message, Error: StatusText(code)})
+}
+
 // writeJSON serializes body as JSON with the given HTTP status code.
 func writeJSON(w http.ResponseWriter, statusCode int, body any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -36,7 +58,7 @@ func NotImplemented(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusNotImplemented, errorBody{
 		StatusCode: http.StatusNotImplemented,
 		Message:    "Not implemented",
-		Error:      http.StatusText(http.StatusNotImplemented),
+		Error:      StatusText(http.StatusNotImplemented),
 	})
 }
 
@@ -63,7 +85,7 @@ func writeGRPCError(w http.ResponseWriter, err error) {
 			}
 			errText := detail.GetError()
 			if errText == "" && code != http.StatusInternalServerError {
-				errText = http.StatusText(code)
+				errText = StatusText(code)
 			}
 			writeJSON(w, code, errorBody{StatusCode: code, Message: msg, Error: errText})
 			return
@@ -75,17 +97,17 @@ func writeGRPCError(w http.ResponseWriter, err error) {
 		writeJSON(w, code, errorBody{
 			StatusCode: code,
 			Message:    "Service unavailable",
-			Error:      http.StatusText(code),
+			Error:      StatusText(code),
 		})
 	case codes.Unauthenticated, codes.PermissionDenied, codes.InvalidArgument, codes.NotFound, codes.AlreadyExists, codes.FailedPrecondition, codes.ResourceExhausted:
 		msg := st.Message()
 		if msg == "" {
-			msg = http.StatusText(code)
+			msg = StatusText(code)
 		}
 		writeJSON(w, code, errorBody{
 			StatusCode: code,
 			Message:    msg,
-			Error:      http.StatusText(code),
+			Error:      StatusText(code),
 		})
 	default:
 		writeJSON(w, http.StatusInternalServerError, errorBody{

@@ -21,7 +21,8 @@ import (
 	"github.com/zazzcode/VCX-go/internal/labtls"
 )
 
-// callTimeoutVar optionally overrides clients.CallTimeout for tests exercising outbound deadline expiry.
+// callTimeoutVar is the setting of one run that sets the deadline the gateway places on its outbound calls: a positive
+// duration. Without it, clients.CallTimeout holds.
 const callTimeoutVar = "GATEWAY_CALL_TIMEOUT"
 
 func main() {

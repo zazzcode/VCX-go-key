@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"strconv"
 	"time"
 
@@ -21,10 +20,6 @@ import (
 
 // GatewaySpec configures how StartGateway builds and runs the gateway binary against stub or real backend services.
 type GatewaySpec struct {
-	// Dir is the gateway module directory relative to the repository root (defaults to "gateway").
-	Dir string
-	// Main is the gateway main package relative to Dir (defaults to "./cmd/gateway").
-	Main string
 	// Backends is called after the run's authority and secrets are created and before the gateway process starts. It
 	// returns the settings passed on the gateway's pipe (typically ACCOUNTS_PORT, TRADING_PORT, NOTIFICATIONS_PORT,
 	// and any test-specific settings).
@@ -33,7 +28,7 @@ type GatewaySpec struct {
 
 // GatewayHarness holds a running gateway process started by the launcher and the recorded HTTP client used to call it.
 type GatewayHarness struct {
-	dir    string
+	runFolder
 	addr   string
 	url    string
 	run    *launcher.Run
@@ -45,21 +40,12 @@ type GatewayHarness struct {
 // StartGateway builds the gateway binary with GOWORK=off, creates a run with its own authority and secrets, invokes
 // spec.Backends, starts the gateway on a free loopback port, and waits until GET /api/v1/health answers over HTTP.
 func StartGateway(ctx context.Context, spec GatewaySpec, o Options) (*GatewayHarness, error) {
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-	if spec.Dir == "" {
-		spec.Dir = "gateway"
-	}
-	if spec.Main == "" {
-		spec.Main = "./cmd/gateway"
-	}
-	dir, err := os.MkdirTemp("", "vcx-")
+	own, err := makeRunFolder(ctx)
 	if err != nil {
 		return nil, err
 	}
-	h := &GatewayHarness{dir: dir}
-	if err := h.begin(ctx, spec, o); err != nil {
+	h := &GatewayHarness{runFolder: own}
+	if err = h.begin(ctx, spec, o); err != nil {
 		end, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		return nil, errors.Join(err, h.Close(end))
@@ -68,7 +54,7 @@ func StartGateway(ctx context.Context, spec GatewaySpec, o Options) (*GatewayHar
 }
 
 func (h *GatewayHarness) begin(ctx context.Context, spec GatewaySpec, o Options) error {
-	bin, err := build(ctx, Service{Name: labtls.Gateway, Dir: spec.Dir, Main: spec.Main}, h.dir)
+	bin, err := build(ctx, Service{Name: labtls.Gateway, Dir: "gateway", Main: "./cmd/gateway"}, h.dir)
 	if err != nil {
 		return err
 	}
@@ -176,9 +162,6 @@ func (h *GatewayHarness) Close(ctx context.Context) error {
 	if h.run != nil {
 		errs = append(errs, h.run.Stop(ctx))
 	}
-	if h.dir != "" {
-		errs = append(errs, os.RemoveAll(h.dir))
-	}
-	h.dir = ""
+	errs = append(errs, h.remove())
 	return errors.Join(errs...)
 }

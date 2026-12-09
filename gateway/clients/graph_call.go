@@ -10,8 +10,8 @@ import (
 	"google.golang.org/grpc/metadata"
 )
 
-// CallTimeout is the deadline placed on every outbound gRPC call from the gateway. A variable so tests can shorten it
-// while proving the default is ten seconds.
+// CallTimeout is the deadline placed on every outbound gRPC call from the gateway: ten seconds, unless a run sets its
+// own.
 var CallTimeout = 10 * time.Second
 
 type (

@@ -25,15 +25,13 @@ type Route struct {
 	Path   string `json:"path"`
 }
 
-// Dependencies are the services and hooks NewMux wires into the gateway's handlers.
+// Dependencies are the services NewMux wires into the gateway's handlers.
 type Dependencies struct {
 	Clients *clients.Clients
-	// IsAdmin, when non-nil, overrides the default check that asks accounts.CurrentUser whether the caller holds ADMIN.
-	IsAdmin func(context.Context) bool
 }
 
 // defaultIsAdmin asks accounts.CurrentUser using the caller's forwarded credentials whether the caller holds the ADMIN
-// role; the gateway itself verifies no tokens.
+// role; the gateway itself verifies no tokens. Without clients it answers false.
 func defaultIsAdmin(c *clients.Clients) func(context.Context) bool {
 	return func(ctx context.Context) bool {
 		if c == nil || c.Accounts == nil {
@@ -50,10 +48,7 @@ func defaultIsAdmin(c *clients.Clients) func(context.Context) bool {
 // NewMux builds the gateway's single http.ServeMux and returns it together with the exact (method, path) routes
 // registered on it. No second hand-written route list exists.
 func NewMux(deps Dependencies) (*http.ServeMux, []Route) {
-	isAdmin := deps.IsAdmin
-	if isAdmin == nil {
-		isAdmin = defaultIsAdmin(deps.Clients)
-	}
+	isAdmin := defaultIsAdmin(deps.Clients)
 	postGQL, getGQL := newGraphQL(&graph.Resolver{Clients: deps.Clients}, isAdmin)
 	h := &rest.Handlers{Clients: deps.Clients}
 

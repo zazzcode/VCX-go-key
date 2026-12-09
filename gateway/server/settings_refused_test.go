@@ -4,7 +4,6 @@ package server
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -30,9 +29,10 @@ func TestStrictServerTimeouts(t *testing.T) {
 	}
 }
 
-// TestStrictSettingsRefusesExcessiveAliases proves strictSettings caps aliased root fields.
+// TestStrictSettingsRefusesExcessiveAliases proves strictSettings caps aliased root fields. With no clients no caller
+// is an administrator, and an administrator is not needed for the question.
 func TestStrictSettingsRefusesExcessiveAliases(t *testing.T) {
-	mux, _ := NewMux(Dependencies{IsAdmin: func(context.Context) bool { return false }})
+	mux, _ := NewMux(Dependencies{})
 	var b strings.Builder
 	b.WriteString("{ ")
 	for i := range 12 {

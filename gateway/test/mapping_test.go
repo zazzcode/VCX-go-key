@@ -10,6 +10,7 @@ import (
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 	"github.com/zazzcode/VCX-go/internal/labdata"
+	"github.com/zazzcode/VCX-go/internal/labtest"
 	accountsv1 "github.com/zazzcode/VCX-go/proto/accounts/v1"
 	commonv1 "github.com/zazzcode/VCX-go/proto/common/v1"
 	notificationsv1 "github.com/zazzcode/VCX-go/proto/notifications/v1"
@@ -265,7 +266,7 @@ func TestListenerIsOnLoopback(t *testing.T) {
 	if err != nil || host != labconfig.Loopback {
 		t.Errorf("gateway listens on %q, expected %s", r.Addr(), labconfig.Loopback)
 	}
-	if elsewhere := reachedElsewhere(t, port); len(elsewhere) > 0 {
+	if elsewhere := labtest.ReachedElsewhere(t, port); len(elsewhere) > 0 {
 		t.Errorf("gateway reachable off loopback on %v", elsewhere)
 	}
 	r.closed(t)
