@@ -55,10 +55,13 @@ func Engines() []launcher.Engine {
 	return engines
 }
 
-// settings are what a process is given beside what the launcher gives every one: its port, and the address of its
-// engine when it has one.
+// settings are what a process is given beside what the launcher gives every one: the lab's four addresses, which each
+// process reads as its registry, and the address of its engine when it has one.
 func settings(p Process, ports labconfig.Registry, store string) labconfig.Values {
-	values := labconfig.Values{labconfig.PortVar(labconfig.Service(p.Name)): strconv.Itoa(ports[labconfig.Service(p.Name)].Port)}
+	values := labconfig.Values{}
+	for _, service := range labconfig.Services() {
+		values[labconfig.PortVar(service)] = strconv.Itoa(ports[service].Port)
+	}
 	if p.Setting != "" {
 		values[p.Setting] = store
 	}

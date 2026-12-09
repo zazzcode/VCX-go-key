@@ -62,14 +62,16 @@ func (l *Lab) dial(ctx context.Context, address string) (net.Conn, error) {
 	return l.dialer.DialContext(ctx, "tcp", address)
 }
 
-// serving waits until the gateway answers GET /api/v1/health, through the lab's dialer, or ends, or ctx is done. An
-// answer of any status serves: one of 503 says that a service is down, not that the gateway is.
+// serving waits until the gateway answers GET /api/v1/health with 200, through the lab's dialer, or ends, or ctx is done.
+// Another status is not the lab up: a 503 says that the gateway cannot reach a service, and the wait goes on and names
+// the status at the end.
 func (l *Lab) serving(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, StartTimeout)
 	defer cancel()
 	client := labnet.Guarded(l.record, l.origins...)
 	defer client.CloseIdleConnections()
 	health := l.URL() + "/api/v1/health"
+	last := "no answer"
 	for {
 		answer, err := http.NewRequestWithContext(ctx, http.MethodGet, health, nil)
 		if err != nil {
@@ -77,17 +79,18 @@ func (l *Lab) serving(ctx context.Context) error {
 		}
 		response, err := client.Do(answer)
 		if err == nil {
-			_, _ = io.Copy(io.Discard, response.Body)
+			body, _ := io.ReadAll(response.Body)
 			_ = response.Body.Close()
-			if response.StatusCode == http.StatusOK || response.StatusCode == http.StatusServiceUnavailable {
+			if response.StatusCode == http.StatusOK {
 				return nil
 			}
+			last = response.Status + " " + string(body)
 		}
 		if ended, how := l.procs[Gateway().Name].Exited(); ended {
 			return fmt.Errorf("%s ended before it answered %s: %v; its last output:\n%s", Gateway().Name, health, how, l.procs[Gateway().Name].Tail())
 		}
 		if ctx.Err() != nil {
-			return fmt.Errorf("%s does not answer %s: %v; its last output:\n%s", Gateway().Name, health, ctx.Err(), l.procs[Gateway().Name].Tail())
+			return fmt.Errorf("%s does not answer 200 to %s, and answered last %s: %v; its last output:\n%s", Gateway().Name, health, last, ctx.Err(), l.procs[Gateway().Name].Tail())
 		}
 		select {
 		case <-ctx.Done():

@@ -52,9 +52,10 @@ type Lab struct {
 
 // Start starts the lab in its order: the run begun; the four binaries built by the launcher into the run's directory;
 // the engines fetched, checked and started, before any listener of the lab opens; the three services started and each
-// waited for over mutual TLS by the probe; the gateway started and waited for until GET /api/v1/health answers; and a
-// person's files, when they are asked for. A failure at any point stops what was started, in Stop's order, and names
-// what went wrong with the last of what the process wrote.
+// waited for over mutual TLS by the probe; the gateway started and waited for until GET /api/v1/health answers 200; and
+// a person's files, when they are asked for. Every process is given the lab's four addresses, which each reads as its
+// registry. A failure at any point stops what was started, in Stop's order, and names what went wrong with the last of
+// what the process wrote.
 func Start(ctx context.Context, o Options) (*Lab, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err

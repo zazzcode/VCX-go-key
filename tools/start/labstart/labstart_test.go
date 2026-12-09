@@ -44,13 +44,15 @@ func TestTheTableNamesTheLabAsItIsStarted(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, p := range Processes {
-		service := labconfig.Service(p.Name)
-		given := settings(p, ports, "127.0.0.1:1")
-		want := labconfig.Values{labconfig.PortVar(service): strconv.Itoa(ports[service].Port)}
+		// Each is given the lab's four addresses, which it reads as its registry, and the address of its engine.
+		want := labconfig.Values{}
+		for _, service := range labconfig.Services() {
+			want[labconfig.PortVar(service)] = strconv.Itoa(ports[service].Port)
+		}
 		if p.Setting != "" {
 			want[p.Setting] = "127.0.0.1:1"
 		}
-		if !maps.Equal(given, want) {
+		if given := settings(p, ports, "127.0.0.1:1"); !maps.Equal(given, want) {
 			t.Errorf("%s is given %v, not %v", p.Name, given, want)
 		}
 	}
@@ -176,6 +178,37 @@ func TestTheStopReadsTheRecordEachProcessHandedBack(t *testing.T) {
 				t.Errorf("the stop does not name the name looked up: %v", err)
 			}
 		})
+	}
+}
+
+// TestTheGatewayIsWaitedForUntilHealthAnswers200: an answer of another status is not the lab up. A gateway that answers
+// 503 is waited for until the timeout, the start fails naming the status, and what was started is stopped.
+func TestTheGatewayIsWaitedForUntilHealthAnswers200(t *testing.T) {
+	t.Setenv(healthVar, "503")
+	// Short, and long enough for three stand-ins to come to serve under the race detector.
+	before := StartTimeout
+	StartTimeout = 5 * time.Second
+	t.Cleanup(func() { StartTimeout = before })
+	ports, err := PortsNothingHolds()
+	if err != nil {
+		t.Fatal(err)
+	}
+	began := time.Now()
+	lab, err := Start(t.Context(), standIns(t, ports))
+	if err == nil || lab != nil {
+		_ = lab.Stop(t.Context())
+		t.Fatalf("Start answered %v and %v for a gateway that answers 503 to its health", lab, err)
+	}
+	for _, want := range []string{"gateway", "503 Service Unavailable"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("the error does not name %q:\n%v", want, err)
+		}
+	}
+	if took := time.Since(began); took < 5*time.Second || took > 60*time.Second {
+		t.Errorf("the start took %s: the gateway was to be waited for until the timeout", took)
+	}
+	if dir := filepath.Join(os.TempDir(), "vcx-run-"+strconv.Itoa(os.Getpid())); dirIsThere(dir) {
+		t.Errorf("the directory of the run %s is there after the failed start", dir)
 	}
 }
 

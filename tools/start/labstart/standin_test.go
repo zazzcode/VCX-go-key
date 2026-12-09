@@ -26,10 +26,12 @@ import (
 // recordVar tells a stand-in how it is to end as to its outbound record: "withheld", it hands none back; "elsewhere",
 // it asks first for a name and for an address off the loopback, each refused by its own dialer before a connection is
 // made and recorded all the same; "ends", it ends at once, before it serves. notesVar names a file where each stand-in
-// writes its process id when it starts, a line each.
+// writes its process id when it starts, a line each. healthVar, "503", makes the gateway's stand-in answer that to
+// GET /api/v1/health.
 const (
 	recordVar = "LABSTART_STANDIN_RECORD"
 	notesVar  = "LABSTART_STANDIN_NOTES"
+	healthVar = "LABSTART_STANDIN_HEALTH"
 )
 
 // TestMain is the tests' own main, and the stand-in of a process of the lab: this test executable, copied under the name
@@ -111,7 +113,7 @@ func serve(ctx context.Context, how string) (err error) {
 	// Where it listens: the port the registry gives it, on the loopback and nowhere else.
 	port := strconv.Itoa(cfg.Registry[labconfig.Service(material.Name)].Port)
 	if material.Name == labtls.Gateway {
-		return answerHTTP(ctx, port)
+		return answerHTTP(ctx, port, os.Getenv(healthVar))
 	}
 	listener, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", port))
 	if err != nil {
@@ -126,15 +128,21 @@ func serve(ctx context.Context, how string) (err error) {
 	return server.Serve(listener)
 }
 
-// answerHTTP is the gateway's stand-in: GET /api/v1/health answers 200, and nothing else is served.
-func answerHTTP(ctx context.Context, port string) error {
+// answerHTTP is the gateway's stand-in: GET /api/v1/health answers 200, or 503 when LABSTART_STANDIN_HEALTH says so, and
+// nothing else is served.
+func answerHTTP(ctx context.Context, port, health string) error {
 	listener, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", port))
 	if err != nil {
 		return err
 	}
+	status := http.StatusOK
+	if health == "503" {
+		status = http.StatusServiceUnavailable
+	}
 	server := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api/v1/health" {
 			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(status)
 			_, _ = w.Write([]byte(`{"status":"ok"}`))
 			return
 		}
