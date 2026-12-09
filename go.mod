@@ -17,10 +17,12 @@ tool (
 
 require (
 	github.com/zazzcode/VCX-go/internal/labconfig v0.0.0
+	github.com/zazzcode/VCX-go/internal/labdata v0.0.0
 	github.com/zazzcode/VCX-go/internal/labnet v0.0.0
 	github.com/zazzcode/VCX-go/internal/labtls v0.0.0
 	github.com/zazzcode/VCX-go/internal/launcher v0.0.0
 	google.golang.org/grpc v1.84.0
+	google.golang.org/protobuf v1.36.12
 )
 
 require (
@@ -134,7 +136,6 @@ require (
 	google.golang.org/genproto/googleapis/api v0.0.0-20261123191846-1e707ab9fbc2 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261123191846-1e707ab9fbc2 // indirect
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc v1.6.2 // indirect
-	google.golang.org/protobuf v1.36.12 // indirect
 	honnef.co/go/tools v0.8.2 // indirect
 	mvdan.cc/xurls/v2 v2.6.0 // indirect
 	pluginrpc.com/pluginrpc v0.6.0 // indirect
@@ -147,3 +148,5 @@ replace github.com/zazzcode/VCX-go/internal/labnet => ./internal/labnet
 replace github.com/zazzcode/VCX-go/internal/labtls => ./internal/labtls
 
 replace github.com/zazzcode/VCX-go/internal/launcher => ./internal/launcher
+
+replace github.com/zazzcode/VCX-go/internal/labdata => ./internal/labdata

@@ -43,7 +43,9 @@ type Lab struct {
 	// Ports are the lab's four addresses.
 	Ports labconfig.Registry
 	// Files is the directory of a person's files, when they were asked for.
-	Files   string
+	Files string
+	// Engines are the engines the run started, each with its process id, for a caller to read at its stop that none is left.
+	Engines []*launcher.Instance
 	procs   map[labtls.Name]*launcher.Process
 	record  *labnet.Recorder
 	dialer  *labnet.Dialer
@@ -111,6 +113,7 @@ func (l *Lab) begin(ctx context.Context, o Options) error {
 		for _, instance := range started {
 			stores[instance.Engine] = instance.Addr
 		}
+		l.Engines = started
 	}
 	// One record and one dialer for the probe, allowed the lab's four addresses: the stop reads the record.
 	addresses := make([]string, 0, len(Processes))
