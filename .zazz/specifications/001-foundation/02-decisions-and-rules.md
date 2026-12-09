@@ -20,6 +20,7 @@
   - [D-13 — The planned commands](#d-13--the-planned-commands)
   - [D-14 — The skeleton sits where the port map puts it](#d-14--the-skeleton-sits-where-the-port-map-puts-it)
   - [D-15 — The pattern switch line and the swapped copy](#d-15--the-pattern-switch-line-and-the-swapped-copy)
+  - [D-16 — The lab's start is written once](#d-16--the-labs-start-is-written-once)
 - [5. Agent Implementation Rules](#5-agent-implementation-rules)
   - [Team Integration](#team-integration)
   - [Command Working Directory](#command-working-directory)
@@ -148,6 +149,12 @@ Each decision answers "why this over the obvious alternative?"
 **Decision.** Each service's pattern RPC carries one switch line, a line comment on the physical line under the handler's own call, whose statement makes the same call, so that swapping the two changes nothing a test can see. It has no row, so it has no ID: `//switch: <statement>`. It stays in the key and is never published. The swapped copy is made by a function of `internal/labtest`, in a key-only file, and is built and tested with the build tag `swapped`; `internal/labtest` holds the constant `Swapped`, false without the tag and true with it ([`000a-two-repositories`, §8.2](../000a-two-repositories/04-execution-sequence.md#82-where-later-work-lands) and [D-7](../000a-two-repositories/02-decisions-and-rules.md#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy); [INVARIANT 7](01-reading-and-scope.md#invariant-7--a-key-only-file-begins-with-the-marker-a-switch-line-has-its-fixed-form) gives the line's form).
 
 **Why.** Three things are proven on real code before any row exists: the publication removes the line, the check passes on what is left, and the harness's copy builds and passes Step 1's suites. It is also the line a Step 2 builder copies.
+
+### D-16 — The lab's start is written once
+
+**Decision.** The lab's start, its table of four processes, its order and its stop, is one package of the root module, `tools/start/labstart`, used by the command a person runs (`go tool start`, in `tools/start/main.go`) and by the end-to-end suite (`tests/e2e/`). It imports no service's module (a binary is built by `internal/launcher` from its module's directory) and no `internal/` module imports it. The ports are not the table's: the command reads the four from the environment as `internal/labconfig` reads them, and the suite chooses ports nothing holds. The probe's connection is one physical statement, reached for the three services alike, which takes the service's address from the registry and the `launcher` certificate from the run; it stands in `tools/start/labstart/probe.go`, where the port map's row `TLS-003` puts its second site, whose pair Step 3 writes under it ([the ambiguities note, B5](../../project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md)). The lead's ruling of 2026-12-09.
+
+**Why.** Written twice, the command and the suite would drift, and the suite would prove another order than the one a person runs; and the dial line has to stand under `tools/start`, as the row says, so that one line serves both.
 
 ---
 

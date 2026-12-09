@@ -75,7 +75,7 @@ func (h *GatewayHarness) begin(ctx context.Context, spec GatewaySpec, o Options)
 	if err != nil {
 		return err
 	}
-	values["GATEWAY_PORT"] = strconv.Itoa(port)
+	values[labconfig.PortVar(labconfig.Gateway)] = strconv.Itoa(port)
 	registry, err := labconfig.NewRegistry(values)
 	if err != nil {
 		return err

@@ -45,6 +45,8 @@ VCX-go/
 
 **Generated code is committed**, so a clone builds with the toolchain alone: `*.pb.go`, `*_grpc.pb.go` under `proto/`, and gqlgen's output under `gateway/graph/generated/`. It is excluded from the size rule and from the hash ground truth: it is written by `buf` and gqlgen, not by a builder.
 
+**`tools/start/`** (Step 1, 2026-12-09) is `go tool start`: `main.go`, the command a person runs, and `labstart/`, the lab's table of four processes, its order and its stop, written once for the command and for the end-to-end suite under `tests/e2e/`. It is a package of the root module, imports no service's module (a binary is built by `internal/launcher` from its module's directory) and is imported by no `internal/` module.
+
 **As published**, first on 2026-12-08. `go tool publish make` writes the tree of `VCX-go` from this one, and nothing else writes it ([`000a-two-repositories`, D-12](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-12--what-the-publication-does-step-by-step)). Left out: `.zazz/`, `.agents/`, `.zcode/`, `catalog/`, `docs/vulnerabilities/`, `tests/expected-*.json`, each service's scenario collection, every file that begins with the key-only marker, and `application/`. Written in: the six files of `application/`, at the paths they take there. Removed from a kept Go file: a switch line, a sink marker and a `//lint:ignore` line. Removed from the root module: each `tool` whose package is gone, `publish` among them. The key held 357 files at `ff3ca80`: 165 are left out by rule (114 under `.zazz/`, 20 under `.agents/`, 2 under `.zcode/`, 23 key-only, and the 6 of `application/`), 3 root files are replaced by `application/`'s, and 189 are copied byte for byte; the tree as published holds 195.
 
 ## 2. Modules

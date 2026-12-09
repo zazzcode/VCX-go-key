@@ -8,13 +8,20 @@ tool (
 	github.com/zazzcode/VCX-go/tools/each
 	github.com/zazzcode/VCX-go/tools/parity
 	github.com/zazzcode/VCX-go/tools/publish
+	github.com/zazzcode/VCX-go/tools/start
 	golang.org/x/vuln/cmd/govulncheck
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc
 	google.golang.org/protobuf/cmd/protoc-gen-go
 	honnef.co/go/tools/cmd/staticcheck
 )
 
-require github.com/zazzcode/VCX-go/internal/labnet v0.0.0
+require (
+	github.com/zazzcode/VCX-go/internal/labconfig v0.0.0
+	github.com/zazzcode/VCX-go/internal/labnet v0.0.0
+	github.com/zazzcode/VCX-go/internal/labtls v0.0.0
+	github.com/zazzcode/VCX-go/internal/launcher v0.0.0
+	google.golang.org/grpc v1.84.0
+)
 
 require (
 	buf.build/gen/go/bufbuild/bufplugin/protocolbuffers/go v1.36.12-20261002170247-538130002972.2 // indirect
@@ -96,6 +103,7 @@ require (
 	github.com/spiffe/go-spiffe/v2 v2.8.1 // indirect
 	github.com/tetratelabs/wazero v1.12.0 // indirect
 	github.com/tidwall/btree v1.8.2 // indirect
+	github.com/ulikunitz/xz v0.5.18 // indirect
 	go.lsp.dev/jsonrpc2 v0.10.0 // indirect
 	go.lsp.dev/pkg v0.0.0-20210717090340-384b27a52fb2 // indirect
 	go.lsp.dev/protocol v0.12.0 // indirect
@@ -125,7 +133,6 @@ require (
 	google.golang.org/api v0.278.0 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20261123191846-1e707ab9fbc2 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261123191846-1e707ab9fbc2 // indirect
-	google.golang.org/grpc v1.84.0 // indirect
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc v1.6.2 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
 	honnef.co/go/tools v0.8.2 // indirect
@@ -133,4 +140,10 @@ require (
 	pluginrpc.com/pluginrpc v0.6.0 // indirect
 )
 
+replace github.com/zazzcode/VCX-go/internal/labconfig => ./internal/labconfig
+
 replace github.com/zazzcode/VCX-go/internal/labnet => ./internal/labnet
+
+replace github.com/zazzcode/VCX-go/internal/labtls => ./internal/labtls
+
+replace github.com/zazzcode/VCX-go/internal/launcher => ./internal/launcher

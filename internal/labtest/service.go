@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
@@ -32,7 +31,7 @@ func (h *Harness) launch(ctx context.Context, bin string, port int) error {
 		}
 	}
 	h.port = port
-	variable := strings.ToUpper(string(h.service.Name)) + "_PORT"
+	variable := labconfig.PortVar(labconfig.Service(h.service.Name))
 	values := labconfig.Values{variable: strconv.Itoa(port)}
 	if h.service.Settings != nil {
 		for name, value := range h.service.Settings(h.engine) {

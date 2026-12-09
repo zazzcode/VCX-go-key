@@ -58,6 +58,16 @@ func Services() []Service {
 	return services
 }
 
+// PortVar is the name of the variable a service's port is read from, as a process is given its port in its settings.
+func PortVar(service Service) string {
+	for _, p := range ports {
+		if p.service == service {
+			return p.variable
+		}
+	}
+	return ""
+}
+
 // NewRegistry reads the four ports from v: each from its variable, and at the first lab's port when the variable is not
 // set. A variable that is not a port from 1 to 65535 is refused by name.
 func NewRegistry(v Values) (Registry, error) {
