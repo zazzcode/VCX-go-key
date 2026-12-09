@@ -117,12 +117,12 @@ Each decision answers "why this over the obvious alternative?"
 
 | Purpose | Planned command |
 | --- | --- |
-| Start the lab; Ctrl-C stops it | `go tool start` |
+| Start the lab; Ctrl-C stops it | `go tool start` (run on 2026-12-09; it reads `GATEWAY_PORT`, `ACCOUNTS_PORT`, `TRADING_PORT` and `NOTIFICATIONS_PORT` from the environment, the first lab's ports as the defaults, and prints the line of a person's gRPC call below with the ports it was given) |
 | Format check | `go tool each -- gofmt -l .` (fails on any output) |
 | Vet, staticcheck | `go tool each -- go vet ./...`; `go tool each -- staticcheck ./...` |
 | Unit tests | `go tool each -- go test ./...` |
 | One service's integration tests | `cd accounts && GOWORK=off go test -tags integration ./test/...` |
-| End to end | `GOWORK=off go test -tags e2e ./tests/e2e/...` |
+| End to end | `GOWORK=off go test -tags e2e ./tests/e2e/...` (run on 2026-12-09, with `-race` too; five tests, each starting the lab on ports nothing holds and stopping it at its end) |
 | Races | the same commands with `-race` |
 | Generate protos | `go tool buf generate` from `proto/`, in the form Step 1 finds works |
 | Generate the gateway's code | `cd gateway && GOWORK=off go tool gqlgen generate` (run on 2026-12-08; leaves a fresh clone unchanged) |
