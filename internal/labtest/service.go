@@ -4,10 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net"
-	"os"
-	"os/exec"
-	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -24,39 +20,6 @@ import (
 // StartTimeout is how long a service is given from its start until it answers that it serves. A variable for a test
 // to shorten.
 var StartTimeout = 60 * time.Second
-
-// build builds the service's binary from its module, with GOWORK=off and from the module's directory, and answers
-// where it is: in dir, which the harness removes.
-func build(ctx context.Context, s Service, dir string) (string, error) {
-	if s.Main == "" {
-		return "", fmt.Errorf("labtest: %s has no main package to build", s.Name)
-	}
-	// The go command of the path: a test binary is run by it, and the build is made by no other.
-	goBin, err := exec.LookPath("go")
-	if err != nil {
-		return "", fmt.Errorf("labtest: the go command, which builds %s, is not on the path: %w", s.Main, err)
-	}
-	bin := filepath.Join(dir, "service")
-	cmd := exec.CommandContext(ctx, goBin, "build", "-o", bin, s.Main)
-	cmd.Dir = filepath.Join(root(), filepath.FromSlash(s.Dir))
-	env := make([]string, 0, len(os.Environ())+1)
-	for _, one := range os.Environ() {
-		if !strings.HasPrefix(one, "GOWORK=") {
-			env = append(env, one)
-		}
-	}
-	cmd.Env = append(env, "GOWORK=off")
-	if out, err := cmd.CombinedOutput(); err != nil {
-		return "", fmt.Errorf("labtest: building %s of %s, with GOWORK=off: %v\n%s", s.Main, s.Dir, err, out)
-	}
-	return bin, nil
-}
-
-// root is the repository's root: the directory above internal/labtest, where this package's sources are.
-func root() string {
-	_, file, _, _ := runtime.Caller(0)
-	return filepath.Clean(filepath.Join(filepath.Dir(file), "..", ".."))
-}
 
 // launch starts the service: a port nothing holds, on the loopback, is chosen for it when none is given, and it is
 // given in its settings; its own settings are added; and it is started by the run, which gives it its material and

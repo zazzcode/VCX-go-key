@@ -54,7 +54,7 @@ func StartGateway(ctx context.Context, spec GatewaySpec, o Options) (*GatewayHar
 }
 
 func (h *GatewayHarness) begin(ctx context.Context, spec GatewaySpec, o Options) error {
-	bin, err := build(ctx, Service{Name: labtls.Gateway, Dir: "gateway", Main: "./cmd/gateway"}, h.dir)
+	bin, err := launcher.Build(ctx, "gateway", "./cmd/gateway", h.dir, "service")
 	if err != nil {
 		return err
 	}

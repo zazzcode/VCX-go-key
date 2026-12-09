@@ -26,8 +26,8 @@ VCX-go/
 │   ├── labtls/                 the run's authority, certificates, server and client credentials
 │   ├── rpcauth/                the hardened interceptors: recovery, caller name, internal token, identity
 │   ├── labnet/                 the recorded dialer and resolver, the guarded HTTP client
-│   ├── labtest/                start a service or the lab from a test; gRPC and GraphQL clients
-│   └── launcher/               engines, certificates, processes, the stop check
+│   ├── labtest/                start a service or the gateway from a test; gRPC and GraphQL clients
+│   └── launcher/               the engines, the certificates, the binaries built, the processes, the stop check
 ├── proto/                      module github.com/zazzcode/VCX-go/proto
 │   ├── buf.yaml  buf.gen.yaml  the lead's
 │   ├── common/v1/              the lead's: Decimal, JSON, the error detail, Lab, Page

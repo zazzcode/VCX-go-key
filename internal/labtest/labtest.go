@@ -100,7 +100,7 @@ func Start(ctx context.Context, service Service, o Options) (*Harness, error) {
 
 // begin is the start in the lab's order: the service built, the run begun, the engine started, the service started.
 func (h *Harness) begin(ctx context.Context, o Options) error {
-	bin, err := build(ctx, h.service, h.dir)
+	bin, err := launcher.Build(ctx, h.service.Dir, h.service.Main, h.dir, "service")
 	if err != nil {
 		return err
 	}
