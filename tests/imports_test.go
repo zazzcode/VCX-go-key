@@ -15,9 +15,9 @@ import (
 	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
-// TestServicesStandAlone is AC2, the star in the module graph (SC10, NFR-13, NFR-14). It reads what a service's own code
+// TestServicesStandAlone proves the star in the module graph, no service on another. It reads what a service's own code
 // holds: its go.mod file, the imports of its files that are neither tests nor generated, and what they make of net and
-// net/http. A deliberate violation in a scratch branch fails here; one run of it is recorded in the specification's run log.
+// net/http. A deliberate violation in a scratch branch fails here.
 func TestServicesStandAlone(t *testing.T) {
 	all := modulesOf(t)
 	for _, service := range slices.DeleteFunc(slices.Clone(all), func(m moduleOf) bool { return !m.at.IsService() }) {

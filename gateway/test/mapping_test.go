@@ -18,7 +18,7 @@ import (
 )
 
 // TestAnsweringGraphQLOperations proves every answering GraphQL query and join calls its specification's RPC with the
-// expected request and maps the reply into VCX-nestjs's schema shapes (including AC8's three-service join).
+// expected request and maps the reply into VCX-nestjs's schema shapes (the join of me across the three services among them).
 func TestAnsweringGraphQLOperations(t *testing.T) {
 	r := startGateway(t)
 	memo := "limit note"
@@ -48,7 +48,7 @@ func TestAnsweringGraphQLOperations(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// AC8: me { id email orders { id } alerts { id } } answered from all three services.
+	// me { id email orders { id } alerts { id } } is answered from all three services.
 	status, resp := r.doGraphQL(t, aliceToken, `{ me { id email displayName role preferences createdAt orders { id symbol side type status limitPrice quantity memo } alerts { id symbol direction threshold label enabled } } }`, nil)
 	if status != http.StatusOK || len(resp.Errors) > 0 {
 		t.Fatalf("me join: HTTP %d, errors=%+v", status, resp.Errors)

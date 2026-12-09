@@ -40,7 +40,8 @@ type Options struct {
 
 // A Run is one start of the lab: its directory, the run's authority and certificates, the engines and the processes.
 // The launcher makes the authority and the two secrets at every start, in memory; a process is given its own on a
-// pipe. The run's order is the plan's: both engines fetched and checked, then started; then the processes of the lab.
+// pipe. The run's order is fixed: both engines are fetched and checked before one is started, and the processes of the
+// lab come after them.
 type Run struct {
 	dir       string
 	owned     bool // the run made its directory, and removes it
@@ -124,8 +125,8 @@ func (r *Run) Dir() string {
 }
 
 // Engines starts the lab's engines for the run, all of them when none is named. Both are fetched and checked before
-// one is started, since an engine listens and the downloads finish before any listener opens (FR-7.7). After a
-// process of the lab has been started none is, and the error says so with ErrOrder.
+// one is started, since an engine listens and the downloads finish before any listener opens. After a process of the
+// lab has been started none is, and the error says so with ErrOrder.
 func (r *Run) Engines(ctx context.Context, engines ...Engine) ([]*Instance, error) {
 	if len(engines) == 0 {
 		engines = Engines()

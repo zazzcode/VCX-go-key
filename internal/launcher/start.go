@@ -25,7 +25,8 @@ type Instance struct {
 	Dir    string // its data directory, in the run's directory
 	proc   *Process
 	// The outbound record of the probe that waited for the engine to listen: the addresses it dialed, to be read at
-	// the stop, where they are that one address (AGENTS.md's invariant 5).
+	// the stop, where they are that one address, as the outbound record of every process of the lab holds the loopback
+	// alone.
 	record *labnet.Recorder
 }
 

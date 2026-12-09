@@ -8,8 +8,7 @@
 //
 // Every client of the lab dials the loopback but two, and both are here: the downloads of the engines. They finish
 // before any listener opens and before any recorder exists, so they are made with this package's own client and not
-// with internal/labnet's, which records what it is asked for and reaches the loopback alone (security-model, section
-// 3; ADR-005's consequences).
+// with internal/labnet's, which records what it is asked for and reaches the loopback alone (ADR-005's consequences).
 package launcher
 
 import "errors"

@@ -109,8 +109,8 @@ func (h *Harness) Anonymous() (*grpc.ClientConn, error) {
 	)
 }
 
-// ExpectStop declares that the test expects the service to stop, by a scenario of its own or by the test's hand: the
-// close then does not name the end, and Restart may be called once.
+// ExpectStop declares that the test expects the service to stop, by a request of the lab's own or by the test's hand:
+// the close then does not name the end, and Restart may be called once.
 func (h *Harness) ExpectStop() {
 	h.expected = true
 }

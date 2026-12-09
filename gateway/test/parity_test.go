@@ -85,7 +85,7 @@ fragment TypeRef on __Type {
   }
 }`
 
-// TestStartedGatewayMatchesSnapshotByIntrospection proves AC9 against a live started gateway: asks POST /graphql for
+// TestStartedGatewayMatchesSnapshotByIntrospection proves parity against a live started gateway: asks POST /graphql for
 // introspection with an admin token, writes the answer beside server.NewMux's route list, and asserts `go tool parity
 // check` exits 0.
 func TestStartedGatewayMatchesSnapshotByIntrospection(t *testing.T) {

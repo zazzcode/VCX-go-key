@@ -94,7 +94,7 @@ func (m moduleOf) remote() bool {
 	return slices.ContainsFunc(m.mod.Require, func(r modules.Require) bool { return !local[r.Path] })
 }
 
-// TestEveryModuleIsBuiltAlone is AC1 as far as a go.mod file shows it: each says `go 1.27` and names no toolchain; every
+// TestEveryModuleIsBuiltAlone holds as far as a go.mod file shows it: each says `go 1.27` and names no toolchain; every
 // requirement is an exact version; a replace to a directory leads to that module inside the repository; and a module that
 // requires anything from outside has a go.sum, which Git tracks. The builds themselves are `go tool each -- go build ./...`
 // and `go tool each -- go vet ./...`.
@@ -149,8 +149,8 @@ func (m moduleOf) file(name string) string {
 	return m.at.Path + "/" + name
 }
 
-// TestNoWorkspaceIsTracked is AC1's other rule: no go.work is tracked, and .gitignore names it, since a workspace would
-// compute one build list for every module and raise the pins.
+// TestNoWorkspaceIsTracked proves the rule beside that one: no go.work is tracked, and .gitignore names it, since a
+// workspace would compute one build list for every module and raise the pins.
 func TestNoWorkspaceIsTracked(t *testing.T) {
 	files := tracked(t)
 	for _, name := range []string{"go.work", "go.work.sum"} {

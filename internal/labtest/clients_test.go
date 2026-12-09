@@ -81,8 +81,8 @@ func TestTheHarnessHandsTheTestItsCallers(t *testing.T) {
 	_ = conn.Close()
 }
 
-// TestTheHarnessRestartsAServiceWhoseStopWasDeclared: the test declares that it expects the stop, ends the service as
-// a scenario would, and the harness starts it again on the same address; the declaration is spent by the restart.
+// TestTheHarnessRestartsAServiceWhoseStopWasDeclared: the test declares that it expects the stop and ends the service
+// by its hand, and the harness starts it again on the same address; the declaration is spent by the restart.
 func TestTheHarnessRestartsAServiceWhoseStopWasDeclared(t *testing.T) {
 	h := started(t)
 	// The outbound record is the harness's and not the launch's: what was dialed before the restart is in it after.

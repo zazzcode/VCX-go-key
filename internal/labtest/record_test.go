@@ -18,8 +18,8 @@ import (
 // offLoopback is what an outbound record holds that is not the loopback's: each address dialed whose host is not
 // 127.0.0.1, the lab's loopback address, which every listener of the lab binds and every client of it dials, ::1 not
 // being it, as labconfig.AssertLoopback says of a dial; and each name looked up, a name being asked of a resolver the
-// record cannot see. It is how the harness's tests read a record for AC14 of the foundation's specification, whose stop
-// check the end-to-end suite makes its own.
+// record cannot see. It is how the harness's tests read a record at the stop, where it is to hold the loopback alone,
+// and how the end-to-end suite's stop check reads one.
 func offLoopback(record *labnet.Recorder) []string {
 	var off []string
 	for _, name := range record.LookedUp() {

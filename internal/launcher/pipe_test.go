@@ -186,7 +186,7 @@ func TestAProcessIsGivenItsOwnMaterialOnThePipeAndNothingIsWritten(t *testing.T)
 	}
 	sort.Strings(keys)
 	sort.Strings(certificates)
-	// The find the specification asks of a run: three files under tls/, and no other certificate or key of the lab's.
+	// What a look into the directory of a run finds: three files under tls/, and no other certificate or key of the lab's.
 	if strings.Join(keys, " ") != "tls/tool-key.pem" {
 		t.Errorf("the files holding a key of the lab's are %q, and tls/tool-key.pem alone was looked for", keys)
 	}

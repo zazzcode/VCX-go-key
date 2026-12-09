@@ -72,12 +72,12 @@ func (s Source) archive(r Release) (*url.URL, error) {
 
 // client is the launcher's own, for the two downloads of the engines: the lab's only client that dials off the
 // loopback. It is the one exception to the rule that every outbound request of the lab goes through internal/labnet's
-// recorded dialer and resolver (AGENTS.md's invariant 5; the security model's section 3; ADR-005's consequences), and
-// nothing else is: those two downloads finish before any listener opens and before any recorder exists, so they cannot
-// be made with that dialer, which records what it is asked for and reaches the loopback alone. The client takes no
-// proxy from the environment. A redirect it is answered with is followed only when the URL it leads to is https and
-// its host is one of the two publishers' names, `fastdl.mongodb.org` or `cdn.mysql.com`, with no port named, and nine
-// times at the most: the tenth is refused as every other is, naming where it would have led.
+// recorded dialer and resolver (ADR-005's consequences), and nothing else is: those two downloads finish before any
+// listener opens and before any recorder exists, so they cannot be made with that dialer, which records what it is
+// asked for and reaches the loopback alone. The client takes no proxy from the environment. A redirect it is answered
+// with is followed only when the URL it leads to is https and its host is one of the two publishers' names,
+// `fastdl.mongodb.org` or `cdn.mysql.com`, with no port named, and nine times at the most: the tenth is refused as
+// every other is, naming where it would have led.
 var client = &http.Client{
 	Transport: &http.Transport{
 		Proxy:                 nil, // none from the environment: a proxy would be one more place a download goes

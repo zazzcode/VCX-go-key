@@ -93,7 +93,7 @@ func TestThePublishersEnginesAreFetchedStartedAndStopped(t *testing.T) {
 	}
 	t.Logf("both engines listening %s after Begin, from a warm cache", warm)
 	if warm > 60*time.Second {
-		t.Errorf("the warm start of the engines took %s, more than NFR-7 gives the whole lab", warm)
+		t.Errorf("the warm start of the engines took %s, more than the minute a start of the lab is given once its engines are cached", warm)
 	}
 	record(map[string]any{"warm_start_seconds": seconds(warm), "engines": fmt.Sprint(len(got))})
 
