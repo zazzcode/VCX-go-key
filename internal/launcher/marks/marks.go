@@ -1,9 +1,17 @@
-// key-only: tools/marks/marks.go
+// key-only: internal/launcher/marks/marks.go
 
 // Package marks reads the marks a file of the key carries, which the key alone defines and the publication removes: a
 // switch line, a sink marker, a silenced linter, the first-line marker of a key-only file, and the shape of a catalogue
 // ID. The publication and the check of the ground truth read them here, so that one definition serves both, and the
 // harness reads the switch line here, to tell one from any other line when it makes the swapped copy.
+//
+// It lives in the launcher's module, and not in a package of the root module, because the launcher is the one
+// library that the root and the harness both require: it builds a binary of the lab from a module directory, for
+// the harness and for the lab's start. The harness is a module of its own. To import a package of the root it
+// would have to require the root, and a replace is read only in the module a command runs from, so every module
+// that requires the harness would carry one too, and the root's requirements, which are the tools', would enter
+// each service's build and could lift a pin that is low on purpose. The other way round, the root requiring the
+// harness, would put the harness's requirements into the root's two files, which the published root module loses.
 //
 // A line is read as text: what these functions are given is one physical line, without its end, as the publication
 // reads a file. A mark inside a string of a Go file is read the same as one in a comment, for the publication strips a

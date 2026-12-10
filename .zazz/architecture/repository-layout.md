@@ -27,7 +27,7 @@ VCX-go/
 │   ├── rpcauth/                the hardened interceptors: recovery, caller name, internal token, identity
 │   ├── labnet/                 the recorded dialer and resolver, the guarded HTTP client
 │   ├── labtest/                start a service or the gateway from a test; gRPC and GraphQL clients
-│   └── launcher/               the engines, the certificates, the binaries built, the processes, the stop check
+│   └── launcher/               the engines, the certificates, the binaries built, the processes, the stop check; marks, which defines the three patterns once
 ├── proto/                      module github.com/zazzcode/VCX-go/proto
 │   ├── buf.yaml  buf.gen.yaml  the lead's
 │   ├── common/v1/              the lead's: Decimal, JSON, the error detail, Lab, Page
@@ -36,7 +36,7 @@ VCX-go/
 ├── catalog/                    catalog.json, catalog.schema.json; the key's own: never published
 ├── postman/                    one folder per service; vcx-nestjs/ (Step 3); local.postman_environment.json
 ├── tests/                      the tests of the modules; e2e/, the expected-*.json snapshots, the first lab's committed list of fake data
-├── tools/                      root module commands: start, each, scenario, audit, coverage, size, parity, publish; modules, which finds the repository's modules; marks, which defines the three patterns once
+├── tools/                      root module commands: start, each, scenario, audit, coverage, size, parity, publish; modules, which finds the repository's modules
 ├── docs/                       for readers of the lab
 ├── application/                the six files of VCX-go that are not copied from the key's root, each at the path it takes there (000a, D-14)
 ├── .zazz/  .agents/  .zcode/   planning, skills, agent definitions; the key's own: never published
@@ -51,7 +51,7 @@ VCX-go/
 
 **`catalog/`** (Step 1, 2026-12-10) holds the catalogue and its schema: `catalog.schema.json`, the first lab's with the seven fields [ADR-008](decisions/ADR-008-owasp-dual-mapping.md) names; and `catalog.json`, which today holds the three retired entries of the [scenario catalogue](../project/scenario-catalog.md#4-retired), each `not-ported` with its reason. It exists only for the key: the publication leaves it out, with the snapshots under `tests/` that are written from it and the tools that read and write them.
 
-**The tools of the ground truth** (Step 1, 2026-12-10). `tools/marks` is a package of the root module that defines once what a switch line, a sink marker, a `//lint:ignore` line and a catalogue ID look like, and which files the publication keeps: the publication reads it, and so does `tools/scenario`. Three commands read and write the catalogue and the snapshots under `tests/`: `tools/scenario` (`check`, `update`), `tools/audit` (`update`, `check`) and `tools/coverage` (`check`). Each file of these four packages begins with the key-only marker, and none exists in `VCX-go`. `tools/size` (`check`) is published: it fails when a tracked document or a hand-written Go file is 400 lines or more, reads no generated Go file and nothing under `.agents/`, `.zcode/` or `.zazz/specifications/`, and writes nothing.
+**The tools of the ground truth** (Step 1, 2026-12-10). `internal/launcher/marks` is a package of the launcher's module, which the root and the harness both require, and defines once what a switch line, a sink marker, a `//lint:ignore` line and a catalogue ID look like, and which files the publication keeps: the publication reads it, and so does `tools/scenario`. Three commands read and write the catalogue and the snapshots under `tests/`: `tools/scenario` (`check`, `update`), `tools/audit` (`update`, `check`) and `tools/coverage` (`check`). Each file of these four packages begins with the key-only marker, and none exists in `VCX-go`. `tools/size` (`check`) is published: it fails when a tracked document or a hand-written Go file is 400 lines or more, reads no generated Go file and nothing under `.agents/`, `.zcode/` or `.zazz/specifications/`, and writes nothing.
 
 **As published**, first on 2026-12-08. `go tool publish make` writes the tree of `VCX-go` from this one, and nothing else writes it ([`000a-two-repositories`, D-12](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-12--what-the-publication-does-step-by-step)). Left out: `.zazz/`, `.agents/`, `.zcode/`, `catalog/`, `docs/vulnerabilities/`, `tests/expected-*.json`, each service's scenario collection, every file that begins with the key-only marker, and `application/`. Written in: the six files of `application/`, at the paths they take there. Removed from a kept Go file: a switch line, a sink marker and a `//lint:ignore` line. Removed from the root module: each `tool` whose package is gone, `publish` among them. The key held 357 files at `ff3ca80`: 165 are left out by rule (114 under `.zazz/`, 20 under `.agents/`, 2 under `.zcode/`, 23 key-only, and the 6 of `application/`), 3 root files are replaced by `application/`'s, and 189 are copied byte for byte; the tree as published holds 195.
 

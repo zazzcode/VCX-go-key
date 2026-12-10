@@ -230,6 +230,7 @@ The publication writes each to its path ([D-12](#d-12--what-the-publication-does
 | A write-up | Under `docs/vulnerabilities/`: the scenario's write-up and its reproduction |
 | `tools/publish/` | The tool, its tests and its fixtures |
 | `tools/scenario/`, `tools/audit/`, `tools/coverage/` | The ground-truth tools: they read and write the catalogue, the expected findings and the markers |
+| `internal/launcher/marks/` | The patterns of the key, read once: a switch line, a sink marker, a silenced linter, the first-line marker of a key-only file, the shape of a catalogue ID, and which files the publication keeps. The publication, `tools/scenario` and the harness's file that makes the swapped copy read it. It sits in the launcher's module because that is the one library the root and the harness both require, so neither requires the other for it |
 | The harness's copy | The file of `internal/labtest` that makes the swapped copy ([D-7](#d-7--both-wirings-are-proven-and-the-harness-makes-the-swapped-copy)), and its tests |
 
 | By path (a file that can carry no marker sits here) | Why it is the key's |

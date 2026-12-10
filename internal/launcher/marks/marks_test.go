@@ -1,4 +1,4 @@
-// key-only: tools/marks/marks_test.go
+// key-only: internal/launcher/marks/marks_test.go
 
 package marks
 

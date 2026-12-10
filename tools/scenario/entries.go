@@ -11,7 +11,7 @@ import (
 	"go/token"
 	"strings"
 
-	"github.com/zazzcode/VCX-go/tools/marks"
+	"github.com/zazzcode/VCX-go/internal/launcher/marks"
 )
 
 // readMarker names an entry whose sink marker is not on a line of its source: on none of the file's lines, or, when

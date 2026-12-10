@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/zazzcode/VCX-go/tools/marks"
+	"github.com/zazzcode/VCX-go/internal/launcher/marks"
 )
 
 // rootDirectory is the directory of the root module: from the working directory, the nearest that holds a go.mod, and

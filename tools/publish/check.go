@@ -12,7 +12,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/zazzcode/VCX-go/tools/marks"
+	"github.com/zazzcode/VCX-go/internal/launcher/marks"
 )
 
 // Finding is one violation reported by publish check, naming the rule, file, and 1-based line (0 for path-level issues).

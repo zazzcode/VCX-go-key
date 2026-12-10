@@ -1,4 +1,4 @@
-// key-only: tools/marks/paths.go
+// key-only: internal/launcher/marks/paths.go
 
 package marks
 

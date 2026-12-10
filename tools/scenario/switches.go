@@ -14,7 +14,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/zazzcode/VCX-go/tools/marks"
+	"github.com/zazzcode/VCX-go/internal/launcher/marks"
 )
 
 // readSwitches counts the switch lines. For each active entry, each file of its sites holds as many as the sites name

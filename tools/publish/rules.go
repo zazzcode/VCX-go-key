@@ -2,7 +2,7 @@
 
 package main
 
-import "github.com/zazzcode/VCX-go/tools/marks"
+import "github.com/zazzcode/VCX-go/internal/launcher/marks"
 
 // ReadmeWeaknessesMarker is the placeholder line in application/README.md where make writes the weakness list rendered
 // from catalog/catalog.json (000a D-18).

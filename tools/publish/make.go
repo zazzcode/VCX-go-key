@@ -15,7 +15,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/zazzcode/VCX-go/tools/marks"
+	"github.com/zazzcode/VCX-go/internal/launcher/marks"
 	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
