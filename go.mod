@@ -11,6 +11,7 @@ tool (
 	github.com/zazzcode/VCX-go/tools/parity
 	github.com/zazzcode/VCX-go/tools/publish
 	github.com/zazzcode/VCX-go/tools/scenario
+	github.com/zazzcode/VCX-go/tools/size
 	github.com/zazzcode/VCX-go/tools/start
 	golang.org/x/vuln/cmd/govulncheck
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc
