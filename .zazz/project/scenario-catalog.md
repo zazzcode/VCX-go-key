@@ -303,7 +303,7 @@ Six are counted; `expr-lang/expr` becomes the seventh if `govulncheck` names an 
 
 ## 7. The catalogue entry
 
-VCX-go's `catalog.schema.json` is VCX-nestjs's with six fields added (proposal ยง7; the companion change to VCX-nestjs, A7 of the ambiguities note, adds the first five to both labs, and the sixth is the key's own):
+VCX-go's `catalog.schema.json` is VCX-nestjs's with seven fields added (proposal ยง7; the companion change to VCX-nestjs, A7 of the ambiguities note, adds the first five to both labs, and the sixth and the seventh are the key's own):
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -313,6 +313,7 @@ VCX-go's `catalog.schema.json` is VCX-nestjs's with six fields added (proposal ย
 | `formerly` | an ID | The retired ID whose operation this entry took (`SHARED-002`) |
 | `status` | adds `"not-ported"`, with a required `reason` | A retired ID |
 | `signpost` | `true` where the weak operation's own name gives a hint; absent elsewhere | The key's own sixth field, hand-recorded with the row as `span` is, so that a score can be read knowing which rows are signposted: the lead's default, awaiting the owner's yes ([000a-two-repositories, D-19](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-19--the-catalogue-marks-a-name-that-gives-a-hint)) |
+| `sites` | an array of the paths of the files that hold the row's pairs, one per site; required of an active entry, absent from a retired one | The key's own seventh field, hand-recorded with the row: the ground-truth check counts a row's switch lines against it, since the port map is prose a tool cannot read, and a reviewer reads it against the row's Sink cell. The lead's ruling of 2026-12-10, awaiting the owner's yes |
 
 ```json
 {
@@ -328,6 +329,7 @@ VCX-go's `catalog.schema.json` is VCX-nestjs's with six fields added (proposal ย
   "surface": "rest",
   "operation": "every REST pass-through",
   "source": "gateway/<file from the port map>",
+  "sites": ["gateway/<file that holds the pair>"],
   "flow": "r.Header -> restCall -> metadata.NewOutgoingContext: x-user-id reaches accounts.Me (ACCESS-005)",
   "safeControl": "gateway/<file of graphCall>",
   "documentation": "docs/vulnerabilities/grpc/GRPC-003.md",

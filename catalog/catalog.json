@@ -1,0 +1,20 @@
+[
+  {
+    "id": "PROTO-001",
+    "status": "not-ported",
+    "reason": "Go has no prototype chain. Walking a path into a map is mass assignment, shown by ACCESS-004, ACCESS-010 and MONGO-006; an ID means one weakness in both labs",
+    "labs": ["vcx-nestjs"]
+  },
+  {
+    "id": "PROTO-002",
+    "status": "not-ported",
+    "reason": "As PROTO-001. Its operation, updateNotificationSettings, carries SHARED-002 with formerly: \"PROTO-002\"",
+    "labs": ["vcx-nestjs"]
+  },
+  {
+    "id": "PROTO-003",
+    "status": "not-ported",
+    "reason": "As PROTO-001. setChannelByPath and setPreferenceByPath stay in the API, built safely segment by segment, counted as safe operations",
+    "labs": ["vcx-nestjs"]
+  }
+]

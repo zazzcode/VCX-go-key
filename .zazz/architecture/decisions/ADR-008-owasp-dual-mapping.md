@@ -1,6 +1,6 @@
-# ADR-008 — OWASP Top 10:2025 and 2021, beside the API Security Top 10; the catalogue's six new fields
+# ADR-008 — OWASP Top 10:2025 and 2021, beside the API Security Top 10; the catalogue's seven new fields
 
-**Status:** Accepted as the default of Q11, 2026-12-03. Each row's 2025 value is checked in Step 0's port map. The table's first five fields were settled by the owner on 2026-12-05, answering [OQ-5 of 001](../../specifications/001-foundation/05-completion-and-prompt.md#10-open-questions): `span` an array of one or two values with `direct` only beside another, `labs` the repositories' names. The sixth, `signpost`, is the lead's default, awaiting the owner's yes ([000a-two-repositories, D-19](../../specifications/000a-two-repositories/02-decisions-and-rules.md#d-19--the-catalogue-marks-a-name-that-gives-a-hint)).
+**Status:** Accepted as the default of Q11, 2026-12-03. Each row's 2025 value is checked in Step 0's port map. The table's first five fields were settled by the owner on 2026-12-05, answering [OQ-5 of 001](../../specifications/001-foundation/05-completion-and-prompt.md#10-open-questions): `span` an array of one or two values with `direct` only beside another, `labs` the repositories' names. The sixth, `signpost`, is the lead's default, awaiting the owner's yes ([000a-two-repositories, D-19](../../specifications/000a-two-repositories/02-decisions-and-rules.md#d-19--the-catalogue-marks-a-name-that-gives-a-hint)). The seventh, `sites`, is the lead's ruling of 2026-12-10, awaiting the owner's yes.
 **Date:** 2026-12-03
 
 ## Context
@@ -26,9 +26,9 @@ A carried row's 2025 value follows its 2021 category:
 
 A Go row better described by A10:2025 says so (`ERR-001`, `GRPC-008`). **Step 0 checked every row** against the CWE lists OWASP publishes for 2025: a CWE a 2025 category lists takes that category, and an unlisted one keeps the mechanical value above. 21 rows moved, CWE-209 to A10 among them (`SHARED-003` to A06 with CWE-362). The catalogue holds the checked value, and each service specification notes its moves under its table ([port map §5](../../project/port-map/README.md#5-owasp-2025-checked)).
 
-### The catalogue schema's six new fields
+### The catalogue schema's seven new fields
 
-Five go to both labs: VCX-nestjs's schema takes them in the companion change of [OQ-4 of 001](../../specifications/001-foundation/05-completion-and-prompt.md#10-open-questions), so that one schema serves both labs. The sixth is the key's own, hand-recorded with the row as `span` is:
+Five go to both labs: VCX-nestjs's schema takes them in the companion change of [OQ-4 of 001](../../specifications/001-foundation/05-completion-and-prompt.md#10-open-questions), so that one schema serves both labs. The sixth and the seventh are the key's own, hand-recorded with the row as `span` is:
 
 | Field | Holds |
 | --- | --- |
@@ -38,6 +38,7 @@ Five go to both labs: VCX-nestjs's schema takes them in the companion change of 
 | `formerly` | The ID an operation carried in the other lab: `"PROTO-002"` |
 | `status: "not-ported"` with `reason` | An ID the other lab has and this one does not build |
 | `signpost` | `true` where the weak operation's own name gives a hint; absent elsewhere. The lead's default, awaiting the owner's yes |
+| `sites` | The paths of the files that hold the row's pairs, a live line and the switch line under it: one for each site its Sink cell names. Required of an active entry, absent from a `not-ported` one; the ground-truth check counts the row's switch lines against it. The lead's ruling of 2026-12-10, awaiting the owner's yes |
 
 ## Options considered
 
@@ -53,3 +54,4 @@ Five go to both labs: VCX-nestjs's schema takes them in the companion change of 
 - A10:2021 (SSRF) rows read A01 in 2025; the `SSRF` family stays a family.
 - The catalogue and its fields exist in the key only: `VCX-go` carries no catalogue, and the check refuses a catalogue ID in it ([000a-two-repositories, D-13](../../specifications/000a-two-repositories/02-decisions-and-rules.md#d-13--the-check)).
 - The schema's sixth new field is `signpost`, which says whether the weak operation's own name gives a hint: the lead's default, awaiting the owner's yes ([000a-two-repositories, D-19](../../specifications/000a-two-repositories/02-decisions-and-rules.md#d-19--the-catalogue-marks-a-name-that-gives-a-hint)).
+- The schema's seventh new field is `sites`: the port map is prose, which a tool cannot read, so the row names the files of its pairs itself, the ground-truth check counts its switch lines against them, and a reviewer reads them against the row's Sink cell. The lead's ruling of 2026-12-10, awaiting the owner's yes.

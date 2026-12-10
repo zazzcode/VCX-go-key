@@ -11,7 +11,7 @@ Each record is one decision that is expensive to reverse: what was chosen, what 
 | [ADR-005](ADR-005-ephemeral-stores-and-the-go-launcher.md) | Ephemeral stores, started by the lab's own launcher in Go | Accepted 2026-12-03 |
 | [ADR-006](ADR-006-scanners-semgrep-ce-and-zazzles.md) | The scanners measured are Semgrep CE and zazzles; every row has a span | Decided by the owner 2026-12-03 |
 | [ADR-007](ADR-007-proto-family-retired.md) | `PROTO-001` to `003` retired; `SHARED-002` formerly `PROTO-002` | Accepted 2026-12-03 (Q5) |
-| [ADR-008](ADR-008-owasp-dual-mapping.md) | OWASP Top 10:2025 and 2021 beside the API list; the catalogue's six new fields | Accepted 2026-12-03 (Q11) |
+| [ADR-008](ADR-008-owasp-dual-mapping.md) | OWASP Top 10:2025 and 2021 beside the API list; the catalogue's seven new fields | Accepted 2026-12-03 (Q11) |
 | [ADR-009](ADR-009-go-only-operations-outside-parity.md) | Go-only operations, listed and set aside by schema and route parity | Accepted 2026-12-03 (Q12) |
 | [ADR-010](ADR-010-gorm-for-sql-002-and-004.md) | GORM in `trading`, for `SQL-002` and `SQL-004` | Accepted 2026-12-03 (Q13) |
 | [ADR-011](ADR-011-http-response-sinks-in-the-gateway.md) | A sink that writes the HTTP response is in the gateway; `XSS-001` crosses the boundary on purpose | Accepted 2026-12-03 |

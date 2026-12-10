@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The scenario catalogue",
+  "description": "The shape of catalog/catalog.json: one entry per scenario. It is validated by go tool scenario check, which reads this file with a JSON Schema library and so enforces every keyword used here.",
+  "type": "array",
+  "items": {
+    "oneOf": [
+      { "$ref": "#/$defs/scenario" },
+      { "$ref": "#/$defs/notPorted" }
+    ]
+  },
+  "$defs": {
+    "file": {
+      "type": "string",
+      "pattern": "^(gateway|accounts|trading|notifications|internal|tools)/.+$"
+    },
+    "labs": {
+      "description": "The labs a scenario is built in: the repositories' names.",
+      "type": "array",
+      "items": { "enum": ["vcx-nestjs", "vcx-go"] },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "status",
+        "scanner",
+        "cwe",
+        "owasp",
+        "span",
+        "labs",
+        "service",
+        "surface",
+        "operation",
+        "source",
+        "flow",
+        "sites",
+        "documentation",
+        "test",
+        "e2e",
+        "expectedFinding"
+      ],
+      "properties": {
+        "id": {
+          "description": "Permanent once shipped: FAMILY-number, as in .zazz/project/scenario-catalog.md.",
+          "type": "string",
+          "pattern": "^[A-Z]+-[0-9]{3}$"
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "status": { "const": "active" },
+        "scanner": {
+          "description": "The kind of tool that must report it.",
+          "enum": ["SAST", "SCA"]
+        },
+        "cwe": { "type": "string", "pattern": "^CWE-[0-9]+$" },
+        "owasp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["top10", "top10_2025"],
+          "properties": {
+            "top10": { "type": "string", "pattern": "^A[0-9]{2}$" },
+            "top10_2025": { "type": "string", "pattern": "^A[0-9]{2}$" },
+            "api": { "type": "string", "pattern": "^API[0-9]+$" }
+          }
+        },
+        "span": {
+          "description": "How far the flaw's flow runs: one or two of ADR-006's values, and `direct` only beside another.",
+          "type": "array",
+          "items": { "enum": ["fn", "svc", "store", "rpc", "set", "logic", "direct"] },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "allOf": [{ "not": { "const": ["direct"] } }]
+        },
+        "labs": { "$ref": "#/$defs/labs" },
+        "formerly": {
+          "description": "The ID an operation carried in the other lab.",
+          "type": "string",
+          "pattern": "^[A-Z]+-[0-9]{3}$"
+        },
+        "signpost": { "const": true },
+        "service": {
+          "description": "The module that carries the weakness.",
+          "enum": ["accounts", "trading", "notifications", "gateway"]
+        },
+        "surface": {
+          "description": "Where the operation is reached: a GraphQL field, a REST route, a process-wide setting, or a dependency version.",
+          "enum": ["graphql", "rest", "setting", "dependency"]
+        },
+        "operation": {
+          "description": "The vulnerable operation: its signature, its route, or the setting's name.",
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "description": "The file that carries the weakness, from the repository root: its path alone, or the path and then, after a middle dot, the function whose line carries the marker.",
+          "$ref": "#/$defs/file"
+        },
+        "sites": {
+          "description": "The files that hold the entry's pairs, a live line and the switch line under it: the path of each site the row's Sink cell names, once for each. Empty where the row has no pair.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/file" }
+        },
+        "flow": {
+          "description": "From where the input enters to where it does its damage.",
+          "type": "string",
+          "minLength": 1
+        },
+        "safeControl": {
+          "description": "A protected counterpart: the file of an operation that receives the identical payload and stays inert.",
+          "$ref": "#/$defs/file"
+        },
+        "safeControls": {
+          "description": "Further protected counterparts, one per technique.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/file" },
+          "uniqueItems": true
+        },
+        "hardenedValue": {
+          "description": "For a process-wide setting, which has no counterpart: the value that closes the weakness.",
+          "type": "string",
+          "minLength": 1
+        },
+        "documentation": {
+          "description": "The write-up of the scenario under docs/vulnerabilities/: a family page, or a per-scenario page in the family's folder.",
+          "type": "string",
+          "pattern": "^docs/vulnerabilities/([a-z0-9-]+|[a-z0-9-]+/[A-Z]+-[0-9]{3})\\.md$"
+        },
+        "test": {
+          "description": "The test that proves the exploit and the counterparts inert: a Go test file under the service's test/.",
+          "type": "string",
+          "pattern": "^(gateway|accounts|trading|notifications)/test/.+_test\\.go$"
+        },
+        "e2e": {
+          "description": "The end-to-end test that proves the exploit and the counterparts inert through the gateway, which calls the service: a Go test file under tests/e2e/.",
+          "type": "string",
+          "pattern": "^tests/e2e/.+_test\\.go$"
+        },
+        "expectedFinding": { "type": "boolean" }
+      }
+    },
+    "notPorted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "reason", "labs"],
+      "properties": {
+        "id": {
+          "description": "An ID the other lab has and this one does not build.",
+          "type": "string",
+          "pattern": "^[A-Z]+-[0-9]{3}$"
+        },
+        "status": { "const": "not-ported" },
+        "reason": {
+          "description": "Why this lab does not build the scenario.",
+          "type": "string",
+          "minLength": 1
+        },
+        "labs": { "$ref": "#/$defs/labs" }
+      }
+    }
+  }
+}
