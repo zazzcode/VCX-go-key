@@ -26,7 +26,6 @@ type catalogEntry struct {
 	ID           string   `json:"id"`
 	Status       string   `json:"status"`
 	CWE          string   `json:"cwe"`
-	Class        string   `json:"class,omitempty"`
 	Source       string   `json:"source"`
 	SafeControl  string   `json:"safeControl"`
 	SafeControls []string `json:"safeControls"`
@@ -68,25 +67,21 @@ func readCatalog(ctx context.Context, repoRoot string) ([]catalogEntry, error) {
 }
 
 // groupWeaknesses aggregates the active catalogue entries by class: the CWEs they carry and their count, one group a
-// class, sorted by class. The class is the entry's `class` when it has one, and otherwise the name of its family, which
-// the entry's ID begins with and marks.FamilyClass gives.
+// class, sorted by class. An entry's class is what its family is named, as marks.FamilyClass gives it; the catalogue's
+// schema has no class of an entry's own.
 func groupWeaknesses(entries []catalogEntry) ([]weaknessGroup, error) {
 	cwes, counts := map[string][]string{}, map[string]int{}
 	for i, e := range entries {
 		if !e.active() {
 			continue
 		}
-		cls := strings.TrimSpace(e.Class)
-		if cls == "" {
-			prefix, _, ok := strings.Cut(e.ID, "-")
-			if !ok || prefix == "" {
-				return nil, fmt.Errorf("catalog entry %d (%q): neither a class nor an ID with a family", i, e.ID)
-			}
-			name, known := marks.FamilyClass(prefix)
-			if !known {
-				name = strings.ToUpper(prefix)
-			}
-			cls = name
+		prefix, _, ok := strings.Cut(e.ID, "-")
+		if !ok || prefix == "" {
+			return nil, fmt.Errorf("catalog entry %d (%q): an ID with no family", i, e.ID)
+		}
+		cls, known := marks.FamilyClass(prefix)
+		if !known {
+			cls = strings.ToUpper(prefix)
 		}
 		cwe := strings.TrimSpace(e.CWE)
 		if cwe == "" {

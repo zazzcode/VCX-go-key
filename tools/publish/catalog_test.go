@@ -52,19 +52,18 @@ func TestRenderWeaknessesListWithNoActiveEntrySaysSo(t *testing.T) {
 	}
 }
 
-func TestAClassWithTwoCWESListsBothAndAClassIsReadFromItsField(t *testing.T) {
+func TestAClassWithTwoCWESListsBothAndAClassIsTheFamilysName(t *testing.T) {
 	entries := []catalogEntry{
 		{ID: "COOKIE-001", Status: "active", CWE: "CWE-352"},
 		{ID: "COOKIE-002", Status: "active", CWE: "CWE-1004"},
 		{ID: "COOKIE-003", Status: "active", CWE: "CWE-352"},
-		{ID: "NEW-001", Status: "active", CWE: "CWE-666"},                          // a family familyClasses does not name: its prefix
-		{ID: "X-001", Status: "active", Class: "A class of its own", CWE: "CWE-1"}, // the entry's own class
+		{ID: "NEW-001", Status: "active", CWE: "CWE-666"}, // a family the families' table does not name: its prefix
 	}
 	got, err := renderWeaknessesList(entries)
 	if err != nil {
 		t.Fatalf("render: %v", err)
 	}
-	want := "- A class of its own, CWE-1: 1 scenario\n- Cookies and CSRF, CWE-1004, CWE-352: 3 scenarios\n- NEW, CWE-666: 1 scenario"
+	want := "- Cookies and CSRF, CWE-1004, CWE-352: 3 scenarios\n- NEW, CWE-666: 1 scenario"
 	if got != want {
 		t.Errorf("the list is\n%s\nand was expected as\n%s", got, want)
 	}
@@ -72,7 +71,7 @@ func TestAClassWithTwoCWESListsBothAndAClassIsReadFromItsField(t *testing.T) {
 		t.Errorf("an active entry with no cwe was rendered")
 	}
 	if _, err := renderWeaknessesList([]catalogEntry{{ID: "noid", Status: "active", CWE: "CWE-1"}}); err == nil {
-		t.Errorf("an entry with neither a class nor a family was rendered")
+		t.Errorf("an entry whose ID names no family was rendered")
 	}
 }
 
