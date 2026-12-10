@@ -6,6 +6,7 @@ tool (
 	github.com/bufbuild/buf/cmd/buf
 	github.com/fullstorydev/grpcurl/cmd/grpcurl
 	github.com/zazzcode/VCX-go/tools/audit
+	github.com/zazzcode/VCX-go/tools/coverage
 	github.com/zazzcode/VCX-go/tools/each
 	github.com/zazzcode/VCX-go/tools/parity
 	github.com/zazzcode/VCX-go/tools/publish
