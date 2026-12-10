@@ -2,28 +2,196 @@
   "modules": {
     ".": [
       {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7051",
+        "fixed": "v0.64.0",
+        "reachability": "called"
+      },
+      {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7052",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
+      {
         "module": "stdlib",
         "version": "go1.27.3",
         "advisory": "GO-2026-6859",
         "fixed": "go1.27.4",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
         "reachability": "called"
       }
     ],
     "accounts": [
       {
-        "module": "stdlib",
-        "version": "go1.27.3",
-        "advisory": "GO-2026-6859",
-        "fixed": "go1.27.4",
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7051",
+        "fixed": "v0.64.0",
         "reachability": "called"
-      }
-    ],
-    "gateway": [
+      },
+      {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7052",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
       {
         "module": "stdlib",
         "version": "go1.27.3",
         "advisory": "GO-2026-6859",
         "fixed": "go1.27.4",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      }
+    ],
+    "gateway": [
+      {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7051",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
+      {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7052",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
         "reachability": "called"
       }
     ],
@@ -34,6 +202,48 @@
         "advisory": "GO-2026-6859",
         "fixed": "go1.27.4",
         "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
+        "reachability": "required"
       }
     ],
     "internal/labdata": [
@@ -42,6 +252,48 @@
         "version": "go1.27.3",
         "advisory": "GO-2026-6859",
         "fixed": "go1.27.4",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
         "reachability": "required"
       }
     ],
@@ -52,14 +304,112 @@
         "advisory": "GO-2026-6859",
         "fixed": "go1.27.4",
         "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
       }
     ],
     "internal/labtest": [
+      {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7051",
+        "fixed": "v0.64.0",
+        "reachability": "called"
+      },
+      {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7052",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
       {
         "module": "stdlib",
         "version": "go1.27.3",
         "advisory": "GO-2026-6859",
         "fixed": "go1.27.4",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
         "reachability": "called"
       }
     ],
@@ -70,6 +420,48 @@
         "advisory": "GO-2026-6859",
         "fixed": "go1.27.4",
         "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "required"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
+        "reachability": "required"
       }
     ],
     "internal/launcher": [
@@ -79,41 +471,307 @@
         "advisory": "GO-2026-6859",
         "fixed": "go1.27.4",
         "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
+        "reachability": "called"
       }
     ],
     "internal/rpcauth": [
+      {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7051",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
+      {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7052",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
       {
         "module": "stdlib",
         "version": "go1.27.3",
         "advisory": "GO-2026-6859",
         "fixed": "go1.27.4",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
         "reachability": "called"
       }
     ],
     "notifications": [
       {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7051",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
+      {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7052",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
+      {
         "module": "stdlib",
         "version": "go1.27.3",
         "advisory": "GO-2026-6859",
         "fixed": "go1.27.4",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
         "reachability": "called"
       }
     ],
     "proto": [
       {
-        "module": "stdlib",
-        "version": "go1.27.3",
-        "advisory": "GO-2026-6859",
-        "fixed": "go1.27.4",
-        "reachability": "called"
-      }
-    ],
-    "trading": [
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7051",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
+      {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7052",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
       {
         "module": "stdlib",
         "version": "go1.27.3",
         "advisory": "GO-2026-6859",
         "fixed": "go1.27.4",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      }
+    ],
+    "trading": [
+      {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7051",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
+      {
+        "module": "golang.org/x/net",
+        "version": "v0.63.0",
+        "advisory": "GO-2026-7052",
+        "fixed": "v0.64.0",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7037",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7038",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7039",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7049",
+        "fixed": "go1.27.5",
+        "reachability": "imported"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7051",
+        "fixed": "go1.27.5",
+        "reachability": "called"
+      },
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-7052",
+        "fixed": "go1.27.5",
         "reachability": "called"
       }
     ]
