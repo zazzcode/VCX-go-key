@@ -9,56 +9,36 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"strings"
 )
 
-// outInside says whether out lies inside repo. Each path is read with its symbolic links followed: repo as it is, and
-// out by its deepest existing ancestor and the path under it, so that a folder not made yet is judged by where it
-// would be made. A path that cannot be read as relative to the repository is not inside it.
+// outInside says whether out lies inside repo, judged by the files themselves and not by the letters of the paths: the
+// repository against each existing ancestor of out, from out up to the root, by os.SameFile. A disk that does not tell
+// one case from another is then no way in, and a path that reaches the repository through a parent or a symbolic link is
+// seen for what it is. A folder not made yet is judged by where it would be made.
 func outInside(ctx context.Context, repo, out string) (bool, error) {
 	if err := ctx.Err(); err != nil {
 		return false, err
 	}
-	repoReal, err := filepath.EvalSymlinks(repo)
+	repoInfo, err := os.Stat(repo)
 	if err != nil {
-		return false, fmt.Errorf("make: resolve repo %q: %w", repo, err)
+		return false, fmt.Errorf("make: stat repo %q: %w", repo, err)
 	}
-	ancestor, rest, err := deepestExisting(ctx, out)
-	if err != nil {
-		return false, err
-	}
-	ancestorReal, err := filepath.EvalSymlinks(ancestor)
-	if err != nil {
-		return false, fmt.Errorf("make: resolve out %q: %w", out, err)
-	}
-	rel, err := filepath.Rel(repoReal, filepath.Join(ancestorReal, rest))
-	if err != nil {
-		return false, nil
-	}
-	return rel == "." || (rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))), nil
-}
-
-// deepestExisting answers the deepest ancestor of out that exists, and the path under it to out: out itself and ""
-// when out is there.
-func deepestExisting(ctx context.Context, out string) (ancestor, rest string, err error) {
-	if err := ctx.Err(); err != nil {
-		return "", "", err
-	}
-	ancestor, rest = out, ""
-	for {
-		_, err := os.Lstat(ancestor)
-		if err == nil {
-			return ancestor, rest, nil
+	for dir := filepath.Clean(out); ; dir = filepath.Dir(dir) {
+		if err := ctx.Err(); err != nil {
+			return false, err
 		}
-		if !errors.Is(err, os.ErrNotExist) {
-			return "", "", fmt.Errorf("make: resolve out %q: %w", out, err)
+		info, err := os.Stat(dir)
+		switch {
+		case err == nil:
+			if os.SameFile(repoInfo, info) {
+				return true, nil
+			}
+		case !errors.Is(err, os.ErrNotExist):
+			return false, fmt.Errorf("make: resolve out %q: %w", out, err)
 		}
-		parent := filepath.Dir(ancestor)
-		if parent == ancestor {
-			return ancestor, rest, nil
+		if parent := filepath.Dir(dir); parent == dir {
+			return false, nil
 		}
-		rest = filepath.Join(filepath.Base(ancestor), rest)
-		ancestor = parent
 	}
 }
 
