@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -82,7 +83,10 @@ func (r *report) under(question string) int {
 }
 
 // readCatalog is the catalogue under root.
-func readCatalog(file string) ([]entry, error) {
+func readCatalog(ctx context.Context, file string) ([]entry, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	data, err := os.ReadFile(file)
 	if err != nil {
 		return nil, fmt.Errorf("cannot be read: %w", err)
@@ -95,7 +99,10 @@ func readCatalog(file string) ([]entry, error) {
 }
 
 // readSnapshot is the snapshot, and whether the file is there.
-func readSnapshot(file string) (held *snapshot, there bool, err error) {
+func readSnapshot(ctx context.Context, file string) (held *snapshot, there bool, err error) {
+	if err := ctx.Err(); err != nil {
+		return nil, false, err
+	}
 	data, err := os.ReadFile(file)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, false, nil

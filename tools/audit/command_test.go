@@ -86,7 +86,7 @@ func TestTheCommandsAnswerZeroOneAndTwo(t *testing.T) {
 
 func TestTheCommittedSnapshotIsWhatTheToolWrites(t *testing.T) {
 	root := filepath.Clean(filepath.Join("..", ".."))
-	snapshot, there, err := readSnapshot(root)
+	snapshot, there, err := readSnapshot(t.Context(), root)
 	if err != nil || !there {
 		t.Fatalf("the committed snapshot: there %t, %v", there, err)
 	}

@@ -154,7 +154,7 @@ func (t *Tool) Update(ctx context.Context, retire []string) (problems []string, 
 	if len(problems) > 0 {
 		return problems, nil
 	}
-	previous, there, err := readSnapshot(t.root)
+	previous, there, err := readSnapshot(ctx, t.root)
 	if err != nil {
 		return []string{fmt.Sprintf("%s %v", snapshotFile, err)}, nil
 	}
@@ -184,7 +184,7 @@ func (t *Tool) Check(ctx context.Context) (problems []string, err error) {
 	if len(problems) > 0 {
 		return problems, nil
 	}
-	previous, there, err := readSnapshot(t.root)
+	previous, there, err := readSnapshot(ctx, t.root)
 	if err != nil {
 		return []string{fmt.Sprintf("%s %v", snapshotFile, err)}, nil
 	}
@@ -195,7 +195,10 @@ func (t *Tool) Check(ctx context.Context) (problems []string, err error) {
 }
 
 // readSnapshot is the snapshot under root, and whether the file is there. One that cannot be read is an error.
-func readSnapshot(root string) (snapshot *Snapshot, there bool, err error) {
+func readSnapshot(ctx context.Context, root string) (snapshot *Snapshot, there bool, err error) {
+	if err := ctx.Err(); err != nil {
+		return nil, false, err
+	}
 	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(snapshotFile)))
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, false, nil

@@ -91,11 +91,11 @@ func start(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 // check reads the catalogue and the snapshot under root, reads the build list of each service when a pin asks for it,
 // and answers the two questions.
 func check(ctx context.Context, root string) (*report, error) {
-	entries, err := readCatalog(filepath.Join(root, catalogFile))
+	entries, err := readCatalog(ctx, filepath.Join(root, catalogFile))
 	if err != nil {
 		return nil, err
 	}
-	held, there, err := readSnapshot(filepath.Join(root, snapshotFile))
+	held, there, err := readSnapshot(ctx, filepath.Join(root, snapshotFile))
 	if err != nil {
 		return nil, err
 	}

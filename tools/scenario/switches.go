@@ -4,6 +4,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"go/parser"
 	"go/scanner"
@@ -22,7 +23,7 @@ import (
 // sink line of its own, and nowhere else. A live line is one that holds code, a trailing comment notwithstanding; a
 // switch line is read where it is a comment, and one inside a string of a Go file is text: the publication strips a file
 // by its lines, so a fixture that holds one in a string is not counted.
-func (st *state) readSwitches() {
+func (st *state) readSwitches(ctx context.Context) {
 	if len(st.actives) == 0 {
 		return
 	}
@@ -35,7 +36,7 @@ func (st *state) readSwitches() {
 	}
 	found := map[string][]switchLine{} // for each active entry: where its switch lines are
 	for _, file := range st.t.tracked {
-		data := st.t.read(file)
+		data := st.t.read(ctx, file)
 		if data == nil || !strings.HasSuffix(file, ".go") || !bytes.Contains(data, []byte("//switch")) {
 			continue
 		}
@@ -63,7 +64,7 @@ func (st *state) readSwitches() {
 	for _, e := range st.actives {
 		ids = append(ids, e.ID)
 	}
-	st.readIDs(ids)
+	st.readIDs(ctx, ids)
 }
 
 // A switchLine is where a switch line of an active entry stands.
@@ -154,7 +155,7 @@ func countIn(lines []switchLine, file string) int {
 // readIDs reads every tracked file the publication keeps for the IDs it is given: each is written on a switch line of
 // its own, on a sink marker of its own, or on a lint ignore over a sink line of its own, and nowhere else. A token in
 // another case is read too, as the publication reads one.
-func (st *state) readIDs(ids []string) {
+func (st *state) readIDs(ctx context.Context, ids []string) {
 	quoted := make([]string, len(ids))
 	known := map[string]bool{}
 	for i, id := range ids {
@@ -162,8 +163,8 @@ func (st *state) readIDs(ids []string) {
 		known[id] = true
 	}
 	any := regexp.MustCompile(`(?i)(?:` + strings.Join(quoted, "|") + `)`)
-	for _, file := range st.t.trackedKept() {
-		data := st.t.read(file)
+	for _, file := range st.t.trackedKept(ctx) {
+		data := st.t.read(ctx, file)
 		if !any.Match(data) {
 			continue
 		}

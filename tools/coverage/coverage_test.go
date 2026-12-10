@@ -257,11 +257,11 @@ func TestAnEntryNeitherActiveNorNotPortedIsNamed(t *testing.T) {
 
 func TestTheCommittedCatalogueAndSnapshotAnswerThatTheLabIsNotCovered(t *testing.T) {
 	root := filepath.Clean(filepath.Join("..", ".."))
-	entries, err := readCatalog(filepath.Join(root, catalogFile))
+	entries, err := readCatalog(t.Context(), filepath.Join(root, catalogFile))
 	if err != nil || len(entries) != 3 {
 		t.Fatalf("the committed catalogue: %d entr(ies), %v", len(entries), err)
 	}
-	held, there, err := readSnapshot(filepath.Join(root, snapshotFile))
+	held, there, err := readSnapshot(t.Context(), filepath.Join(root, snapshotFile))
 	if err != nil || !there {
 		t.Fatalf("the committed snapshot: there %t, %v", there, err)
 	}

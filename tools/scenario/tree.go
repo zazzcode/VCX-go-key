@@ -68,14 +68,21 @@ func readTree(ctx context.Context, root string) (*tree, error) {
 	return t, nil
 }
 
-// has says whether the file is there, on the disk.
-func (t *tree) has(file string) bool {
+// has says whether the file is there, on the disk. A context that has ended is answered before it is read.
+func (t *tree) has(ctx context.Context, file string) bool {
+	if err := ctx.Err(); err != nil {
+		return false
+	}
 	info, err := os.Stat(filepath.Join(t.root, filepath.FromSlash(file)))
 	return err == nil && !info.IsDir()
 }
 
-// read gives what the file holds, from the repository's root; nil when it cannot be read. A file is read once.
-func (t *tree) read(file string) []byte {
+// read gives what the file holds, from the repository's root; nil when it cannot be read, and nil when the context has
+// ended. A file is read once.
+func (t *tree) read(ctx context.Context, file string) []byte {
+	if err := ctx.Err(); err != nil {
+		return nil
+	}
 	if data, there := t.text[file]; there {
 		return data
 	}
@@ -88,10 +95,10 @@ func (t *tree) read(file string) []byte {
 }
 
 // trackedKept are the files git tracks that the publication keeps, in the order of their paths.
-func (t *tree) trackedKept() []string {
+func (t *tree) trackedKept(ctx context.Context) []string {
 	var kept []string
 	for _, file := range t.tracked {
-		data := t.read(file)
+		data := t.read(ctx, file)
 		if data == nil {
 			continue
 		}

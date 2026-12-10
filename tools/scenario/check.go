@@ -59,7 +59,7 @@ func Check(ctx context.Context, root string) (Report, error) {
 	if err != nil {
 		return st.report, err
 	}
-	st.compareSnapshots()
+	st.compareSnapshots(ctx)
 	return st.report, nil
 }
 
@@ -108,11 +108,11 @@ func examine(ctx context.Context, root string) (*state, error) {
 	if err != nil {
 		return st, err
 	}
-	catalogue := t.read(catalogFile)
+	catalogue := t.read(ctx, catalogFile)
 	if catalogue == nil {
 		return st, fmt.Errorf("%s cannot be read under %s", catalogFile, root)
 	}
-	schema := t.read(schemaFile)
+	schema := t.read(ctx, schemaFile)
 	if schema == nil {
 		return st, fmt.Errorf("%s cannot be read under %s", schemaFile, root)
 	}
@@ -125,9 +125,9 @@ func examine(ctx context.Context, root string) (*state, error) {
 		st.add(Finding{File: catalogFile, What: "does not decode as a list of entries: " + err.Error()})
 		return st, nil
 	}
-	st.readEntries()
-	st.readSwitches()
-	st.hash()
+	st.readEntries(ctx)
+	st.readSwitches(ctx)
+	st.hash(ctx)
 	return st, nil
 }
 
@@ -137,7 +137,7 @@ func (st *state) add(f Finding) {
 
 // readEntries reads each entry: whether its ID is there twice, and, of an active one, all that this repository asks
 // beyond what the schema says. A retired ID is asked of nothing more.
-func (st *state) readEntries() {
+func (st *state) readEntries(ctx context.Context) {
 	st.report.Entries = len(st.entries)
 	at := map[string]int{}
 	for i := range st.entries {
@@ -153,7 +153,7 @@ func (st *state) readEntries() {
 		case active:
 			st.report.Active++
 			st.actives = append(st.actives, e)
-			st.readActive(e)
+			st.readActive(ctx, e)
 		case notPorted:
 			st.report.NotPorted++
 		}
@@ -162,7 +162,7 @@ func (st *state) readEntries() {
 
 // readActive reads an active entry: a counterpart or a hardened value, a span, its sites and an end-to-end test; the
 // files it names; the marker on a line of its source; and a request named after it under postman/.
-func (st *state) readActive(e *entry) {
+func (st *state) readActive(ctx context.Context, e *entry) {
 	say := func(file, what string) { st.add(Finding{Entry: e.ID, File: file, What: what}) }
 	if len(e.counterparts()) == 0 && strings.TrimSpace(e.HardenedValue) == "" {
 		say(catalogFile, "an active entry has neither a safeControl nor a hardenedValue")
@@ -187,13 +187,13 @@ func (st *state) readActive(e *entry) {
 		}
 	}
 	for _, n := range named {
-		if n.file != "" && !st.t.has(n.file) {
+		if n.file != "" && !st.t.has(ctx, n.file) {
 			say(n.file, fmt.Sprintf("%s names a file that is not there", n.field))
 		}
 	}
-	st.readMarker(e, source)
+	st.readMarker(ctx, e, source)
 	collection := fmt.Sprintf("postman/%s/VCX-go.%s.scenarios.postman_collection.json", e.Service, e.Service)
-	if data := st.t.read(collection); data != nil && requestNamed(data, e.ID) {
+	if data := st.t.read(ctx, collection); data != nil && requestNamed(data, e.ID) {
 		st.report.Requested++
 	} else {
 		say(collection, "no request is named after the entry")
@@ -202,7 +202,7 @@ func (st *state) readActive(e *entry) {
 
 // hash reads what every registered file hashes to. A file a generator wrote is never registered: it is named, and left
 // out of the snapshot.
-func (st *state) hash() {
+func (st *state) hash(ctx context.Context) {
 	st.hashes, st.registers = map[string]string{}, map[string][]string{}
 	for _, e := range st.actives {
 		for _, file := range e.registered() {
@@ -210,7 +210,7 @@ func (st *state) hash() {
 		}
 	}
 	for _, file := range slices.Sorted(maps.Keys(st.registers)) {
-		data := st.t.read(file)
+		data := st.t.read(ctx, file)
 		if data == nil {
 			continue // that it is not there is named already
 		}
@@ -227,8 +227,8 @@ func (st *state) hash() {
 
 // compareSnapshots reads the two files against what the catalogue gives: each registered file against the hash the
 // snapshot holds, and the scanner findings byte for byte.
-func (st *state) compareSnapshots() {
-	snapshot := st.t.read(hashesFile)
+func (st *state) compareSnapshots(ctx context.Context) {
+	snapshot := st.t.read(ctx, hashesFile)
 	var held map[string]string
 	switch {
 	case snapshot == nil:
@@ -252,7 +252,7 @@ func (st *state) compareSnapshots() {
 			}
 		}
 	}
-	written := st.t.read(findingsFile)
+	written := st.t.read(ctx, findingsFile)
 	if !bytes.Equal(written, findingsText(st.entries)) {
 		if written == nil {
 			st.add(Finding{File: findingsFile, What: "is not there; write it with go tool scenario update"})

@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"go/ast"
@@ -16,11 +17,11 @@ import (
 // readMarker names an entry whose sink marker is not on a line of its source: on none of the file's lines, or, when
 // the source names a function after its path, on none of the lines of that function. A source that is not a Go file
 // carries no marker: the entry's weakness is in what the file holds. A source that is not there is named already.
-func (st *state) readMarker(e *entry, source string) {
+func (st *state) readMarker(ctx context.Context, e *entry, source string) {
 	if !strings.HasSuffix(source, ".go") {
 		return
 	}
-	data := st.t.read(source)
+	data := st.t.read(ctx, source)
 	if data == nil {
 		return
 	}
