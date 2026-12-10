@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/zazzcode/VCX-go/tools/marks"
 )
 
 // catalogEntry holds the fields of a catalog/catalog.json entry needed to render the published README weakness list.
@@ -59,7 +61,7 @@ func readCatalog(ctx context.Context, repoRoot string) ([]catalogEntry, error) {
 
 // groupWeaknesses aggregates the active catalogue entries by class: the CWEs they carry and their count, one group a
 // class, sorted by class. The class is the entry's `class` when it has one, and otherwise the name of its family, which
-// the entry's ID begins with and familyClasses gives.
+// the entry's ID begins with and marks.FamilyClass gives.
 func groupWeaknesses(entries []catalogEntry) ([]weaknessGroup, error) {
 	cwes, counts := map[string][]string{}, map[string]int{}
 	for i, e := range entries {
@@ -72,7 +74,7 @@ func groupWeaknesses(entries []catalogEntry) ([]weaknessGroup, error) {
 			if !ok || prefix == "" {
 				return nil, fmt.Errorf("catalog entry %d (%q): neither a class nor an ID with a family", i, e.ID)
 			}
-			name, known := familyClasses[strings.ToUpper(prefix)]
+			name, known := marks.FamilyClass(prefix)
 			if !known {
 				name = strings.ToUpper(prefix)
 			}

@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/zazzcode/VCX-go/tools/marks"
 	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
@@ -128,11 +129,11 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 		if rel == "" {
 			continue
 		}
-		if reason := dropReason(rel); reason != "" {
+		if reason := marks.DropReason(rel); reason != "" {
 			sum.DroppedByRule[reason]++
 			continue
 		}
-		if isApplicationFile(rel) {
+		if marks.IsApplicationFile(rel) {
 			sum.DroppedByRule["replaced-by-application"]++
 			continue
 		}
@@ -149,7 +150,7 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 			return sum, fmt.Errorf("make: read %s: %w", rel, err)
 		}
 		firstLine, _, _ := strings.Cut(string(data), "\n")
-		if named, isMarker := parseKeyOnlyFirstLine(firstLine); isMarker {
+		if named, isMarker := marks.ParseKeyOnlyFirstLine(firstLine); isMarker {
 			if named != rel {
 				return sum, fmt.Errorf("%s:1: key-only marker names %q, expected %q", rel, named, rel)
 			}
@@ -231,20 +232,20 @@ func cleanGoSource(rel string, src []byte) (out []byte, switches, lintIgnores, s
 	kept := make([]string, 0, len(lines))
 	changed := false
 	for _, line := range lines {
-		if reSwitchLine.MatchString(line) {
+		if marks.IsSwitch(line) {
 			switches++
 			changed = true
 			continue
 		}
-		if reLintIgnore.MatchString(line) {
+		if marks.IsLintIgnore(line) {
 			lintIgnores++
 			changed = true
 			continue
 		}
-		if loc := reSinkMarker.FindStringIndex(line); loc != nil {
+		if _, at, ok := marks.Sink(line); ok {
 			sinkMarkers++
 			changed = true
-			trimmed := strings.TrimRight(line[:loc[0]], " \t")
+			trimmed := strings.TrimRight(line[:at], " \t")
 			if strings.TrimSpace(trimmed) == "" {
 				continue
 			}

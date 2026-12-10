@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/zazzcode/VCX-go/tools/marks"
 )
 
 // Finding is one violation reported by publish check, naming the rule, file, and 1-based line (0 for path-level issues).
@@ -65,7 +67,7 @@ func Check(ctx context.Context, dir string) ([]Finding, error) {
 			if relSlash == ".git" {
 				return filepath.SkipDir
 			}
-			if reason := forbiddenDirectory(relSlash); reason != "" {
+			if reason := marks.ForbiddenDirectory(relSlash); reason != "" {
 				findings = append(findings, Finding{Rule: "dropped-path", File: relSlash, Message: reason})
 				return filepath.SkipDir
 			}
@@ -80,7 +82,7 @@ func Check(ctx context.Context, dir string) ([]Finding, error) {
 		}
 
 		present[relSlash] = true
-		if reason := checkForbiddenPath(relSlash); reason != "" {
+		if reason := marks.CheckForbiddenPath(relSlash); reason != "" {
 			findings = append(findings, Finding{Rule: "dropped-path", File: relSlash, Message: reason})
 			return nil
 		}
@@ -127,8 +129,8 @@ func Check(ctx context.Context, dir string) ([]Finding, error) {
 
 // findForbiddenIDInPath names the first ID token of a path that the allow-list does not pass, or "".
 func findForbiddenIDInPath(relSlash string) string {
-	for _, tok := range idTokens(relSlash) {
-		if !isAllowedIDToken(strings.ToUpper(tok), false) {
+	for _, tok := range marks.IDTokens(relSlash) {
+		if !marks.IsAllowedIDToken(strings.ToUpper(tok), false) {
 			return tok
 		}
 	}
@@ -146,7 +148,7 @@ func checkFileBytes(relSlash string, data []byte) []Finding {
 		line := strings.TrimSuffix(raw, "\r")
 		trimmed := strings.TrimSpace(line)
 
-		if reKeyOnlyLine.MatchString(trimmed) {
+		if marks.IsKeyOnlyLine(trimmed) {
 			findings = append(findings, Finding{
 				Rule:    "key-only-marker",
 				File:    relSlash,
@@ -154,7 +156,7 @@ func checkFileBytes(relSlash string, data []byte) []Finding {
 				Message: "key-only marker line survived",
 			})
 		}
-		if reSwitchLine.MatchString(line) {
+		if marks.IsSwitch(line) {
 			findings = append(findings, Finding{
 				Rule:    "switch-line",
 				File:    relSlash,
@@ -162,7 +164,7 @@ func checkFileBytes(relSlash string, data []byte) []Finding {
 				Message: "switch line survived",
 			})
 		}
-		if reLintIgnore.MatchString(line) {
+		if marks.IsLintIgnore(line) {
 			findings = append(findings, Finding{
 				Rule:    "lint-ignore",
 				File:    relSlash,
@@ -170,7 +172,7 @@ func checkFileBytes(relSlash string, data []byte) []Finding {
 				Message: "//lint:ignore line survived",
 			})
 		}
-		if reSinkMarker.MatchString(line) {
+		if _, _, ok := marks.Sink(line); ok {
 			findings = append(findings, Finding{
 				Rule:    "sink-marker",
 				File:    relSlash,
@@ -208,9 +210,9 @@ func checkFileBytes(relSlash string, data []byte) []Finding {
 func checkLineIDTokens(relSlash string, lineNo int, text string, allowCWE bool, rule string) []Finding {
 	var out []Finding
 	seen := map[string]bool{}
-	for _, tok := range idTokens(text) {
+	for _, tok := range marks.IDTokens(text) {
 		upper := strings.ToUpper(tok)
-		if isAllowedIDToken(upper, allowCWE) || seen[tok] || seen[upper] {
+		if marks.IsAllowedIDToken(upper, allowCWE) || seen[tok] || seen[upper] {
 			continue
 		}
 		seen[tok], seen[upper] = true, true
