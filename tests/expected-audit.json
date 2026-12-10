@@ -1,0 +1,122 @@
+{
+  "modules": {
+    ".": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "called"
+      }
+    ],
+    "accounts": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "called"
+      }
+    ],
+    "gateway": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "called"
+      }
+    ],
+    "internal/labconfig": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "required"
+      }
+    ],
+    "internal/labdata": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "required"
+      }
+    ],
+    "internal/labnet": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "called"
+      }
+    ],
+    "internal/labtest": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "called"
+      }
+    ],
+    "internal/labtls": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "required"
+      }
+    ],
+    "internal/launcher": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "called"
+      }
+    ],
+    "internal/rpcauth": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "called"
+      }
+    ],
+    "notifications": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "called"
+      }
+    ],
+    "proto": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "called"
+      }
+    ],
+    "trading": [
+      {
+        "module": "stdlib",
+        "version": "go1.27.3",
+        "advisory": "GO-2026-6859",
+        "fixed": "go1.27.4",
+        "reachability": "called"
+      }
+    ]
+  },
+  "retired": []
+}
