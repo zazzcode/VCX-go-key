@@ -37,7 +37,9 @@ func newCopyTree(t *testing.T) *copyTree {
 	return &copyTree{t: t, folder: folder, tree: tree, dest: filepath.Join(folder, "copy")}
 }
 
-// write puts a file into the tree with the mode given, making the directories on its way.
+// write puts a file into the tree with the mode given, making the directories on its way. The mode bits are set after
+// the writing, as the copy sets them, so that the file has them whatever the umask of the process: a mode the umask
+// would cut is then the file's own, and the copy is asked for it.
 func (c *copyTree) write(name string, mode fs.FileMode, text string) {
 	c.t.Helper()
 	path := filepath.Join(c.tree, filepath.FromSlash(name))
@@ -45,6 +47,9 @@ func (c *copyTree) write(name string, mode fs.FileMode, text string) {
 		c.t.Fatal(err)
 	}
 	if err := os.WriteFile(path, []byte(text), mode); err != nil {
+		c.t.Fatal(err)
+	}
+	if err := os.Chmod(path, mode); err != nil {
 		c.t.Fatal(err)
 	}
 }
@@ -238,18 +243,19 @@ func TestASwitchPrefixAfterCodeIsLeftAsItIs(t *testing.T) {
 }
 
 // TestAFileWithNoSwitchLineIsCopiedByteForByteWithItsMode: a file with no switch line in it comes through as it is, and
-// with the mode bits it had, a private one and an executable one.
+// with the mode bits it had. One asks for a mode a umask cuts, 0o666, so that a copy which let the umask change the bits
+// is seen on any machine whose umask cuts anything; the other is executable.
 func TestAFileWithNoSwitchLineIsCopiedByteForByteWithItsMode(t *testing.T) {
 	const text = "package api\n\nfunc a() int { return 1 }\n"
 	c := newCopyTree(t)
-	c.write("api/a.go", 0o600, text)
+	c.write("api/a.go", 0o666, text)
 	c.write("run.sh", 0o755, "#!/bin/sh\nexit 0\n")
 	c.track()
 	if err := c.copy(); err != nil {
 		t.Fatalf("SwappedCopy: %v", err)
 	}
 	c.holds("api/a.go", text)
-	for name, mode := range map[string]fs.FileMode{"api/a.go": 0o600, "run.sh": 0o755} {
+	for name, mode := range map[string]fs.FileMode{"api/a.go": 0o666, "run.sh": 0o755} {
 		info, err := os.Stat(filepath.Join(c.dest, filepath.FromSlash(name)))
 		if err != nil || info.Mode().Perm() != mode {
 			t.Errorf("the copy's %s has the mode %v, and is to have %o: %v", name, info, mode, err)
