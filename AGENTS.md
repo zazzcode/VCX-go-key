@@ -48,7 +48,7 @@ Violating any of these is a bad change, however green the tests. The first ten a
 - `context.Context` first in every function that does I/O; a handler validates its request with `protovalidate` first; a service's error is a gRPC status with a `vcx.common.v1.ErrorDetail`, never a stack — except where a scenario says otherwise.
 - A service's integration tests start that service alone, with its own engine, through `internal/labtest`. No other service runs.
 - Every listener binds `127.0.0.1`. Every step that adds a listener or an engine proves that the lab stops cleanly: no `mongod` or `mysqld`, no temporary directory, no certificate file.
-- A document or a hand-written code file stays under about 400 lines; a document of about 150 lines or more has a table of contents. Generated code is exempt.
+- A document or a hand-written code file stays under about 400 lines; a document of about 150 lines or more has a table of contents. Generated code is exempt, and so is a specification under `.zazz/specifications/` with its change log, which may go over 400 lines (the owner's decision of 2026-12-08, their local time).
 
 ## Repository commands
 
