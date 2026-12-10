@@ -24,6 +24,7 @@ type MakeOptions struct {
 	RepoDir string // source key repository (default ".")
 	Commit  string // commit SHA or ref to publish
 	OutDir  string // destination directory: outside the repository, and absent or empty
+	Run     runner // how the commands of the staged tree are run; nil is a real run
 }
 
 // Summary counts what publish make copied, replaced, and removed.
@@ -38,11 +39,13 @@ type Summary struct {
 	StrippedSinkMarkers int
 	DroppedRootTools    []string
 	ActiveWeaknesses    int
+	Ran                 []ran // each step that ran in the staged tree before anything was written, and for how long
 }
 
 // Make produces the clean VCX-go tree from a clean checkout of opts.RepoDir at opts.Commit and writes it into
-// opts.OutDir, which is outside the key's tree (000a D-12 step 1). On any refusal or error, opts.OutDir is left
-// untouched.
+// opts.OutDir, which is outside the key's tree (000a D-12 step 1). The tree is staged in a directory of its own, where
+// it is built, tested and checked before anything is written; on any refusal or error opts.OutDir is left untouched and
+// the staged tree goes.
 func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 	var sum Summary
 	sum.DroppedByRule = map[string]int{}
@@ -218,7 +221,25 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 	}
 	sum.DroppedRootTools = droppedTools
 
-	// Commit staged tree to outAbs only now that every step succeeded.
+	// Steps 7 to 9: no other module's two files differ; the staged tree builds, is formatted, is vetted and passes every
+	// suite the application's own workflow runs; and the check passes on it with all its rules.
+	mods, err := sameModuleFiles(ctx, srcDir, stageDir)
+	if err != nil {
+		return sum, err
+	}
+	key, err := ReadKey(ctx, srcDir)
+	if err != nil {
+		return sum, fmt.Errorf("make: the key at %s: %w", repoAbs, err)
+	}
+	run := opts.Run
+	if run == nil {
+		run = runCommand
+	}
+	if sum.Ran, err = prove(ctx, stageDir, key, mods, run); err != nil {
+		return sum, err
+	}
+
+	// Step 10: the staged tree is written to outAbs only now that every step succeeded.
 	if err := copyDirContents(ctx, stageDir, outAbs); err != nil {
 		return sum, fmt.Errorf("make: write output %s: %w", outAbs, err)
 	}
@@ -333,12 +354,6 @@ func gitOutput(ctx context.Context, dir string, args ...string) (string, error) 
 }
 
 func runGo(ctx context.Context, dir string, args ...string) error {
-	cmd := exec.CommandContext(ctx, "go", args...)
-	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GOWORK=off")
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		return fmt.Errorf("go %s: %w: %s", strings.Join(args, " "), err, strings.TrimSpace(string(out)))
-	}
-	return nil
+	_, err := goOutput(ctx, dir, "go", args...)
+	return err
 }

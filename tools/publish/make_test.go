@@ -18,7 +18,7 @@ func TestMakeRemovesEachThingAndKeepsTheRestByteIdentical(t *testing.T) {
 	files["catalog/catalog.json"] = catalogJSON(t)
 	root, sha := aKey(t, files)
 	out := filepath.Join(t.TempDir(), "published")
-	sum, err := Make(context.Background(), MakeOptions{RepoDir: root, Commit: sha, OutDir: out})
+	sum, err := Make(context.Background(), MakeOptions{Run: nothing.run, RepoDir: root, Commit: sha, OutDir: out})
 	if err != nil {
 		t.Fatalf("Make: %v", err)
 	}
@@ -73,7 +73,7 @@ func TestMakeRemovesEachThingAndKeepsTheRestByteIdentical(t *testing.T) {
 func TestMakeWithNoCatalogueSaysSoInTheReadme(t *testing.T) {
 	root, sha := aKey(t, fixtureFiles())
 	out := filepath.Join(t.TempDir(), "published")
-	sum, err := Make(context.Background(), MakeOptions{RepoDir: root, Commit: sha, OutDir: out})
+	sum, err := Make(context.Background(), MakeOptions{Run: nothing.run, RepoDir: root, Commit: sha, OutDir: out})
 	if err != nil {
 		t.Fatalf("Make: %v", err)
 	}
@@ -93,7 +93,7 @@ func TestMakeIsRepeatable(t *testing.T) {
 	var trees [][]string
 	for _, name := range []string{"one", "two"} {
 		out := filepath.Join(base, name)
-		if _, err := Make(context.Background(), MakeOptions{RepoDir: root, Commit: sha, OutDir: out}); err != nil {
+		if _, err := Make(context.Background(), MakeOptions{Run: nothing.run, RepoDir: root, Commit: sha, OutDir: out}); err != nil {
 			t.Fatalf("Make %s: %v", name, err)
 		}
 		trees = append(trees, manifest(t, out))
@@ -195,7 +195,7 @@ func TestMakeRefusesAndWritesNothing(t *testing.T) {
 			if c.dirty != nil {
 				c.dirty(t, root)
 			}
-			if _, err := Make(context.Background(), MakeOptions{RepoDir: root, Commit: sha, OutDir: out}); err == nil || !strings.Contains(err.Error(), c.errText) {
+			if _, err := Make(context.Background(), MakeOptions{Run: nothing.run, RepoDir: root, Commit: sha, OutDir: out}); err == nil || !strings.Contains(err.Error(), c.errText) {
 				t.Fatalf("Make answered %v; a refusal naming %q was expected", err, c.errText)
 			}
 			if c.left != nil {

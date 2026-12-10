@@ -23,7 +23,10 @@ Commands:
   make   Build the clean VCX-go tree from a clean checkout of the key at <sha>
          into an empty or absent <directory> outside the key's tree, replacing
          the six application/ files and rendering the README weakness list from
-         catalog/catalog.json.
+         catalog/catalog.json. The tree is staged first, and there every module
+         is built, formatted and vetted, every suite the application's own
+         workflow runs passes, and the check passes with all its rules, before
+         anything is written.
   check  Verify a published tree contains no key-only marker, no file of a folder
          the key keeps for itself, no switch line, no //lint:ignore line, no sink
          marker, no catalogue ID in any file (CWE-<n> in README.md alone, where
@@ -111,6 +114,10 @@ func runMake(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	for _, rule := range slices.Sorted(maps.Keys(sum.DroppedByRule)) {
 		fmt.Fprintf(stdout, "dropped (%s): %d\n", rule, sum.DroppedByRule[rule])
 	}
+	for _, one := range sum.Ran {
+		fmt.Fprintf(stdout, "ran before writing: %s in %d place(s), %s\n", one.Step, one.Places, one.Took)
+	}
+	fmt.Fprintln(stdout, "the check of the staged tree, before writing: OK")
 	return 0
 }
 

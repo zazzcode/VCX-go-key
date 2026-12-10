@@ -176,7 +176,7 @@ func TestACheckCommandReadsTheKeyFromTheRepositoryItIsGiven(t *testing.T) {
 	files["catalog/catalog.json"] = catalogJSON(t)
 	root, _ := aKey(t, files)
 	out := filepath.Join(t.TempDir(), "published")
-	if _, err := Make(context.Background(), MakeOptions{RepoDir: root, Commit: "HEAD", OutDir: out}); err != nil {
+	if _, err := Make(context.Background(), MakeOptions{Run: nothing.run, RepoDir: root, Commit: "HEAD", OutDir: out}); err != nil {
 		t.Fatalf("Make: %v", err)
 	}
 	var outText, errOut strings.Builder
@@ -205,7 +205,7 @@ func TestTheCheckOfThePublishedFixtureNamesEachLeakOfTheLastThreeRules(t *testin
 	files["catalog/catalog.json"] = catalogJSON(t)
 	root, _ := aKey(t, files)
 	out := filepath.Join(t.TempDir(), "published")
-	if _, err := Make(context.Background(), MakeOptions{RepoDir: root, Commit: "HEAD", OutDir: out}); err != nil {
+	if _, err := Make(context.Background(), MakeOptions{Run: nothing.run, RepoDir: root, Commit: "HEAD", OutDir: out}); err != nil {
 		t.Fatalf("Make: %v", err)
 	}
 	key, err := ReadKey(context.Background(), root)
