@@ -25,11 +25,13 @@ import (
 
 // recordVar tells a stand-in how it is to end as to its outbound record: "withheld", it hands none back; "elsewhere",
 // it asks first for a name and for an address off the loopback, each refused by its own dialer before a connection is
-// made and recorded all the same; "ends", it ends at once, before it serves. notesVar names a file where each stand-in
-// writes its process id when it starts, a line each. healthVar, "503", makes the gateway's stand-in answer that to
+// made and recorded all the same; "ends", it ends at once, before it serves. endsVar names the one process whose
+// stand-in ends at once, before it serves, as "ends" makes them all. notesVar names a file where each stand-in writes
+// its process id when it starts, a line each. healthVar, "503", makes the gateway's stand-in answer that to
 // GET /api/v1/health.
 const (
 	recordVar = "LABSTART_STANDIN_RECORD"
+	endsVar   = "LABSTART_STANDIN_ENDS"
 	notesVar  = "LABSTART_STANDIN_NOTES"
 	healthVar = "LABSTART_STANDIN_HEALTH"
 )
@@ -106,7 +108,7 @@ func serve(ctx context.Context, how string) (err error) {
 		_, _ = record.Dialer().DialContext(ask, "tcp", "203.0.113.1:80")
 		cancel()
 	}
-	if how == "ends" {
+	if how == "ends" || os.Getenv(endsVar) == string(material.Name) {
 		fmt.Fprintln(os.Stderr, "stand-in: told to end before it serves")
 		return nil
 	}

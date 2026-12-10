@@ -4,6 +4,7 @@ import (
 	"errors"
 	"maps"
 	"net"
+	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
@@ -210,6 +211,88 @@ func TestTheGatewayIsWaitedForUntilHealthAnswers200(t *testing.T) {
 	if dir := filepath.Join(os.TempDir(), "vcx-run-"+strconv.Itoa(os.Getpid())); dirIsThere(dir) {
 		t.Errorf("the directory of the run %s is there after the failed start", dir)
 	}
+}
+
+// TestA200FromWhereTheGatewayIsNotIsNotTheLabUp: the gateway's stand-in ends before it serves, and a listener of the
+// test's own holds the port it was given, answering 200 to the health once the stand-in has ended. The 200 is not the
+// gateway's: Start answers an error that names the gateway with the last of what it wrote, and what was started is
+// stopped: no process and no directory is left.
+func TestA200FromWhereTheGatewayIsNotIsNotTheLabUp(t *testing.T) {
+	t.Setenv(endsVar, string(labtls.Gateway))
+	notes := filepath.Join(t.TempDir(), "pids")
+	t.Setenv(notesVar, notes)
+	ports, err := PortsNothingHolds()
+	if err != nil {
+		t.Fatal(err)
+	}
+	foreign, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(ports[labconfig.Gateway].Port)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = foreign.Close() })
+	go func() { _ = http.Serve(foreign, http.HandlerFunc(answerAfterAnEnd(notes))) }()
+	lab, err := Start(t.Context(), standIns(t, ports))
+	if err == nil || lab != nil {
+		_ = lab.Stop(t.Context())
+		t.Fatalf("Start answered %v and %v for a gateway that ended while another listener answers 200 on its port", lab, err)
+	}
+	for _, want := range []string{string(labtls.Gateway), "ended before it answered", "told to end before it serves"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("the error does not name %q:\n%v", want, err)
+		}
+	}
+	started, _ := os.ReadFile(notes)
+	if ended := len(strings.Fields(string(started))); ended != len(Processes) {
+		t.Errorf("%d stand-ins wrote that they started, not %d", ended, len(Processes))
+	}
+	for _, one := range strings.Fields(string(started)) {
+		pid, _ := strconv.Atoi(one)
+		if alive(pid) {
+			t.Errorf("a stand-in of the test, pid %d, is still a process", pid)
+		}
+	}
+	if dir := filepath.Join(os.TempDir(), "vcx-run-"+strconv.Itoa(os.Getpid())); dirIsThere(dir) {
+		t.Errorf("the directory of the run %s is there after the failed start", dir)
+	}
+}
+
+// answerAfterAnEnd is what a listener of a test answers on a port of the gateway: to GET /api/v1/health, 200, and only
+// once one of the stand-ins noted in notes has ended and the launcher that waited for it has had a beat to see it; to
+// anything else, 404. When no stand-in has ended by the limit of a start, 503.
+func answerAfterAnEnd(notes string) func(http.ResponseWriter, *http.Request) {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/health" {
+			http.NotFound(w, r)
+			return
+		}
+		deadline := time.Now().Add(StartTimeout)
+		for !anEnd(notes) {
+			if time.Now().After(deadline) {
+				http.Error(w, "no stand-in ended", http.StatusServiceUnavailable)
+				return
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+		// The launcher reaps a process it waits for, and closes what says it ended right after: a beat covers the two.
+		time.Sleep(50 * time.Millisecond)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"ok"}`))
+	}
+}
+
+// anEnd says whether a stand-in noted in notes, a process id on each line, is a process no longer.
+func anEnd(notes string) bool {
+	started, err := os.ReadFile(notes)
+	if err != nil {
+		return false
+	}
+	for _, one := range strings.Fields(string(started)) {
+		pid, _ := strconv.Atoi(one)
+		if !alive(pid) {
+			return true
+		}
+	}
+	return false
 }
 
 // lineNaming is the line of err's text that names what: "" when there is none.

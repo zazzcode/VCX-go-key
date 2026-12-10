@@ -137,7 +137,8 @@ func (h *harness) stop(t *testing.T, service labconfig.Service) {
 }
 
 // token is a session token for a user of the fake data, as a service of the lab signs one: HS256 over the caller's
-// identifier, session and role, the moment it was made and the moment it ends, signed with the secret of the run.
+// identifier, session and role, the moment it was made and the moment it ends, signed with the secret of the run. The
+// header is the one the library a service signs with writes: the algorithm and the type.
 func (h *harness) token(t *testing.T, user labdata.User) string {
 	t.Helper()
 	session := make([]byte, 16)
@@ -146,7 +147,7 @@ func (h *harness) token(t *testing.T, user labdata.User) string {
 	}
 	now := time.Now()
 	claims := fmt.Sprintf(`{"sub":%q,"sid":%q,"role":%q,"iat":%d,"exp":%d}`, user.ID, hex.EncodeToString(session), user.Role, now.Unix(), now.Add(12*time.Hour).Unix())
-	signing := base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"HS256"}`)) + "." + base64.RawURLEncoding.EncodeToString([]byte(claims))
+	signing := base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"HS256","typ":"JWT"}`)) + "." + base64.RawURLEncoding.EncodeToString([]byte(claims))
 	mac := hmac.New(sha256.New, h.lab.Run.JWTSecret())
 	_, _ = mac.Write([]byte(signing))
 	return signing + "." + base64.RawURLEncoding.EncodeToString(mac.Sum(nil))

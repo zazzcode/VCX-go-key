@@ -64,7 +64,8 @@ func (l *Lab) dial(ctx context.Context, address string) (net.Conn, error) {
 
 // serving waits until the gateway answers GET /api/v1/health with 200, through the lab's dialer, or ends, or ctx is done.
 // Another status is not the lab up: a 503 says that the gateway cannot reach a service, and the wait goes on and names
-// the status at the end.
+// the status at the end. Nor is a 200 the gateway's once the gateway has ended, whoever answers on its port: the gateway
+// is looked at before its answer is believed.
 func (l *Lab) serving(ctx context.Context) error {
 	ctx, cancel := context.WithTimeout(ctx, StartTimeout)
 	defer cancel()
@@ -81,13 +82,15 @@ func (l *Lab) serving(ctx context.Context) error {
 		if err == nil {
 			body, _ := io.ReadAll(response.Body)
 			_ = response.Body.Close()
-			if response.StatusCode == http.StatusOK {
-				return nil
+			if response.StatusCode != http.StatusOK {
+				last = response.Status + " " + string(body)
 			}
-			last = response.Status + " " + string(body)
 		}
 		if ended, how := l.procs[Gateway().Name].Exited(); ended {
 			return fmt.Errorf("%s ended before it answered %s: %v; its last output:\n%s", Gateway().Name, health, how, l.procs[Gateway().Name].Tail())
+		}
+		if err == nil && response.StatusCode == http.StatusOK {
+			return nil
 		}
 		if ctx.Err() != nil {
 			return fmt.Errorf("%s does not answer 200 to %s, and answered last %s: %v; its last output:\n%s", Gateway().Name, health, last, ctx.Err(), l.procs[Gateway().Name].Tail())
