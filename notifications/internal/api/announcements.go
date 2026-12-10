@@ -20,6 +20,7 @@ func (s *Server) ListAnnouncements(ctx context.Context, req *notificationsv1.Lis
 		limit, offset = page.GetLimit(), page.GetOffset()
 	}
 	rows, err := s.store.List(ctx, limit, offset)
+	//switch: rows, err := s.store.List(ctx, limit, offset)
 	if err != nil {
 		return nil, mappedError(ctx, err)
 	}

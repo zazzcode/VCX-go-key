@@ -17,6 +17,7 @@ func (s *Server) ListMarkets(ctx context.Context, req *tradingv1.ListMarketsRequ
 		return nil, err
 	}
 	markets, err := s.store.List(ctx, req.GetSymbol())
+	//switch: markets, err := s.store.List(ctx, req.GetSymbol())
 	if err != nil {
 		return nil, mappedError(ctx, err)
 	}

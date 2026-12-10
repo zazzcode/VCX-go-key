@@ -27,6 +27,7 @@ func (s *Server) CurrentUser(ctx context.Context, req *accountsv1.CurrentUserReq
 		return nil, rpcauth.Unauthenticated()
 	}
 	return s.user(ctx, claims.Subject)
+	//switch: return s.user(ctx, claims.Subject)
 }
 
 // GetUser is a user by identifier. It is an administrator's call: any other caller is refused before the identifier is
