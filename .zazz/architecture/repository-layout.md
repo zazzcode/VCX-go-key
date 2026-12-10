@@ -36,7 +36,7 @@ VCX-go/
 ├── catalog/                    catalog.json, catalog.schema.json; the key's own: never published
 ├── postman/                    one folder per service; vcx-nestjs/ (Step 3); local.postman_environment.json
 ├── tests/                      the tests of the modules; e2e/, the expected-*.json snapshots, the first lab's committed list of fake data
-├── tools/                      root module commands: start, each, scenario, audit, coverage, size, parity, publish; modules, which finds the repository's
+├── tools/                      root module commands: start, each, scenario, audit, coverage, size, parity, publish; modules, which finds the repository's modules; marks, which defines the three patterns once
 ├── docs/                       for readers of the lab
 ├── application/                the six files of VCX-go that are not copied from the key's root, each at the path it takes there (000a, D-14)
 ├── .zazz/  .agents/  .zcode/   planning, skills, agent definitions; the key's own: never published
@@ -50,6 +50,8 @@ VCX-go/
 **`tests/e2e/`** (Step 1, 2026-12-09) is the end-to-end suite: the lab as four processes, started by `labstart.Start` on ports nothing holds and stopped at the end of each test, with a check that no engine of the run, no directory of it and no certificate file is left. Every file carries the build tag `e2e`, so `go test ./...` of the root module does not run them and `GOWORK=off go test -tags e2e ./tests/e2e/...` does ([001's D-13](../specifications/001-foundation/02-decisions-and-rules.md#d-13--the-planned-commands)). The suite imports no service's module and no generated client of a service: a direct call is made by a method's name. `transport_refused_test.go` is key-only: it asserts a refusal.
 
 **`catalog/`** (Step 1, 2026-12-10) holds the catalogue and its schema: `catalog.schema.json`, the first lab's with the seven fields [ADR-008](decisions/ADR-008-owasp-dual-mapping.md) names; and `catalog.json`, which today holds the three retired entries of the [scenario catalogue](../project/scenario-catalog.md#4-retired), each `not-ported` with its reason. It exists only for the key: the publication leaves it out, with the snapshots under `tests/` that are written from it and the tools that read and write them.
+
+**The tools of the ground truth** (Step 1, 2026-12-10). `tools/marks` is a package of the root module that defines once what a switch line, a sink marker, a `//lint:ignore` line and a catalogue ID look like, and which files the publication keeps: the publication reads it, and so does `tools/scenario`. Three commands read and write the catalogue and the snapshots under `tests/`: `tools/scenario` (`check`, `update`), `tools/audit` (`update`, `check`) and `tools/coverage` (`check`). Each file of these four packages begins with the key-only marker, and none exists in `VCX-go`. `tools/size` (`check`) is published: it fails when a tracked document or a hand-written Go file is 400 lines or more, reads no generated Go file and nothing under `.agents/`, `.zcode/` or `.zazz/specifications/`, and writes nothing.
 
 **As published**, first on 2026-12-08. `go tool publish make` writes the tree of `VCX-go` from this one, and nothing else writes it ([`000a-two-repositories`, D-12](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-12--what-the-publication-does-step-by-step)). Left out: `.zazz/`, `.agents/`, `.zcode/`, `catalog/`, `docs/vulnerabilities/`, `tests/expected-*.json`, each service's scenario collection, every file that begins with the key-only marker, and `application/`. Written in: the six files of `application/`, at the paths they take there. Removed from a kept Go file: a switch line, a sink marker and a `//lint:ignore` line. Removed from the root module: each `tool` whose package is gone, `publish` among them. The key held 357 files at `ff3ca80`: 165 are left out by rule (114 under `.zazz/`, 20 under `.agents/`, 2 under `.zcode/`, 23 key-only, and the 6 of `application/`), 3 root files are replaced by `application/`'s, and 189 are copied byte for byte; the tree as published holds 195.
 
@@ -98,6 +100,7 @@ The machine has Go 1.27.3 and nothing else of the toolchain on 2026-12-03. Every
 | Vulnerabilities | `govulncheck` (`golang.org/x/vuln/cmd/govulncheck`) | `golang.org/x/vuln` v1.10.0 (Step 1) |
 | A person's gRPC client | `grpcurl` (`github.com/fullstorydev/grpcurl/cmd/grpcurl`) | v1.9.4 (Step 1) |
 | API collections | Newman, through `npx` — the one Node tool | Step 1 |
+| JSON Schema | `github.com/google/jsonschema-go` | `v0.4.4` (Step 1, 2026-12-10), the current release on the module proxy that day: the root module requires it for `tools/scenario`, which validates the catalogue against its schema, of the draft 2020-12; it brings no other module into the root's build list |
 | Format | `gofmt` | the toolchain's |
 
 **Recorded by Step 1 on 2026-12-05**, with `go1.27.3`, each version read from its module's `go.mod`:
@@ -107,6 +110,7 @@ The machine has Go 1.27.3 and nothing else of the toolchain on 2026-12-03. Every
 - **`govulncheck`** on `proto/` and `internal/rpcauth`, the two modules with a requirement from outside, lists one advisory, the toolchain's own: GO-2026-6859 in `net/http` of `go1.27.3`, fixed in `go1.27.4`.
 - **The services' drivers, recorded on 2026-12-08.** Each service's module was made in Step 1's Phase 4 and required its driver there alone, by `go get` run inside the module with `GOWORK=off`, at the release the module proxy named as its newest that day; no other module's `go.mod` or `go.sum` changed. What a service requires indirectly is what `go mod tidy` computes in it: six of what `accounts` requires indirectly (`cel-go`, `expr`, `klauspost/compress`, `yaml/v3`, `x/exp` and `genproto`'s two) stand below the root module's, which are the tools'. None is a pin, and Step 4 reads each module's own list.
 - **`tools/publish`**, recorded on 2026-12-08: a `tool` directive of the root module, `go tool publish`, key-only whole (ten files, each beginning with the marker); `make` and `check`, as [001's D-13](../specifications/001-foundation/02-decisions-and-rules.md#d-13--the-planned-commands) gives them. It requires nothing outside the standard library and `tools/modules`, so it adds no requirement: the published root module is the key's without its `tool` line, and `go.sum` is the same file.
+- **The ground truth's tools**, recorded on 2026-12-10: four `tool` directives of the root module, `tools/scenario`, `tools/audit`, `tools/coverage` and `tools/size`; one requirement, `github.com/google/jsonschema-go` `v0.4.4`, with its two lines in `go.sum`; and nothing else in the root module's two files. `GOWORK=off go list -m all` lists 190 modules after the run and 189 before it, the one more the library's: no module at another version, and none gone. The first three are key-only whole; `tools/size` is published, and its `tool` line stays in the root module of `VCX-go`.
 - **`gateway/` and gqlgen**, recorded on 2026-12-08: `gateway/go.mod` (`module github.com/zazzcode/VCX-go/gateway`, `go 1.27`, no `toolchain` line) holds `tool github.com/99designs/gqlgen` at `v0.17.98` paired with `github.com/vektah/gqlparser/v2` `v2.5.64` (both the current releases on the module proxy that day; D-2, INVARIANT 4), and local `replace` directives to `../proto` and `../internal/*` only (no service module). `cd gateway && GOWORK=off go tool gqlgen generate` reads `../gql/schema.graphql` and `../gql/go-only.graphql`, writes `gateway/graph/generated/{generated,models_gen}.go` and `gateway/graph/{schema,go-only}.resolvers.go`, and leaves a clean clone unchanged on re-run. `govulncheck` on `gateway/` reports only the toolchain's `GO-2026-6859` (0 advisories outside the standard library).
 
 **The two engines, recorded by Step 1 on 2026-12-05.** [AC13](../specifications/001-foundation/03-criteria-and-tests.md#6-acceptance-criteria) of the foundation's specification asks their size and warm-start time here. Each engine is fetched once per machine into the engines' cache, the directory `VCX_ENGINE_CACHE` names or `VCX-go/engines` under the user's cache directory (`~/Library/Caches` on macOS, `$XDG_CACHE_HOME` or `~/.cache` on Linux); checked against the SHA-256 pinned for its platform in `internal/launcher/engine.go`, the archive's and its executable's; and started by `internal/launcher` into a fresh directory of the run, MongoDB by `--dbpath` and MySQL by `mysqld --initialize-insecure` and `--datadir`, each on `127.0.0.1` at a port nothing holds. A platform with no pin is refused by name.
@@ -145,7 +149,16 @@ With the cache warm, both engines listen 1.76 seconds after the start and are st
 
 ## 5. Commands
 
-None exists yet. Step 1 writes this section, the `AGENTS.md` "Repository commands" table and `docs/setup-and-testing.md` from commands it ran. The plan for them is in [001-foundation, part 2](../specifications/001-foundation/02-decisions-and-rules.md).
+A command enters this section after it has been run, with its day. [001's D-13](../specifications/001-foundation/02-decisions-and-rules.md#d-13--the-planned-commands) is the table the commands were planned in, with the day of each that its row records; the `AGENTS.md` "Repository commands" section and `docs/setup-and-testing.md` are written from commands that have run, as this section is.
+
+| Command, from the root | What it did | Ran on |
+| --- | --- | --- |
+| `go tool scenario check` | Exit 0 over the three retired entries | 2026-12-10 |
+| `go tool scenario update` | Wrote `tests/expected-hashes.json` and `tests/expected-scanner-findings.json`, no row in either; a second run changed no byte | 2026-12-10 |
+| `go tool audit update` | Wrote `tests/expected-audit.json`: thirteen modules, the standard library's advisory alone | 2026-12-10 |
+| `go tool audit check` | Exit 0 | 2026-12-10 |
+| `go tool coverage check` | Exit 1 over the three retired entries, as it must be until Steps 2 and 4 | 2026-12-10 |
+| `go tool size check` | Exit 0 | 2026-12-10 |
 
 ## 6. Branches
 
