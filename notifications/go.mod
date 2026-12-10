@@ -8,6 +8,7 @@ require (
 	buf.build/go/protovalidate v1.4.1
 	github.com/zazzcode/VCX-go/internal/labconfig v0.0.0
 	github.com/zazzcode/VCX-go/internal/labdata v0.0.0
+	github.com/zazzcode/VCX-go/internal/labnet v0.0.0
 	github.com/zazzcode/VCX-go/internal/labtest v0.0.0
 	github.com/zazzcode/VCX-go/internal/labtls v0.0.0
 	github.com/zazzcode/VCX-go/internal/rpcauth v0.0.0
@@ -29,7 +30,6 @@ require (
 	github.com/ncruces/go-strftime v1.1.0 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
 	github.com/ulikunitz/xz v0.5.18 // indirect
-	github.com/zazzcode/VCX-go/internal/labnet v0.0.0 // indirect
 	github.com/zazzcode/VCX-go/internal/launcher v0.0.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/exp v0.0.0-20260820142414-ca536658362e // indirect
