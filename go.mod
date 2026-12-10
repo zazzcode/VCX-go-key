@@ -8,6 +8,7 @@ tool (
 	github.com/zazzcode/VCX-go/tools/each
 	github.com/zazzcode/VCX-go/tools/parity
 	github.com/zazzcode/VCX-go/tools/publish
+	github.com/zazzcode/VCX-go/tools/scenario
 	github.com/zazzcode/VCX-go/tools/start
 	golang.org/x/vuln/cmd/govulncheck
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc
@@ -16,6 +17,7 @@ tool (
 )
 
 require (
+	github.com/google/jsonschema-go v0.4.4
 	github.com/zazzcode/VCX-go/internal/labconfig v0.0.0
 	github.com/zazzcode/VCX-go/internal/labdata v0.0.0
 	github.com/zazzcode/VCX-go/internal/labnet v0.0.0
