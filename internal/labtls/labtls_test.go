@@ -110,7 +110,7 @@ func TestCertificates(t *testing.T) {
 func TestCallerRefusesWhatNamesNoProcess(t *testing.T) {
 	for _, dns := range [][]string{nil, {"vcx.internal"}, {"accounts.vcx.internal.example.org"}} {
 		if name, err := labtls.Caller(&x509.Certificate{DNSNames: dns}); err == nil || name != "" {
-			t.Errorf("Caller of a certificate named %v: %q, %v; a refusal was expected", dns, name, err)
+			t.Errorf("Caller of a certificate named %v: %q, %v; an error was expected", dns, name, err)
 		}
 	}
 	if name, err := labtls.Caller(&x509.Certificate{DNSNames: []string{"localhost", "trading.vcx.internal"}}); err != nil || name != labtls.Trading {

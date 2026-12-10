@@ -137,7 +137,7 @@ func TestAProcessIsGivenItsOwnMaterialOnThePipeAndNothingIsWritten(t *testing.T)
 		address := given[name][0]
 		conn, err := tls.DialWithDialer(&net.Dialer{Timeout: 3 * time.Second}, "tcp", address, labtls.ClientConfig(gateway, name))
 		if err != nil {
-			t.Errorf("a caller of the run is refused by %s on %s: %v", name, address, err)
+			t.Errorf("a caller of the run did not reach %s on %s: %v", name, address, err)
 			continue
 		}
 		if conn.ConnectionState().Version != tls.VersionTLS13 {
@@ -269,7 +269,7 @@ func TestAProcesssOwnSettingsDoNotNameWhatTheLauncherGives(t *testing.T) {
 	for _, reserved := range []string{labconfig.JWTSecretVar, labconfig.InternalTokenVar, labconfig.CertificateVar, labconfig.KeyVar, labconfig.AuthorityVar} {
 		before := len(notesOf(t))
 		if _, err := r.Start(t.Context(), labtls.Accounts, command, labconfig.Values{reserved: "a caller's"}); err == nil || !strings.Contains(err.Error(), reserved) {
-			t.Errorf("a caller's %s was %v, and was expected to be refused by name", reserved, err)
+			t.Errorf("a caller's %s was %v; the error was expected to name the variable", reserved, err)
 		}
 		if len(notesOf(t)) != before {
 			t.Errorf("a process was started for a caller's %s", reserved)

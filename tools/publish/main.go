@@ -17,7 +17,7 @@ import (
 
 const usageText = `Usage:
   go tool publish make -commit <sha> -out <directory> [-repo <directory>]
-  go tool publish check <directory>
+  go tool publish check [-repo <directory>] <directory>
 
 Commands:
   make   Build the clean VCX-go tree from a clean checkout of the key at <sha>
@@ -30,14 +30,28 @@ Commands:
          the list names it), no "counterpart" in a Go file, an unrendered marker
          in no README, and all six application files.
 
+What check reads beside the tree, in the key (-repo: the directory it runs in
+by default; the catalogue may be absent there, the eight pages may not):
+  - rule 6, the four prose files of application/. The README names no path of
+    the tree, no route and no field of the schema, and its list is the
+    catalogue's, class for class and count for count. The other three name no
+    file of a sink, no weak operation, and no route and no field of an
+    operation whose row carries a scenario, as the four service specifications'
+    tables write them.
+  - rule 7, a _test.go file of a sink's package that names weak operations of
+    the catalogue and none of the package's other operations.
+  - rule 8, a _test.go file that names a function a Counterparts cell of the
+    four map pages, or an active entry's safeControl, names, and asserts a
+    refusal: a gRPC code of one, 401, 403, UNAUTHENTICATED or FORBIDDEN; an
+    error an assertion of the file calls refused, denied, blocked or rejected;
+    a recovered panic that is read.
+
 What check cannot see:
   - A name, a grouping or an order that sets weak operations apart from safe
     ones: the key's review reads them; no rule here does.
-  - A test that asserts a refusal, or a containment, without naming a
-    counterpart or a scenario: rules 7 and 8 of the check are not written.
-  - What the README and the three other prose files may say of a route, a
-    field or a module path (rule 6), and whether the README's list agrees with
-    the catalogue: neither is read here.
+  - A refusal asserted without the name of what refuses it; a containment.
+  - A path, a route or a field of one word written in plain prose, a weakness
+    named with neither a CWE nor a count of scenarios.
   - A catalogue ID of a family this tool does not name, written in lower case:
     the shape is read in capitals alone (the 25 families are read in any case).
   - The word "hardened" alone, in a Go file: the word "counterpart" is refused.
@@ -103,6 +117,8 @@ func runMake(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("publish check", flag.ContinueOnError)
 	fs.SetOutput(stderr)
+	var repo string
+	fs.StringVar(&repo, "repo", ".", "the key's repository, whose catalogue, port map and service specifications the check reads")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -111,7 +127,12 @@ func runCheck(ctx context.Context, args []string, stdout, stderr io.Writer) int 
 		return 2
 	}
 	dir := fs.Arg(0)
-	findings, err := Check(ctx, dir)
+	key, err := ReadKey(ctx, repo)
+	if err != nil {
+		fmt.Fprintf(stderr, "publish check: %v\n", err)
+		return 1
+	}
+	findings, err := Check(ctx, dir, key)
 	if err != nil {
 		fmt.Fprintf(stderr, "publish check: %v\n", err)
 		return 1

@@ -56,13 +56,17 @@ func TestMakeRemovesEachThingAndKeepsTheRestByteIdentical(t *testing.T) {
 			t.Errorf("dropped by %s: %d; %d was expected", rule, sum.DroppedByRule[rule], n)
 		}
 	}
-	if sum.CopiedFiles != 7 || sum.DroppedKeyOnly != 3 || sum.ReplacedAppFiles != 6 || sum.ActiveWeaknesses != 4 ||
+	if sum.CopiedFiles != 12 || sum.DroppedKeyOnly != 3 || sum.ReplacedAppFiles != 6 || sum.ActiveWeaknesses != 4 ||
 		sum.DroppedSwitchLines != 2 || sum.DroppedLintIgnores != 1 || sum.StrippedSinkMarkers != 2 ||
 		!slices.Equal(sum.DroppedRootTools, []string{"example.com/key/tools/x"}) || !strings.HasPrefix(sum.Commit, sha) {
 		t.Errorf("the summary is %+v", sum)
 	}
-	if found, err := Check(context.Background(), out); err != nil || len(found) != 0 {
-		t.Errorf("the check on the published tree: %v, %v", found, err)
+	key, err := ReadKey(context.Background(), root)
+	if err != nil {
+		t.Fatalf("ReadKey: %v", err)
+	}
+	if found, err := Check(context.Background(), out, key); err != nil || len(found) != 0 {
+		t.Errorf("the check on the published tree, with the fixture key: %v, %v", found, err)
 	}
 }
 

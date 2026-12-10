@@ -16,12 +16,20 @@ import (
 	"github.com/zazzcode/VCX-go/internal/launcher/marks"
 )
 
-// catalogEntry holds the fields of a catalog/catalog.json entry needed to render the published README weakness list.
+// catalogFile is the catalogue, from the root of the key.
+const catalogFile = "catalog/catalog.json"
+
+// A catalogEntry holds the fields of a catalog/catalog.json entry the publication reads: those the published README's
+// list of weaknesses is rendered from, and those that name where a weakness is and what stands beside it, which the
+// check reads (000a D-13, rules 6 to 8).
 type catalogEntry struct {
-	ID     string `json:"id"`
-	Status string `json:"status"`
-	CWE    string `json:"cwe"`
-	Class  string `json:"class,omitempty"`
+	ID           string   `json:"id"`
+	Status       string   `json:"status"`
+	CWE          string   `json:"cwe"`
+	Class        string   `json:"class,omitempty"`
+	Source       string   `json:"source"`
+	SafeControl  string   `json:"safeControl"`
+	SafeControls []string `json:"safeControls"`
 }
 
 // weaknessGroup is one line of the published README's list: a class, the CWEs its active entries carry, and how many
@@ -44,7 +52,7 @@ func readCatalog(ctx context.Context, repoRoot string) ([]catalogEntry, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	p := filepath.Join(repoRoot, "catalog", "catalog.json")
+	p := filepath.Join(repoRoot, filepath.FromSlash(catalogFile))
 	data, err := os.ReadFile(p)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {

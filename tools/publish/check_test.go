@@ -47,10 +47,16 @@ func writeTree(t *testing.T, files map[string]string) string {
 	return root
 }
 
-// checkDir is what Check answers of the tree at root.
+// checkDir is what Check answers of the tree at root, when the key names no sink, no counterpart and no operation.
 func checkDir(t *testing.T, root string) []Finding {
 	t.Helper()
-	found, err := Check(context.Background(), root)
+	return checkWith(t, root, Key{})
+}
+
+// checkWith is what Check answers of the tree at root, when the key is the one given.
+func checkWith(t *testing.T, root string, key Key) []Finding {
+	t.Helper()
+	found, err := Check(context.Background(), root, key)
 	if err != nil {
 		t.Fatalf("Check: %v", err)
 	}
@@ -263,7 +269,7 @@ func TestCheckPassesWhatIsAllowedAndWhatTheKeyNeeds(t *testing.T) {
 		"postman/accounts/VCX-go.accounts.postman_collection.json": "{}",
 		"notes.txt": "The counterpart of a part is its match; a SHA-256 is a digest.\n",
 	})
-	if found := checkTree(t, tree); len(found) != 0 {
+	if found := checkWith(t, writeTree(t, tree), Key{Entries: twoClasses}); len(found) != 0 {
 		t.Errorf("findings where none was expected: %v", found)
 	}
 }
@@ -280,14 +286,16 @@ func TestCheckNamesEachApplicationFileThatIsMissing(t *testing.T) {
 }
 
 func TestTheCheckCommandExitsZeroOrOneNamingTheFileAndTheLine(t *testing.T) {
+	// The command reads its key where -repo names it: the fixture key, beside a tree that holds none of it.
+	key, _ := aKey(t, fixtureFiles())
 	var out, errOut bytes.Buffer
-	if code := run(context.Background(), []string{"check", writeTree(t, cleanTree())}, &out, &errOut); code != 0 || !strings.Contains(out.String(), "publish check: OK") {
-		t.Errorf("a clean tree: exit %d, %q; 0 and OK were expected", code, out.String())
+	if code := run(context.Background(), []string{"check", "-repo", key, writeTree(t, cleanTree())}, &out, &errOut); code != 0 || !strings.Contains(out.String(), "publish check: OK") {
+		t.Errorf("a clean tree: exit %d, %q %q; 0 and OK were expected", code, out.String(), errOut.String())
 	}
 	leaked := with(map[string]string{"docs/other.md": "a document\n\nAUTH-001\n"})
 	out.Reset()
 	errOut.Reset()
-	if code := run(context.Background(), []string{"check", writeTree(t, leaked)}, &out, &errOut); code != 1 || !strings.Contains(errOut.String(), "docs/other.md:3: [catalogue-id]") {
+	if code := run(context.Background(), []string{"check", "-repo", key, writeTree(t, leaked)}, &out, &errOut); code != 1 || !strings.Contains(errOut.String(), "docs/other.md:3: [catalogue-id]") {
 		t.Errorf("a leak: exit %d, %q; 1 and the file and the line were expected", code, errOut.String())
 	}
 	out.Reset()

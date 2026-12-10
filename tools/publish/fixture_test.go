@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -58,7 +59,7 @@ const (
 // byte-identical, the key's root files the application's own replace, and the six files of application/. It holds no
 // catalogue: a test adds one where it wants a list rendered.
 func fixtureFiles() map[string]string {
-	return map[string]string{
+	files := map[string]string{
 		"go.mod":                                "module example.com/key\n\ngo 1.27\n\ntool example.com/key/tools/x\n",
 		".gitignore":                            ".zazz/ephemeral/\n",
 		"README.md":                             "# The key\n",
@@ -86,12 +87,20 @@ func fixtureFiles() map[string]string {
 		"application/LICENSE":                   "MIT License, as the application's own file holds it\n",
 		"application/.github/workflows/ci.yml":  "name: the workflow of VCX-go\n",
 		"application/docs/setup-and-testing.md": "# Setup and testing of VCX-go\n",
+		// What the check's last three rules read in the key, with two test files beside the sinks that it passes.
+		"pkg/example/query.go":       queryGo,
+		"pkg/example/lookup.go":      lookupGo,
+		"pkg/example/mixed_test.go":  mixedTest,
+		"pkg/example/honest_test.go": honest,
+		"svc/internal/api/who.go":    whoGo,
 	}
+	maps.Copy(files, keyPages())
+	return files
 }
 
 func catalogJSON(t *testing.T) string {
 	t.Helper()
-	data, err := json.Marshal(twoClasses)
+	data, err := json.Marshal(aCatalogue())
 	if err != nil {
 		t.Fatal(err)
 	}

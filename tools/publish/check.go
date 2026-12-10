@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -30,9 +31,15 @@ func (f Finding) String() string {
 	return fmt.Sprintf("%s: [%s] %s", f.File, f.Rule, f.Message)
 }
 
-// Check scans a published tree and returns every finding that violates the clean-repository rules.
-// It skips .git/ so it can check both a plain make output directory and a git clone of VCX-go.
-func Check(ctx context.Context, dir string) ([]Finding, error) {
+// readmeFile is where the publication writes the list of weaknesses, and the one prose file of application/ that names
+// them.
+const readmeFile = "README.md"
+
+// Check scans a published tree and returns every finding that violates the clean-repository rules. It skips .git/ so it
+// can check both a plain make output directory and a git clone of VCX-go. The five things the tree must not hold it
+// reads in the tree alone; what a prose file and a test file may say it reads beside what the key names, which the tree
+// does not hold: those come in key, as a value (000a D-13, rules 6 to 8).
+func Check(ctx context.Context, dir string, key Key) ([]Finding, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -50,6 +57,17 @@ func Check(ctx context.Context, dir string) ([]Finding, error) {
 
 	var findings []Finding
 	present := map[string]bool{}
+	prose := map[string][]byte{} // the prose files of application/, by path
+	named := map[string][]byte{} // the schema and the lists of routes, which name fields and routes
+	var tests []*goTest          // each _test.go file, as the rules on a test file read it
+	read := func(relSlash string, data []byte) {
+		if strings.HasSuffix(relSlash, ".md") && slices.Contains(ApplicationFiles, relSlash) {
+			prose[relSlash] = data
+		}
+		if slices.Contains(schemaFiles[:], relSlash) || slices.Contains(routeFiles[:], relSlash) {
+			named[relSlash] = data
+		}
+	}
 
 	err = filepath.WalkDir(root, func(p string, d fs.DirEntry, walkErr error) error {
 		if err := ctx.Err(); err != nil {
@@ -99,6 +117,14 @@ func Check(ctx context.Context, dir string) ([]Finding, error) {
 			return fmt.Errorf("check: read %s: %w", relSlash, err)
 		}
 		findings = append(findings, checkFileBytes(relSlash, data)...)
+		read(relSlash, data)
+		if strings.HasSuffix(relSlash, "_test.go") {
+			t, err := readGoTest(relSlash, data)
+			if err != nil {
+				return fmt.Errorf("check: %w", err)
+			}
+			tests = append(tests, t)
+		}
 		return nil
 	})
 	if err != nil {
@@ -114,6 +140,13 @@ func Check(ctx context.Context, dir string) ([]Finding, error) {
 			})
 		}
 	}
+
+	facts, err := readTreeFacts(slices.Sorted(maps.Keys(present)), named)
+	if err != nil {
+		return nil, fmt.Errorf("check: %w", err)
+	}
+	findings = append(findings, checkProse(prose, facts, key)...)
+	findings = append(findings, checkTests(tests, key)...)
 
 	slices.SortFunc(findings, func(a, b Finding) int {
 		if c := cmp.Compare(a.File, b.File); c != 0 {

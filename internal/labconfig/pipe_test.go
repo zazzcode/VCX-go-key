@@ -63,7 +63,7 @@ func TestFromPipeRefusesWhatIsNotTheLaunchers(t *testing.T) {
 				t.Errorf("the error is %q, and was expected to hold %q", err, c.want)
 			}
 			if got != nil {
-				t.Errorf("a refused pipe still answered %v", got)
+				t.Errorf("a pipe that is not the launcher's still answered %v", got)
 			}
 		})
 	}
