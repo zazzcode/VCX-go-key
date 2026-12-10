@@ -48,7 +48,7 @@ Violating any of these is a bad change, however green the tests. The first ten a
 - `context.Context` first in every function that does I/O; a handler validates its request with `protovalidate` first; a service's error is a gRPC status with a `vcx.common.v1.ErrorDetail`, never a stack — except where a scenario says otherwise.
 - A service's integration tests start that service alone, with its own engine, through `internal/labtest`. No other service runs.
 - Every listener binds `127.0.0.1`. Every step that adds a listener or an engine proves that the lab stops cleanly: no `mongod` or `mysqld`, no temporary directory, no certificate file.
-- A document or a hand-written code file stays under about 400 lines; a document of about 150 lines or more has a table of contents. Generated code is exempt.
+- A document or a hand-written code file stays under about 400 lines; a document of about 150 lines or more has a table of contents. Generated code is exempt, and so is a specification under `.zazz/specifications/` with its change log, which may go over 400 lines (the owner's decision of 2026-12-08, their local time).
 
 ## Repository commands
 
@@ -60,3 +60,4 @@ Violating any of these is a bad change, however green the tests. The first ten a
 - **Completed specifications:** stay in `.zazz/specifications/`, with their change log and the link to the pull request.
 - **Skills:** vendored in [`.agents/skills/`](.agents/skills/README.md): `spec-builder`, `spec-driven`, `pr-builder`, `pr-review`, `doc-check` and `handoff`. This repository has no `standards/` directory: when a skill asks for a standards index, answer "none adopted". Its conventions are in this file and in the architecture pages under `.zazz/architecture/`.
 - **Agent definitions:** [`.zcode/agents/`](.zcode/agents/): `service-builder` (one per service in Step 2) and `service-reviewer` (one per axis of `pr-review`).
+- **Pull requests:** the body stays short: what the change is, its state, and what the owner must decide. Reviewers' feedback goes in a comment on the pull request and the remediation in a separate comment, each finding closed by a named commit (the owner's rule of 2026-12-08). Where a skill's template asks for evidence in the body, the evidence goes into those comments.
