@@ -29,6 +29,7 @@
 - [2026-12-10 — Step 7.6 recorded: `Swapped`, the swapped copy and the pattern switch line (AC22 in part, AC26)](#2026-12-10--step-76-recorded-swapped-the-swapped-copy-and-the-pattern-switch-line-ac22-in-part-ac26)
 - [2026-12-10 — The review of step 7.6: one pebble and two grains of sand closed](#2026-12-10--the-review-of-step-76-one-pebble-and-two-grains-of-sand-closed)
 - [2026-12-10 — The snapshot re-read after the database's gain: a dated fact corrected, no requirement changed](#2026-12-10--the-snapshot-re-read-after-the-databases-gain-a-dated-fact-corrected-no-requirement-changed)
+- [2026-12-10 — Step 7.8 recorded: the check's rules 6, 7 and 8, the publication's run before it writes, and seven small things](#2026-12-10--step-78-recorded-the-checks-rules-6-7-and-8-the-publications-run-before-it-writes-and-seven-small-things)
 
 ## 13. Implementation And Review Change Log
 
@@ -525,6 +526,25 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **For the owner.** Nothing to decide. One thing to know: the four services pin `golang.org/x/net` at `v0.63.0`, which the database now reports under two advisories. The pin is not raised and no scenario is added: Step 1 adds none.
 
 **Verification Impact.** No acceptance criterion changes. The tests of `tools/coverage` exit 0 under the race detector, 15 of them, with the test re-read; over the worktree `go tool coverage check` exits 1 with the 29 lines. The commit is clone-checked before its push, and that check is recorded in the run log.
+
+### 2026-12-10 — Step 7.8 recorded: the check's rules 6, 7 and 8, the publication's run before it writes, and seven small things
+
+**Source.** The Lead Agent's brief of 2026-12-10 for the third run of Step 1's Phase 7, the rest of step 7.8: what the review of the run before raised, one commit first; the publication's check with its rules 6, 7 and 8; the publication running the build, the suites and its own check of the tree it makes before it writes anything; one path check judged by `os.SameFile`; seven small things the runs before left; and the record. The commits, in their order: `6336e8e`, the review's findings; `b5f5e13`, the three rules; `7c1ea4c`, the snapshot, as the entry above records; `912d6ed`, the run before writing; `3cc0234`, the path check; `fda1e4d`, the first two small things; `0b0e3f1`, the re-reading of the snapshot, the same entry; `90a6a14` and `14db466`, the other five; and the commit of this record. The run was stopped once by the usage limit of the account, at about 23:50 UTC on 2026-12-10, and went on at 00:35 UTC on 2026-12-11; the database's gain of that day fell after the second of these commits, and the six from `b5f5e13` to `0b0e3f1` went to GitHub in one push, by the Lead Agent's ruling.
+
+**Changed Sections.** [D-13](02-decisions-and-rules.md#d-13--the-planned-commands)'s two rows of the publication; [AC22](03-criteria-and-tests.md#6-acceptance-criteria)'s last clauses, and AC23, AC24 and AC25 as they are proved; section 7's rows of `tools/publish`; [part 4](04-execution-sequence.md)'s note on the publication brought forward and its step 7.8; this entry and its line in the Contents. Outside the specification, three: `testing-strategy.md` section 6, `repository-layout.md` where it speaks of the publication, the two ignore files and the tools, and the table "By marker" of [`000a-two-repositories`, D-15](../000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key), which gains the row of `tools/groundtruth`.
+
+**Rationale.** 000a D-12 orders ten steps of the publication, and three of them were a hand beside the tool until this run. The build, the suites and the check now run in the staged tree before anything is written, so that a tree which does not build, fails a suite or carries an answer is never written. The check's last three rules bound what the prose files and the test files of `VCX-go` may say of a weakness, by what the tool reads in the key, where before they were the reviewer's alone. The small things were what the two runs before left open, and each is a copy too many or a name where none belonged.
+
+**Summary.**
+
+- **The check's rules 6, 7 and 8** (`b5f5e13`), with what they read brought to the check as a value and `check -repo` naming the key. On the tree the publication makes from a clean clone the check passes with all its rules. Five failure messages of four kept test files are reworded, for the eighth rule refused each file; nothing else in them changes.
+- **The publication builds, tests and checks the staged tree before it writes** (`912d6ed`): what the application's own workflow runs, from each module, with one list of steps held to the workflow by a test, the runner a value, and a refusal when another module's two files differ. Run for real from a clean clone on 2026-12-10: 297 seconds, exit 0, its summary naming each step.
+- **The path of `-out` is judged by `os.SameFile`** (`3cc0234`), so that a disk which does not tell one case from another lets no output inside the key's tree.
+- **Seven small things** (`fda1e4d`, `90a6a14`, `14db466`): the root `.gitignore` is true in both repositories, the key's own rule living in `.zazz/.gitignore`; the publication reads no class of a catalogue entry, the schema allowing none; the size tool names no folder of the key's, their list living in `tools/size/not-read.txt`, key-only; one root finder, one reader of Git's file list and one answer to whether a tree is a Git working tree live in `tools/modules`; the helpers the three tools of the ground truth shared have one home, `tools/groundtruth`, key-only; the two readers of a generator's mark agree by one table; and the package of the patterns gains nothing.
+
+**For the owner.** Nothing to decide. One thing to know: the check reads the catalogue, the port map and the service specifications in the key to judge the prose and the tests of `VCX-go`; they say where a weakness is, and `VCX-go` does not.
+
+**Verification Impact.** No acceptance criterion changes. The tests of `tools/publish` exit 0 under the race detector (38 tests); the publication of a clean clone exits 0 and its check exits 0; each commit is clone-checked before its push, and each check is recorded in the run log.
 
 ---
 
