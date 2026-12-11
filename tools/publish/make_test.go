@@ -239,7 +239,7 @@ func TestTheMakeCommandExitsZeroOrOneOrTwo(t *testing.T) {
 		!strings.Contains(out.String(), "published commit "+sha) {
 		t.Errorf("a publication: exit %d, %q %q; 0 and the commit were expected", code, out.String(), errOut.String())
 	}
-	if want := askedFor("stage", "svc"); !slices.Equal(f.calls, want) {
+	if want := askedFor("", "stage", "svc"); !slices.Equal(f.calls, want) {
 		t.Errorf("the entry asked the runner it was given:\n%s\nand was to ask:\n%s", strings.Join(f.calls, "\n"), strings.Join(want, "\n"))
 	}
 	out.Reset()

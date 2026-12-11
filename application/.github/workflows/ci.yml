@@ -59,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [accounts, trading, notifications]
+        service: [accounts, trading, notifications, gateway]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -67,11 +67,11 @@ jobs:
           go-version-file: go.mod
           cache-dependency-path: "**/go.sum"
       - name: System libraries the MySQL engine loads
-        # Only the trading suite starts the pinned MySQL binary, which loads libaio.so.1 and libnuma.so.1; the accounts
-        # suite starts MongoDB and the notifications suite no engine. The image of GitHub's Ubuntu runner (26.04 on
-        # 2026-12-08) holds libnuma1 and libaio1t64, whose file is libaio.so.1t64, and no libaio.so.1: the last line
-        # links that name to it. The two before give the packages to a runner that lacks them.
-        if: matrix.service == 'trading'
+        # Only the trading suite and the gateway's start the pinned MySQL binary, which loads libaio.so.1 and libnuma.so.1;
+        # the accounts suite starts MongoDB and the notifications suite no engine. The image of GitHub's Ubuntu runner
+        # (26.04 on 2026-12-08) holds libnuma1 and libaio1t64, whose file is libaio.so.1t64, and no libaio.so.1: the last
+        # line links that name to it. The two before give the packages to a runner that lacks them.
+        if: matrix.service == 'trading' || matrix.service == 'gateway'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q libaio1t64 libnuma1
@@ -80,3 +80,42 @@ jobs:
       - name: Run integration tests
         working-directory: ${{ matrix.service }}
         run: go test -race -count=1 -tags integration ./...
+
+  lab:
+    name: End to end, the API collections, and parity
+    runs-on: ubuntu-latest
+    # The end-to-end suite and the API collections start the whole lab, the two engines among it, and a suite that
+    # starts an engine takes long on a hosted runner, as the first job's comment says of the unit tests.
+    timeout-minutes: 30
+    env:
+      GOWORK: off
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: "**/go.sum"
+      - name: Node, for Newman
+        # The suite of the API collections runs Newman through npx, at the version it names: the repository holds no
+        # package.json, and the first run fetches the package from the npm registry.
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: System libraries the MySQL engine loads
+        # The lab's start starts the pinned MySQL binary with the lab. The image of GitHub's Ubuntu runner (26.04 on
+        # 2026-12-08) holds libnuma1 and libaio1t64, whose file is libaio.so.1t64, and no libaio.so.1: the last line
+        # links that name to it. The two before give the packages to a runner that lacks them.
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libaio1t64 libnuma1
+          lib="$(dpkg -L libaio1t64 | grep -E '/libaio\.so\.1t64$')"
+          [ -e "${lib%t64}" ] || sudo ln -s "$lib" "${lib%t64}"
+      - name: End to end
+        run: go test -race -count=1 -tags e2e ./tests/e2e/...
+      - name: The API collections, under Newman
+        run: go test -count=1 -tags collections ./tests/collections/...
+      - name: The gateway's routes, as the parity check reads them
+        working-directory: gateway
+        run: go run ./cmd/gateway -print-routes > "$RUNNER_TEMP/gateway-routes.json"
+      - name: Parity
+        run: go tool parity check -dir gql -schema gql/schema.graphql -schema gql/go-only.graphql -routes "$RUNNER_TEMP/gateway-routes.json"

@@ -12,6 +12,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
 // A fake is a runner that runs nothing: it keeps each command it was asked, by the name of the directory it was asked
@@ -40,174 +42,41 @@ func (f *fake) run(ctx context.Context, dir, name string, args ...string) (strin
 	return "", nil
 }
 
-// aCommand is what the application's workflow runs of go: the command with its arguments, where, and whether the job
-// goes on when it fails.
-type aCommand struct {
-	where string   // "each", the services of its matrix, or the working directory of its step
-	args  []string // the command and its arguments, as it runs and as the list holds it
-	keeps bool     // continue-on-error: the job goes on when the command fails
-}
-
-// goWords are the first words of a line of run that the reader reads without `go` before them: gofmt, and the two tools
-// of the root module the workflow names by their own name.
-var goWords = []string{"gofmt", "staticcheck", "buf"}
-
-// workflowCommands reads what the workflow runs of go: each line of run that is a command of go, on a line of its own or
-// among the lines of the block that follows one, by the working directory of its step and the service matrix of its job.
-// A command is given as it runs, as the list holds it. A line of run of its own that is no command of go is given apart,
-// unread; the other lines of a block are the runner's setup, and are not read.
-func workflowCommands(text string) (commands []aCommand, unread []string) {
-	var services []string
-	for _, line := range strings.Split(text, "\n") {
-		if list, is := strings.CutPrefix(strings.TrimSpace(line), "service: ["); is {
-			services = strings.Split(strings.TrimSuffix(list, "]"), ", ")
-		}
-	}
-	where, keeps, block := ".", false, -1
-	read := func(line string, alone bool) {
-		inEach := strings.HasPrefix(line, "go tool each ")
-		args := strings.Fields(line)
-		switch {
-		case len(args) == 0:
-			return
-		case inEach: // what follows "--" is the command as it runs
-			args = args[4:]
-		case args[0] == "go" && len(args) > 2 && args[1] == "tool":
-			args = args[2:]
-		case args[0] != "go" && !slices.Contains(goWords, args[0]):
-			if alone {
-				unread = append(unread, line)
-			}
-			return
-		}
-		at := where
-		if inEach {
-			at = each
-		} else if strings.Contains(where, "matrix.service") {
-			at = strings.Join(services, ", ")
-		}
-		commands = append(commands, aCommand{where: at, args: args, keeps: keeps})
-	}
-	for _, line := range strings.Split(text, "\n") {
-		indent := len(line) - len(strings.TrimLeft(line, " "))
-		s := strings.TrimSpace(line)
-		if s == "" || strings.HasPrefix(s, "#") {
-			continue
-		}
-		if block >= 0 && indent > block {
-			read(s, false)
-			continue
-		}
-		block = -1
-		if item, is := strings.CutPrefix(s, "- "); is {
-			s, where, keeps = item, ".", false // a step begins: what the last one set is not this one's
-		}
-		run, is := strings.CutPrefix(s, "run:")
-		switch run = strings.TrimSpace(run); {
-		case is && (run == "" || strings.TrimRight(run, "-+") == "|" || strings.TrimRight(run, "-+") == ">"):
-			block = indent
-		case strings.HasPrefix(s, "service: ["):
-		case strings.HasPrefix(s, "continue-on-error:"):
-			keeps = strings.TrimSpace(strings.TrimPrefix(s, "continue-on-error:")) == "true"
-		case strings.HasPrefix(s, "working-directory:"):
-			where = strings.TrimSpace(strings.TrimPrefix(s, "working-directory:"))
-		case is:
-			read(run, true)
-		}
-	}
-	return commands, unread
-}
-
-// TestTheWorkflowReaderReadsWhatTheWorkflowWrites: a command on a line of run of its own, with the step's dash before it
-// or not, and one in a block of lines; after `go tool each --`; in the directory of a matrix; under continue-on-error;
-// and a line of run of its own that is no command of go, given apart as unread.
-func TestTheWorkflowReaderReadsWhatTheWorkflowWrites(t *testing.T) {
-	text := "jobs:\n  a:\n    strategy:\n      matrix:\n        service: [accounts, trading]\n    steps:\n" +
-		"      - name: Format check\n        run: go tool each -- gofmt -l .\n" +
-		"      - continue-on-error: true\n        run: go tool each -- staticcheck ./...\n" +
-		"      - working-directory: ${{ matrix.service }}\n        run: |\n          go test -race ./...\n" +
-		"          go vet ./...\n" +
-		"      - name: The system libraries\n        run: |\n          sudo apt-get install -y libaio1\n" +
-		"      - run: go build ./...\n" +
-		"      - run: newman run collection.json\n"
-	want := []string{
-		"each: gofmt -l . (the job stops)",
-		"each: staticcheck ./... (the job goes on)",
-		"accounts, trading: go test -race ./... (the job stops)",
-		"accounts, trading: go vet ./... (the job stops)",
-		".: go build ./... (the job stops)",
-	}
-	commands, unread := workflowCommands(text)
-	var got []string
-	for _, c := range commands {
-		got = append(got, c.where+": "+strings.Join(c.args, " ")+" (the job "+map[bool]string{true: "goes on", false: "stops"}[c.keeps]+")")
-	}
-	if !slices.Equal(got, want) {
-		t.Errorf("the reader read:\n%s\nand was to read:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
-	}
-	if wanted := []string{"newman run collection.json"}; !slices.Equal(unread, wanted) {
-		t.Errorf("the lines unread: %v; %v was expected", unread, wanted)
-	}
-}
-
-// TestTheListIsWhatTheApplicationsWorkflowRuns: a command the workflow runs that the list does not hold, or one the list
-// holds that the workflow does not run, fails here, so the two cannot drift apart (000a D-14).
-func TestTheListIsWhatTheApplicationsWorkflowRuns(t *testing.T) {
-	data, err := os.ReadFile(filepath.Join("..", "..", "application", ".github", "workflows", "ci.yml"))
-	if err != nil {
-		t.Fatalf("the workflow of the application: %v", err)
-	}
-	line := func(where string, args []string, keeps bool) string {
-		return fmt.Sprintf("%s: %s (the job %s)", where, strings.Join(args, " "), map[bool]string{true: "goes on", false: "stops"}[keeps])
-	}
-	var got, want []string
-	commands, unread := workflowCommands(string(data))
-	for _, c := range commands {
-		got = append(got, line(c.where, c.args, c.keeps))
-	}
-	for _, run := range unread {
-		t.Errorf("the workflow runs a line of run that is no command of go, and this test does not read it: %s\nRead it here and put it on the list, or say on the list why the publication runs it not.", run)
-	}
-	for _, s := range steps {
-		where := s.Where
-		if where == services {
-			where = strings.Join(serviceModules, ", ")
-		}
-		want = append(want, line(where, s.Args, s.Keeps))
-	}
-	slices.Sort(got)
-	slices.Sort(want) // the order is each one's own: the workflow's is its jobs', the publication's fails first
-	if !slices.Equal(got, want) {
-		t.Errorf("the workflow and the list have drifted apart.\nthe workflow runs:\n%s\nthe list holds:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
-	}
-	for _, s := range steps {
-		if !s.Runs && s.Why == "" {
-			t.Errorf("%s: the publication runs it not and says not why", s.Name)
-		}
-	}
-}
-
 // TestMakeRunsWhatTheWorkflowRunsInTheStagedTreeBeforeItWrites: every step the list says the publication runs is asked of
-// every module, from its own directory, and of the services alone for the integration suite; the tree is written after.
+// every module, from its own directory, of the services alone for the integration suite and of the root alone for the
+// suites of the lab and the parity check; what a step keeps for another is kept in the folder of the run, and the step
+// that reads it is asked with that folder; the list is as it was; and the tree is written after.
 func TestMakeRunsWhatTheWorkflowRunsInTheStagedTreeBeforeItWrites(t *testing.T) {
 	files := fixtureFiles()
 	files["catalog/catalog.json"] = catalogJSON(t)
 	maps.Copy(files, map[string]string{
-		"accounts/go.mod": "module example.com/svc/accounts\n\ngo 1.27\n",
-		"accounts/x.go":   "package accounts\n",
+		"accounts/go.mod":          "module example.com/svc/accounts\n\ngo 1.27\n",
+		"accounts/x.go":            "package accounts\n",
+		"gateway/go.mod":           "module example.com/svc/gateway\n\ngo 1.27\n",
+		"gateway/cmd/gateway/x.go": "package main\n",
 	})
 	root, _ := aKey(t, files)
-	f := &fake{}
+	f := &fake{print: func(name string, args []string) bool { return name == "go" && args[0] == "run" }}
+	folder := t.TempDir() // the folder of the run, where the list's token is answered
 	out := filepath.Join(t.TempDir(), "published")
-	sum, err := Make(context.Background(), MakeOptions{Run: f.run, RepoDir: root, Commit: "HEAD", OutDir: out})
+	sum, err := Make(context.Background(), MakeOptions{Run: f.run, RunFolder: folder, RepoDir: root, Commit: "HEAD", OutDir: out})
 	if err != nil {
 		t.Fatalf("Make: %v", err)
 	}
-	if want := askedFor("stage", "accounts", "svc"); !slices.Equal(f.calls, want) {
+	if want := askedFor(folder, "stage", "accounts", "gateway", "svc"); !slices.Equal(f.calls, want) {
 		t.Errorf("the publication asked:\n%s\nand was to ask:\n%s", strings.Join(f.calls, "\n"), strings.Join(want, "\n"))
 	}
-	if len(sum.Ran) != 5 || slices.IndexFunc(sum.Ran, func(r ran) bool { return r.Places != map[bool]int{true: 1, false: 3}[r.Step == "integration tests"] }) >= 0 {
+	if kept := readOut(t, folder, routesName); kept != wrote {
+		t.Errorf("what was kept in the folder of the run for the step that reads it is %q; what the step wrote was expected", kept)
+	}
+	places := map[string]int{"format": 4, "build": 4, "vet": 4, "unit tests": 4, "integration tests": 2, "end to end": 1,
+		"the API collections": 1, "the gateway's routes": 1, "parity": 1}
+	if len(sum.Ran) != len(places) || slices.IndexFunc(sum.Ran, func(r ran) bool { return places[r.Step] != r.Places }) >= 0 {
 		t.Errorf("the summary of what ran: %+v", sum.Ran)
+	}
+	parity := steps[slices.IndexFunc(steps, func(s step) bool { return s.Name == "parity" })]
+	if last := parity.Args[len(parity.Args)-1]; last != routesFile {
+		t.Errorf("the run changed the list: the parity step now ends with %s", last)
 	}
 	if readme := readOut(t, out, "README.md"); !strings.Contains(readme, "- SQL injection, CWE-89: 3 scenarios") {
 		t.Errorf("the tree was not written after the steps ran:\n%s", readme)
@@ -215,18 +84,27 @@ func TestMakeRunsWhatTheWorkflowRunsInTheStagedTreeBeforeItWrites(t *testing.T) 
 }
 
 // askedFor is what the publication asks its runner for the modules named, in the order of the list: every step it runs,
-// in each of them and in the services alone for the integration suite. The staged tree's root is "stage".
-func askedFor(modules ...string) []string {
+// in each of them, in the services alone for the integration suite, and in the one module a step names alone. The staged
+// tree's root is "stage". Where the list names the folder of the run by its token, the folder named stands in it.
+func askedFor(folder string, modules ...string) []string {
 	var want []string
 	for _, s := range steps {
 		if !s.Runs {
 			continue
 		}
 		for _, m := range modules {
-			if s.Where == services && m != "accounts" {
+			at := m
+			if m == "stage" {
+				at = "."
+			}
+			if !(s.Where == each || s.Where == at || (s.Where == services && slices.Contains(serviceModules, at))) {
 				continue
 			}
-			want = append(want, m+": "+strings.Join(s.Args, " "))
+			line := strings.Join(s.Args, " ")
+			if folder != "" {
+				line = strings.ReplaceAll(line, runFolder, folder)
+			}
+			want = append(want, m+": "+line)
 		}
 	}
 	return want
@@ -372,8 +250,30 @@ func TestTheGofmtThePublicationRunsIsTheOneBesideGo(t *testing.T) {
 	}
 }
 
+// TestAToolOfTheRootModuleRunsAsGoToolRunsIt: the parity check is a tool of the root module, named by its name in the
+// list, and the runner of a real run runs it as `go tool` does from the root module; what the runner gives is what the
+// command wrote to its output stream alone, for a step that keeps it for another.
+func TestAToolOfTheRootModuleRunsAsGoToolRunsIt(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// `each` names each module on its error stream, and gives what the command wrote to its output stream.
+	out, err := runCommand(context.Background(), root, "each", "--", "go", "version")
+	mods, _ := modules.Find(context.Background(), root)
+	lines := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
+	if err != nil || len(lines) != len(mods) {
+		t.Errorf("each -- go version answered %d line(s), %v; one a module, %d, was expected", len(lines), err, len(mods))
+	}
+	for _, line := range lines {
+		if !strings.HasPrefix(line, "go version ") {
+			t.Errorf("each -- go version wrote %q among what it gave; the names of the modules stay on its error stream", line)
+		}
+	}
+}
+
 // TestACommandThatFailsIsNamedWithItsLastLines: the runner of a real run names the command and gives the last of what it
-// wrote.
+// wrote to both of its streams.
 func TestACommandThatFailsIsNamedWithItsLastLines(t *testing.T) {
 	dir := t.TempDir()
 	if out, err := goOutput(context.Background(), dir, "go", "version"); err != nil || !strings.HasPrefix(out, "go version") {

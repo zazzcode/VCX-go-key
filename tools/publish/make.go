@@ -20,10 +20,11 @@ import (
 
 // MakeOptions configures one run of publish make.
 type MakeOptions struct {
-	RepoDir string // source key repository (default ".")
-	Commit  string // commit SHA or ref to publish
-	OutDir  string // destination directory: outside the repository, and absent or empty
-	Run     runner // how the commands of the staged tree are run; nil is a real run
+	RepoDir   string // source key repository (default ".")
+	Commit    string // commit SHA or ref to publish
+	OutDir    string // destination directory: outside the repository, and absent or empty
+	Run       runner // how the commands of the staged tree are run; nil is a real run
+	RunFolder string // with a runner given: the folder of the run, in which the runner is asked where the list names the token; "" asks it as the list holds it, and nothing is kept in it
 }
 
 // Summary counts what publish make copied, replaced, and removed.
@@ -228,11 +229,20 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 	if err != nil {
 		return sum, fmt.Errorf("make: the key at %s: %w", repoAbs, err)
 	}
-	run := opts.Run
+	// The folder of the run, where a step keeps what another reads. A real run has one of its own, outside the staged
+	// tree and gone with it; a caller that gives a runner may give the folder, and its runner is asked in it where the
+	// list names the folder by its token.
+	run, runDir := opts.Run, opts.RunFolder
 	if run == nil {
-		run = runCommand
+		run, runDir = runCommand, filepath.Join(workRoot, "run")
 	}
-	if sum.Ran, err = prove(ctx, stageDir, key, mods, run); err != nil {
+	if runDir != "" {
+		if err := os.MkdirAll(runDir, 0o755); err != nil {
+			return sum, err
+		}
+		run = inFolder(run, runDir)
+	}
+	if sum.Ran, err = prove(ctx, stageDir, runDir, key, mods, run); err != nil {
 		return sum, err
 	}
 

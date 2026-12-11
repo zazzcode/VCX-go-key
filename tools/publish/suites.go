@@ -22,8 +22,9 @@ import (
 // a test holds it to the workflow, so the two cannot drift apart.
 type step struct {
 	Name  string   // how the publication names the command
-	Where string   // "each": every module of the tree, from its own directory; "services": each service's; or ".": the root
+	Where string   // "each": every module of the tree, from its own directory; "services": each service's; or the path of one, "." being the root
 	Args  []string // the command and its arguments, as it runs: a subcommand of go with go before it, a tool by its name
+	Into  string   // the name of a file of the folder of the run where what the command writes is kept for a step that reads it
 	Keeps bool     // the workflow's job goes on when the command fails: its findings are information there
 	Runs  bool     // whether the publication runs it
 	Why   string   // why not, where it does not
@@ -32,18 +33,31 @@ type step struct {
 const (
 	each     = "each"
 	services = "services"
+
+	// runFolder is how the list names the folder of the run, where a step keeps what another reads: the name GitHub's
+	// runner gives it, so that the workflow's steps hand it from one to the other as the list does.
+	runFolder = "$RUNNER_TEMP"
+	// routesName and routesFile are where the routes of the gateway are kept for the parity check, which reads a file.
+	routesName = "gateway-routes.json"
+	routesFile = runFolder + "/" + routesName
 )
 
-// serviceModules are the directories of the modules whose integration suite the workflow runs, one job each.
-var serviceModules = []string{"accounts", "trading", "notifications"}
+// serviceModules are the directories of the modules whose integration suite the workflow runs, one job each: the three
+// services, then the gateway.
+var serviceModules = []string{"accounts", "trading", "notifications", "gateway"}
 
-// steps is the list: every command of go, of gofmt and of buf that application/.github/workflows/ci.yml runs.
+// steps is the list: every command of go, of gofmt and of the root module's tools that
+// application/.github/workflows/ci.yml runs, in the order of the workflow's jobs.
 var steps = []step{
 	{Name: "format", Where: each, Args: []string{"gofmt", "-l", "."}, Runs: true},
 	{Name: "build", Where: each, Args: []string{"go", "build", "./..."}, Runs: true},
 	{Name: "vet", Where: each, Args: []string{"go", "vet", "./..."}, Runs: true},
 	{Name: "unit tests", Where: each, Args: []string{"go", "test", "-race", "-count=1", "./..."}, Runs: true},
 	{Name: "integration tests", Where: services, Args: []string{"go", "test", "-race", "-count=1", "-tags", "integration", "./..."}, Runs: true},
+	{Name: "end to end", Where: ".", Args: []string{"go", "test", "-race", "-count=1", "-tags", "e2e", "./tests/e2e/..."}, Runs: true},
+	{Name: "the API collections", Where: ".", Args: []string{"go", "test", "-count=1", "-tags", "collections", "./tests/collections/..."}, Runs: true},
+	{Name: "the gateway's routes", Where: "gateway", Args: []string{"go", "run", "./cmd/gateway", "-print-routes"}, Into: routesName, Runs: true},
+	{Name: "parity", Where: ".", Args: []string{"parity", "check", "-dir", "gql", "-schema", "gql/schema.graphql", "-schema", "gql/go-only.graphql", "-routes", routesFile}, Runs: true},
 	{Name: "staticcheck", Where: each, Args: []string{"staticcheck", "./..."}, Keeps: true, Why: "informational in the workflow: its findings do not fail it, and nothing silences the linter in the published tree"},
 	{Name: "proto lint", Where: ".", Args: []string{"buf", "lint", "proto"}, Why: "buf's own check of the protos, which the publication does not run"},
 }
@@ -51,22 +65,14 @@ var steps = []step{
 // A place is where a step runs: a module of the tree by its path from the root, and the module's directory.
 type place struct{ Module, Dir string }
 
-// places are the places of a tree a step runs in, by the modules the tree holds.
+// places are the places of a tree a step runs in, by the modules the tree holds: each, the services, or the one module
+// its Where names, which a tree that does not hold it leaves with none.
 func (s step) places(root string, mods []modules.Module) []place {
 	var out []place
-	switch s.Where {
-	case each:
-		for _, m := range mods {
+	for _, m := range mods {
+		if s.Where == each || s.Where == m.Path || (s.Where == services && slices.Contains(serviceModules, m.Path)) {
 			out = append(out, place{m.Path, m.Dir(root)})
 		}
-	case services:
-		for _, m := range mods {
-			if slices.Contains(serviceModules, m.Path) {
-				out = append(out, place{m.Path, m.Dir(root)})
-			}
-		}
-	default:
-		out = []place{{".", root}}
 	}
 	return out
 }
@@ -79,20 +85,38 @@ func (p place) named() string {
 	return p.Module
 }
 
-// A runner runs one command in a directory of the tree, with GOWORK=off, and gives what it wrote. A command that fails is
-// an error naming the command with the last of what it wrote. Make takes it as a value, as tools/audit takes the runner
-// of govulncheck: no test runs a real suite.
+// A runner runs one command in a directory of the tree, with GOWORK=off, and gives what it wrote to its output stream. A
+// command that fails is an error naming the command with the last of what it wrote. Make takes it as a value, as
+// tools/audit takes the runner of govulncheck: no test runs a real suite. Make asks it in the folder of the run where the
+// list names the folder by its token, and with the token as the list holds it when a caller gives no folder.
 type runner func(ctx context.Context, dir, name string, args ...string) (string, error)
 
-// runCommand is the runner of a real run.
+// runCommand is the runner of a real run: the go command as it is, gofmt beside the go command, and a tool of the root
+// module by its name, as `go tool` runs it from the root module.
 func runCommand(ctx context.Context, dir, name string, args ...string) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err
 	}
 	if name == "gofmt" {
 		name = gofmtPath(ctx, dir)
+	} else if name != "go" {
+		args = append([]string{"tool", name}, args...)
+		name = "go"
 	}
-	return goOutput(ctx, dir, name, args...)
+	out, _, err := goStreams(ctx, dir, name, args...)
+	return out, err
+}
+
+// inFolder is the runner of a real run: the one given, asked in the folder of the run where the list names the folder by
+// its token.
+func inFolder(run runner, dir string) runner {
+	return func(ctx context.Context, at, name string, args ...string) (string, error) {
+		args = slices.Clone(args)
+		for i, a := range args {
+			args[i] = strings.ReplaceAll(a, runFolder, dir)
+		}
+		return run(ctx, at, name, args...)
+	}
 }
 
 // gofmtPath is the gofmt the publication runs: the one beside the go command that builds the tree, wherever it is
@@ -115,17 +139,27 @@ func gofmtPath(ctx context.Context, dir string) string {
 // goOutput runs a command in dir with GOWORK=off and gives what it wrote to both of its streams; a command that fails
 // is an error naming itself with the last of what it wrote.
 func goOutput(ctx context.Context, dir, name string, args ...string) (string, error) {
+	out, problems, err := goStreams(ctx, dir, name, args...)
+	return out + problems, err
+}
+
+// goStreams runs a command in dir with GOWORK=off and gives what it wrote to each of its streams, apart: what a step
+// keeps for another is what the command wrote to its output stream alone. A command that fails is an error naming
+// itself with the last of what it wrote to both.
+func goStreams(ctx context.Context, dir, name string, args ...string) (out, problems string, err error) {
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOWORK=off")
-	out, err := cmd.CombinedOutput()
+	var outBuffer, problemBuffer bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &outBuffer, &problemBuffer
+	err = cmd.Run()
 	if err != nil {
 		if ctx.Err() != nil {
-			return string(out), ctx.Err()
+			return "", "", ctx.Err()
 		}
-		return string(out), fmt.Errorf("%s %s failed: %w:\n%s", filepath.Base(name), strings.Join(args, " "), err, lastLines(string(out), tail))
+		return "", "", fmt.Errorf("%s %s failed: %w:\n%s", filepath.Base(name), strings.Join(args, " "), err, lastLines(outBuffer.String()+problemBuffer.String(), tail))
 	}
-	return string(out), nil
+	return outBuffer.String(), problemBuffer.String(), nil
 }
 
 // tail is how many lines of what a command wrote an error carries: enough for the lines a failing suite ends with.
@@ -148,9 +182,10 @@ type ran struct {
 }
 
 // prove runs in the staged tree what the workflow runs, from each module with GOWORK=off, and then the check with all its
-// rules (000a D-12 steps 8 and 9). Any failure is one error naming the command and the last of what it wrote, or the
-// finding; nothing is then written anywhere.
-func prove(ctx context.Context, stageDir string, key Key, mods []modules.Module, run runner) ([]ran, error) {
+// rules (000a D-12 steps 8 and 9). What a step writes for another is kept in runDir, the folder of the run, when there is
+// one; the runner is asked in it where the list names the folder by its token. Any failure is one error naming the
+// command and the last of what it wrote, or the finding; nothing is then written anywhere.
+func prove(ctx context.Context, stageDir, runDir string, key Key, mods []modules.Module, run runner) ([]ran, error) {
 	var summary []ran
 	for _, s := range steps {
 		if !s.Runs {
@@ -164,6 +199,11 @@ func prove(ctx context.Context, stageDir string, key Key, mods []modules.Module,
 			}
 			if s.Args[0] == "gofmt" && strings.TrimSpace(out) != "" {
 				return summary, fmt.Errorf("make: %s in %s: gofmt -l names:\n%s", s.Name, p.named(), lastLines(out, tail))
+			}
+			if s.Into != "" && runDir != "" {
+				if err := os.WriteFile(filepath.Join(runDir, s.Into), []byte(out), 0o644); err != nil {
+					return summary, fmt.Errorf("make: %s in %s: keeping what it wrote for the step that reads it: %w", s.Name, p.named(), err)
+				}
 			}
 			one.Places++
 		}
