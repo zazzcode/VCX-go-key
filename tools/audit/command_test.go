@@ -4,13 +4,15 @@ package main
 
 import (
 	"bytes"
-	"github.com/zazzcode/VCX-go/tools/groundtruth"
 	"maps"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/zazzcode/VCX-go/tools/groundtruth"
 )
 
 func TestTheCommandsAnswerZeroOneAndTwo(t *testing.T) {
@@ -46,17 +48,20 @@ func TestTheCommandsAnswerZeroOneAndTwo(t *testing.T) {
 	if exit := command(t.Context(), false, nil, tool, &out, &errout); exit != 1 || !strings.Contains(errout.String(), snapshotFile+" is not there: write it with go tool audit update") {
 		t.Fatalf("check without a snapshot: exit %d and\n%s", exit, errout.String())
 	}
+	if want := "audit check: FAIL (1 problem(s), each a line above)\n" + under("audit check"); !strings.HasSuffix(errout.String(), want) {
+		t.Fatalf("check without a snapshot ends with %q, and is to end with %q", errout.String(), want)
+	}
 	if exit := command(t.Context(), true, nil, tool, &out, &errout); exit != 0 {
 		t.Fatalf("update: exit %d and\n%s%s", exit, out.String(), errout.String())
 	}
-	if line := "audit update: WRITTEN " + snapshotFile + " (1 module(s) read; 3 row(s); 0 let go and kept)\n"; out.String() != line {
+	if line := "audit update: WRITTEN " + snapshotFile + " (1 module(s) read; 3 row(s); 0 let go and kept)\n" + under("audit update"); out.String() != line {
 		t.Fatalf("update prints %q, and is to print %q", out.String(), line)
 	}
 	out.Reset()
 	if exit := command(t.Context(), false, nil, tool, &out, &errout); exit != 0 {
 		t.Fatalf("check after it: exit %d and\n%s", exit, errout.String())
 	}
-	if line := "audit check: OK (1 module(s) read; 3 row(s) as the snapshot holds them, a reachability on each)\n"; out.String() != line {
+	if line := "audit check: OK (1 module(s) read; 3 row(s) as the snapshot holds them, a reachability on each)\n" + under("audit check"); out.String() != line {
 		t.Fatalf("check prints %q, and is to print %q", out.String(), line)
 	}
 
@@ -67,12 +72,16 @@ func TestTheCommandsAnswerZeroOneAndTwo(t *testing.T) {
 	if exit := command(t.Context(), false, nil, tool, &out, &errout); exit != 1 || out.Len() != 0 {
 		t.Fatalf("check over a tree that moved on: exit %d, %d byte(s) on the output", exit, out.Len())
 	}
-	if lines := strings.Split(strings.TrimSuffix(errout.String(), "\n"), "\n"); text(t, lines[len(lines)-1]) != text(t, "audit check: FAIL (3 problem(s), each a line above)") {
+	if lines := strings.Split(strings.TrimSuffix(errout.String(), "\n"), "\n"); text(t, lines[len(lines)-1]) != text(t, strings.TrimSuffix(under("audit check"), "\n")) ||
+		text(t, lines[len(lines)-2]) != text(t, "audit check: FAIL (3 problem(s), each a line above)") {
 		t.Fatalf("check ends with\n%s", errout.String())
 	}
 	errout.Reset()
 	if exit := command(t.Context(), true, nil, tool, &out, &errout); exit != 1 || !strings.Contains(errout.String(), "audit update: FAIL: nothing was written (1 problem(s))") {
 		t.Fatalf("update over a tree where one is gone and not named: exit %d and\n%s%s", exit, out.String(), errout.String())
+	}
+	if want := "audit update: FAIL: nothing was written (1 problem(s))\n" + under("audit update"); !strings.HasSuffix(errout.String(), want) {
+		t.Fatalf("the refused update ends with %q, and is to end with %q", errout.String(), want)
 	}
 	if !bytes.Equal(l.file(t), kept) {
 		t.Fatal("the refused update wrote the snapshot")
@@ -80,8 +89,26 @@ func TestTheCommandsAnswerZeroOneAndTwo(t *testing.T) {
 	if exit := command(t.Context(), true, []string{"GO-2025-0002"}, tool, &out, &errout); exit != 0 {
 		t.Fatalf("update naming the advisory that is gone: exit %d and\n%s%s", exit, out.String(), errout.String())
 	}
-	if line := "audit update: WRITTEN " + snapshotFile + " (1 module(s) read; 3 row(s); 1 let go and kept)\n"; !strings.HasSuffix(out.String(), line) {
+	if line := "audit update: WRITTEN " + snapshotFile + " (1 module(s) read; 3 row(s); 1 let go and kept)\n" + under("audit update"); !strings.HasSuffix(out.String(), line) {
 		t.Fatalf("update prints %q, and is to end with %q", out.String(), line)
+	}
+}
+
+// under is the last line of each command of the audit, on the stream its own last line went to: it names the Go the
+// command ran under, which is the toolchain that built the test and the tool alike.
+func under(name string) string {
+	return name + ": ran under " + runtime.Version() + "\n"
+}
+
+// TestTheLastLineNamesTheGoTheCommandsRanUnder: the version the last line names is the Go version the toolchain gives,
+// and the usage text says of the line.
+func TestTheLastLineNamesTheGoTheCommandsRanUnder(t *testing.T) {
+	version := runtime.Version()
+	if !strings.HasPrefix(version, "go1.") || !strings.HasSuffix(under("audit check"), "ran under "+version+"\n") {
+		t.Errorf("the last line names %q; the Go the command ran under, %q, was expected", under("audit check"), version)
+	}
+	if !strings.Contains(usageText, "The last line of each command names the Go it ran under") {
+		t.Errorf("the usage text does not say of the last line:\n%s", usageText)
 	}
 }
 

@@ -16,18 +16,21 @@
 //
 // Both run from the root module's directory, with GOWORK=off as every go command here, each module being read from its
 // own directory. The reduction names no platform: it keeps no file and no position, and a row of the standard library
-// names the Go version. The command exists only for the key.
+// names the Go version. Each command ends with one line naming the Go it ran under: the rows of the standard library are
+// read at the version of the Go that runs the command, so a difference from the snapshot is read with that line and not
+// guessed at. The command exists only for the key.
 package main
 
 import (
 	"context"
 	"flag"
 	"fmt"
-
-	"github.com/zazzcode/VCX-go/tools/modules"
 	"io"
 	"os"
+	"runtime"
 	"strings"
+
+	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
 const usageText = `Usage:
@@ -42,6 +45,10 @@ Commands:
           once; an ID named that is not gone is refused. Nothing is written when anything is refused.
   check   Make the same reduction and exit 0 when it is the snapshot's and every row has a
           reachability (called, imported or required); else 1, naming each row that differs.
+
+The last line of each command names the Go it ran under, as "audit check: ran under go1.27.3": the
+rows of the standard library are read at the version of that Go, so a difference from the snapshot is
+read with that line and not guessed at.
 
 Exit status: 0 when all is right; 1 with each problem on its own line on the error output; 2 for a
 command line that is not one of the two.
@@ -109,38 +116,49 @@ func parse(args []string, stdout, stderr io.Writer) (update bool, retire []strin
 }
 
 // command is one subcommand over the repository as the tool reads it. The runner of govulncheck comes in with the
-// tool, as a value, so that no test runs the real one. Each problem is one line on the error output.
+// tool, as a value, so that no test runs the real one. Each problem is one line on the error output. Wherever a command
+// ends after the tool ran, its last line names the Go it ran under, on the stream its own last line went to: the rows
+// of the standard library are read at the version of the toolchain that built this command and the govulncheck it runs.
 func command(ctx context.Context, update bool, retire []string, tool *Tool, stdout, stderr io.Writer) int {
+	name := "audit check"
+	if update {
+		name = "audit update"
+	}
+	// ended is the command's exit, after the line that names the Go is written.
+	ended := func(exit int, out io.Writer) int {
+		fmt.Fprintf(out, "%s: ran under %s\n", name, runtime.Version())
+		return exit
+	}
 	if !update {
 		problems, err := tool.Check(ctx)
 		if err != nil {
 			fmt.Fprintf(stderr, "audit check: %v\n", err)
-			return 1
+			return ended(1, stderr)
 		}
 		if len(problems) > 0 {
 			for _, problem := range problems {
 				fmt.Fprintln(stderr, problem)
 			}
 			fmt.Fprintf(stderr, "audit check: FAIL (%d problem(s), each a line above)\n", len(problems))
-			return 1
+			return ended(1, stderr)
 		}
 		fmt.Fprintf(stdout, "audit check: OK (%d module(s) read; %d row(s) as the snapshot holds them, a reachability on each)\n", len(tool.modules), tool.rows)
-		return 0
+		return ended(0, stdout)
 	}
 	problems, err := tool.Update(ctx, retire)
 	if err != nil {
 		fmt.Fprintf(stderr, "audit update: %v\n", err)
-		return 1
+		return ended(1, stderr)
 	}
 	if len(problems) > 0 {
 		for _, problem := range problems {
 			fmt.Fprintln(stderr, problem)
 		}
 		fmt.Fprintf(stderr, "audit update: FAIL: nothing was written (%d problem(s))\n", len(problems))
-		return 1
+		return ended(1, stderr)
 	}
 	fmt.Fprintf(stdout, "audit update: WRITTEN %s (%d module(s) read; %d row(s); %d let go and kept)\n", snapshotFile, len(tool.modules), tool.rows, tool.letGo)
-	return 0
+	return ended(0, stdout)
 }
 
 // A multiFlag is a flag that may be given more than once: each time adds to its list.
