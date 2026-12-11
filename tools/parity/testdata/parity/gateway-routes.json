@@ -1,0 +1,12 @@
+{
+  "routes": [
+    {"method": "GET", "path": "/api/v1/lab/reset"},
+    {"method": "POST", "path": "/api/v1/lab/reset"},
+    {"method": "GET", "path": "/api/v1/markets"},
+    {"method": "GET", "path": "/api/v1/users/:id"},
+    {"method": "GET", "path": "/graphql"},
+    {"method": "POST", "path": "/graphql"},
+    {"method": "GET", "path": "/debug/pprof/cmdline"},
+    {"method": "POST", "path": "/api/v1/extra"}
+  ]
+}

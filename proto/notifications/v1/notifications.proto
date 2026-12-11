@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package vcx.notifications.v1;
+
+option go_package = "github.com/zazzcode/VCX-go/proto/notifications/v1;notificationsv1";
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "common/v1/decimal.proto";
+import "common/v1/page.proto";
+
+// AlertDirection is whether a price alert fires above or below its threshold.
+enum AlertDirection {
+  ALERT_DIRECTION_UNSPECIFIED = 0;
+  ALERT_DIRECTION_ABOVE = 1;
+  ALERT_DIRECTION_BELOW = 2;
+}
+
+// Announcement is a notice sent to the users of the lab.
+message Announcement {
+  string id = 1;
+  string title = 2;
+  string body = 3;
+  // The user who wrote it.
+  string author_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+  // When it was sent; absent while it is not.
+  google.protobuf.Timestamp sent_at = 6;
+}
+
+// Alert is one user's price alert on a market.
+message Alert {
+  string id = 1;
+  string user_id = 2;
+  string symbol = 3;
+  AlertDirection direction = 4;
+  vcx.common.v1.Decimal threshold = 5;
+  // An optional label for the alert.
+  optional string label = 6;
+  bool enabled = 7;
+  // When the alert last fired; absent while it has not.
+  google.protobuf.Timestamp last_triggered_at = 8;
+  google.protobuf.Timestamp created_at = 9;
+}
+
+// Notifications is the service of the alerts, their deliveries and the announcements.
+service Notifications {
+  // ListAnnouncements is the announcements, a page of them.
+  rpc ListAnnouncements(ListAnnouncementsRequest) returns (ListAnnouncementsResponse);
+  // UserAlerts is the alerts owned by the named user; called by the gateway when resolving User.alerts.
+  rpc UserAlerts(UserAlertsRequest) returns (UserAlertsResponse);
+}
+
+message ListAnnouncementsRequest {
+  // Which page; the first fifty when absent.
+  vcx.common.v1.Page page = 1;
+}
+
+message ListAnnouncementsResponse {
+  repeated Announcement announcements = 1;
+}
+
+message UserAlertsRequest {
+  string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message UserAlertsResponse {
+  repeated Alert alerts = 1;
+}

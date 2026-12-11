@@ -1,0 +1,50 @@
+{
+  "info": {
+    "_postman_id": "281139e3-492f-4c17-8ab6-88822ce0a9d6",
+    "name": "VCX-go: trading",
+    "description": "The operations of the trading service, asked of the gateway.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "The graph",
+      "item": [
+        {
+          "name": "The markets",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('carries no error', () => pm.expect(body.errors === undefined, JSON.stringify(body.errors)).to.be.true);",
+                  "const prices = body.data.markets.map((one) => one.symbol + '=' + one.referencePrice).sort();",
+                  "pm.test('answers the five markets with the prices the fake data gives', () => {",
+                  "  pm.expect(prices).to.eql([\"BTC-USD=65000.00\", \"DOGE-USD=0.12\", \"ETH-USD=3200.00\", \"SOL-USD=150.00\", \"XRP-USD=0.50\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ markets { symbol referencePrice } }\"\n}"
+            },
+            "url": "{{gatewayUrl}}/graphql"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

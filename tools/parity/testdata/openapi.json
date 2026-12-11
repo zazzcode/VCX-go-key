@@ -1,0 +1,27 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/users/{id}": {
+      "get": {
+        "operationId": "UsersController_findOne",
+        "parameters": [],
+        "responses": {"200": {"description": ""}},
+        "tags": ["Users"]
+      },
+      "parameters": [{"name": "id", "in": "path", "required": true}]
+    },
+    "/api/v1/me/sessions": {
+      "get": {"operationId": "SessionsController_list", "tags": ["Sessions"]},
+      "delete": {"operationId": "SessionsController_remove", "tags": ["Sessions"]},
+      "parameters": []
+    },
+    "/api/v1/lab/reset": {
+      "post": {
+        "operationId": "LabController_reset",
+        "parameters": [],
+        "responses": {"200": {"description": ""}},
+        "tags": ["Lab"]
+      }
+    }
+  }
+}

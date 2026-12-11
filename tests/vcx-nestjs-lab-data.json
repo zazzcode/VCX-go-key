@@ -1,0 +1,98 @@
+{
+  "source": {
+    "repository": "zazzcode/VCX-nestjs-key",
+    "commit": "fbf436ac3923cadae80ccb52078857ea48c9dffb",
+    "path": "libs/lab-data/src/index.ts"
+  },
+  "labStart": "2026-01-01T00:00:00.000Z",
+  "administrator": {
+    "id": "u-admin",
+    "email": "admin@vcx.exchange",
+    "displayName": "Admin",
+    "password": "admin-lab-only",
+    "role": "ADMIN",
+    "startingUsdCents": null
+  },
+  "labUsers": [
+    {
+      "id": "u-admin",
+      "email": "admin@vcx.exchange",
+      "displayName": "Admin",
+      "password": "admin-lab-only",
+      "role": "ADMIN",
+      "startingUsdCents": null
+    },
+    {
+      "id": "u-alice",
+      "email": "alice@vcx.exchange",
+      "displayName": "Alice",
+      "password": "alice-lab-only",
+      "role": "USER",
+      "startingUsdCents": 1000000
+    },
+    {
+      "id": "u-bob",
+      "email": "bob@vcx.exchange",
+      "displayName": "Bob",
+      "password": "bob-lab-only",
+      "role": "USER",
+      "startingUsdCents": 500000
+    },
+    {
+      "id": "u-carol",
+      "email": "carol@vcx.exchange",
+      "displayName": "Carol",
+      "password": "carol-lab-only",
+      "role": "USER",
+      "startingUsdCents": 250000
+    },
+    {
+      "id": "u-dave",
+      "email": "dave@vcx.exchange",
+      "displayName": "Dave",
+      "password": "dave-lab-only",
+      "role": "USER",
+      "startingUsdCents": 100000
+    },
+    {
+      "id": "u-erin",
+      "email": "erin@vcx.exchange",
+      "displayName": "Erin",
+      "password": "erin-lab-only",
+      "role": "USER",
+      "startingUsdCents": 50000
+    }
+  ],
+  "labMarkets": [
+    {
+      "symbol": "BTC-USD",
+      "baseAsset": "BTC",
+      "quoteAsset": "USD",
+      "referencePrice": "65000.00"
+    },
+    {
+      "symbol": "ETH-USD",
+      "baseAsset": "ETH",
+      "quoteAsset": "USD",
+      "referencePrice": "3200.00"
+    },
+    {
+      "symbol": "SOL-USD",
+      "baseAsset": "SOL",
+      "quoteAsset": "USD",
+      "referencePrice": "150.00"
+    },
+    {
+      "symbol": "XRP-USD",
+      "baseAsset": "XRP",
+      "quoteAsset": "USD",
+      "referencePrice": "0.50"
+    },
+    {
+      "symbol": "DOGE-USD",
+      "baseAsset": "DOGE",
+      "quoteAsset": "USD",
+      "referencePrice": "0.12"
+    }
+  ]
+}

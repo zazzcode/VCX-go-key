@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package vcx.common.v1;
+
+option go_package = "github.com/zazzcode/VCX-go/proto/common/v1;commonv1";
+
+import "buf/validate/validate.proto";
+
+// Page asks for one page of a list. A list that takes it answers the page asked for, and how many entries there are.
+message Page {
+  // How many entries at the most: 50 when zero, 200 at the most.
+  int32 limit = 1 [(buf.validate.field).int32 = { gte: 0, lte: 200 }];
+  // The entry the page begins with, counting from zero.
+  int32 offset = 2 [(buf.validate.field).int32.gte = 0];
+}

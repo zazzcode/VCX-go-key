@@ -87,7 +87,7 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Rationale.** By the letter of the owner's decision, a refusal asserted of a safe operation is an attack refused. The reading was left open; read two ways, it would leave the weak operations standing apart in `VCX-go` by the absence of their refusals.
 
-**Summary.** The end-to-end files that belong to no scenario keep the tests that send a safe input from a caller entitled to it and assert the honest answer, for every operation alike; the lab's own tests, which are of no operation — mutual TLS, a clean stop, the outbound record — stay.
+**Summary.** The end-to-end files that belong to no scenario keep the tests that send a safe input from a caller entitled to it and assert the honest answer, for every operation alike; the lab's own tests, which are of no operation — mutual TLS, a clean stop, the outbound record — stay. Read with the entry titled "A counterpart's proof is key-only too", of 2026-12-07: what stays is the lab's machinery that no row names, and a test that asserts a refusal or a containment of a counterpart is key-only.
 
 **Verification impact.** None: no criterion changes. AC19 of 000a, carried here by number, asks it from Step 5.
 
@@ -114,6 +114,18 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 **Summary.** 000a's §8.4 names the edit 001's AC10 needs on the Step 1 branch's pull request; this step makes no edit to 001. D-6 cites that criterion as §8.4 revises it.
 
 **Verification impact.** None here: 001's own revision verifies it, on its branch.
+
+### 2026-12-07 — A counterpart's proof is key-only too
+
+**Source.** The lead's correction of 2026-12-07, made on the Step 1 branch for [D-20 of `000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs): the port map names functions of the shared libraries as protected counterparts, and a test of one that asserts a refusal or a containment is the counterpart's proof. The reading is the lead's default, awaiting the owner's yes.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), one sentence of D-10's paragraph. This section.
+
+**Rationale.** As written on 2026-12-06 the sentence kept "the lab's own tests, which are of no operation", and read so a test could stay in `VCX-go` that asserts what a counterpart refuses. In `VCX-go` such a test tells which technique guards which weakness.
+
+**Summary.** A test that asserts a refusal or a containment of a counterpart — a function or a setting a row's Counterparts cell names — is key-only, whoever wrote it and in whichever package. What stays in the four end-to-end files that belong to no scenario is what it was: the honest answers, and the tests of the lab's machinery that no row names, which may assert a refusal. The publication fails, too, a test file that names a counterpart and asserts a refusal.
+
+**Verification impact.** None: no criterion changes. AC19 of 000a, carried here by number, asks it from Step 5.
 
 ---
 

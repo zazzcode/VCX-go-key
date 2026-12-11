@@ -34,7 +34,7 @@ The steps are defined in the [implementation plan](../project/implementation-pla
 | --- | --- | --- | --- |
 | [`000-plan-and-port-map`](000-plan-and-port-map/README.md) | 0 — Plan, architecture, service specifications, port map | `phase-0-plan-and-port-map`; its corrections on `phase-0-plan-and-port-map-corrections` | Merged 2026-12-03 ([#1](https://github.com/zazzcode/VCX-go-key/pull/1)); corrected by a follow-up pull request, [#2](https://github.com/zazzcode/VCX-go-key/pull/2) |
 | [`000a-two-repositories`](000a-two-repositories/README.md) | 0a — Two repositories | `phase-0a-two-repositories` | Drafted 2026-12-06 on the owner's decision of that day, awaiting greenlight |
-| [`001-foundation`](001-foundation/README.md) | 1 — Foundation | `phase-1-foundation` | Drafted on phase-0, awaiting greenlight |
+| [`001-foundation`](001-foundation/README.md) | 1 — Foundation | `phase-1-foundation` | Revised 2026-12-04 as the first commit of its branch and 2026-12-05 for OQ-5; its pull request, [#3](https://github.com/zazzcode/VCX-go-key/pull/3), marked ready for review by the owner on 2026-12-05 and approved there the same day (the greenlight); in implementation |
 | [`002a-accounts`](002a-accounts/README.md) | 2a — The `accounts` service | `phase-2a-accounts` | Drafted on phase-0, awaiting greenlight |
 | [`002b-trading`](002b-trading/README.md) | 2b — The `trading` service | `phase-2b-trading` | Drafted on phase-0, awaiting greenlight |
 | [`002c-notifications`](002c-notifications/README.md) | 2c — The `notifications` service | `phase-2c-notifications` | Drafted on phase-0, awaiting greenlight |
@@ -61,7 +61,7 @@ Every specification is in the folder form, because each one filled in from the t
 - A specification may not add code that only matters for an application that stays up ([ADR-005](../architecture/decisions/ADR-005-ephemeral-stores-and-the-go-launcher.md)).
 - A specification may not let a service call another service ([ADR-002](../architecture/decisions/ADR-002-star-services-never-call-each-other.md)).
 - A builder's specification limits its writes to what it owns. Everything shared belongs to the lead.
-- A weakness is not done until its marker, its both-directions test, its Postman request, its documentation and its catalogue entry are in the same commit.
+- A weakness is not done until its marker, its switch line, its both-directions test, its Postman request, its documentation and its catalogue entry are in the same commit.
 - Every Go command runs with `GOWORK=off` from the module it names ([ADR-001](../architecture/decisions/ADR-001-go-modules-one-per-service.md)).
 - Commands are written into documentation only after they have been run.
 - When the `spec-builder` skill asks for a standards index under `.zazz/standards/`, this repository has none. The rules above and `AGENTS.md` stand in for it.

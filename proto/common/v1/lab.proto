@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package vcx.common.v1;
+
+option go_package = "github.com/zazzcode/VCX-go/proto/common/v1;commonv1";
+
+// Lab is what the lab asks of every service as a system, beside each service's own RPCs: whether it serves, and the fake
+// data put back. Each is a call of the gateway, as the system.
+service Lab {
+  // Health says whether the service serves and whether its store answers it.
+  rpc Health(HealthRequest) returns (HealthResponse);
+  // Reset puts the fake data back as it was loaded, identifiers included.
+  rpc Reset(ResetRequest) returns (ResetResponse);
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  // One entry for the service and one for its store.
+  repeated HealthEntry entries = 1;
+}
+
+// HealthEntry is one part of a service, serving or not.
+message HealthEntry {
+  // The service by its name; its store by the engine's name, as "mongodb".
+  string name = 1;
+  // Whether it answers, as grpc.health.v1 names it.
+  ServingStatus status = 2;
+}
+
+enum ServingStatus {
+  SERVING_STATUS_UNSPECIFIED = 0;
+  SERVING_STATUS_SERVING = 1;
+  SERVING_STATUS_NOT_SERVING = 2;
+}
+
+message ResetRequest {}
+
+message ResetResponse {
+  // How many records the fake data holds again.
+  uint32 records = 1;
+}

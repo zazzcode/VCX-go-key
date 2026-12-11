@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package vcx.common.v1;
+
+option go_package = "github.com/zazzcode/VCX-go/proto/common/v1;commonv1";
+
+import "buf/validate/validate.proto";
+
+// A decimal number as the API carries it: a string in plain notation, so that no money is rounded by a float.
+message Decimal {
+  // The number, as "-1234.56": its integer part, and a fraction of at least one digit or none.
+  string value = 1 [(buf.validate.field).string.pattern = "^-?[0-9]+(\\.[0-9]+)?$"];
+}

@@ -1,0 +1,245 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One run at a time for a branch or a pull request: a run that a newer push supersedes is cancelled, for its commit is
+# no longer the head, and fewer runs finish out of date.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Format, vet, lint, and every suite
+    runs-on: ubuntu-latest
+    # A suite that starts an engine is slow on a hosted runner while no engine is kept from an earlier run: on
+    # 2026-12-08 the unit tests of internal/labtest took 331 and 382 seconds on GitHub's against 21 on a developer
+    # machine, and trading's integration 368 against 30. The engines' binaries are kept from run to run below, which
+    # spares each job the fetch; the start of an engine is the engine's own. Read in the first run of this workflow, on
+    # GitHub's runner, on 2026-12-11: the fetch of the two archives 61 seconds (MongoDB's 5, MySQL's 56) and the start
+    # of both engines 3 seconds; then the unit tests of every module 282 seconds, trading's integration 99, accounts'
+    # 63, notifications' 25 and the gateway's 12, end to end 45 and the API collections 17.
+    timeout-minutes: 60
+    env:
+      GOWORK: off
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: "**/go.sum"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The engines' binaries, kept from run to run
+        # The lab's start fetches an engine's binary into VCX_ENGINE_CACHE once and checks what the folder holds against
+        # the digest it pins, so a folder kept from an earlier run is used only while it holds the pinned binary. The
+        # key of the cache changes when the pins do.
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/vcx-engines
+          key: engines-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('internal/launcher/engine.go') }}
+      - name: Where the engines' binaries are kept
+        # A job's environment cannot name the runner's folders: the variable is written here for the steps after it.
+        run: |
+          echo "VCX_ENGINE_CACHE=$RUNNER_TEMP/vcx-engines" >> "$GITHUB_ENV"
+      - name: System libraries the MySQL engine loads
+        # The pinned MySQL binary loads libaio.so.1 and libnuma.so.1. The image of GitHub's Ubuntu runner (26.04 on
+        # 2026-12-08) holds libnuma1 and libaio1t64, whose file is libaio.so.1t64, and no libaio.so.1: the last line
+        # links that name to it. The two before give the packages to a runner that lacks them.
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libaio1t64 libnuma1
+          lib="$(dpkg -L libaio1t64 | grep -E '/libaio\.so\.1t64$')"
+          [ -e "${lib%t64}" ] || sudo ln -s "$lib" "${lib%t64}"
+      - name: The engines, fetched and started, and the time each took
+        # Its log says, for each engine, whether the folder held its binary before the step, how long the fetch took
+        # and how many bytes it keeps, and how long the start of both took once they were held. It runs from the
+        # launcher's module, as every Go command runs from its own.
+        working-directory: internal/launcher
+        run: go test -count=1 -v -run '^TestThePublishersEnginesAreFetchedStartedAndStopped$' .
+      - name: Format check
+        run: go tool each -- gofmt -l .
+      - name: Vet every module
+        run: go tool each -- go vet ./...
+      - name: Staticcheck
+        run: go tool each -- staticcheck ./...
+      - name: Proto lint
+        run: go tool buf lint proto
+      - name: Unit tests
+        run: go tool each -- go test -race -count=1 ./...
+      - name: Integration (accounts)
+        working-directory: accounts
+        run: go test -race -count=1 -tags integration ./...
+      - name: Integration (trading)
+        working-directory: trading
+        run: go test -race -count=1 -tags integration ./...
+      - name: Integration (notifications)
+        working-directory: notifications
+        run: go test -race -count=1 -tags integration ./...
+      - name: Integration (gateway)
+        working-directory: gateway
+        run: go test -race -count=1 -tags integration ./...
+      - name: End to end
+        run: go test -race -count=1 -tags e2e ./tests/e2e/...
+      - name: The API collections, under Newman
+        run: go test -count=1 -tags collections ./tests/collections/...
+      - name: The gateway's routes, as the parity check reads them
+        working-directory: gateway
+        run: go run ./cmd/gateway -print-routes > "$RUNNER_TEMP/gateway-routes.json"
+      - name: Parity
+        run: go tool parity check -dir gql -schema gql/schema.graphql -schema gql/go-only.graphql -routes "$RUNNER_TEMP/gateway-routes.json"
+      - name: No engine of the lab is left running
+        # Read by the data directory on its command line, under a folder of the lab's, as the suites read one: never by
+        # the name of a process.
+        if: always()
+        run: |
+          left="$(ps -axo pid=,command= | grep -E -- '--(dbpath +|datadir=)[^ ]*/(vcx-|lab-)' | grep -v grep || true)"
+          if [ -n "$left" ]; then
+            echo "$left"
+            exit 1
+          fi
+
+  ground-truth:
+    name: The scenarios and the audit's snapshot
+    runs-on: ubuntu-latest
+    # Its own job, so that a new advisory upstream is visible and stops nothing else. The snapshot's rows on the
+    # standard library were written under go1.27.3 and are read under the Go that runs the audit's check: 91 of its 107
+    # rows name a fix in go1.27.4 or go1.27.5, which a newer Go holds, so under a newer Go the scanner reports none of
+    # them and the check would be red by the runner and not by the tree. So the Go is 1.27.3 exactly, and the go command
+    # may take no other (GOTOOLCHAIN=local). The literal changes in the commit that writes a snapshot under another Go.
+    timeout-minutes: 20
+    env:
+      GOWORK: off
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.3'
+          cache-dependency-path: "**/go.sum"
+      - name: The scenarios, against the catalogue
+        run: go tool scenario check
+      - name: The audit's snapshot, under the Go it was written under
+        # Its last line names the Go the check ran under. Read once on GitHub's runner before the step was let to
+        # block, on 2026-12-11: the snapshot's 107 rows, a reachability on each, under go1.27.3.
+        run: go tool audit check
+
+  audit:
+    name: govulncheck over every module, blocking nothing
+    runs-on: ubuntu-latest
+    # Its nonzero exit is the lab working: every advisory it reports is a finding the dependency scanner must report,
+    # so nothing here fails the job.
+    timeout-minutes: 30
+    env:
+      GOWORK: off
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: "**/go.sum"
+      - name: govulncheck over every module
+        continue-on-error: true
+        run: |
+          bin="$(go tool -n govulncheck)"
+          status=0
+          for dir in $(git ls-files '*go.mod' | xargs -n1 dirname | sort -u); do
+            echo "== $dir"
+            (cd "$dir" && "$bin" ./...) || status=$?
+          done
+          exit "$status"
+
+  published-tree:
+    name: The published tree
+    runs-on: ubuntu-latest
+    # `go tool publish make` builds, tests and checks the staged tree before it writes anything: 327 seconds on a
+    # developer machine on 2026-12-11, with the engines kept; 938 seconds on GitHub's runner that day, in the first run
+    # of this workflow, which began with none kept.
+    timeout-minutes: 60
+    env:
+      GOWORK: off
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The publication clones this repository into a folder of its own and checks the commit out there.
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: "**/go.sum"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: The engines' binaries, kept from run to run
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/vcx-engines
+          key: engines-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('internal/launcher/engine.go') }}
+      - name: Where the engines' binaries are kept
+        run: |
+          echo "VCX_ENGINE_CACHE=$RUNNER_TEMP/vcx-engines" >> "$GITHUB_ENV"
+      - name: System libraries the MySQL engine loads
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libaio1t64 libnuma1
+          lib="$(dpkg -L libaio1t64 | grep -E '/libaio\.so\.1t64$')"
+          [ -e "${lib%t64}" ] || sudo ln -s "$lib" "${lib%t64}"
+      - name: Make the tree of the weak application
+        # One command, into a folder outside the repository.
+        run: go tool publish make -commit HEAD -out "$RUNNER_TEMP/vcx-go"
+      - name: No engine of the lab is left running
+        if: always()
+        run: |
+          left="$(ps -axo pid=,command= | grep -E -- '--(dbpath +|datadir=)[^ ]*/(vcx-|lab-)' | grep -v grep || true)"
+          if [ -n "$left" ]; then
+            echo "$left"
+            exit 1
+          fi
+
+  swapped-copy:
+    name: The swapped copy
+    runs-on: ubuntu-latest
+    # The one command of the swapped copy, and nothing else: the copy is built and tested, never linted. The command
+    # gives itself 90 minutes; the job gives it ten more for its setup. On a developer machine it took 464 and 478
+    # seconds on 2026-12-10; its 44 commands took 828 seconds on GitHub's runner on 2026-12-11.
+    timeout-minutes: 100
+    env:
+      GOWORK: off
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: "**/go.sum"
+      - name: The engines' binaries, kept from run to run
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/vcx-engines
+          key: engines-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('internal/launcher/engine.go') }}
+      - name: Where the engines' binaries are kept
+        run: |
+          echo "VCX_ENGINE_CACHE=$RUNNER_TEMP/vcx-engines" >> "$GITHUB_ENV"
+      - name: System libraries the MySQL engine loads
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libaio1t64 libnuma1
+          lib="$(dpkg -L libaio1t64 | grep -E '/libaio\.so\.1t64$')"
+          [ -e "${lib%t64}" ] || sudo ln -s "$lib" "${lib%t64}"
+      - name: Every suite in a copy with every switch line swapped
+        run: cd internal/labtest && GOWORK=off go test -tags swapped -count=1 -timeout 90m -run '^TestEverySuitePassesInACopyWithEverySwitchLineSwapped$' -v .
+      - name: No engine of the lab is left running
+        if: always()
+        run: |
+          left="$(ps -axo pid=,command= | grep -E -- '--(dbpath +|datadir=)[^ ]*/(vcx-|lab-)' | grep -v grep || true)"
+          if [ -n "$left" ]; then
+            echo "$left"
+            exit 1
+          fi

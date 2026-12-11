@@ -1,0 +1,4 @@
+#!/bin/sh
+# The generators of the lab's protos are the root module's tools. buf finds a plugin on the PATH or at a path, and runs
+# it with the request on its standard input: this script is that plugin, and it runs the tool, from the root module.
+exec env GOWORK=off go -C "$(git rev-parse --show-toplevel)" tool protoc-gen-go "$@"

@@ -1,0 +1,200 @@
+{
+  "info": {
+    "_postman_id": "8b6a40eb-f4f5-41e3-8eec-045fb57479cb",
+    "name": "VCX-go: gateway",
+    "description": "The gateway, on the one address a client uses. The other collections ask it for one service's operations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "The lab",
+      "item": [
+        {
+          "name": "Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('reports no version and no environment value', () => pm.expect(pm.response.text()).not.to.match(/version|env/));",
+                  "pm.test('reports the lab as up, one entry a service, each on a store that answers', () => {",
+                  "  pm.expect(body.status).to.eql('ok');",
+                  "  pm.expect(Object.keys(body.services).sort()).to.eql(['accounts', 'notifications', 'trading']);",
+                  "  for (const name of Object.keys(body.services)) {",
+                  "    pm.expect(body.services[name].status, name).to.eql('ok');",
+                  "    pm.expect(body.services[name].service, name).to.eql(name);",
+                  "    pm.expect(body.services[name].store.connected, name).to.be.true;",
+                  "    pm.expect(body.services[name].store.engine, name).to.be.a('string').and.not.empty;",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gatewayUrl}}/api/v1/health"
+          },
+          "response": []
+        },
+        {
+          "name": "Reset",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('answers ok for each of the three services', () =>",
+                  "  pm.expect(body).to.eql({ accounts: 'ok', trading: 'ok', notifications: 'ok' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{gatewayUrl}}/api/v1/lab/reset"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "The graph",
+      "item": [
+        {
+          "name": "A query answered from three services",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('carries no error', () => pm.expect(body.errors === undefined, JSON.stringify(body.errors)).to.be.true);",
+                  "pm.test('answers the caller with empty lists from trading and notifications', () => {",
+                  "  pm.expect(body.data.me.id).to.eql('u-alice');",
+                  "  pm.expect(body.data.me.email).to.eql('alice@vcx.exchange');",
+                  "  pm.expect(body.data.me.orders).to.eql([]);",
+                  "  pm.expect(body.data.me.alerts).to.eql([]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ me { id email orders { id } alerts { id } } }\"\n}"
+            },
+            "url": "{{gatewayUrl}}/graphql"
+          },
+          "response": []
+        },
+        {
+          "name": "The playground for an administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "pm.test('serves the GraphQL playground page', () => {",
+                  "  pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+                  "  pm.expect(pm.response.text()).to.include('<title>VCX GraphQL</title>');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": "{{gatewayUrl}}/graphql"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "The markets",
+      "item": [
+        {
+          "name": "The markets ticker",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const prices = body.markets.map((one) => one.symbol + '=' + one.referencePrice).sort();",
+                  "pm.test('answers the five markets with the prices the fake data gives', () => {",
+                  "  pm.expect(prices).to.eql([\"BTC-USD=65000.00\", \"DOGE-USD=0.12\", \"ETH-USD=3200.00\", \"SOL-USD=150.00\", \"XRP-USD=0.50\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gatewayUrl}}/api/v1/markets/ticker"
+          },
+          "response": []
+        },
+        {
+          "name": "The partner ticker",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "const prices = body.markets.map((one) => one.symbol + '=' + one.referencePrice).sort();",
+                  "pm.test('answers the five markets with the prices the fake data gives', () => {",
+                  "  pm.expect(prices).to.eql([\"BTC-USD=65000.00\", \"DOGE-USD=0.12\", \"ETH-USD=3200.00\", \"SOL-USD=150.00\", \"XRP-USD=0.50\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gatewayUrl}}/api/v1/partner/ticker"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# The routes the gateway registers and the first lab, VCX-nestjs, does not (ADR-009).
+#
+# The list is whole as it stands. One route a line: a method and a path. A path that ends in a star sets the route
+# aside with every route under it. `go tool parity check` sets aside what this file names.
+
+GET /debug/pprof/*
+DELETE /api/v1/admin/sessions/{userId}
+GET /api/v1/me/summary
+POST /api/v1/reports/bundle
+POST /api/v1/reports/bundle/checked
+POST /api/v1/alerts/import.gz
+POST /api/v1/alerts/import/gzip
