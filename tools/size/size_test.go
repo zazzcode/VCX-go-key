@@ -182,7 +182,7 @@ func TestAFileBesideTheToolThatCannotBeReadIsRefused(t *testing.T) {
 
 func TestOnlyDocumentsAndGoFilesAreRead(t *testing.T) {
 	f := newFixture(t)
-	f.write("tests/expected-audit.json", 1000)
+	f.write("data/rows.json", 1000)
 	f.write("notes.txt", 1000)
 	f.write("a/b/c.yaml", 1000)
 	f.write("graph/generated.proto", 1000)

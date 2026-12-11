@@ -203,19 +203,7 @@ func TestMakeRunsWhatTheWorkflowRunsInTheStagedTreeBeforeItWrites(t *testing.T) 
 	if err != nil {
 		t.Fatalf("Make: %v", err)
 	}
-	var want []string
-	for _, s := range steps {
-		if !s.Runs {
-			continue
-		}
-		for _, m := range []string{"stage", "accounts", "svc"} { // the root first, then the modules by path
-			if s.Where == services && m != "accounts" {
-				continue
-			}
-			want = append(want, m+": "+strings.Join(s.Args, " "))
-		}
-	}
-	if !slices.Equal(f.calls, want) {
+	if want := askedFor("stage", "accounts", "svc"); !slices.Equal(f.calls, want) {
 		t.Errorf("the publication asked:\n%s\nand was to ask:\n%s", strings.Join(f.calls, "\n"), strings.Join(want, "\n"))
 	}
 	if len(sum.Ran) != 5 || slices.IndexFunc(sum.Ran, func(r ran) bool { return r.Places != map[bool]int{true: 1, false: 3}[r.Step == "integration tests"] }) >= 0 {
@@ -224,6 +212,24 @@ func TestMakeRunsWhatTheWorkflowRunsInTheStagedTreeBeforeItWrites(t *testing.T) 
 	if readme := readOut(t, out, "README.md"); !strings.Contains(readme, "- SQL injection, CWE-89: 3 scenarios") {
 		t.Errorf("the tree was not written after the steps ran:\n%s", readme)
 	}
+}
+
+// askedFor is what the publication asks its runner for the modules named, in the order of the list: every step it runs,
+// in each of them and in the services alone for the integration suite. The staged tree's root is "stage".
+func askedFor(modules ...string) []string {
+	var want []string
+	for _, s := range steps {
+		if !s.Runs {
+			continue
+		}
+		for _, m := range modules {
+			if s.Where == services && m != "accounts" {
+				continue
+			}
+			want = append(want, m+": "+strings.Join(s.Args, " "))
+		}
+	}
+	return want
 }
 
 // TestMakeRefusesWhenABuildOrASuiteFailsAndWritesNothing: one refusal per cause, each naming the command and the module,

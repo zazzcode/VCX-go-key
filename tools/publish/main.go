@@ -60,6 +60,11 @@ What check cannot see:
   - The word "hardened" alone, in a Go file: the word "counterpart" is refused.
 `
 
+// makeRunner is how the make command runs the commands of the staged tree when its entry is asked for a publication:
+// nil, a real run. A test of the entry gives a runner of its own and puts this back, so that no unit test runs a real
+// suite.
+var makeRunner runner
+
 func main() {
 	os.Exit(run(context.Background(), os.Args[1:], os.Stdout, os.Stderr))
 }
@@ -98,6 +103,7 @@ func runMake(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fs.Usage()
 		return 2
 	}
+	opts.Run = makeRunner
 	sum, err := Make(ctx, opts)
 	if err != nil {
 		fmt.Fprintf(stderr, "publish make: %v\n", err)

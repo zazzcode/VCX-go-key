@@ -30,6 +30,7 @@
 - [2026-12-10 — The review of step 7.6: one pebble and two grains of sand closed](#2026-12-10--the-review-of-step-76-one-pebble-and-two-grains-of-sand-closed)
 - [2026-12-10 — The snapshot re-read after the database's gain: a dated fact corrected, no requirement changed](#2026-12-10--the-snapshot-re-read-after-the-databases-gain-a-dated-fact-corrected-no-requirement-changed)
 - [2026-12-10 — Step 7.8 recorded: the check's rules 6, 7 and 8, the publication's run before it writes, and seven small things](#2026-12-10--step-78-recorded-the-checks-rules-6-7-and-8-the-publications-run-before-it-writes-and-seven-small-things)
+- [2026-12-11 — The review of step 7.8: one pebble and three grains of sand closed](#2026-12-11--the-review-of-step-78-one-pebble-and-three-grains-of-sand-closed)
 
 ## 13. Implementation And Review Change Log
 
@@ -545,6 +546,26 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **For the owner.** Nothing to decide. One thing to know: the check reads the catalogue, the port map and the service specifications in the key to judge the prose and the tests of `VCX-go`; they say where a weakness is, and `VCX-go` does not.
 
 **Verification Impact.** No acceptance criterion changes. The tests of `tools/publish` exit 0 under the race detector (38 tests); the publication of a clean clone exits 0 and its check exits 0; each commit is clone-checked before its push, and each check is recorded in the run log.
+
+### 2026-12-11 — The review of step 7.8: one pebble and three grains of sand closed
+
+**Source.** The Lead Agent's brief of 2026-12-11 for the fourth run of Step 1's Phase 7 (steps 7.3, 7.4 and 7.10), on the two reviews of the third run (`13ba365..718fe26`, the Standards and the Spec axis): both approvable, one pebble and four grains of sand, nothing larger, the round being the tenth comment of pull request 3. One commit, before anything of that run's own; the four findings of the brief are closed in it, each by the file and the line. The fifth sand of the round — a count in the body of the pull request that does not stand — is the lead's own edit of the body and is not a commit's.
+
+**Changed Sections.** [D-13 of `000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md#d-13--the-check), the cell of the sixth rule, one clause; this entry and its line in the Contents. Outside the specification, one: `testing-strategy.md` section 6, the paragraph on the last three rules as built, the same clause. In the tree, four packages: `tools/publish`, `tools/size` and `tools/scenario`.
+
+**Rationale.** Each finding said what the tree does against what the record says. A unit test of the publication's entry ran the staged tree's suites for real, where the testing strategy's section 6 and AC25 say no unit test runs a real suite. The publication read the clone's file list a second time, where one reader of it had been given a home on the day before. Two comments gave a reason the tree no longer had: the reader of a generator's mark is one in each of two commands, they said, because the function cannot be shared, and since the day before it can — what cannot be shared is where the two stand. One clause of the sixth rule's cell read "any path of the published tree", and the tool reads a path as the sixth rule's row now says. And a published test of the size tool made up a file under a name the key alone holds.
+
+**Summary.**
+
+- **The entry of the make command takes its runner from a package value** (`tools/publish/main.go`, key-only): `makeRunner`, nil for a real run. `TestTheMakeCommandExitsZeroOrOneOrTwo` gives a fake that answers 0 and puts the value back, so that no unit test runs a real suite; the command's three exits are still proven, and the test reads what the fake was asked and holds it to every step of the list, so that the seam is seen to be live. The real runner keeps its two tests. AC25 holds in the tree as in the record.
+- **The publication reads the clone's file list through `modules.Tracked`** (`tools/publish/make.go`): one reader of `git ls-files -z --cached`, in the published package `tools/modules`, where the second copy stood.
+- **The comment on the table of a generator's mark says where the two readers stand** (`tools/size/generated_test.go` and `tools/scenario/marks_test.go`): two `main` packages, one of them in the key alone, where it said the function cannot be shared. The table is the same word for word in the two, and the test that reads so is unchanged.
+- **One clause in the cell of the sixth rule** and in the paragraph of the testing strategy that says how a path is read: a path is a token with a folder in it, of two components or more, so the name of a module's directory alone is not a path. It is the lead's reading of its own default, of 2026-12-11, awaiting the owner's yes with the rest; the tool is as it was, and the README of `VCX-go` passes as the lead wrote it. Two other readings of the same round stand and nothing changes for them: a refusal is read anywhere in a test file, not only in an assertion, and `unauthorized` counts — the safe direction; and a name of one case, written in plain words, is not read — a limit the usage text of the check states and each step's review reads for.
+- **A made-up file of a published test has a neutral name** (`tools/size/size_test.go`): `data/rows.json`, where `TestOnlyDocumentsAndGoFilesAreRead` wrote a file only the key holds. The test proves what it proved. No other published test file names a path only the key holds, read once over the kept test files on 2026-12-11: `tools/size/size.go`, which names its own list file, is the one allowance.
+
+**For the owner.** One thing to decide, and it is the one the rest await: that the README of `VCX-go` may name its own services, so that a path the sixth rule reads there is a token with a folder in it. Nothing else changes: no field, no command and no acceptance criterion.
+
+**Verification Impact.** No acceptance criterion changes. The tests of `tools/publish`, `tools/size` and `tools/scenario` exit 0 under the race detector; the publication of a clean clone exits 0 and its check exits 0 on the tree it makes. The commit is clone-checked before its push; that check is recorded in the run log.
 
 ---
 

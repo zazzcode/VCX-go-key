@@ -222,14 +222,25 @@ func TestMakeRefusesAndWritesNothing(t *testing.T) {
 	}
 }
 
+// TestTheMakeCommandExitsZeroOrOneOrTwo: the entry of the make command exits 0 for a publication, 1 for a refusal and
+// 2 for a command line that is not one. The commands of the staged tree are asked of a runner the test gives, never of
+// the real one: no unit test runs a real suite (001 AC25). The fake keeps what it was asked, so the test sees that the
+// entry asked it for every step and did not run the suites another way.
 func TestTheMakeCommandExitsZeroOrOneOrTwo(t *testing.T) {
 	files := fixtureFiles()
 	root, sha := aKey(t, files)
 	base := t.TempDir()
+	f := &fake{}
+	restore := makeRunner
+	makeRunner = f.run
+	t.Cleanup(func() { makeRunner = restore })
 	var out, errOut strings.Builder
 	if code := run(context.Background(), []string{"make", "-repo", root, "-commit", sha, "-out", filepath.Join(base, "x")}, &out, &errOut); code != 0 ||
 		!strings.Contains(out.String(), "published commit "+sha) {
 		t.Errorf("a publication: exit %d, %q %q; 0 and the commit were expected", code, out.String(), errOut.String())
+	}
+	if want := askedFor("stage", "svc"); !slices.Equal(f.calls, want) {
+		t.Errorf("the entry asked the runner it was given:\n%s\nand was to ask:\n%s", strings.Join(f.calls, "\n"), strings.Join(want, "\n"))
 	}
 	out.Reset()
 	errOut.Reset()

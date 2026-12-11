@@ -11,8 +11,9 @@ import (
 )
 
 // generatedLines is the table a reader of a generator's mark is proven on: the same table, word for word, in each tool
-// that holds a reader, since the two cannot share the function. A line among the first ten carries the mark when it
-// begins with it, its leading blanks trimmed; the eleventh line is too late.
+// that holds a reader, since the two cannot share it where they stand: two `main` packages, one of them in the key
+// alone. A line among the first ten carries the mark when it begins with it, its leading blanks trimmed; the eleventh
+// line is too late.
 var generatedLines = []struct {
 	name      string
 	lines     []string

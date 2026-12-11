@@ -12,7 +12,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"github.com/zazzcode/VCX-go/internal/launcher/marks"
@@ -116,13 +115,11 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 		return sum, fmt.Errorf("make: checkout %s: %w", sum.Commit, err)
 	}
 
-	// List every tracked file in deterministic order.
-	rawList, err := gitOutput(ctx, srcDir, "ls-files", "-z")
+	// Steps 2–5 read every file git tracks, in order: the list is the one reader's (tools/modules).
+	tracked, err := modules.Tracked(ctx, srcDir)
 	if err != nil {
-		return sum, fmt.Errorf("make: git ls-files: %w", err)
+		return sum, fmt.Errorf("make: the files of the clone: %w", err)
 	}
-	tracked := strings.Split(strings.TrimSuffix(rawList, "\x00"), "\x00")
-	slices.Sort(tracked)
 
 	// Steps 2–5: drop by path, drop key-only files, strip switch lines / sink markers / lint:ignore.
 	for _, rel := range tracked {
