@@ -8,7 +8,7 @@ VCX-go is the Go application of **VCX** (Vulnerable Crypto Exchange), a sample c
 
 ## State
 
-This version is the application's foundation: the shared libraries, protobuf definitions, API snapshots, and the three services (`accounts`, `trading`, and `notifications`) are built. The gateway and the launcher (`go tool start`) are not built yet, and no weakness is written in code yet. This starting point is not yet a test of anything; deliberate weaknesses follow in later updates.
+This version is the application before its first deliberate weakness: the shared libraries, protobuf definitions, API snapshots, the three services (`accounts`, `trading`, and `notifications`), the gateway in front of them and the launcher (`go tool start`) are built, and no weakness is written in code yet. This starting point is not yet a test of anything; deliberate weaknesses follow in later updates.
 
 ## Weaknesses demonstrated
 
@@ -25,13 +25,21 @@ GOWORK=off go tool each -- go vet ./...
 GOWORK=off go tool each -- go test -race -count=1 ./...
 ```
 
-Each service also has an integration suite behind the `integration` build tag. Run from the `accounts`, `trading`, or `notifications` module directory (the first run downloads pinned MongoDB and MySQL archives into the user cache directory; on Linux the MySQL binary also needs two system libraries, which the setup and testing guide names):
+To start the whole lab, from the repository root (on four ports nothing else holds):
+
+```sh
+GOWORK=off go tool start
+```
+
+It prints where the gateway and each service listen, and Ctrl-C stops the lab without leaving a process, a directory or a certificate file behind.
+
+Each service and the gateway also have an integration suite behind the `integration` build tag. Run from the `accounts`, `trading`, `notifications`, or `gateway` module directory (the first run downloads pinned MongoDB and MySQL archives into the user cache directory; on Linux the MySQL binary also needs two system libraries, which the setup and testing guide names):
 
 ```sh
 GOWORK=off go test -race -count=1 -tags integration ./...
 ```
 
-Starting the whole exchange (`go tool start`) and exercising the gateway are not available yet because the gateway and launcher are not built in this version. See the setup and testing guide in this repository for full commands and prerequisites.
+The lab is also exercised from its start to its stop, through API collections run under Newman, and what the gateway serves is checked against what the first lab served. See the setup and testing guide in this repository for full commands and prerequisites.
 
 ## License
 

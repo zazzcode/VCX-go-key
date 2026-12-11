@@ -43,7 +43,7 @@ type weaknessGroup struct {
 // "not-ported", or retired in any other way, is left out of the list.
 func (e catalogEntry) active() bool { return e.Status == "active" }
 
-const emptyWeaknessesText = "No weaknesses are written in code yet. This version holds the foundation only; deliberate weaknesses follow in later updates."
+const emptyWeaknessesText = "No weaknesses are written in code yet. Deliberate weaknesses follow in later updates."
 
 // readCatalog reads catalog/catalog.json under repoRoot if present. When catalog/catalog.json does not exist, it
 // returns nil, nil (treated as an empty catalogue).

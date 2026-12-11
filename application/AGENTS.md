@@ -4,7 +4,7 @@
 
 VCX-go is a sample cryptocurrency exchange API in Go: one gateway (GraphQL and REST) in front of three Go services (`accounts`, `trading`, and `notifications`) speaking gRPC over mutual TLS. It is started, preloaded with fake data, exercised, and shut down; nothing persists.
 
-This version holds the foundation only: the shared libraries (`internal/`), protobuf definitions (`proto/`), API snapshots (`gql/`), and the three services (`accounts/`, `trading/`, `notifications/`). The gateway and `go tool start` are not built yet.
+This version holds the application with no deliberate weakness in it yet: the shared libraries (`internal/`), protobuf definitions (`proto/`), API snapshots (`gql/`), the three services (`accounts/`, `trading/`, `notifications/`), the gateway (`gateway/`) and the launcher (`go tool start`).
 
 ## Rules
 
@@ -28,8 +28,21 @@ GOWORK=off go tool buf lint proto
 GOWORK=off go tool buf generate --template proto/buf.gen.yaml proto
 ```
 
-Service integration suites (from `accounts/`, `trading/`, or `notifications/`):
+Integration suites (from `accounts/`, `trading/`, `notifications/`, or `gateway/`):
 
 ```sh
 GOWORK=off go test -race -count=1 -tags integration ./...
+```
+
+The lab as a whole (from the repository root; the second needs Node, and runs Newman through `npx`):
+
+```sh
+GOWORK=off go test -race -count=1 -tags e2e ./tests/e2e/...
+GOWORK=off go test -count=1 -tags collections ./tests/collections/...
+```
+
+Start the lab (from the repository root; Ctrl-C stops it and nothing is left behind):
+
+```sh
+GOWORK=off go tool start
 ```
