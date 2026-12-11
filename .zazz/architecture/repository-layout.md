@@ -34,8 +34,8 @@ VCX-go/
 │   └── accounts/v1/  trading/v1/  notifications/v1/   each builder's: .proto and the generated code beside it
 ├── gql/                        the lead's: schema.graphql, go-only.graphql, go-only-routes.txt, the VCX-nestjs snapshots
 ├── catalog/                    catalog.json, catalog.schema.json; the key's own: never published
-├── postman/                    one folder per service; vcx-nestjs/ (Step 3); local.postman_environment.json
-├── tests/                      the tests of the modules; e2e/, the expected-*.json snapshots, the first lab's committed list of fake data
+├── postman/                    local.postman_environment.json; one functional collection a service and the gateway's; the scenarios' and vcx-nestjs/ (Step 3)
+├── tests/                      the tests of the modules; e2e/, collections/, the expected-*.json snapshots, the first lab's committed list of fake data
 ├── tools/                      root module commands: start, each, scenario, audit, coverage, size, parity, publish; modules, which finds the repository's modules
 ├── docs/                       for readers of the lab
 ├── application/                the six files of VCX-go that are not copied from the key's root, each at the path it takes there (000a, D-14)
@@ -48,6 +48,8 @@ VCX-go/
 **`tools/start/`** (Step 1, 2026-12-09) is `go tool start`: `main.go`, the command a person runs, and `labstart/`, the lab's table of four processes, its order and its stop, written once for the command and for the end-to-end suite under `tests/e2e/`. It is a package of the root module, imports no service's module (a binary is built by `internal/launcher` from its module's directory) and is imported by no `internal/` module.
 
 **`tests/e2e/`** (Step 1, 2026-12-09) is the end-to-end suite: the lab as four processes, started by `labstart.Start` on ports nothing holds and stopped at the end of each test, with a check that no engine of the run, no directory of it and no certificate file is left. Every file carries the build tag `e2e`, so `go test ./...` of the root module does not run them and `GOWORK=off go test -tags e2e ./tests/e2e/...` does ([001's D-13](../specifications/001-foundation/02-decisions-and-rules.md#d-13--the-planned-commands)). The suite imports no service's module and no generated client of a service: a direct call is made by a method's name. `transport_refused_test.go` is key-only: it asserts a refusal.
+
+**`postman/` and `tests/collections/`** (Step 1, 2026-12-11) are the API collections and the one command that runs them ([testing-strategy, §5](testing-strategy.md#5-postman-and-newman)). All of it is published: no file under either begins with a marker. `collections_test.go` and `newman_test.go` carry no tag and run in every clone: they read the tree of `postman/` and the environment, run a command in a folder, and read Newman's JSON report; none starts a lab or runs Newman, whose runner is a value the suite takes. `lab_test.go` and `run_test.go` carry the build tag `collections`: the lab's start on ports nothing holds, the token minted in memory, the stop check, and the one test, so that `go test ./...` of the root module does not start them and `GOWORK=off go test -count=1 -tags collections ./tests/collections/...` does.
 
 **`internal/labtest`** (Step 1, 2026-12-10) holds the harness of the services' tests and, beside it, the two things the other wiring needs: `Swapped`, a constant in two kept files, one to a case, which says whether the tests were built with the build tag `swapped`, with a kept test that reads it against the tags of the build; and the function that makes a copy of the tree with every switch line swapped, `SwappedCopy`, in the key-only file `swapped_copy.go`, with its tests in `swapped_copy_test.go` and the one test that runs the lab's suites in the copy, under the tag, in `swapped_run_test.go`. It reads the patterns in `internal/launcher/marks`. `VCX-go` carries the constant and neither the function nor the package ([`000a-two-repositories`, D-15](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key)).
 
@@ -162,6 +164,10 @@ A command enters this section after it has been run, with its day. [001's D-13](
 | `go tool audit check` | Exit 0 | 2026-12-10 |
 | `go tool coverage check` | Exit 1 over the three retired entries, as it must be until Steps 2 and 4 | 2026-12-10 |
 | `go tool size check` | Exit 0 | 2026-12-10 |
+| `GOWORK=off go test -count=1 -tags collections ./tests/collections/...` | Exit 0 in a clean clone, in 10 seconds: four collections, each once under Newman 6.2.3 through `npx`, 12 requests and 30 assertions, none not held; no engine, no folder of a lab and no file left behind. Exit 0 again in the tree the publication makes | 2026-12-11 |
+| The routes of the gateway kept in a file, then `GOWORK=off go tool parity check -dir gql -schema gql/schema.graphql -schema gql/go-only.graphql -routes <the file>` | Exit 0 in the tree the publication makes over the 88 routes the gateway prints: 81 agree and 7 are set aside, and the schema's 44 types with 5 set aside. Exit 1 with one route taken out of the file, naming it | 2026-12-11 |
+| `GOWORK=off go tool start`, in the tree the publication makes, on four ports nothing held | The lab up 6 seconds after the start; ended by SIGINT, as Ctrl-C ends it: exit 0 one second later, no process, no directory and no certificate file left | 2026-12-11 |
+| `GOWORK=off go tool publish make -commit <sha> -out <directory>`, with the list of steps whole | Exit 0 in 326 and 327 seconds on the machine of the run: the unit tests of the thirteen modules in 3m8s, the integration of four modules in 1m42s, end to end in 20 seconds, the collections in 8 | 2026-12-11 |
 
 ## 6. Branches
 
