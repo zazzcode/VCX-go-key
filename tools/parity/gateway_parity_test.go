@@ -30,12 +30,15 @@ func TestGatewayMatchesSnapshotWithoutStartingIt(t *testing.T) {
 		}
 	}
 	cmd.Env = append(env, "GOWORK=off")
-	routesJSON, err := cmd.CombinedOutput()
-	if err != nil {
-		t.Fatalf("gateway -print-routes: %v\n%s", err, routesJSON)
+	// The routes are what the gateway wrote to its output stream alone: the go command writes to its error stream what
+	// it downloads on a machine that holds none of it, and none of that is JSON.
+	var routesJSON, problems bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &routesJSON, &problems
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("gateway -print-routes: %v\n%s%s", err, routesJSON.String(), problems.String())
 	}
 	routesFile := filepath.Join(t.TempDir(), "gateway-routes.json")
-	if err := os.WriteFile(routesFile, routesJSON, 0o644); err != nil {
+	if err := os.WriteFile(routesFile, routesJSON.Bytes(), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
