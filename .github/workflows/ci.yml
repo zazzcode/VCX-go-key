@@ -209,7 +209,9 @@ jobs:
     runs-on: ubuntu-latest
     # The one command of the swapped copy, and nothing else: the copy is built and tested, never linted. The command
     # gives itself 90 minutes; the job gives it ten more for its setup. On a developer machine it took 464 and 478
-    # seconds on 2026-12-10; its 44 commands took 828 seconds on GitHub's runner on 2026-12-11.
+    # seconds on 2026-12-10; its 44 commands took 828 seconds on GitHub's runner on 2026-12-11, before the suite of the
+    # API collections joined them: 45 commands since that day. The last runs Newman through npx, so Node is set up here
+    # as the job test sets it up.
     timeout-minutes: 100
     env:
       GOWORK: off
@@ -219,6 +221,9 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: "**/go.sum"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - name: The engines' binaries, kept from run to run
         uses: actions/cache@v6
         with:

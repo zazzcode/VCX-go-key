@@ -24,9 +24,10 @@ const insideCopy = "LABTEST_SWAPPED_COPY"
 // TestEverySuitePassesInACopyWithEverySwitchLineSwapped makes a copy of the repository with its switch lines swapped, in
 // a folder of the test's own under the temporary folder, and runs in the copy, from each module with GOWORK=off and the
 // build tag swapped, what the lab's verification runs: every module builds, the unit tests of every module, with the race
-// detector too, the integration suite of each module that holds one under test/, and the end-to-end suite. Each exit
-// status is read, and each command that fails is named with the last of what it wrote; the copy is never linted. At the
-// end no engine of the lab is left behind, and the test's folder holds nothing.
+// detector too, the integration suite of each module that holds one under test/, and, from the root, the end-to-end suite
+// and the suite of the API collections, which runs Newman through npx and needs Node on the machine. Each exit status is
+// read, and each command that fails is named with the last of what it wrote; the copy is never linted. At the end no
+// engine of the lab is left behind, and the test's folder holds nothing.
 //
 // No ordinary run starts it. The suites take minutes, so it is run with a timeout of its own, from this directory:
 // GOWORK=off go test -tags swapped -count=1 -timeout 90m -run TestEverySuitePasses -v .
@@ -91,6 +92,7 @@ func TestEverySuitePassesInACopyWithEverySwitchLineSwapped(t *testing.T) {
 		}
 	}
 	in(".", "test", "-race", "-count=1", "-tags", "e2e,swapped", "./tests/e2e/...")
+	in(".", "test", "-race", "-count=1", "-tags", "collections,swapped", "./tests/collections/...")
 	// The stop check: no engine is left behind that was not there before; the copy is removed, and the folder holds nothing.
 	left := slices.DeleteFunc(slices.Clone(enginesLeft()), func(one string) bool { return slices.Contains(before, one) })
 	if len(left) > 0 {
