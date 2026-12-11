@@ -9,7 +9,6 @@ import (
 	"io"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -55,7 +54,7 @@ func run(out, errOut io.Writer) int {
 }
 
 // describe prints, each on its own line, the gateway's address with /graphql named, each service's, a person's files
-// with their three names, the grpcurl line that uses them, and that Ctrl-C stops the lab.
+// with their three names, and that Ctrl-C stops the lab.
 func describe(out io.Writer, lab *labstart.Lab) {
 	fmt.Fprintln(out, "the lab is up.")
 	fmt.Fprintf(out, "  gateway:        %s   (GraphQL at %s/graphql)\n", lab.URL(), lab.URL())
@@ -63,9 +62,7 @@ func describe(out io.Writer, lab *labstart.Lab) {
 		fmt.Fprintf(out, "  %-15s %s\n", string(service)+":", lab.Addr(service))
 	}
 	if lab.Files != "" {
-		authority, tool, key := filepath.Join(lab.Files, launcher.AuthorityFile), filepath.Join(lab.Files, launcher.ToolFile), filepath.Join(lab.Files, launcher.ToolKeyFile)
 		fmt.Fprintf(out, "  a person's files: %s   (%s, %s, %s)\n", lab.Files, launcher.AuthorityFile, launcher.ToolFile, launcher.ToolKeyFile)
-		fmt.Fprintf(out, "  go tool grpcurl -cacert %s -cert %s -key %s %s list\n", authority, tool, key, lab.Addr(labconfig.Accounts))
 	}
 	fmt.Fprintln(out, "Ctrl-C stops the lab.")
 }
