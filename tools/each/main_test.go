@@ -18,7 +18,7 @@ func TestACallWhoseContextHasEndedIsRefused(t *testing.T) {
 	// file system is read and before `go tool -n` is asked or anything is looked for on the path.
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if _, err := rootDirectory(ctx); !errors.Is(err, context.Canceled) {
+	if _, err := modules.RootDirectory(ctx); !errors.Is(err, context.Canceled) {
 		t.Errorf("rootDirectory with a context that has ended: %v; context.Canceled was expected in it", err)
 	}
 	if _, err := resolve(ctx, t.TempDir(), "gofmt", nil); !errors.Is(err, context.Canceled) {
@@ -28,7 +28,7 @@ func TestACallWhoseContextHasEndedIsRefused(t *testing.T) {
 
 func TestEveryModuleAnswersWithGOWORKOff(t *testing.T) {
 	// In the repository itself: `go env GOWORK` answers "off" once for every module, and each is named before it runs.
-	root, err := rootDirectory(t.Context())
+	root, err := modules.RootDirectory(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -3,7 +3,6 @@ package tests
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -75,32 +74,14 @@ func modulesOf(t *testing.T) []moduleOf {
 func tracked(t *testing.T) []string {
 	t.Helper()
 	root := repository(t)
-	if !aWorkingTree(root) {
+	if !modules.WorkingTree(t.Context(), root) {
 		t.Skip("the repository is not a Git working tree, so the files Git tracks cannot be read in it")
 	}
-	cmd := exec.Command("git", "ls-files")
-	cmd.Dir = root
-	out, err := cmd.Output()
+	files, err := modules.Tracked(t.Context(), root)
 	if err != nil {
-		t.Fatalf("git ls-files: %v", err)
+		t.Fatalf("the files Git tracks: %v", err)
 	}
-	return strings.Fields(string(out))
-}
-
-// aWorkingTree says whether root is a Git working tree: Git names it as the top of one. A directory inside another
-// repository's working tree is not one, for what Git would list there is the other's files.
-func aWorkingTree(root string) bool {
-	cmd := exec.Command("git", "-C", root, "rev-parse", "--show-toplevel")
-	out, err := cmd.Output()
-	if err != nil {
-		return false
-	}
-	top, err := filepath.EvalSymlinks(strings.TrimSpace(string(out)))
-	if err != nil {
-		return false
-	}
-	real, err := filepath.EvalSymlinks(root)
-	return err == nil && top == real
+	return files
 }
 
 // remote says whether a module requires anything from outside the repository: a requirement that is not replaced by a

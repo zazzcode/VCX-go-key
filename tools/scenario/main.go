@@ -20,6 +20,8 @@ import (
 	"context"
 	"flag"
 	"fmt"
+
+	"github.com/zazzcode/VCX-go/tools/modules"
 	"io"
 	"os"
 )
@@ -74,7 +76,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fs.Usage()
 		return 2
 	}
-	root, err := rootDirectory(ctx)
+	root, err := modules.RootDirectory(ctx)
 	if err != nil {
 		fmt.Fprintf(stderr, "scenario: %v\n", err)
 		return 1

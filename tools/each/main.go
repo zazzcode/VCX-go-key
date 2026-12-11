@@ -39,7 +39,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) error {
 	if len(args) < 2 || args[0] != "--" {
 		return errors.New("usage: go tool each -- <command> [argument...]")
 	}
-	root, err := rootDirectory(ctx)
+	root, err := modules.RootDirectory(ctx)
 	if err != nil {
 		return err
 	}
@@ -116,32 +116,4 @@ func resolve(ctx context.Context, root, name string, args []string) (program, er
 		return p, nil
 	}
 	return p, fmt.Errorf("each: %s is not the go command, a tool of the root module or a program on the path", name)
-}
-
-// rootDirectory is the directory of the root module: from the working directory, the nearest that holds a go.mod, and
-// then the topmost such directory above it, since a module does not nest in another. A context that has ended is
-// answered with its error before the file system is read.
-func rootDirectory(ctx context.Context) (string, error) {
-	if err := ctx.Err(); err != nil {
-		return "", err
-	}
-	dir, err := os.Getwd()
-	if err != nil {
-		return "", err
-	}
-	has := func(dir string) bool {
-		_, err := os.Stat(filepath.Join(dir, "go.mod"))
-		return err == nil
-	}
-	for !has(dir) {
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			return dir, nil // the top of the file system, and no go.mod on the way
-		}
-		dir = parent
-	}
-	for has(filepath.Dir(dir)) {
-		dir = filepath.Dir(dir)
-	}
-	return dir, nil
 }

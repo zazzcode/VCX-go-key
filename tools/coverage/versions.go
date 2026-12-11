@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/zazzcode/VCX-go/tools/groundtruth"
 	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
@@ -31,7 +32,7 @@ func buildLists(ctx context.Context, root string) (map[string]map[string]string,
 		}
 		cmd := exec.CommandContext(ctx, "go", "list", "-m", "-json", "all")
 		cmd.Dir = dir
-		cmd.Env = environment(os.Environ())
+		cmd.Env = groundtruth.Environment(os.Environ())
 		var out, problem bytes.Buffer
 		cmd.Stdout, cmd.Stderr = &out, &problem
 		err := cmd.Run()
@@ -72,18 +73,6 @@ func readList(data []byte) (map[string]string, error) {
 			selected[one.Path] = one.Version
 		}
 	}
-}
-
-// environment is the environment of the command: the one the coverage runs in, with any GOWORK taken out and
-// GOWORK=off put in, so that a workspace named by the environment is not read.
-func environment(environ []string) []string {
-	env := make([]string, 0, len(environ)+1)
-	for _, one := range environ {
-		if !strings.HasPrefix(one, "GOWORK=") {
-			env = append(env, one)
-		}
-	}
-	return append(env, "GOWORK=off")
 }
 
 // before says whether version a comes before version b, as semver orders the versions of a Go module: v1.79.2 before

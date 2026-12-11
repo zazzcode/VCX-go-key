@@ -4,16 +4,14 @@ package main
 
 import (
 	"fmt"
+	"github.com/zazzcode/VCX-go/tools/groundtruth"
 	"maps"
 	"slices"
 	"strings"
 )
 
 // A LetGo is a row that was let go by name, with the module of the repository it was in.
-type LetGo struct {
-	In string `json:"in"` // the module of the repository, by its path from the root
-	Row
-}
+type LetGo = groundtruth.LetGo
 
 // reconcile decides whether an update may go ahead. It names, as a refusal, each advisory that is gone and was not
 // named with -retire, and each ID named that is not gone. It gives the rows let go to keep with the snapshot: those let
@@ -94,7 +92,7 @@ func compare(previous, fresh *Snapshot) (problems []string) {
 			case !is:
 				problems = append(problems, place+" is in the snapshot and is no longer reported")
 			case read != row:
-				problems = append(problems, fmt.Sprintf("%s differs: the snapshot says fixed %s, %s; govulncheck says fixed %s, %s", place, orNone(row.Fixed), orLevel(row.Reachability), orNone(read.Fixed), orLevel(read.Reachability)))
+				problems = append(problems, fmt.Sprintf("%s differs: the snapshot says fixed %s, %s; govulncheck says fixed %s, %s", place, groundtruth.OrNone(row.Fixed, "nothing"), orLevel(row.Reachability), groundtruth.OrNone(read.Fixed, "nothing"), orLevel(read.Reachability)))
 			}
 			if rank(row.Reachability) == 0 {
 				problems = append(problems, fmt.Sprintf("%s has no reachability: it says %q, and a row says %s, %s or %s", place, row.Reachability, called, imported, required))
@@ -107,14 +105,6 @@ func compare(previous, fresh *Snapshot) (problems []string) {
 		}
 	}
 	return problems
-}
-
-// orNone names a version that fixes an advisory when none is known.
-func orNone(fixed string) string {
-	if fixed == "" {
-		return "nothing"
-	}
-	return fixed
 }
 
 // orLevel names the reachability of a row that has none.

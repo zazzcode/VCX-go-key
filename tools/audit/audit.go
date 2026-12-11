@@ -5,8 +5,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -15,6 +13,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/zazzcode/VCX-go/tools/groundtruth"
 	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
@@ -25,13 +24,7 @@ const snapshotFile = "tests/expected-audit.json"
 const standard = "stdlib"
 
 // A Row is one advisory of one dependency of one module of the repository, as the snapshot holds it.
-type Row struct {
-	Module       string `json:"module"`          // the dependency's module path; the standard library is stdlib
-	Version      string `json:"version"`         // the version the dependency is at: v4.5.0, and go1.27.3 for the standard library
-	Advisory     string `json:"advisory"`        // the advisory's ID, as GO-2024-3250
-	Fixed        string `json:"fixed,omitempty"` // the version that fixes it; nothing when none is known
-	Reachability string `json:"reachability"`    // called, imported or required
-}
+type Row = groundtruth.Row
 
 // The three reachabilities a row has: the vulnerable symbol is called; the package is imported and the symbol is not
 // called; the module is required and the package is not imported.
@@ -43,10 +36,7 @@ const (
 
 // A Snapshot is tests/expected-audit.json: for each module of the repository, by its path from the root and with "." for
 // the root itself, its rows in order; and the rows let go by name, in order.
-type Snapshot struct {
-	Modules map[string][]Row `json:"modules"`
-	Retired []LetGo          `json:"retired"`
-}
+type Snapshot = groundtruth.Snapshot
 
 // A Runner is what runs govulncheck, with -json, over one module of the repository and answers what it wrote. The
 // command takes it as a value, so that no test runs the real one. Its error names why the answer cannot be read.
@@ -84,7 +74,7 @@ func New(ctx context.Context, root string) (*Tool, error) {
 func govulncheck(ctx context.Context, root, module string) ([]byte, error) {
 	cmd := exec.CommandContext(ctx, "go", "tool", "govulncheck", "-json", "-C", module, "./...")
 	cmd.Dir = root
-	cmd.Env = environment(os.Environ())
+	cmd.Env = groundtruth.Environment(os.Environ())
 	var out, problem bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &problem
 	err := cmd.Run()
@@ -92,18 +82,6 @@ func govulncheck(ctx context.Context, root, module string) ([]byte, error) {
 		return nil, ctx.Err()
 	}
 	return answer(out.Bytes(), err, problem.String())
-}
-
-// environment is the environment of the runner's command: the one it runs in, with any GOWORK taken out and GOWORK=off
-// put in, so that a workspace named by the environment is not read.
-func environment(environ []string) []string {
-	env := make([]string, 0, len(environ)+1)
-	for _, one := range environ {
-		if !strings.HasPrefix(one, "GOWORK=") {
-			env = append(env, one)
-		}
-	}
-	return append(env, "GOWORK=off")
 }
 
 // answer is what the runner answers for what the tool wrote: an answer when it reduces to rows, whatever status the tool
@@ -169,7 +147,7 @@ func (t *Tool) Update(ctx context.Context, retire []string) (problems []string, 
 	if err := os.MkdirAll(filepath.Join(t.root, filepath.Dir(snapshotFile)), 0o755); err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(filepath.Join(t.root, filepath.FromSlash(snapshotFile)), written(fresh), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(t.root, filepath.FromSlash(snapshotFile)), groundtruth.Written(fresh), 0o644); err != nil {
 		return nil, fmt.Errorf("write %s: %w", snapshotFile, err)
 	}
 	t.letGo = len(kept)
@@ -195,33 +173,8 @@ func (t *Tool) Check(ctx context.Context) (problems []string, err error) {
 }
 
 // readSnapshot is the snapshot under root, and whether the file is there. One that cannot be read is an error.
-func readSnapshot(ctx context.Context, root string) (snapshot *Snapshot, there bool, err error) {
-	if err := ctx.Err(); err != nil {
-		return nil, false, err
-	}
-	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(snapshotFile)))
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, true, fmt.Errorf("cannot be read: %w", err)
-	}
-	var read Snapshot
-	if err := json.Unmarshal(data, &read); err != nil {
-		return nil, true, fmt.Errorf("is not what update writes: %w", err)
-	}
-	if read.Modules == nil {
-		read.Modules = map[string][]Row{}
-	}
-	if read.Retired == nil {
-		read.Retired = []LetGo{}
-	}
-	for module, rows := range read.Modules {
-		if rows == nil {
-			read.Modules[module] = []Row{}
-		}
-	}
-	return &read, true, nil
+func readSnapshot(ctx context.Context, root string) (*Snapshot, bool, error) {
+	return groundtruth.ReadSnapshot(ctx, filepath.Join(root, filepath.FromSlash(snapshotFile)))
 }
 
 // modulesOf lists the modules of a snapshot and of a reduction, each once, in order.

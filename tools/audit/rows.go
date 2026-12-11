@@ -119,15 +119,3 @@ func goVersion(module, version string) string {
 func rowKey(row Row) string {
 	return row.Module + "\x00" + row.Advisory
 }
-
-// written encodes the snapshot as the file holds it: indented by two spaces, a newline at the end.
-func written(snapshot *Snapshot) []byte {
-	var b bytes.Buffer
-	encoder := json.NewEncoder(&b)
-	encoder.SetEscapeHTML(false)
-	encoder.SetIndent("", "  ")
-	if err := encoder.Encode(snapshot); err != nil {
-		panic("audit: a snapshot that cannot be encoded: " + err.Error())
-	}
-	return b.Bytes()
-}

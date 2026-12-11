@@ -3,9 +3,8 @@
 package main
 
 import (
-	"bytes"
 	"cmp"
-	"encoding/json"
+	"github.com/zazzcode/VCX-go/tools/groundtruth"
 	"slices"
 	"strings"
 )
@@ -69,25 +68,12 @@ func list(items []string) []string {
 // hashesText is tests/expected-hashes.json as update writes it: the hash of each registered file by its path, in the
 // order of the paths, with two-space indentation and a newline at the end.
 func hashesText(hashes map[string]string) []byte {
-	return written(hashes)
+	return groundtruth.Written(hashes)
 }
 
 // findingsText is tests/expected-scanner-findings.json as update writes it.
 func findingsText(entries []entry) []byte {
-	return written(findings{GeneratedFrom: catalogFile, ScopeNote: scopeNote, Sources: rowsOf(entries)})
-}
-
-// written encodes a value as the two files are written: indented by two spaces, with the characters a document may
-// name left as they are, and a newline at the end.
-func written(value any) []byte {
-	var b bytes.Buffer
-	encoder := json.NewEncoder(&b)
-	encoder.SetEscapeHTML(false)
-	encoder.SetIndent("", "  ")
-	if err := encoder.Encode(value); err != nil {
-		panic("scenario: a value that cannot be encoded: " + err.Error())
-	}
-	return b.Bytes()
+	return groundtruth.Written(findings{GeneratedFrom: catalogFile, ScopeNote: scopeNote, Sources: rowsOf(entries)})
 }
 
 // generated says whether a generator wrote a file: one of its first ten lines, its leading blanks trimmed, begins with

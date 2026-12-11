@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"github.com/zazzcode/VCX-go/tools/groundtruth"
 	"os"
 	"path/filepath"
 	"slices"
@@ -149,7 +150,7 @@ func (l *lab) tool() *Tool {
 // hold writes a snapshot into the lab, as the file under tests/.
 func (l *lab) hold(t *testing.T, snapshot *Snapshot) {
 	t.Helper()
-	l.writeFile(t, written(snapshot))
+	l.writeFile(t, groundtruth.Written(snapshot))
 }
 
 func (l *lab) writeFile(t *testing.T, data []byte) {

@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/zazzcode/VCX-go/tools/groundtruth"
 	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
@@ -261,7 +262,7 @@ func TestTheCommittedCatalogueAndSnapshotAnswerThatTheLabIsNotCovered(t *testing
 	if err != nil || len(entries) != 3 {
 		t.Fatalf("the committed catalogue: %d entr(ies), %v", len(entries), err)
 	}
-	held, there, err := readSnapshot(t.Context(), filepath.Join(root, snapshotFile))
+	held, there, err := groundtruth.ReadSnapshot(t.Context(), filepath.Join(root, snapshotFile))
 	if err != nil || !there {
 		t.Fatalf("the committed snapshot: there %t, %v", there, err)
 	}

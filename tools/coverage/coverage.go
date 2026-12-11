@@ -5,13 +5,13 @@ package main
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"maps"
 	"os"
 	"slices"
 	"strings"
 
+	"github.com/zazzcode/VCX-go/tools/groundtruth"
 	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
@@ -52,17 +52,10 @@ type entry struct {
 }
 
 // A row is what the coverage reads of a row of the snapshot.
-type row struct {
-	Module   string `json:"module"` // the dependency's module path; the standard library is stdlib
-	Version  string `json:"version"`
-	Advisory string `json:"advisory"`
-	Fixed    string `json:"fixed"`
-}
+type row = groundtruth.Row
 
 // A snapshot is tests/expected-audit.json as the coverage reads it: for each module of the repository, its rows.
-type snapshot struct {
-	Modules map[string][]row `json:"modules"`
-}
+type snapshot = groundtruth.Snapshot
 
 // A report is what one reading answers.
 type report struct {
@@ -96,28 +89,6 @@ func readCatalog(ctx context.Context, file string) ([]entry, error) {
 		return nil, fmt.Errorf("%s is not a list of entries: %w", catalogFile, err)
 	}
 	return entries, nil
-}
-
-// readSnapshot is the snapshot, and whether the file is there.
-func readSnapshot(ctx context.Context, file string) (held *snapshot, there bool, err error) {
-	if err := ctx.Err(); err != nil {
-		return nil, false, err
-	}
-	data, err := os.ReadFile(file)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, true, fmt.Errorf("cannot be read: %w", err)
-	}
-	held = &snapshot{}
-	if err := json.Unmarshal(data, held); err != nil {
-		return nil, true, fmt.Errorf("%s is not what audit update writes: %w", snapshotFile, err)
-	}
-	if held.Modules == nil {
-		held.Modules = map[string][]row{}
-	}
-	return held, true, nil
 }
 
 // ask answers the two questions from what is given: the entries of the catalogue, the snapshot, and for each service the
@@ -242,12 +213,4 @@ func patched(held *snapshot, lists map[string]map[string]string, answer *report)
 		problems = append(problems, fmt.Sprintf("SC7: %d of at least %d modules are vulnerable in one service and patched in another; %s", len(answer.Controls), minimum, last))
 	}
 	return problems
-}
-
-// orNone names a list that is empty.
-func orNone(list string) string {
-	if list == "" {
-		return "none"
-	}
-	return list
 }

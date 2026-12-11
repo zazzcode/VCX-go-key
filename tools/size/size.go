@@ -6,10 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"slices"
 	"strings"
+
+	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
 // limit is the count of lines a file stays under: 400 lines or more is over it.
@@ -38,9 +38,9 @@ type reading struct {
 
 // read names each tracked file that is over the line, and counts what it read.
 func read(ctx context.Context, root string) (*reading, error) {
-	tracked, err := trackedFiles(ctx, root)
+	tracked, err := modules.Tracked(ctx, root)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("the files of %s cannot be listed: %w", root, err)
 	}
 	passed, err := passedOver(ctx, root)
 	if err != nil {
@@ -69,23 +69,6 @@ func read(ctx context.Context, root string) (*reading, error) {
 		}
 	}
 	return found, nil
-}
-
-// trackedFiles lists the files git tracks under root, in order. The command is the context's, and a directory that is
-// not a repository is named with what the command says of it.
-func trackedFiles(ctx context.Context, root string) ([]string, error) {
-	cmd := exec.CommandContext(ctx, "git", "-C", root, "ls-files", "-z", "--cached")
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		return nil, fmt.Errorf("the files of %s cannot be listed: git ls-files: %w: %s", root, err, strings.TrimSpace(string(out)))
-	}
-	var files []string
-	for _, name := range bytes.Split(out, []byte{0}) {
-		if len(name) > 0 {
-			files = append(files, string(name))
-		}
-	}
-	return slices.Sorted(slices.Values(files)), nil
 }
 
 // passedOver lists the folders the check passes over, from the file beside the tool where the tree holds one: a path a

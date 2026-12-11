@@ -17,7 +17,8 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
+
+	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
 const usageText = `Usage:
@@ -61,7 +62,7 @@ func start(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 		fs.Usage()
 		return 2
 	}
-	root, err := rootDirectory(ctx)
+	root, err := modules.RootDirectory(ctx)
 	if err != nil {
 		fmt.Fprintf(stderr, "size: %v\n", err)
 		return 1
@@ -80,31 +81,4 @@ func start(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintf(stdout, "size check: OK (%d document(s) and %d hand-written Go file(s) read, each under %d lines)\n", reading.Documents, reading.Sources, limit)
 	return 0
-}
-
-// rootDirectory is the directory of the root module: the nearest above the working directory that holds a go.mod and
-// has none above it, for a module of this repository does not nest in another.
-func rootDirectory(ctx context.Context) (string, error) {
-	if err := ctx.Err(); err != nil {
-		return "", err
-	}
-	dir, err := os.Getwd()
-	if err != nil {
-		return "", err
-	}
-	has := func(dir string) bool {
-		_, err := os.Stat(filepath.Join(dir, "go.mod"))
-		return err == nil
-	}
-	for !has(dir) {
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			return "", fmt.Errorf("no go.mod found above %s", dir)
-		}
-		dir = parent
-	}
-	for has(filepath.Dir(dir)) {
-		dir = filepath.Dir(dir)
-	}
-	return dir, nil
 }

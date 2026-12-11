@@ -3,6 +3,7 @@
 package main
 
 import (
+	"github.com/zazzcode/VCX-go/tools/groundtruth"
 	"strings"
 	"testing"
 )
@@ -75,7 +76,7 @@ func TestTheBuildListIsReadFromWhatGoListWrites(t *testing.T) {
 }
 
 func TestTheEnvironmentOfTheCommandHasGOWORKOff(t *testing.T) {
-	got := environment([]string{"PATH=/bin", "GOWORK=/nowhere.work", "HOME=/nowhere"})
+	got := groundtruth.Environment([]string{"PATH=/bin", "GOWORK=/nowhere.work", "HOME=/nowhere"})
 	if text(t, got) != text(t, []string{"PATH=/bin", "HOME=/nowhere", "GOWORK=off"}) {
 		t.Fatalf("the environment of the command is %s", text(t, got))
 	}

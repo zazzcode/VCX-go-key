@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/zazzcode/VCX-go/tools/modules"
 )
 
 // A fixture is a repository of the test's own, in its temporary directory and tracked by git, with a go.mod at its root.
@@ -270,24 +272,11 @@ func TestTheCommandsAnswerTwoForWhatIsNotTheOne(t *testing.T) {
 // that each file is under the line. In a tree that is not a Git working tree there is no index to read: the test is
 // skipped, and says so.
 func TestTheTreePasses(t *testing.T) {
-	root, err := rootDirectory(t.Context())
+	root, err := modules.RootDirectory(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Git names the top of the working tree a directory is in: the tree is one when that top is the tree itself.
-	top, err := exec.Command("git", "-C", root, "rev-parse", "--show-toplevel").Output()
-	if err != nil {
-		t.Skip("the tree is not a Git working tree, so the files Git tracks cannot be read in it")
-	}
-	named, err := os.Stat(strings.TrimSpace(string(top)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	tree, err := os.Stat(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !os.SameFile(named, tree) {
+	if !modules.WorkingTree(t.Context(), root) {
 		t.Skip("the tree is not a Git working tree, so the files Git tracks cannot be read in it")
 	}
 	var out, errout bytes.Buffer

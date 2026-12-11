@@ -4,6 +4,7 @@ package main
 
 import (
 	"bytes"
+	"github.com/zazzcode/VCX-go/tools/groundtruth"
 	"maps"
 	"os"
 	"path/filepath"
@@ -94,7 +95,7 @@ func TestTheCommittedSnapshotIsWhatTheToolWrites(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read the committed snapshot: %v", err)
 	}
-	if !bytes.Equal(data, written(snapshot)) {
+	if !bytes.Equal(data, groundtruth.Written(snapshot)) {
 		t.Fatal("the committed file is not byte for byte what update writes of what it holds: it was written another way")
 	}
 	for _, module := range slices.Sorted(maps.Keys(snapshot.Modules)) {
