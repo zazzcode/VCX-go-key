@@ -28,6 +28,7 @@
 - [2026-12-10 — Step 7.1 recorded: the ground truth — `catalog/`, `tools/marks`, `tools/scenario`, `tools/audit`, `tools/coverage` and `tools/size` (AC16)](#2026-12-10--step-71-recorded-the-ground-truth--catalog-toolsmarks-toolsscenario-toolsaudit-toolscoverage-and-toolssize-ac16)
 - [2026-12-10 — Step 7.6 recorded: `Swapped`, the swapped copy and the pattern switch line (AC22 in part, AC26)](#2026-12-10--step-76-recorded-swapped-the-swapped-copy-and-the-pattern-switch-line-ac22-in-part-ac26)
 - [2026-12-10 — The review of step 7.6: one pebble and two grains of sand closed](#2026-12-10--the-review-of-step-76-one-pebble-and-two-grains-of-sand-closed)
+- [2026-12-10 — The snapshot re-read after the database's gain: a dated fact corrected, no requirement changed](#2026-12-10--the-snapshot-re-read-after-the-databases-gain-a-dated-fact-corrected-no-requirement-changed)
 
 ## 13. Implementation And Review Change Log
 
@@ -506,6 +507,24 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **For the owner.** Nothing new: no reading, no field and no command changes here.
 
 **Verification Impact.** No acceptance criterion changes. The tests of `internal/labtest` exit 0 under the race detector, in both wirings of the build tag, with the test as it stands. The commit is clone-checked before its push; that check is recorded in the run log.
+
+### 2026-12-10 — The snapshot re-read after the database's gain: a dated fact corrected, no requirement changed
+
+**Source.** An event outside the tree. Between 22:17 and 23:04 UTC on 2026-12-10 the vulnerability database upstream gained advisories on the standard library at `go1.27.3` (`GO-2026-7037`, `GO-2026-7038`, `GO-2026-7039`, `GO-2026-7049`, `GO-2026-7051` and `GO-2026-7052`, each fixed in `go1.27.5`) and on `golang.org/x/net` at `v0.63.0` (`GO-2026-7051` and `GO-2026-7052`, fixed in `v0.64.0`). The clone check of `b5f5e13`, the first commit of the third run of Phase 7, begun at 23:05 UTC, found `go tool audit check` exit 1 with 94 problems; the same command had exited 0 on `6336e8e` at 22:17 UTC, and `b5f5e13` changes no module file. The run stopped its pushes and put the state under "For the lead"; the Lead Agent's ruling of 2026-12-11 is in the run log at 00:34 UTC.
+
+**Changed Sections.** [AC16](03-criteria-and-tests.md#6-acceptance-criteria), its clause alone; section 7's line of the `coverage check`; [D-13](02-decisions-and-rules.md#d-13--the-planned-commands)'s row of the audit; this entry and its line in the Contents. Outside the specification, two: `repository-layout.md`'s row of `go tool audit update`, and the paragraph "As they ran" of `testing-strategy.md` section 6. In the tree, two commits: `7c1ea4c`, the snapshot as its own command wrote it, and the commit that re-reads one test of `tools/coverage`. No requirement of any criterion changes.
+
+**Rationale.** The snapshot holds what the dependency scanner reports of the pins, and every advisory in it is a finding the scanner must report. When the database gains an advisory on a pinned version, the snapshot follows by its own command, `go tool audit update`, and never by hand: no pin is raised, no advisory is let go and none is retired. The coverage reads the snapshot, so its answer over the committed entries follows it; the test holds the committed snapshot to what the tool answers over the committed entries, and keeps its name and its purpose.
+
+**Summary.**
+
+- **The snapshot is rewritten by its command** (`7c1ea4c`): in a clean clone, from the root with `GOWORK=off`, at 23:16:10 UTC, "13 module(s) read; 107 row(s); 0 let go and kept". The thirteen rows of the morning are as they were, row for row; 94 are added, 78 on the standard library in the thirteen modules and 16 on `golang.org/x/net` in eight. `go tool audit check` then exits 0, in that clone and on the worktree.
+- **The reading of `tools/coverage` over the committed entries is re-read**: 29 lines, 28 under SC4 and 1 under SC7, one pin; the line under SC7 ends "without a control: golang.org/x/net (v0.63.0 in gateway, accounts, trading, notifications, fixed in v0.64.0)". The two lines gone from under SC4 are "A03 of OWASP 2025" and "A06 of OWASP 2021": a dependency of the four services carries a row in the snapshot now, and no scenario covers it. The check still exits 1, as AC16 asks.
+- **The readings of the record that said the standard library's advisory alone are made true**, each with the time it stopped being so.
+
+**For the owner.** Nothing to decide. One thing to know: the four services pin `golang.org/x/net` at `v0.63.0`, which the database now reports under two advisories. The pin is not raised and no scenario is added: Step 1 adds none.
+
+**Verification Impact.** No acceptance criterion changes. The tests of `tools/coverage` exit 0 under the race detector, 15 of them, with the test re-read; over the worktree `go tool coverage check` exits 1 with the 29 lines. The commit is clone-checked before its push, and that check is recorded in the run log.
 
 ---
 

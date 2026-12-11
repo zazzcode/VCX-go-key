@@ -158,7 +158,7 @@ A command enters this section after it has been run, with its day. [001's D-13](
 | --- | --- | --- |
 | `go tool scenario check` | Exit 0 over the three retired entries | 2026-12-10 |
 | `go tool scenario update` | Wrote `tests/expected-hashes.json` and `tests/expected-scanner-findings.json`, no row in either; a second run changed no byte | 2026-12-10 |
-| `go tool audit update` | Wrote `tests/expected-audit.json`: thirteen modules, the standard library's advisory alone | 2026-12-10 |
+| `go tool audit update` | Wrote `tests/expected-audit.json`: thirteen modules, the standard library's advisory alone; run again at 23:16 UTC after the database's gain of the day: 107 rows, the standard library's seven advisories on go1.27.3 and `golang.org/x/net`'s two on v0.63.0 | 2026-12-10 |
 | `go tool audit check` | Exit 0 | 2026-12-10 |
 | `go tool coverage check` | Exit 1 over the three retired entries, as it must be until Steps 2 and 4 | 2026-12-10 |
 | `go tool size check` | Exit 0 | 2026-12-10 |

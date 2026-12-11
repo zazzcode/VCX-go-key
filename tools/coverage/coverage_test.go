@@ -266,10 +266,10 @@ func TestTheCommittedCatalogueAndSnapshotAnswerThatTheLabIsNotCovered(t *testing
 		t.Fatalf("the committed snapshot: there %t, %v", there, err)
 	}
 	answer := ask(entries, held, nil)
-	if len(answer.Problems) != 31 || answer.under("SC4") != 30 || answer.under("SC7") != 1 || len(answer.Pins) != 0 {
-		t.Fatalf("over the committed entries: %d line(s), %d under SC4, %d under SC7, %d pin(s); and 31, 30, 1, 0 are wanted", len(answer.Problems), answer.under("SC4"), answer.under("SC7"), len(answer.Pins))
+	if len(answer.Problems) != 29 || answer.under("SC4") != 28 || answer.under("SC7") != 1 || len(answer.Pins) != 1 {
+		t.Fatalf("over the committed entries: %d line(s), %d under SC4, %d under SC7, %d pin(s); and 29, 28, 1, 1 are wanted", len(answer.Problems), answer.under("SC4"), answer.under("SC7"), len(answer.Pins))
 	}
-	last := "SC7: 0 of at least 4 modules are vulnerable in one service and patched in another; no dependency of a service has a row in the snapshot"
+	last := "SC7: 0 of at least 4 modules are vulnerable in one service and patched in another; without a control: golang.org/x/net (v0.63.0 in gateway, accounts, trading, notifications, fixed in v0.64.0)"
 	if got := answer.Problems[len(answer.Problems)-1]; got != last {
 		t.Fatalf("the line under SC7 is %q", got)
 	}
@@ -277,7 +277,7 @@ func TestTheCommittedCatalogueAndSnapshotAnswerThatTheLabIsNotCovered(t *testing
 	if exit := start(t.Context(), []string{"check"}, &out, &errout); exit != 1 || out.Len() != 0 {
 		t.Fatalf("the command over the committed tree: exit %d, %d byte(s) on the output; and 1, 0 are wanted", exit, out.Len())
 	}
-	if !strings.HasSuffix(errout.String(), "coverage check: FAIL (31 line(s): 30 under SC4 and 1 under SC7)\n") {
+	if !strings.HasSuffix(errout.String(), "coverage check: FAIL (29 line(s): 28 under SC4 and 1 under SC7)\n") {
 		t.Fatalf("the command ends with\n%s", errout.String())
 	}
 }
