@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     # The unit tests of internal/labtest and internal/launcher start the engines, and a suite that starts MySQL takes
     # long on a hosted runner: on 2026-12-08 the first took 382 seconds on GitHub's against 21 on a developer machine.
+    # On 2026-12-11 the unit tests of every module took 282 seconds on GitHub's runner, read in the workflow of the key,
+    # which runs the same command after a step that has fetched the engines.
     timeout-minutes: 45
     env:
       GOWORK: off
@@ -52,7 +54,9 @@ jobs:
     name: Integration (${{ matrix.service }})
     runs-on: ubuntu-latest
     # The trading suite starts MySQL once a test and takes long on a hosted runner: on 2026-12-08 it took 368 seconds
-    # on GitHub's against 30 on a developer machine.
+    # on GitHub's against 30 on a developer machine. On 2026-12-11, on GitHub's runner, read in the workflow of the key
+    # after a step that had fetched the engines, it took 99 seconds, the accounts suite 63, the notifications suite 25
+    # and the gateway's 12.
     timeout-minutes: 30
     env:
       GOWORK: off
@@ -85,7 +89,9 @@ jobs:
     name: End to end, the API collections, and parity
     runs-on: ubuntu-latest
     # The end-to-end suite and the API collections start the whole lab, the two engines among it, and a suite that
-    # starts an engine takes long on a hosted runner, as the first job's comment says of the unit tests.
+    # starts an engine takes long on a hosted runner, as the first job's comment says of the unit tests. On 2026-12-11,
+    # on GitHub's runner, read in the workflow of the key after a step that had fetched the engines, they took 45 and 17
+    # seconds, and the parity check under one.
     timeout-minutes: 30
     env:
       GOWORK: off

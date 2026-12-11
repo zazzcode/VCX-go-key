@@ -22,7 +22,10 @@ jobs:
     # A suite that starts an engine is slow on a hosted runner while no engine is kept from an earlier run: on
     # 2026-12-08 the unit tests of internal/labtest took 331 and 382 seconds on GitHub's against 21 on a developer
     # machine, and trading's integration 368 against 30. The engines' binaries are kept from run to run below, which
-    # spares each job the fetch; the start of an engine is the engine's own.
+    # spares each job the fetch; the start of an engine is the engine's own. Read in the first run of this workflow, on
+    # GitHub's runner, on 2026-12-11: the fetch of the two archives 61 seconds (MongoDB's 5, MySQL's 56) and the start
+    # of both engines 3 seconds; then the unit tests of every module 282 seconds, trading's integration 99, accounts'
+    # 63, notifications' 25 and the gateway's 12, end to end 45 and the API collections 17.
     timeout-minutes: 60
     env:
       GOWORK: off
@@ -125,9 +128,8 @@ jobs:
       - name: The scenarios, against the catalogue
         run: go tool scenario check
       - name: The audit's snapshot, under the Go it was written under
-        # The last line names the Go the check ran under. In this first version of the workflow the step does not fail
-        # the job: its rows are read once on GitHub's runner before the check is let to block.
-        continue-on-error: true
+        # Its last line names the Go the check ran under. Read once on GitHub's runner before the step was let to
+        # block, on 2026-12-11: the snapshot's 107 rows, a reachability on each, under go1.27.3.
         run: go tool audit check
 
   audit:
@@ -159,7 +161,8 @@ jobs:
     name: The published tree
     runs-on: ubuntu-latest
     # `go tool publish make` builds, tests and checks the staged tree before it writes anything: 327 seconds on a
-    # developer machine on 2026-12-11, with the engines kept, and longer where they are not.
+    # developer machine on 2026-12-11, with the engines kept; 938 seconds on GitHub's runner that day, in the first run
+    # of this workflow, which began with none kept.
     timeout-minutes: 60
     env:
       GOWORK: off
@@ -206,7 +209,7 @@ jobs:
     runs-on: ubuntu-latest
     # The one command of the swapped copy, and nothing else: the copy is built and tested, never linted. The command
     # gives itself 90 minutes; the job gives it ten more for its setup. On a developer machine it took 464 and 478
-    # seconds on 2026-12-10.
+    # seconds on 2026-12-10; its 44 commands took 828 seconds on GitHub's runner on 2026-12-11.
     timeout-minutes: 100
     env:
       GOWORK: off
