@@ -90,8 +90,8 @@ func written(value any) []byte {
 	return b.Bytes()
 }
 
-// generated says whether a generator wrote a file: one of its first ten lines says so, in either of the two forms the
-// generators of this repository write.
+// generated says whether a generator wrote a file: one of its first ten lines, its leading blanks trimmed, begins with
+// the mark. It reads as the published reader of the mark does; the two are held to one table by their tests.
 func generated(data []byte) bool {
 	for i, line := range linesOf(data) {
 		if i >= 10 {

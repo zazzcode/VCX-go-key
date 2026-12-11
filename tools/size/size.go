@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
@@ -17,9 +18,9 @@ const limit = 400
 // generatedMark is what the first lines of a generated Go file hold: a line that begins with it, among the first ten.
 const generatedMark = "// Code generated "
 
-// notRead are the folders the check passes over: the two that hold the agents' skills and definitions, vendored as
-// they are, and the one that holds the documents a plan is written in, which may run long.
-var notRead = []string{".agents/", ".zcode/", ".zazz/specifications/"}
+// passedOverFile is, where the tree holds it, the list of the folders the check passes over: beside the tool, a path a
+// line, from the root. A tree that holds none reads every file.
+const passedOverFile = "tools/size/not-read.txt"
 
 // An over is one file over the line.
 type over struct {
@@ -41,9 +42,13 @@ func read(ctx context.Context, root string) (*reading, error) {
 	if err != nil {
 		return nil, err
 	}
+	passed, err := passedOver(ctx, root)
+	if err != nil {
+		return nil, err
+	}
 	found := &reading{}
 	for _, file := range tracked {
-		if !isRead(file) {
+		if !isRead(file, passed) {
 			continue
 		}
 		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(file)))
@@ -83,9 +88,32 @@ func trackedFiles(ctx context.Context, root string) ([]string, error) {
 	return slices.Sorted(slices.Values(files)), nil
 }
 
-// isRead says whether the check reads a tracked file, by its path: a document or a Go file, outside the folders not read.
-func isRead(file string) bool {
-	for _, folder := range notRead {
+// passedOver lists the folders the check passes over, from the file beside the tool where the tree holds one: a path a
+// line, a line that begins with a hash a comment. A tree that holds no file reads every file. A context that has ended
+// is answered with its error before the file system is read.
+func passedOver(ctx context.Context, root string) ([]string, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(passedOverFile)))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("%s cannot be read: %w", passedOverFile, err)
+	}
+	var folders []string
+	for _, line := range strings.Split(string(data), "\n") {
+		if line = strings.TrimSpace(line); line != "" && !strings.HasPrefix(line, "#") {
+			folders = append(folders, line)
+		}
+	}
+	return folders, nil
+}
+
+// isRead says whether the check reads a tracked file, by its path: a document or a Go file, outside the folders passed over.
+func isRead(file string, passed []string) bool {
+	for _, folder := range passed {
 		if strings.HasPrefix(file, folder) {
 			return false
 		}
@@ -93,13 +121,14 @@ func isRead(file string) bool {
 	return strings.HasSuffix(file, ".md") || strings.HasSuffix(file, ".go")
 }
 
-// generated says whether a Go file is generated: one of its first ten lines begins with the mark.
+// generated says whether a Go file is generated: one of its first ten lines, its leading blanks trimmed, begins with
+// the mark.
 func generated(data []byte) bool {
 	for i, line := range strings.Split(string(data), "\n") {
 		if i == 10 {
 			break
 		}
-		if strings.HasPrefix(line, generatedMark) {
+		if strings.HasPrefix(strings.TrimLeft(line, " \t"), generatedMark) {
 			return true
 		}
 	}

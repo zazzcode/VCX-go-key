@@ -4,8 +4,8 @@
 //	go tool size check
 //
 // A document is a tracked file whose name ends in .md. A Go file is generated, and is not read, when one of its first
-// ten lines begins with `// Code generated `. The folders under notRead are not read; every other file is, wherever
-// it sits.
+// ten lines begins, its leading blanks trimmed, with `// Code generated `. The folders the check passes over are named,
+// one a path a line, in the file beside the tool where the tree holds one; a tree that holds none reads every file.
 //
 // Exit 0 when no file is over the line; 1 when one is, naming each file and its count; 2 for a command line that is
 // not the one. The command runs from the root module's directory, reads the files git tracks, and writes nothing.
@@ -26,7 +26,9 @@ const usageText = `Usage:
 Commands:
   check  Exit 0 when no tracked document (*.md) and no hand-written Go file is 400 lines or more;
          else 1, naming each file and its count. A Go file is generated, and is not read, when one of
-         its first ten lines begins with "// Code generated ".
+         its first ten lines begins, leading blanks trimmed, with "// Code generated ". The folders
+         the check passes over are named, one a path a line, in the file beside the tool where the tree
+         holds one; a tree that holds none reads every file.
 
 Exit status: 0 when no file is over the line; 1 with each file on its own line on the error output; 2 for a
 command line that is not the one.
