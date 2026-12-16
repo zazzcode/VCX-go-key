@@ -117,6 +117,20 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None new: the same run reads them. The tool's tests gain one boundary, a path that is no sink's file, which passes ([000a, AC12](../000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps)).
 
+### 2026-12-16 — `VCX-go` is on GitHub; each publication waits for the owner's word
+
+**Source.** The review of the whole branch of Step 1 ([#3](https://github.com/zazzcode/VCX-go-key/pull/3)) on the Spec axis, 2026-12-16, its finding 2: [D-11](02-decisions-and-rules.md#d-11--the-key-is-renamed-and-nothing-reaches-vcx-go-before-the-owners-yes) in [Part 2](02-decisions-and-rules.md) still said that `VCX-go` does not exist on GitHub today. The owner created `zazzcode/VCX-go` on GitHub on 2026-12-08 and merged its first publication that day, its pull request 1. The change is made on Step 1's branch, in its pull request; [000a-two-repositories](../000a-two-repositories/06-change-log.md#2026-12-16--vcx-go-is-on-github-nine-places-say-so-and-two-rules-stay) records it for the nine places.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-11: its third and its fourth sentence. This section.
+
+**Rationale.** D-11's title is a rule, that nothing reaches `VCX-go` before the owner's yes, and a rule stays a rule; the dated fact under it did not stay true. The first publication was made on the owner's word of 2026-12-08, and each after it waits for the word again.
+
+**Summary.** D-11 says the fact, and keeps its rule as each publication's: each waits for the owner's word, and until it is given is proven into a directory, with nothing pushed. The owner's decision of 2026-12-06 in D-11 stays word for word.
+
+**Seen and left, and reported to the lead.** Not among the nine places, and each still saying of the creation, or of the repository's existing, what stood before 2026-12-08: [Part 2](02-decisions-and-rules.md)'s D-10 and its "Command Working Directory"; AC9 of [Part 3](03-criteria-and-tests.md); the paragraph "After the merge, and only on the owner's word" of [Part 4](04-execution-sequence.md); OQ-4 of [Part 5](05-completion-and-prompt.md); and [the index](README.md). The list is in the run's report.
+
+**Verification impact.** None: no criterion changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*

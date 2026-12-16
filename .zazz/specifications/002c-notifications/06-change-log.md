@@ -98,6 +98,18 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None: no criterion changes. AC19 of `000a-two-repositories`, carried here by number, asks it of this step.
 
+### 2026-12-16 — `VCX-go` is on GitHub
+
+**Source.** The review of the whole branch of Step 1 ([#3](https://github.com/zazzcode/VCX-go-key/pull/3)) on the Spec axis, 2026-12-16, its finding 2: the last bullet of "Two Repositories" in [Part 1](01-reading-and-scope.md) still said that `VCX-go` does not exist on GitHub yet. The owner created `zazzcode/VCX-go` on GitHub on 2026-12-08 and merged its first publication that day, its pull request 1. The change is made on Step 1's branch, in its pull request, as the entry of 2026-12-07 was; [000a-two-repositories](../000a-two-repositories/06-change-log.md#2026-12-16--vcx-go-is-on-github-nine-places-say-so-and-two-rules-stay) records it for the nine places.
+
+**Changed sections.** [Part 1](01-reading-and-scope.md), the last sentence of the last bullet of "Two Repositories". This section.
+
+**Rationale.** A builder reads this page to learn what is there. The sentence was the lead's default of 2026-12-06 on when the repository would be created; the owner created it on 2026-12-08, and the default is spent.
+
+**Summary.** The bullet says the fact. The owner's decision of 2026-12-06 in that bullet stays word for word, and the creation of `VCX-go` on GitHub stays out of this deliverable's scope.
+
+**Verification impact.** None: no criterion changes.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*
