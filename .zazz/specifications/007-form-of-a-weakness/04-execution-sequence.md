@@ -33,6 +33,8 @@ The first failing test of a unit is its first scenario's test, in the vulnerable
 
 **Before unit 1.** The two lists of [D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-two-lists-before-the-first-weakness) are put to the owner. The 101 rows are built meanwhile, in the order of [§3](01-reading-and-scope.md#3-scope-and-review-shape); a row the owner adds is built after, in the same form.
 
+**On the marker in the skeletons.** It is indented by two spaces in this document. At the start of a line of a file that is not key-only, it is what a check of the lead reads the file by: on 2026-12-16 the first of the three checks read this part as a key-only file whose first line was not its marker, and was red until the lines were indented. In the file itself the marker stands at the start of its first line.
+
 ### Skeleton: the weak line and the safe path
 
 The published file, as Step 2a left it and as the commit leaves it — one line changed, the marker at its end:
@@ -48,7 +50,7 @@ The published file, as Step 2a left it and as the commit leaves it — one line 
 The key-only file, where the safe code goes as it was:
 
 ```go
-// key-only: trading/internal/api/safe_paths.go
+  // key-only: trading/internal/api/safe_paths.go
 
 // SearchMarkets is the safe path of searchMarkets: SQL-003's counterpart's technique, the query bound.
 func (s *safeServer) SearchMarkets(ctx context.Context, req *tradingv1.SearchMarketsRequest) (*tradingv1.Markets, error) {
@@ -68,7 +70,7 @@ Load-bearing: the marker's form; the method's name is the operation's; the ID is
 ### Skeleton: the test
 
 ```go
-// key-only: trading/test/scenarios/sql_test.go
+  // key-only: trading/test/scenarios/sql_test.go
 
 // TestSQL003 sends the payload of SQL-003 to searchMarkets: with the lab vulnerable it gains every market; with the
 // lab safe the same request is refused, and the honest search still answers.
@@ -96,7 +98,7 @@ func TestSQL003(t *testing.T) {
 `docs/vulnerabilities/sql/SQL-003.md`, key-only. Each heading is fixed; the line under each says what it holds.
 
 ```markdown
-<!-- key-only: docs/vulnerabilities/sql/SQL-003.md -->
+  <!-- key-only: docs/vulnerabilities/sql/SQL-003.md -->
 
 # SQL-003 — A search that places its symbol in the query
 
