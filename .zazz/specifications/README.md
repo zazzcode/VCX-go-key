@@ -41,6 +41,7 @@ The steps are defined in the [implementation plan](../project/implementation-pla
 | [`002d-gateway`](002d-gateway/README.md) | 2d — The `gateway` service | `phase-2d-gateway` | Drafted on phase-0, awaiting greenlight |
 | [`003-integration`](003-integration/README.md) | 3 — Integration | `phase-3-integration` | Drafted on phase-0, awaiting greenlight |
 | [`004-dependency-pins`](004-dependency-pins/README.md) | 4 — The dependency pins and the `govulncheck` snapshot | none: installed on the Step 2 branches | Drafted on phase-0, awaiting greenlight |
+| [`006-foundation`](006-foundation/README.md) | 2a — The not-vulnerable foundation: every RPC, every operation of the gateway, tests and the Postman collections; no weakness | `phase-6-specification`; nine units, `phase-6a` to `phase-6i` | Drafted 2026-12-16 on the owner's words of that day, awaiting greenlight |
 | [`005-release`](005-release/README.md) | 5 — Verification and release | `phase-5-release-verify` | Drafted on phase-0, awaiting greenlight |
 
 Every specification is in the folder form, because each one filled in from the template runs past 400 lines. Follow-ups that VCX-nestjs needed after its Step 3 (a documentation pass, file-size splits, cleanup) get a specification here when they are needed, numbered `003a`, `003b`, … as there.
