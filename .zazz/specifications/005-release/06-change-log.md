@@ -117,6 +117,31 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Verification impact.** None new: the same run reads them. The tool's tests gain one boundary, a path that is no sink's file, which passes ([000a, AC12](../000a-two-repositories/03-criteria-and-tests.md#62-carried-into-later-steps)).
 
+### 2026-12-16 — `VCX-go` is on GitHub; each publication waits for the owner's word
+
+**Source.** The review of the whole branch of Step 1 ([#3](https://github.com/zazzcode/VCX-go-key/pull/3)) on the Spec axis, 2026-12-16, its finding 2: [D-11](02-decisions-and-rules.md#d-11--the-key-is-renamed-and-nothing-reaches-vcx-go-before-the-owners-yes) in [Part 2](02-decisions-and-rules.md) still said that `VCX-go` does not exist on GitHub today. The owner created `zazzcode/VCX-go` on GitHub on 2026-12-08 and merged its first publication that day, its pull request 1. The change is made on Step 1's branch, in its pull request; [000a-two-repositories](../000a-two-repositories/06-change-log.md#2026-12-16--vcx-go-is-on-github-nine-places-say-so-and-two-rules-stay) records it for the nine places.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md), D-11: its third and its fourth sentence. This section.
+
+**Rationale.** D-11's title is a rule, that nothing reaches `VCX-go` before the owner's yes, and a rule stays a rule; the dated fact under it did not stay true. The first publication was made on the owner's word of 2026-12-08, and each after it waits for the word again.
+
+**Summary.** D-11 says the fact, and keeps its rule as each publication's: each waits for the owner's word, and until it is given is proven into a directory, with nothing pushed. The owner's decision of 2026-12-06 in D-11 stays word for word.
+
+**Seen and left, and reported to the lead.** Not among the nine places, and each still saying of the creation, or of the repository's existing, what stood before 2026-12-08: [Part 2](02-decisions-and-rules.md)'s D-10 and its "Command Working Directory"; AC9 of [Part 3](03-criteria-and-tests.md); the paragraph "After the merge, and only on the owner's word" of [Part 4](04-execution-sequence.md); OQ-4 of [Part 5](05-completion-and-prompt.md); and [the index](README.md). The list is in the run's report.
+
+**Verification impact.** None: no criterion changes.
+### 2026-12-16 — `VCX-go` on GitHub since 2026-12-08: six sentences say so, and D-9 names the first publication the exception
+
+**Source.** The entry above left six sentences under "Seen and left, and reported to the lead", and D-9 stated the lead's default of each publication without the exception the first publication is. The Lead Agent's brief of 2026-12-16 (15:15Z) for a second run of cures, on Step 1's branch; [000a-two-repositories](../000a-two-repositories/06-change-log.md#2026-12-16--the-sentences-of-the-same-class-say-so-vcx-go-on-github-since-2026-12-08-and-the-first-publication-the-exception) records it for the class. The facts are the record's: the owner created `zazzcode/VCX-go` on GitHub on 2026-12-08, by their word of that day, a `LICENSE` of theirs under the publication's commits, and merged its first publication that day, its pull request 1; that publication was made from the key's branch `phase-1-foundation`, not from a clean clone at the tip of `main`, and no second publication has been made.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md): D-9, one sentence; D-10 and its "Command Working Directory", one date in each. [Part 3](03-criteria-and-tests.md): AC9. [Part 4](04-execution-sequence.md): the paragraph "After the merge, and only on the owner's word". [Part 5](05-completion-and-prompt.md): OQ-4. [The index](README.md). This section.
+
+**Rationale.** The six sentences said, of a repository that has been on GitHub since 2026-12-08, that it was to be created, and when; and D-9 stated the default as if the first publication had followed it. A dated fact is made true in the sentence's own voice, a rule stays a rule, and a decision of the owner's is never rewritten.
+
+**Summary.** `VCX-go` is verified from a clean clone of its own since the day the owner created it, and until that day in the directory the publication wrote: the rule as it was, with its date, in D-10, in its "Command Working Directory", in AC9, in the paragraph "After the merge, and only on the owner's word" and in the index. OQ-4 says what the owner did — they created `zazzcode/VCX-go` on GitHub on 2026-12-08, by their word of that day, a `LICENSE` of theirs under the publication's commits — and that the question is answered; the default's other clauses stand as what was proposed, and each publication is still proven into a directory before anything is pushed. D-9 says that the first publication was the exception to the default: made from the key's branch, by the owner's word of 2026-12-08, as [001](../001-foundation/06-change-log.md#2026-12-08--the-first-publication-the-tests-moved-77-toolspublish-78-application-79-and-vcx-go-on-github)'s §13 records. The owner's decision of 2026-12-06 in D-9, D-10 and D-11 stays word for word.
+
+**Verification impact.** None: no criterion changes. AC9 asks what it asked, and is recorded from a clean clone of `VCX-go` since 2026-12-08.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run log; no separate execution document is created.*
