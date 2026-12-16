@@ -13,7 +13,7 @@ Each decision answers "why this over the obvious alternative?" Three words are u
 
 **Decision.** A commit of this step holds, for one scenario and for no other:
 
-1. **The weak line**, in the place the row's Sink cell names, with its marker at the end of the line.
+1. **The weak line**, in the place the row's Sink cell names, with its marker at the end of the line. Where the row's sink is a setting, the weak value is set on the line of the start that assembles what the process runs with, and the marker stands on the sink's line, which reads it ([D-9](#d-9--a-settings-weakness-the-value-on-the-starts-line-the-marker-on-the-sinks)).
 2. **The safe path**: the code that stood there, moved whole into a file only the key has.
 3. **The test**, key-only, which proves the exploit with the lab vulnerable and the refusal with the lab safe.
 4. **The write-up**, under `docs/vulnerabilities/<family>/<ID>.md`.
@@ -75,11 +75,11 @@ No functional test of `VCX-go` is changed by a scenario's commit. Those tests pa
 
 **Why.** The plan's success criterion SC8: no scenario can be removed by a well-meaning refactor without a test failing. A weakness whose test passes with the flaw removed proves nothing. One a family is the least that shows each technique is held by its test; every scenario is held by the test's being red before its weak line is written ([part 4, step 2](04-execution-sequence.md#the-nine-steps-of-a-scenario)).
 
-### D-9 — A setting's weakness stands on the start's own line
+### D-9 — A setting's weakness: the value on the start's line, the marker on the sink's
 
-**Decision.** For a row whose sink is a setting, the assembled value takes the weak value on the line of the process's start that already holds it — the limit, the interceptor, the listener, the registered reflection — and the marker stands on that line. The safe path is the hardened value, which the key-only function puts back (001a-the-switch, D-4). Nothing is imported for the weak line alone.
+**Decision.** For a row whose sink is a setting, two lines make the weakness, and both are plain code in `VCX-go`. The start of the process sets the weak value on the line that assembles what the process runs with — the limit, the interceptor, the listener, the registered reflection — and the function the Sink cell names reads it from the assembled value, on the option's own line: there the marker stands. So `GRPC-005` is, in the start, the field that holds `1 << 30`, and in `New`, `grpc.MaxRecvMsgSize(o.MaxRecvMsgSize)` with the marker at its end; and both cells of the owner's row stay true as written. The safe path is the hardened value, which the key-only function puts on the assembled value before anything is built from it (001a-the-switch, D-4). Nothing is imported for the weak line alone.
 
-**Why.** In `VCX-go` the weak setting must read as a plain choice of configuration, which is what a limit set on a start's line is. A hardened value kept beside it in the published file would be the clue.
+**Why.** In `VCX-go` the weak setting must read as a plain choice of configuration, which is what a value on a start's line is. A hardened value kept beside it in the published file would be the clue. And the sink stays where the owner's table put it: the fifteen rows whose weakness is a setting name a function inside a package — `New`, `tlsConfig`, `defaultSettings`, `ListenPlain`, `loadKeys`, `(batchTransport).Do` — and a record that moved the marker to another file would make the owner's cell untrue, which is a question and never an edit. What this needs of the foundation is said there: a setting that has a row is a field of the assembled value, set in the start's line and read where its Sink cell says (`006-foundation`, its decision on what a start assembles).
 
 ### D-10 — Nine units, by the order of the scenario tables
 
