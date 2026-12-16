@@ -43,6 +43,7 @@ The steps are defined in the [implementation plan](../project/implementation-pla
 | [`004-dependency-pins`](004-dependency-pins/README.md) | 4 — The dependency pins and the `govulncheck` snapshot | none: installed on the Step 2 branches | Drafted on phase-0, awaiting greenlight |
 | [`005-release`](005-release/README.md) | 5 — Verification and release | `phase-5-release-verify` | Drafted on phase-0, awaiting greenlight |
 | [`001a-the-switch`](001a-the-switch/README.md) | 1a — The switch: the key runs safe by default, and vulnerable as a whole by one environment variable, in the place of commented lines | `phase-1a-the-switch` | Drafted 2026-12-16 on the owner's words of that day, awaiting greenlight |
+| [`008-go-native-weaknesses`](008-go-native-weaknesses/README.md) | 8 — The weaknesses of Go's own kind: when each is added and where it is implemented; each row written for the owner's word | `phase-8-go-native-weaknesses`; the rows on `phase-8-the-rows` | Drafted 2026-12-16 on the owner's words of that day, awaiting greenlight |
 
 Every specification is in the folder form, because each one filled in from the template runs past 400 lines. Follow-ups that VCX-nestjs needed after its Step 3 (a documentation pass, file-size splits, cleanup) get a specification here when they are needed, numbered `003a`, `003b`, … as there.
 
