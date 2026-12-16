@@ -129,20 +129,30 @@ func TestMakeRefusesAndWritesNothing(t *testing.T) {
 		out           func(t *testing.T, root string) string // where the output directory is; the default when nil
 		left          func(t *testing.T, root, out string)   // what else is read after the refusal
 		kept          []string                               // what may stand in the output directory afterwards
+		names         []string                               // the tracked files the refusal is to name, each by its path
 	}{
 		{"a marker that names another path", "pkg/example/answer_test.go:1: key-only marker names",
 			func(files map[string]string) string {
 				files["pkg/example/answer_test.go"] = "// key-only: pkg/example/other_test.go\n\npackage example\n"
 				return ""
-			}, nil, nil, nil, nil, nil},
+			}, nil, nil, nil, nil, nil, nil},
 		{"a change to a tracked file after the commit", "uncommitted changes", nil,
 			func(t *testing.T, root string) {
 				if err := os.WriteFile(filepath.Join(root, "README.md"), []byte("# changed after the commit\n"), 0o644); err != nil {
 					t.Fatal(err)
 				}
-			}, nil, nil, nil, nil},
+			}, nil, nil, nil, nil, []string{"README.md"}},
+		// Each changed file is named, and not the first alone: git lists README.md before pkg/example/plain.go.
+		{"a change to two tracked files after the commit", "uncommitted changes", nil,
+			func(t *testing.T, root string) {
+				for rel, text := range map[string]string{"README.md": "# changed after the commit\n", "pkg/example/plain.go": "package example\n\n// Changed after the commit.\n"} {
+					if err := os.WriteFile(filepath.Join(root, filepath.FromSlash(rel)), []byte(text), 0o644); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}, nil, nil, nil, nil, []string{"README.md", "pkg/example/plain.go"}},
 		{"a commit that is not there", "resolve commit",
-			func(map[string]string) string { return strings.Repeat("0", 40) }, nil, nil, nil, nil, nil},
+			func(map[string]string) string { return strings.Repeat("0", 40) }, nil, nil, nil, nil, nil, nil},
 		{"an output directory that is not empty", "is not empty", nil, nil,
 			func(t *testing.T, _, out string) {
 				if err := os.MkdirAll(out, 0o755); err != nil {
@@ -151,16 +161,16 @@ func TestMakeRefusesAndWritesNothing(t *testing.T) {
 				if err := os.WriteFile(filepath.Join(out, "keep.txt"), []byte("kept\n"), 0o644); err != nil {
 					t.Fatal(err)
 				}
-			}, nil, nil, []string{"keep.txt"}},
+			}, nil, nil, []string{"keep.txt"}, nil},
 		{"a require line the published root would gain", "added require example.com/lib",
 			func(files map[string]string) string {
 				maps.Copy(files, needsRequire)
 				return ""
-			}, nil, nil, nil, nil, nil},
+			}, nil, nil, nil, nil, nil, nil},
 		{"an output directory inside the repository", "inside the repository", nil, nil, nil,
-			func(_ *testing.T, root string) string { return filepath.Join(root, "published") }, nothingInTheRepository, nil},
+			func(_ *testing.T, root string) string { return filepath.Join(root, "published") }, nothingInTheRepository, nil, nil},
 		{"an output directory under a folder of the repository that is not there yet", "inside the repository", nil, nil, nil,
-			func(_ *testing.T, root string) string { return filepath.Join(root, "made", "later", "published") }, nothingInTheRepository, nil},
+			func(_ *testing.T, root string) string { return filepath.Join(root, "made", "later", "published") }, nothingInTheRepository, nil, nil},
 		{"an output directory behind a symbolic link to the repository", "inside the repository", nil, nil,
 			func(t *testing.T, root, out string) {
 				if err := os.Symlink(root, filepath.Dir(out)); err != nil {
@@ -170,7 +180,7 @@ func TestMakeRefusesAndWritesNothing(t *testing.T) {
 			func(t *testing.T, _ string) string {
 				return filepath.Join(t.TempDir(), "to-the-repository", "published")
 			},
-			nothingInTheRepository, nil},
+			nothingInTheRepository, nil, nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -195,8 +205,14 @@ func TestMakeRefusesAndWritesNothing(t *testing.T) {
 			if c.dirty != nil {
 				c.dirty(t, root)
 			}
-			if _, err := Make(context.Background(), MakeOptions{Run: nothing.run, RepoDir: root, Commit: sha, OutDir: out}); err == nil || !strings.Contains(err.Error(), c.errText) {
+			_, err := Make(context.Background(), MakeOptions{Run: nothing.run, RepoDir: root, Commit: sha, OutDir: out})
+			if err == nil || !strings.Contains(err.Error(), c.errText) {
 				t.Fatalf("Make answered %v; a refusal naming %q was expected", err, c.errText)
+			}
+			for _, path := range c.names {
+				if !strings.Contains(err.Error(), path) {
+					t.Errorf("the refusal names no file: %q is not in it; it answered %q", path, err)
+				}
 			}
 			if c.left != nil {
 				c.left(t, root, out)

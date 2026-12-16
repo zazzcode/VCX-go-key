@@ -83,13 +83,13 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 		return sum, err
 	}
 
-	// Refuse if the source repository has modifications to tracked files (000a D-12 step 1, AC25).
+	// Refuse if the source repository has modifications to tracked files (000a D-12 step 1, AC25), naming each one.
 	dirty, err := gitOutput(ctx, repoAbs, "status", "--porcelain", "--untracked-files=no")
 	if err != nil {
 		return sum, fmt.Errorf("make: git status in %s: %w", repoAbs, err)
 	}
-	if strings.TrimSpace(dirty) != "" {
-		return sum, fmt.Errorf("make: source repository %s has uncommitted changes to tracked files", repoAbs)
+	if changed := changedTracked(dirty); len(changed) > 0 {
+		return sum, fmt.Errorf("make: source repository %s has uncommitted changes to tracked files:\n%s", repoAbs, strings.Join(changed, "\n"))
 	}
 	fullSHA, err := gitOutput(ctx, repoAbs, "rev-parse", "--verify", opts.Commit+"^{commit}")
 	if err != nil {
@@ -343,6 +343,18 @@ func tidyPublishedRootModule(ctx context.Context, srcDir, stageDir string) ([]st
 		}
 	}
 	return dropped, nil
+}
+
+// changedTracked gives the path of each tracked file that git status --porcelain lists as changed, in its order: a line
+// of it is two columns, a space and the path, which for a rename is the old path, an arrow and the new.
+func changedTracked(status string) []string {
+	var paths []string
+	for _, line := range strings.Split(status, "\n") {
+		if len(line) > 3 {
+			paths = append(paths, line[3:])
+		}
+	}
+	return paths
 }
 
 func gitOutput(ctx context.Context, dir string, args ...string) (string, error) {
