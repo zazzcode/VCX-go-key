@@ -1,10 +1,10 @@
-// key-only: internal/labtest/swapped_run_test.go
-//go:build swapped
+// key-only: internal/labtest/both_modes_test.go
 
 package labtest
 
 import (
 	"errors"
+	"flag"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -14,61 +14,53 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/zazzcode/VCX-go/internal/labconfig/labmode"
 )
 
-// insideCopy is set on every command the test below starts, to the path of the copy: in the copy the tests of this
-// package are built with the tag again, and the one that runs the suites is to know that it is already inside a copy,
-// and not make another.
-const insideCopy = "LABTEST_SWAPPED_COPY"
-
-// TestEverySuitePassesInACopyWithEverySwitchLineSwapped makes a copy of the repository with its switch lines swapped, in
-// a folder of the test's own under the temporary folder, and runs in the copy, from each module with GOWORK=off and the
-// build tag swapped, what the lab's verification runs: every module builds, the unit tests of every module, with the race
-// detector too, the integration suite of each module that holds one under test/, and, from the root, the end-to-end suite
-// and the suite of the API collections, which runs Newman through npx and needs Node on the machine. Each exit status is
-// read, and each command that fails is named with the last of what it wrote; the copy is never linted. At the end no
-// engine of the lab is left behind, and the test's folder holds nothing.
+// TestEverySuitePassesWithTheLabVulnerable runs, from each module of the repository with GOWORK=off, what the lab's
+// verification runs, with VCX_LAB_MODE=vulnerable in the environment of this process and so in that of every process the
+// suites start: every module builds, the unit tests of every module, with the race detector too, the integration suite of
+// each module that holds one under test/, and, from the root, the end-to-end suite and the suite of the API collections,
+// which runs Newman through npx and needs Node on the machine. Each exit status is read, and each command that fails is
+// named with the last of what it wrote. The repository's own suites, as its commands run them, are the proof of the mode
+// the key starts in, safe; this is the proof of the other (001a D-6, AC8). At the end no engine of the lab is left behind.
 //
-// No ordinary run starts it. The suites take minutes, so it is run with a timeout of its own, from this directory:
-// GOWORK=off go test -tags swapped -count=1 -timeout 90m -run TestEverySuitePasses -v .
-func TestEverySuitePassesInACopyWithEverySwitchLineSwapped(t *testing.T) {
-	if copy := os.Getenv(insideCopy); copy != "" {
-		t.Skipf("these tests already run in the copy %s, and a copy of a copy is not made", copy)
+// No ordinary run starts it, for the suites take minutes: the test runs when -run names a test, as its command does, and
+// skips itself in a run that names none. A suite it starts runs the unit tests of this package again and without -run, so
+// it does not start this test a second time. The command, from this directory:
+// GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabVulnerable$' -v .
+func TestEverySuitePassesWithTheLabVulnerable(t *testing.T) {
+	if named := flag.Lookup("test.run"); named == nil || named.Value.String() == "" {
+		t.Skip("the suites take minutes: the test runs when -run names it, as the command of the other mode does")
+	}
+	// The variable is in the environment of this process, and so in that of each command below and of each process a
+	// command starts: a lab a suite starts runs vulnerable, as a whole.
+	t.Setenv(labmode.Var, labmode.Vulnerable)
+	if got := os.Getenv(labmode.Var); got != labmode.Vulnerable {
+		t.Fatalf("%s is %q in the environment of the test; %q was set", labmode.Var, got, labmode.Vulnerable)
 	}
 	root, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The copy is made in a folder of the test's own, and the temporary folder is left as it is: the suites the test
-	// starts make the folders of their runs there, as they always do, and a run's directory is to be short enough for the
-	// path of a socket.
-	folder, err := os.MkdirTemp("", "lab-")
+	modules, err := modulesOf(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = os.RemoveAll(folder) })
-	before := enginesLeft()
-	dest := filepath.Join(folder, "tree")
-	if err := SwappedCopy(t.Context(), root, dest); err != nil {
-		t.Fatalf("the copy of %s: %v", root, err)
-	}
-	modules, err := modulesOf(dest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("the copy of %s is at %s; its modules: %s", root, dest, strings.Join(modules, " "))
+	t.Logf("the repository at %s; its modules: %s; %s=%s", root, strings.Join(modules, " "), labmode.Var, labmode.Vulnerable)
 	goBin, err := exec.LookPath("go")
 	if err != nil {
 		t.Fatal(err)
 	}
-	// in runs the go tool in one module of the copy, under the test's context. Its exit status is read, its last line is
-	// logged, and a command that fails is named with the last of what it wrote.
+	// in runs the go tool in one module of the repository, under the test's context. Its exit status is read, its last line
+	// is logged, and a command that fails is named with the last of what it wrote.
 	in := func(module string, args ...string) {
 		t.Helper()
 		began := time.Now()
 		cmd := exec.CommandContext(t.Context(), goBin, args...)
-		cmd.Dir = filepath.Join(dest, filepath.FromSlash(module))
-		cmd.Env = append(without(os.Environ(), "GOWORK="), "GOWORK=off", insideCopy+"="+dest)
+		cmd.Dir = filepath.Join(root, filepath.FromSlash(module))
+		cmd.Env = append(without(os.Environ(), "GOWORK="), "GOWORK=off")
 		out, err := cmd.CombinedOutput()
 		code := "0"
 		if err != nil {
@@ -78,30 +70,27 @@ func TestEverySuitePassesInACopyWithEverySwitchLineSwapped(t *testing.T) {
 				code = strconv.Itoa(exit.ExitCode())
 			}
 		}
-		t.Logf("== %s: go %s: exit %v, in %s; last line: %s", module, strings.Join(args, " "), code, time.Since(began).Round(time.Second), lastLine(out))
+		t.Logf("== %s: go %s: exit %s, in %s; last line: %s", module, strings.Join(args, " "), code, time.Since(began).Round(time.Second), lastLine(out))
 		if err != nil {
-			t.Errorf("%s: go %s: exit %v; the last of what it wrote:\n%s", module, strings.Join(args, " "), code, tail(out, 40))
+			t.Errorf("%s: go %s: exit %s; the last of what it wrote:\n%s", module, strings.Join(args, " "), code, tail(out, 40))
 		}
 	}
+	before := enginesLeft()
 	for _, module := range modules {
-		in(module, "build", "-tags", "swapped", "./...")
-		in(module, "test", "-count=1", "-tags", "swapped", "./...")
-		in(module, "test", "-race", "-count=1", "-tags", "swapped", "./...")
-		if holdsIntegrationSuite(filepath.Join(dest, filepath.FromSlash(module))) {
-			in(module, "test", "-race", "-count=1", "-tags", "integration,swapped", "./...")
+		in(module, "build", "./...")
+		in(module, "test", "-count=1", "./...")
+		in(module, "test", "-race", "-count=1", "./...")
+		if holdsIntegrationSuite(filepath.Join(root, filepath.FromSlash(module))) {
+			in(module, "test", "-race", "-count=1", "-tags", "integration", "./...")
 		}
 	}
-	in(".", "test", "-race", "-count=1", "-tags", "e2e,swapped", "./tests/e2e/...")
-	in(".", "test", "-race", "-count=1", "-tags", "collections,swapped", "./tests/collections/...")
-	// The stop check: no engine is left behind that was not there before; the copy is removed, and the folder holds nothing.
+	in(".", "test", "-race", "-count=1", "-tags", "e2e", "./tests/e2e/...")
+	in(".", "test", "-race", "-count=1", "-tags", "collections", "./tests/collections/...")
+	// The stop check: no engine is left behind that was not there before.
 	left := slices.DeleteFunc(slices.Clone(enginesLeft()), func(one string) bool { return slices.Contains(before, one) })
 	if len(left) > 0 {
 		t.Errorf("%d engine(s) left behind after the suites, by their data directory and their parent:\n%s", len(left), strings.Join(left, "\n"))
 	}
-	if err := os.RemoveAll(dest); err != nil {
-		t.Error(err)
-	}
-	HoldsNothing(t, folder, "after the suites")
 }
 
 // modulesOf lists the modules of the tree at root, the root first and the others by path: a directory that holds a
