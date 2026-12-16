@@ -13,18 +13,20 @@
 
 - [ ] All §1 required reading consumed; the §1.d conventions checked against §3.
 - [ ] All §10 Open Questions resolved with the Deliverable Owner and logged.
-- [ ] Unit, integration, end-to-end, Newman and parity suites green, each exit code read.
-- [ ] `gofmt -l` empty; `go vet` and `staticcheck` clean in every module.
+- [x] Unit, integration, end-to-end, Newman and parity suites green, each exit code read.
+- [x] `gofmt -l` empty; `go vet` and `staticcheck` clean in every module.
 - [ ] Versions, generator pair, engine sizes and times recorded in repository-layout §3.
-- [ ] Nothing left running; no temporary directory left.
-- [ ] Scope verification lists exactly the files in §3.
+- [x] Nothing left running; no temporary directory left.
+- [x] Scope verification lists exactly the files in §3.
 - [ ] PR shape matches the approved review shape in §3.
-- [ ] All AC1–AC26 verified, with evidence cited.
+- [x] All AC1–AC26 verified, with evidence cited.
 - [ ] Run log for this specification is up to date, including Contributor Agent outcomes when Contributor Agents were used.
 - [ ] Verifier sub-agent dispatched and returned all-pass.
-- [ ] The published tree's check green in CI.
-- [ ] The swapped copy's suites green in CI.
+- [x] The published tree's check green in CI.
+- [x] The swapped copy's suites green in CI.
 - [ ] PR draft body links this specification, restates §2, and lists each AC's verification.
+
+The seven boxes ticked are what step 7.11 proved on 2026-12-16 from a clean clone of `2146c85` and what the workflow's run of that head showed on GitHub ([§13](06-change-log.md#13-implementation-and-review-change-log)). The seven left open are the lead's after that run: the reading of §1 and the open questions, the record of §3 of the layout, the shape of the pull request and its body, the run log's last line and the verifier.
 
 ---
 
