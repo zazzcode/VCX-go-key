@@ -9,6 +9,13 @@ on:
 permissions:
   contents: read
 
+# One run at a time for a branch or a pull request: a run that a newer push supersedes is cancelled, for its commit is
+# no longer the head, and fewer runs finish out of date. A run on main is never cancelled: every merge there is read to
+# its end, whatever is pushed while it runs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   check:
     name: Format, vet, lint, and unit tests
@@ -26,6 +33,21 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: "**/go.sum"
+      - name: The engines' binaries, kept from run to run
+        # The lab's start fetches an engine's binary into VCX_ENGINE_CACHE once and checks what the folder holds against
+        # the digest it pins, so a folder kept from an earlier run is used only while it holds the pinned binary. The
+        # key of the cache changes when the pins do. Read in the runs of the key's workflow on GitHub's runner, on
+        # 2026-12-11, which keep the folder the same way: the fetch of the two archives took 61 seconds where the folder
+        # was empty and under a second where an earlier run had kept it. Where each suite's time was read is the comment
+        # of its job.
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/vcx-engines
+          key: engines-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('internal/launcher/engine.go') }}
+      - name: Where the engines' binaries are kept
+        # A job's environment cannot name the runner's folders: the variable is written here for the steps after it.
+        run: |
+          echo "VCX_ENGINE_CACHE=$RUNNER_TEMP/vcx-engines" >> "$GITHUB_ENV"
       - name: System libraries the MySQL engine loads
         # The unit tests of internal/labtest start the pinned MySQL binary, which loads libaio.so.1 and libnuma.so.1. The
         # image of GitHub's Ubuntu runner (26.04 on 2026-12-08) holds libnuma1 and libaio1t64, whose file is
@@ -49,6 +71,16 @@ jobs:
         run: go tool buf lint proto
       - name: Unit tests
         run: go tool each -- go test -race -count=1 ./...
+      - name: No engine of the lab is left running
+        # Read by the data directory on its command line, under a folder of the lab's, as the suites read one: never by
+        # the name of a process.
+        if: always()
+        run: |
+          left="$(ps -axo pid=,command= | grep -E -- '--(dbpath +|datadir=)[^ ]*/(vcx-|lab-)' | grep -v grep || true)"
+          if [ -n "$left" ]; then
+            echo "$left"
+            exit 1
+          fi
 
   integration:
     name: Integration (${{ matrix.service }})
@@ -70,6 +102,21 @@ jobs:
         with:
           go-version-file: go.mod
           cache-dependency-path: "**/go.sum"
+      - name: The engines' binaries, kept from run to run
+        # The lab's start fetches an engine's binary into VCX_ENGINE_CACHE once and checks what the folder holds against
+        # the digest it pins, so a folder kept from an earlier run is used only while it holds the pinned binary. The
+        # key of the cache changes when the pins do. Read in the runs of the key's workflow on GitHub's runner, on
+        # 2026-12-11, which keep the folder the same way: the fetch of the two archives took 61 seconds where the folder
+        # was empty and under a second where an earlier run had kept it. Where each suite's time was read is the comment
+        # of its job.
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/vcx-engines
+          key: engines-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('internal/launcher/engine.go') }}
+      - name: Where the engines' binaries are kept
+        # A job's environment cannot name the runner's folders: the variable is written here for the steps after it.
+        run: |
+          echo "VCX_ENGINE_CACHE=$RUNNER_TEMP/vcx-engines" >> "$GITHUB_ENV"
       - name: System libraries the MySQL engine loads
         # Only the trading suite and the gateway's start the pinned MySQL binary, which loads libaio.so.1 and libnuma.so.1;
         # the accounts suite starts MongoDB and the notifications suite no engine. The image of GitHub's Ubuntu runner
@@ -84,6 +131,16 @@ jobs:
       - name: Run integration tests
         working-directory: ${{ matrix.service }}
         run: go test -race -count=1 -tags integration ./...
+      - name: No engine of the lab is left running
+        # Read by the data directory on its command line, under a folder of the lab's, as the suites read one: never by
+        # the name of a process. The notifications suite starts no engine, and this step reads none there.
+        if: always()
+        run: |
+          left="$(ps -axo pid=,command= | grep -E -- '--(dbpath +|datadir=)[^ ]*/(vcx-|lab-)' | grep -v grep || true)"
+          if [ -n "$left" ]; then
+            echo "$left"
+            exit 1
+          fi
 
   lab:
     name: End to end, the API collections, and parity
@@ -107,6 +164,21 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+      - name: The engines' binaries, kept from run to run
+        # The lab's start fetches an engine's binary into VCX_ENGINE_CACHE once and checks what the folder holds against
+        # the digest it pins, so a folder kept from an earlier run is used only while it holds the pinned binary. The
+        # key of the cache changes when the pins do. Read in the runs of the key's workflow on GitHub's runner, on
+        # 2026-12-11, which keep the folder the same way: the fetch of the two archives took 61 seconds where the folder
+        # was empty and under a second where an earlier run had kept it. Where each suite's time was read is the comment
+        # of its job.
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/vcx-engines
+          key: engines-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('internal/launcher/engine.go') }}
+      - name: Where the engines' binaries are kept
+        # A job's environment cannot name the runner's folders: the variable is written here for the steps after it.
+        run: |
+          echo "VCX_ENGINE_CACHE=$RUNNER_TEMP/vcx-engines" >> "$GITHUB_ENV"
       - name: System libraries the MySQL engine loads
         # The lab's start starts the pinned MySQL binary with the lab. The image of GitHub's Ubuntu runner (26.04 on
         # 2026-12-08) holds libnuma1 and libaio1t64, whose file is libaio.so.1t64, and no libaio.so.1: the last line
@@ -125,3 +197,13 @@ jobs:
         run: go run ./cmd/gateway -print-routes > "$RUNNER_TEMP/gateway-routes.json"
       - name: Parity
         run: go tool parity check -dir gql -schema gql/schema.graphql -schema gql/go-only.graphql -routes "$RUNNER_TEMP/gateway-routes.json"
+      - name: No engine of the lab is left running
+        # Read by the data directory on its command line, under a folder of the lab's, as the suites read one: never by
+        # the name of a process.
+        if: always()
+        run: |
+          left="$(ps -axo pid=,command= | grep -E -- '--(dbpath +|datadir=)[^ ]*/(vcx-|lab-)' | grep -v grep || true)"
+          if [ -n "$left" ]; then
+            echo "$left"
+            exit 1
+          fi

@@ -10,10 +10,11 @@ permissions:
   contents: read
 
 # One run at a time for a branch or a pull request: a run that a newer push supersedes is cancelled, for its commit is
-# no longer the head, and fewer runs finish out of date.
+# no longer the head, and fewer runs finish out of date. A run on main is never cancelled: every merge there is read to
+# its end, whatever is pushed while it runs.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test:
@@ -25,8 +26,9 @@ jobs:
     # spares each job the fetch; the start of an engine is the engine's own. Read in the first run of this workflow, on
     # GitHub's runner, on 2026-12-11: the fetch of the two archives 61 seconds (MongoDB's 5, MySQL's 56) and the start
     # of both engines 3 seconds; then the unit tests of every module 282 seconds, trading's integration 99, accounts'
-    # 63, notifications' 25 and the gateway's 12, end to end 45 and the API collections 17.
-    timeout-minutes: 60
+    # 63, notifications' 25 and the gateway's 12, end to end 45 and the API collections 17. The job took 745 to 854
+    # seconds in the four runs of that day, and is given thirty minutes.
+    timeout-minutes: 30
     env:
       GOWORK: off
     steps:
@@ -162,8 +164,9 @@ jobs:
     runs-on: ubuntu-latest
     # `go tool publish make` builds, tests and checks the staged tree before it writes anything: 327 seconds on a
     # developer machine on 2026-12-11, with the engines kept; 938 seconds on GitHub's runner that day, in the first run
-    # of this workflow, which began with none kept.
-    timeout-minutes: 60
+    # of this workflow, which began with none kept, and 510 to 959 in the four runs of that day. The job is given thirty
+    # minutes.
+    timeout-minutes: 30
     env:
       GOWORK: off
     steps:
@@ -195,6 +198,10 @@ jobs:
       - name: Make the tree of the weak application
         # One command, into a folder outside the repository.
         run: go tool publish make -commit HEAD -out "$RUNNER_TEMP/vcx-go"
+      - name: Check the tree that was written
+        # The publication checks the staged tree before it writes anything; this reads the tree it wrote, with the key
+        # named, so that the rules that read its catalogue, port map and service specifications read them as they did.
+        run: go tool publish check -repo . "$RUNNER_TEMP/vcx-go"
       - name: No engine of the lab is left running
         if: always()
         run: |
