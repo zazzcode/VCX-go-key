@@ -34,6 +34,14 @@ Accepted steering, review findings, or a bug found in implementation that change
 
 **Verification impact.** None: documents only. No criterion, no test and no count the proof stands on is changed.
 
+### 2026-12-16 — The first reading, one place more
+
+**Source.** The lead's own reading of the three tables of choices, for the owner's report, after the corrections above were pushed: the third finding had one more place.
+
+**Changed sections.** The choice L6 in [the table](05-completion-and-prompt.md#for-the-owner): the upper pull request's documents were counted there as about 18. They are fifteen, as [D-11](02-decisions-and-rules.md#d-11--what-this-record-revises-and-where)'s second table and the README say.
+
+**Verification impact.** None: one number in the text of a choice.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run logs; no separate execution document is created.*
