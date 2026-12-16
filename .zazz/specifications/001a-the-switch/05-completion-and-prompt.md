@@ -37,7 +37,7 @@ This record is how the lead proposes to build exactly that. In plain words:
 | L4 | The Switch column's cells keep their text and are read as naming the operation whose safe path the key holds, and what that path calls | yes | A hundred and one cells rewritten by hand — and your table is yours |
 | L5 | The catalogue's `sites` names the key-only file of each site, and the ground-truth check reads it there | yes | No machine check that a row's safe path exists |
 | L6 | The work lands as a stack of two pull requests: the code and the contract (about 55 files), then the other documents (about 18) | yes | One pull request over your cap, or three |
-| L7 | The numbering: this record `001a`, its branch `phase-1a-the-switch`; Step 2a's specifications `006a` to `006d`; the form of a weakness `007` | yes | A rename before anything builds on them — cheap now, dear later |
+| L7 | The numbering: this record `001a`, its branch `phase-1a-the-switch`; the foundation's one specification `006-foundation`, its branch `phase-6-specification`; the form of a weakness `007` | yes | A rename before anything builds on them — cheap now, dear later |
 
 **The smallest reply:** "all yes" to L1 to L7. The fifteen decisions of pull request #10 are separate and still wait.
 
