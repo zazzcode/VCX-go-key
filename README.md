@@ -1,15 +1,37 @@
-# VCX-go
+# VCX-go-key
 
-The Go lab of **VCX**, the Vulnerable Crypto Exchange: a deliberately vulnerable application, built to test vulnerability scanners. It serves the same client API as [VCX-nestjs](https://github.com/zazzcode/VCX-nestjs-key) — one GraphQL schema and the same REST routes, on the same ports — from a gateway in front of three Go services (`accounts`, `trading`, `notifications`) that speak gRPC over mutual TLS. 101 scenarios, each with a protected counterpart, and a set of vulnerable dependency pins.
+**This repository is the answer key of `VCX-go`.** `VCX-go` is the Go lab of **VCX**, the Vulnerable Crypto Exchange: a deliberately vulnerable application, built to test vulnerability scanners. It serves the same client API as [VCX-nestjs](https://github.com/zazzcode/VCX-nestjs-key) — one GraphQL schema and the same REST routes, on the same ports — from a gateway in front of three Go services (`accounts`, `trading`, `notifications`) that speak gRPC over mutual TLS. In the key every weakness is written down: what it is, where it lives, how it is exploited and what defeats it. There the flaws are to be found; here they are to be read.
 
 **Do not deploy it.** It listens on `127.0.0.1` only, runs on fake data, and is meant to be started, exercised and stopped.
+
+## Start
+
+From the root of a clone, on four ports nothing else holds:
+
+```sh
+GOWORK=off go tool start
+```
+
+Ctrl-C stops the lab and leaves nothing behind. Every other command — the suites, the key's own checks and the publication — is in [AGENTS.md](AGENTS.md#repository-commands) and in [the setup and testing guide](docs/setup-and-testing.md), each as it was run.
+
+## Where the answers are
+
+No scenario is written in code in this version. Step 1 built the foundation, the application whole; the plan names 101 scenarios, each with a protected counterpart, and a set of vulnerable dependency pins, and Steps 2 to 4 write them. When one is built, its answer is in the key alone:
+
+- **The catalogue**, `catalog/catalog.json`: every scenario with its weakness, its CWE and where it lives, counted in [the scenario catalogue](.zazz/project/scenario-catalog.md) of the plan.
+- **The weak line itself**: a marker comment on it, and under the live line a commented **switch line** that swaps the weak operation for its protected counterpart. A student swaps two lines by hand, rebuilds, and sees the difference.
+- **The write-up of each scenario**, under `docs/vulnerabilities/`.
+- **The test and the request that exploit it**, beside the operation's own tests and under `postman/`.
+- **The dependency pins**, deliberate, with the advisories they carry in the audit's snapshot.
+
+The plan that orders this work is in [`.zazz/`](.zazz/README.md): start with the [project](.zazz/project/project.md), the [service specifications](.zazz/project/services/README.md) and the [implementation plan](.zazz/project/implementation-plan.md). Agents read [AGENTS.md](AGENTS.md) first.
 
 ## Two repositories
 
 On 2026-12-06 the owner decided, in chat, that VCX-go becomes two repositories: "a completed separate answer-key repo and the base repo VCX-go is a test for AI agent or SAST or human". The owner renamed this repository that day: on GitHub it is [`zazzcode/VCX-go-key`](https://github.com/zazzcode/VCX-go-key), public by the owner's choice. And the owner decided on 2026-12-06 what the README of `VCX-go` says: in its first lines, that it is a test with no answers in it and that the answers are in `VCX-go-key`; then every weakness demonstrated, by class, with the CWE and a count, and nothing more.
 
 - **`VCX-go-key` is the answer key.** The lab with its answers in it: the catalogue of the 101 scenarios, the write-up of each, the tests and the requests that exploit each one, and a marker on every weak line. For each scenario one commented-out line, the **switch line**, swaps the weak operation for its protected counterpart: a student swaps two lines by hand, rebuilds, and sees the difference.
-- **`VCX-go` is the weak application, with no answers in it.** The same application, produced from the key by a tool, planned as `go tool publish`, that removes five things: every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests — those that send an attack payload, assert what an attack gains or assert that an attack is refused — and the exploit requests; the marker on each weak line. A check fails the build if any survives. By the owner's decision of 2026-12-06, in chat, its tests send only safe inputs, and none of them says which operation is weak. There the flaws are to be found, not read.
+- **`VCX-go` is the weak application, with no answers in it.** The same application, produced from the key by a tool, `go tool publish`, that removes five things: every switch line; the catalogue and the expected findings; the write-up of every scenario; the exploit tests — those that send an attack payload, assert what an attack gains or assert that an attack is refused — and the exploit requests; the marker on each weak line. A check fails the build if any survives. By the owner's decision of 2026-12-06, in chat, its tests send only safe inputs, and none of them says which operation is weak. There the flaws are to be found, not read.
 
 What goes beyond the owner's words is the lead's default, awaiting the owner's yes:
 
@@ -22,9 +44,7 @@ The contract is [000a-two-repositories](.zazz/specifications/000a-two-repositori
 
 ## State
 
-**The plan is written (Step 0), and Step 1, the foundation, is in progress on its own branch.** No scenario is built yet: `main` holds no code of a flaw, so there is nothing to find here. The plan is in [`.zazz/`](.zazz/README.md): start with the [project](.zazz/project/project.md), the [service specifications](.zazz/project/services/README.md) and the [scenario catalogue](.zazz/project/scenario-catalog.md). The build order is the [implementation plan](.zazz/project/implementation-plan.md). Agents read [AGENTS.md](AGENTS.md) first.
-
-How to set up, start and test the lab is written in Step 1, after each command has been run. The publication has no command line yet, for the same reason: `go tool publish` is planned and has not been run.
+**The foundation is built, and no scenario is.** The three services, the gateway, the shared libraries and the protos are whole, with the lab's start, its suites, the catalogue and the checks of the ground truth; no deliberate weakness is in the code yet, so there is nothing to find in `VCX-go` and nothing to read here. Steps 2 and 3 write the scenarios. Each command of the key was run before it was written, and the day of a run is beside it in [AGENTS.md](AGENTS.md#repository-commands); how to run the lab, its suites and the publication is in [the setup and testing guide](docs/setup-and-testing.md).
 
 ## License
 
