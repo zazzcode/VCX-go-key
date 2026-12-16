@@ -109,6 +109,7 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 **Summary.** The bullet says the fact. The owner's decision of 2026-12-06 in that bullet stays word for word, and the creation of `VCX-go` on GitHub stays out of this deliverable's scope.
 
 **Verification impact.** None: no criterion changes.
+
 ### 2026-12-16 — `go tool publish` exists: its commands are written in the key's documents
 
 **Source.** The report of the run that closed the five findings of the review of the whole branch ([#3](https://github.com/zazzcode/VCX-go-key/pull/3)), its "For the lead", I; and the Lead Agent's brief of 2026-12-16 (15:15Z) for a second run of cures, on Step 1's branch. The tool has existed since 2026-12-08, as [001](../001-foundation/06-change-log.md#2026-12-08--the-first-publication-the-tests-moved-77-toolspublish-78-application-79-and-vcx-go-on-github)'s §13 records; its commands are in the key's `AGENTS.md`, its section Repository commands, and in the key's `docs/setup-and-testing.md`.
