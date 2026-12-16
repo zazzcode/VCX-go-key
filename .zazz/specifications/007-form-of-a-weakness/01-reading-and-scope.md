@@ -12,7 +12,7 @@ Read these before opening an editor: the common reading, then the row being buil
 
 ### 1.a This Specification
 
-Read [part 2](02-decisions-and-rules.md) and [part 4](04-execution-sequence.md) whole: the first fixes what a commit holds, the second the order it is made in.
+Read [part 2](02-decisions-and-rules.md) and [part 4](04-execution-sequence.md) whole: the first settles what a commit holds, the second the order it is made in.
 
 ### 1.b The Owner's Words, And What They Settle
 

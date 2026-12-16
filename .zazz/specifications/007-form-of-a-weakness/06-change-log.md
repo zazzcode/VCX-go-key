@@ -32,6 +32,14 @@ Accepted steering, review findings, or a bug found in implementation that change
 
 **Verification impact.** None: a wording in two places.
 
+### 2026-12-16 — The first reading, two places more
+
+**Source.** The lead's own search of the three branches for what the first reading corrected, after its corrections were pushed.
+
+**Changed sections.** The README's integration branch: it said pull request #11 names this record, as the two other specifications had said of theirs; it splits Step 2 in two halves and makes the specifications the first task. Part 1, its line on what parts 2 and 4 hold: "settles" for a word the owner reads as mending a weakness.
+
+**Verification impact.** None: two wordings.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run logs; no separate execution document is created.*

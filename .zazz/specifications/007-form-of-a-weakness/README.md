@@ -10,7 +10,7 @@
 **Review artifact:** this pull request holds the specification; each unit's pull request holds its scenarios
 **Approved review shape:** nine pull requests of about ten to fifteen commits, each commit one scenario and about six files, many of them the same files from one commit to the next — the lead's proposal, awaiting the owner's greenlight
 **Decomposition rationale:** a reviewer reads a scenario at a time, and the diff of one is a screen. A pull request of a whole service would be thirty commits over about eighty files; one a scenario would be a hundred and one openings. A group of ten to fifteen, by family, is read in a sitting and has one theme.
-**Integration branch:** `main`. The specification's branch is made from `phase-2-foundation-first` at `90be499`, the plan's branch, whose pull request (#11) names this record; when that is merged and its branch deleted, GitHub moves this one onto `main`.
+**Integration branch:** `main`. The specification's branch is made from `phase-2-foundation-first` at `90be499`, the plan's branch, whose pull request (#11) splits Step 2 in two halves and makes the specifications the first task; when that is merged and its branch deleted, GitHub moves this one onto `main`.
 **Merge policy:** PR review required — agents commit/push feature branches only; the owner merges.
 **Drafted:** 2026-12-16, by the lead, on the owner's words of that day, from the handoff the lead before wrote at 16:10Z.
 **Shared run log:** `.zazz/ephemeral/001-foundation-run-log.md` and `.zazz/ephemeral/000-plan-and-port-map-run-log.md` (local only, ignored by Git).
