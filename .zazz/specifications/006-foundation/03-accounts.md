@@ -28,7 +28,7 @@ By a count of the tables of the service specification's sections 4 and 5, on 202
 | `accounts/internal/store/*_test.go` | New | Each collection, started alone with its own `mongod` |
 | `accounts/internal/seed/seed.go`, `passwords.go`, `keys.go`, `documents.go` | Modified / New | The fake data of section 3 |
 | `accounts/internal/passwords/scrypt.go` | New | `Hash`: scrypt; the salt fixed per user from `labdata` at seed time, random at run time ([002a, D-4](../002a-accounts/02-decisions-and-rules.md)) |
-| `accounts/internal/api/api.go`, `lab.go` | Modified | The handlers' type holds what health and reset need; `Lab/Health` answers; `Lab/Reset` restores the fake data |
+| `accounts/internal/api/api.go`, `lab.go` | Modified | The handlers' type holds what health and reset need; `Lab/Health` answers; `Lab/Reset` restores the fake data. In this unit both answer to any caller the listener accepts; the gateway-only list that asks `x-internal-token` of `Lab/Health` comes with unit 2's caller table, and its proof is [AC-A7](#63-unit-2--phase-6b-accounts-operations-every-rpc-answering) there |
 | `accounts/test/seed_test.go`, `reset_test.go` | New | The service started alone |
 | `accounts/cmd/accounts/main.go` | Modified | The documents' directory, under the run's temporary directory; nothing else |
 

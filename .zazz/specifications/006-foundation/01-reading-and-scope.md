@@ -91,7 +91,7 @@ By the owner's decision of 2026-12-06 and [000a, D-20](../000a-two-repositories/
 
 ### Approved Review Shape
 
-Nine review units, in this order. Each is one branch and one pull request of about seventeen to twenty-six files; each is made from the one below it until that has merged, then from `main`. A unit is begun when the one before it is in review, and never two beyond a pull request not yet reviewed ([AGENTS.md](../../../AGENTS.md), the owner's rules of 2026-12-16). If implementation shows the shape is wrong, stop for the owner's sign-off, update this section in place and record it in [part 8](08-change-log.md).
+Nine review units, in this order. Each is one branch and one pull request of about fifteen to forty-eight files, a unit split in two before it is built if its count would pass forty-eight; each is made from the one below it until that has merged, then from `main`. A unit is begun when the one before it is in review, and never two beyond a pull request not yet reviewed ([AGENTS.md](../../../AGENTS.md), the owner's rules of 2026-12-16). If implementation shows the shape is wrong, stop for the owner's sign-off, update this section in place and record it in [part 8](08-change-log.md).
 
 | # | Branch | What it holds | Depends on |
 | --- | --- | --- | --- |

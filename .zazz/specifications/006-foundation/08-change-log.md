@@ -10,7 +10,7 @@ Accepted steering, review findings, or a bug found in implementation that change
 
 ### 2026-12-16 — First draft
 
-**Source.** The owner's words of 2026-12-16, in chat ([part 1, §1.b](01-reading-and-scope.md#1b-the-owners-words-and-what-they-settle)); the lead's drafting, by the handoff of 16:10Z of that day, which made the specifications the first task of the session.
+**Source.** The owner's words of 2026-12-16, in chat ([part 1, §1.b](01-reading-and-scope.md#1b-the-owners-words-and-what-they-settle)); the lead's drafting, by the handoff the lead before wrote at 16:10Z of that day, which made the specifications the first task of the session.
 
 **Changed sections.** All: the specification is new.
 
@@ -21,6 +21,18 @@ Accepted steering, review findings, or a bug found in implementation that change
 **Verification impact.** The counts this draft stands on were read by scripts on 2026-12-16: 60, 53 and 34 RPCs in the three service specifications' tables, behind 69, 56 and 38 operations; 26 routes of the gateway's own; the files and functions of the four map pages. The step is checked by the criteria of its four schedules once the owner gives the greenlight, and as a whole by [part 7](07-completion-and-prompt.md#14-definition-of-done).
 
 **The owner's answers.** None yet: the four open questions of [part 7](07-completion-and-prompt.md#15-open-questions) wait, and the six choices of [its table](07-completion-and-prompt.md#for-the-owner).
+
+### 2026-12-16 — The first reading
+
+**Source.** One reader over the three specifications of the day, on the facts, the owner's words, consistency, the rules of the repository and what a builder would have to ask; each finding was read against the tree before anything was changed. The findings are the pull request's first comment and the remediation its second.
+
+**Changed sections.** The README (the review shape, the decomposition, the integration branch, the drafting, section 0); [§3](01-reading-and-scope.md#3-scope-and-review-shape); [C4](02-decisions-and-rules.md#what-every-unit-shows-to-be-done); [§6.2](03-accounts.md#62-unit-1--phase-6a-accounts-store-the-proto-the-store-the-seed); [§8.1](04-trading.md#81-in-numbers) and [§8.3](04-trading.md#83-unit-4--phase-6d-trading-operations-every-rpc-answering); [§10.1](05-notifications.md#101-in-numbers); [AC-G4](06-gateway.md#122-unit-7--phase-6g-gateway-accounts-the-operations-of-accounts); the two paragraphs under [for the owner](07-completion-and-prompt.md#for-the-owner) that come before its table; this log's first entry.
+
+**Rationale.** A number the README gave was not the number its own schedules give; a criterion said three and named four; a file was named that no map names; and one name of the lead's was never explained. None of it changes what is built or what the owner decides.
+
+**Summary.** The work is 147 RPCs (60, 53 and 34), not 149. Each service's proto holds two RPCs today, not one. The nine units are of about fifteen to forty-eight files, a unit split at forty-eight, not of seventeen to twenty-six. AC-G4 names the seven operations of `accounts` whose scenario has its sink in the gateway: the four with a sink in each, and the three whose sink is the gateway's alone. `trades_named.go` is out of unit 4's split, and `trades.go` stands among the store files the map names. `retry.go`, a scenario's own file, is not among the helpers of this step, so that no delivery retries. C4 says what the three checks are. Unit 1 answers `Lab/Health` to any caller the listener accepts; the gateway-only list that asks its token is unit 2's, with the caller table. The README no longer says that the plan or its pull request names this specification.
+
+**Verification impact.** None on a count a criterion stands on (60, 53, 34; 63, 56, 37; 69, 56, 38; 81; 93; 26; 103): each was as it was. Documents only; no code, no scenario table and no port map cell.
 
 ---
 

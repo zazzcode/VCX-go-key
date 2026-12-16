@@ -77,7 +77,7 @@ Besides its own criteria, each of the nine shows these six; a schedule does not 
 - **C1 — Static and scope clean.** `GOWORK=off go tool each -- gofmt -l .` prints nothing; `go vet` and `staticcheck` are clean in every module; `GOWORK=off go tool size check` exits 0; `git diff <the unit's base> --stat` lists only the unit's scope table.
 - **C2 — The rails.** After each suite that starts a process: no engine process, no temporary directory, no certificate file; the outbound record holds loopback only.
 - **C3 — Nothing else moved.** `go tool scenario check` and `go tool audit check` exit 0; no `go.mod` or `go.sum` differs from the base but by the three commands a builder may run; the scenario tables and the port map cells are byte-equal to the base.
-- **C4 — The lead's three checks** on a clean clone of the head: 0, 0 and 0; the workflow's run at the head green in every job.
+- **C4 — The lead's three checks on a clean clone of the head**: the lab's invariants script, the whole of Step 1's suites, and a dry run of the publication that reads the tree it makes — 0, 0 and 0; and the workflow's run at the head green in every job.
 - **C5 — Read on both axes.** One reader on each; the round as a comment and the remediation as another; the body short.
 - **C6 — Every command a document names has been run**, with the day beside it.
 

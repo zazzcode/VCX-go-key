@@ -8,11 +8,11 @@
 **Deliverable Owner:** @zazzcode
 **Delivery topology:** nine review units in a fixed order — for each service its store, then its operations; then the gateway in three slices — each built only when the one before it is in review; a stack built one deep, with `gh stack`
 **Review artifact:** this pull request holds the specification; each unit's pull request holds its code, its tests and its requests
-**Approved review shape:** nine pull requests of about seventeen to twenty-six files each — the lead's proposal, awaiting the owner's greenlight
-**Decomposition rationale:** the work is 149 RPCs with their handlers and 174 operations of the gateway. In one pull request for a service it would be about fifty files and eight thousand lines, inside the owner's cap and past its purpose; in nine, each is read in one sitting and each depends on the one below it by a contract that is already fixed — a proto, an interface, a route list. Rejected: four pull requests, one per module, each at the cap; one per RPC group, which is twenty-five and costs more in openings than it saves in reading.
-**Integration branch:** `main`. The specification's branch is made from `phase-2-foundation-first` at `90be499`, the plan's branch, whose pull request (#11) names this specification; when that is merged and its branch deleted, GitHub moves this one onto `main`.
+**Approved review shape:** nine pull requests of about fifteen to forty-eight files each, a unit split in two before it is built if its count would pass forty-eight — the lead's proposal, awaiting the owner's greenlight
+**Decomposition rationale:** the work is 147 RPCs with their handlers (60, 53 and 34) and 174 operations of the gateway by the parity tool. In one pull request for a service it would be about sixty files, the owner's cap or over it, and past its purpose; in nine, each is read in one sitting and each depends on the one below it by a contract that is already fixed — a proto, an interface, a route list. Rejected: four pull requests, one per module, each at the cap; one per RPC group, which is twenty-five and costs more in openings than it saves in reading.
+**Integration branch:** `main`. The specification's branch is made from `phase-2-foundation-first` at `90be499`, the plan's branch, whose pull request (#11) splits Step 2 in two halves and makes the specifications the first task; when that is merged and its branch deleted, GitHub moves this one onto `main`.
 **Merge policy:** PR review required — agents commit/push feature branches only; the owner merges, from the bottom up.
-**Drafted:** 2026-12-16, by the lead, on the owner's words of that day, from the handoff of 16:10Z.
+**Drafted:** 2026-12-16, by the lead, on the owner's words of that day, from the handoff the lead before wrote at 16:10Z.
 **Shared run log:** `.zazz/ephemeral/001-foundation-run-log.md` and `.zazz/ephemeral/000-plan-and-port-map-run-log.md` (local only, ignored by Git).
 **Execution tracking:** local run log only. `AGENTS.md` records that the repository has no work tracker.
 **Implementation coordination:** the lead, with one `service-builder` at a time (the owner's word of 2026-12-16: "ideally work more serially"); the lead makes every shared change the units need before the unit that needs it
@@ -24,7 +24,7 @@
 
 ## 0. Capability
 
-Step 2a of the plan: the exchange as a working application with **no weakness in it**. Today the surface is matched and the behaviour is not: the gateway serves the schema and the routes of VCX-nestjs, and 97 of its 103 resolvers answer `NOT_IMPLEMENTED`; the services hold one RPC each. This deliverable makes every one answer with the lab's fake data:
+Step 2a of the plan: the exchange as a working application with **no weakness in it**. Today the surface is matched and the behaviour is not: the gateway serves the schema and the routes of VCX-nestjs, and 97 of its 103 resolvers answer `NOT_IMPLEMENTED`; the services hold two RPCs each. This deliverable makes every one answer with the lab's fake data:
 
 - **The three services**, each with every RPC of its service specification, its store, its seed, health and reset — built safe.
 - **The gateway**, every resolver and every route calling its RPC and mapping the reply to VCX-nestjs's shape; the fourteen safe endpoints of its own; the joins.
