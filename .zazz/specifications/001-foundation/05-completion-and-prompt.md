@@ -12,7 +12,7 @@
 ## 9. Definition Of Done
 
 - [ ] All §1 required reading consumed; the §1.d conventions checked against §3.
-- [ ] All §10 Open Questions resolved with the Deliverable Owner and logged.
+- [x] All §10 Open Questions resolved with the Deliverable Owner and logged.
 - [x] Unit, integration, end-to-end, Newman and parity suites green, each exit code read.
 - [x] `gofmt -l` empty; `go vet` and `staticcheck` clean in every module.
 - [ ] Versions, generator pair, engine sizes and times recorded in repository-layout §3.
@@ -26,7 +26,7 @@
 - [x] The swapped copy's suites green in CI.
 - [ ] PR draft body links this specification, restates §2, and lists each AC's verification.
 
-The seven boxes ticked are what step 7.11 proved on 2026-12-16 from a clean clone of `2146c85` and what the workflow's run of that head showed on GitHub ([§13](06-change-log.md#13-implementation-and-review-change-log)). The seven left open are the lead's after that run: the reading of §1 and the open questions, the record of §3 of the layout, the shape of the pull request and its body, the run log's last line and the verifier.
+The eight boxes ticked are what step 7.11 proved on 2026-12-16 from a clean clone of `2146c85` and what the workflow's run of that head showed on GitHub, and the box of the open questions, which [§10](#10-open-questions) shows all five resolved and logged; it was ticked with the record of the review of steps 7.5 and 7.11 ([§13](06-change-log.md#13-implementation-and-review-change-log)). The six left open are the lead's: the reading of §1, the record of §3 of the layout, the shape of the pull request and its body, the run log's last line and the verifier.
 
 ---
 
