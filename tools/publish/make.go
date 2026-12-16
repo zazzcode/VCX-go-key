@@ -122,7 +122,7 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 		return sum, fmt.Errorf("make: the files of the clone: %w", err)
 	}
 
-	// Steps 2–5: drop by path, drop key-only files, strip switch lines / sink markers / lint:ignore.
+	// Steps 2–5: drop by path, drop key-only files, drop switch lines and //lint:ignore lines, strip sink markers.
 	for _, rel := range tracked {
 		if err := ctx.Err(); err != nil {
 			return sum, err
@@ -253,13 +253,15 @@ func Make(ctx context.Context, opts MakeOptions) (Summary, error) {
 	return sum, nil
 }
 
-// cleanGoSource removes switch lines, //lint:ignore lines, and sink markers from a kept Go file. If any line changes,
-// the file is formatted with go/format.Source; otherwise the original bytes are returned untouched.
+// cleanGoSource removes switch lines, //lint:ignore lines, and sink markers from a kept Go file. A switch line is live code
+// whose line comment is exactly //switch, and it is dropped whole (001a D-7, step 4). If any line changes, the file is
+// formatted with go/format.Source; otherwise the original bytes are returned untouched.
 func cleanGoSource(rel string, src []byte) (out []byte, switches, lintIgnores, sinkMarkers int, err error) {
 	lines := strings.Split(string(src), "\n")
 	kept := make([]string, 0, len(lines))
 	changed := false
 	for _, line := range lines {
+		// 4. Drop every switch line: each line whose line comment is exactly //switch, whole.
 		if marks.IsSwitch(line) {
 			switches++
 			changed = true

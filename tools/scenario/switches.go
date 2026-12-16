@@ -81,7 +81,7 @@ func (st *state) readGoSwitches(file string, data []byte, wanted map[string]map[
 	}
 	lines := linesOf(data)
 	for i, line := range lines {
-		if !marks.IsSwitch(line) || code[i+1] {
+		if !marks.IsCommentedSwitch(line) || code[i+1] {
 			continue
 		}
 		id, _, is := marks.Switch(line)
@@ -185,7 +185,7 @@ func idPlaced(line string, lines []string, i int, id string) bool {
 	if found, _, ok := marks.Switch(line); ok && found == id {
 		return true
 	}
-	if marks.IsSwitch(line) && strings.Contains(strings.ToUpper(line), id) {
+	if marks.IsCommentedSwitch(line) && strings.Contains(strings.ToUpper(line), id) {
 		return true // a switch line that is not well formed is named by the count, and is removed as any other
 	}
 	if found, _, ok := marks.Sink(line); ok && strings.ToUpper(found) == id {

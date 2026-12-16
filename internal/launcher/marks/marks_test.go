@@ -3,18 +3,20 @@
 package marks
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 )
 
-// TestASwitchLineIsToldFromAnyOtherLine: the prefix with no space after the slashes makes one, wherever it is indented,
-// with or without an ID and a colon; a comment a person writes, the prefix after code on a line, a capitalized prefix, a
-// longer word and a silenced linter are not one.
+// TestASwitchLineIsToldFromAnyOtherLine: a switch line is live code whose line comment is exactly //switch, wherever it
+// is indented and with blanks after it too; the commented line of Step 1's pattern, a comment a person writes, a longer
+// word and a silenced linter are not one (001a D-3).
 func TestASwitchLineIsToldFromAnyOtherLine(t *testing.T) {
 	for _, line := range []string{
-		"//switch SQL-003: rows, err := s.listMarkets(ctx)",
-		"\t//switch: s.serveTLS()",
-		"  //switch AUTH-003:",
+		"x = f(y) //switch",
+		"\toptions = api.WithSafePaths(options, labconfig.Environ()) //switch",
+		"  x = f(y) //switch \t",
 		"//switch",
 	} {
 		if !IsSwitch(line) {
@@ -22,10 +24,12 @@ func TestASwitchLineIsToldFromAnyOtherLine(t *testing.T) {
 		}
 	}
 	for _, line := range []string{
-		"// switch SQL-003: x",
-		"rows, err := s.search(ctx) //switch SQL-003: other",
+		"//switch: x = 2",
+		"//switch AUTH-001: x = 3",
+		"// switch",
+		"//switched",
+		"x //switchery",
 		"//Switch: x",
-		"//switched: x",
 		"//lint:ignore SA4009 the answer is used",
 	} {
 		if IsSwitch(line) {
@@ -34,10 +38,44 @@ func TestASwitchLineIsToldFromAnyOtherLine(t *testing.T) {
 	}
 }
 
-// TestASwitchLineIsReadIntoItsIDAndItsStatement: a row's line names its ID and what the swapped line calls or applies;
-// the line of the pattern names none; the statement is empty alone on an import line. A line without the colon after the
-// prefix, and one that is not a switch line, are not read.
-func TestASwitchLineIsReadIntoItsIDAndItsStatement(t *testing.T) {
+// TestRootsNameTheFourStarts: the files that hold a switch line are four, in the order of their paths, and each is a file
+// the key holds: the start of a process of the lab.
+func TestRootsNameTheFourStarts(t *testing.T) {
+	if len(Roots) != 4 || !slices.IsSorted(Roots) {
+		t.Errorf("Roots are %q; four, in the order of their paths, were expected", Roots)
+	}
+	for _, file := range Roots {
+		if _, err := os.Stat(filepath.Join("..", "..", "..", filepath.FromSlash(file))); err != nil {
+			t.Errorf("%s is not a file of the key: %v", file, err)
+		}
+	}
+}
+
+// TestTheCommentedLineOfThePatternIsRead: the commented line of Step 1's pattern is read by IsCommentedSwitch wherever it
+// is indented and with or without an ID, and by Switch into its ID and its statement, while a tool still reads it: the
+// line of the pattern names no row, and the statement is empty alone on an import line. A line without the colon after its
+// prefix, and a switch line, are not read by either.
+func TestTheCommentedLineOfThePatternIsRead(t *testing.T) {
+	for _, line := range []string{
+		"//switch SQL-003: rows, err := s.listMarkets(ctx)",
+		"\t//switch: s.serveTLS()",
+		"  //switch AUTH-003:",
+		"//switch",
+	} {
+		if !IsCommentedSwitch(line) {
+			t.Errorf("%q is not read as the commented line of the pattern", line)
+		}
+	}
+	for _, line := range []string{
+		"// switch SQL-003: x",
+		"x = f(y) //switch",
+		"//Switch: x",
+		"//switched: x",
+	} {
+		if IsCommentedSwitch(line) {
+			t.Errorf("%q is read as the commented line of the pattern", line)
+		}
+	}
 	for _, c := range []struct{ line, id, statement string }{
 		{"\t//switch SQL-003: rows, err := s.listMarkets(ctx)", "SQL-003", "rows, err := s.listMarkets(ctx)"},
 		{"//switch: s.serveTLS()", "", "s.serveTLS()"},
@@ -49,9 +87,9 @@ func TestASwitchLineIsReadIntoItsIDAndItsStatement(t *testing.T) {
 			t.Errorf("Switch(%q) answered %q, %q, %v; wanted %q, %q, true", c.line, id, statement, ok, c.id, c.statement)
 		}
 	}
-	for _, line := range []string{"//switch SQL-003 rows", "// switch SQL-003: x", "x := 1 //switch SQL-003: y", "//switching: x"} {
+	for _, line := range []string{"//switch SQL-003 rows", "// switch SQL-003: x", "x := 1 //switch", "//switching: x"} {
 		if _, _, ok := Switch(line); ok {
-			t.Errorf("Switch(%q) read a switch line where there is none", line)
+			t.Errorf("Switch(%q) read a commented switch line where there is none", line)
 		}
 	}
 }

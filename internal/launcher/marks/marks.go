@@ -2,8 +2,7 @@
 
 // Package marks reads the marks a file of the key carries, which the key alone defines and the publication removes: a
 // switch line, a sink marker, a silenced linter, the first-line marker of a key-only file, and the shape of a catalogue
-// ID. The publication and the check of the ground truth read them here, so that one definition serves both, and the
-// harness reads the switch line here, to tell one from any other line when it makes the swapped copy.
+// ID. The publication and the check of the ground truth read them here, so that one definition serves both.
 //
 // It lives in the launcher's module, and not in a package of the root module, because the launcher is the one
 // library that the root and the harness both require: it builds a binary of the lab from a module directory, for
@@ -23,14 +22,18 @@ import (
 	"strings"
 )
 
-// The three line patterns, the marker of a key-only file, and the two shapes of a catalogue ID.
+// The line patterns, the marker of a key-only file, and the two shapes of a catalogue ID.
 var (
 	reKeyOnlyLine = regexp.MustCompile(`^(?://|#|<!--)\s*key-only:\s*(.*)$`)
-	reSwitchLine  = regexp.MustCompile(`^\s*//switch(?:\b|:)`)
-	// reSwitch reads a switch line whole: the prefix, the ID of its row when it has one, the colon and the statement.
-	reSwitch     = regexp.MustCompile(`^\s*//switch(?:[ \t]+([A-Z]+-[0-9]{3}))?[ \t]*:(.*)$`)
-	reLintIgnore = regexp.MustCompile(`^\s*//lint:ignore\b`)
-	reSinkMarker = regexp.MustCompile(`//\s*([A-Za-z]{2,10}-[0-9]{3})\s*/\s*CWE-[0-9]+:.*$`)
+	// reSwitchLine reads a switch line, one physical line of live code whose line comment is exactly `//switch`: the comment
+	// ends the line, over a blank after the code, or is the line's alone (001a D-3).
+	reSwitchLine = regexp.MustCompile(`^\s*(?:.*[ \t])?//switch[ \t\r]*$`)
+	// reCommentedSwitch and reSwitch read the commented line of Step 1's pattern, the form 001a replaces: a comment that
+	// begins with `//switch`. They are read while a tool still reads that line, and go with Switch when nothing does.
+	reCommentedSwitch = regexp.MustCompile(`^\s*//switch(?:\b|:)`)
+	reSwitch          = regexp.MustCompile(`^\s*//switch(?:[ \t]+([A-Z]+-[0-9]{3}))?[ \t]*:(.*)$`)
+	reLintIgnore      = regexp.MustCompile(`^\s*//lint:ignore\b`)
+	reSinkMarker      = regexp.MustCompile(`//\s*([A-Za-z]{2,10}-[0-9]{3})\s*/\s*CWE-[0-9]+:.*$`)
 	// reIDShape and reFamilyID match the ID alone. The character beside it is read by IDTokens and never consumed with
 	// the match: an allowed token then hides no ID written over one separator from it (000a D-13, rule 5).
 	reIDShape  = regexp.MustCompile(`[A-Z]{2,10}-[0-9]{3}`)
@@ -49,16 +52,34 @@ var allowedIDTokens = map[string]bool{
 	"SHA-512": true,
 }
 
-// IsSwitch says whether line is a switch line: a line comment whose text begins with the fixed prefix `//switch`, with
-// no space after the slashes (000a D-6). It is the one reading the harness needs to tell a switch line from any other
-// line: a comment a person writes begins with a space, and so is never one.
+// Roots are the files that hold a switch line: the start of each process of the lab, one line in each. The count of the
+// ground truth reads them; the publication drops the line and never reads the list.
+var Roots = []string{
+	"accounts/cmd/accounts/main.go",
+	"gateway/cmd/gateway/main.go",
+	"notifications/cmd/notifications/main.go",
+	"trading/cmd/trading/main.go",
+}
+
+// IsSwitch says whether line is a switch line: live code whose line comment is exactly `//switch`, with no space after
+// the slashes (001a D-3). A comment a person writes begins with a space, and so is never one; nor is the commented line
+// of Step 1's pattern, which goes on with an ID, a colon and a statement. A line that holds the comment alone is read as
+// one: nothing of it is code.
 func IsSwitch(line string) bool {
 	return reSwitchLine.MatchString(line)
 }
 
-// Switch reads a switch line into the ID of its row and its statement, what the swapped line calls or applies. A line of
-// Step 1's pattern has no row, so its ID is empty. The statement is empty only on an import line, where nothing can take
-// the import's place. A line that is not a switch line, or one that names no colon after its prefix, is not one here.
+// IsCommentedSwitch says whether line begins with the prefix of the commented line of Step 1's pattern, with no space
+// after the slashes: the form 001a replaces, in which no switch line is written any more. It is read by a tool that still
+// reads the old line, and goes with Switch.
+func IsCommentedSwitch(line string) bool {
+	return reCommentedSwitch.MatchString(line)
+}
+
+// Switch reads the commented line of Step 1's pattern into the ID of its row and its statement, what the line swaps in
+// for the one above it. A line of the pattern has no row, so its ID is empty. The statement is empty only on an import
+// line, where nothing can take the import's place. A line that is not a commented switch line, or one that names no colon
+// after its prefix, is not one here.
 func Switch(line string) (id, statement string, ok bool) {
 	found := reSwitch.FindStringSubmatch(line)
 	if found == nil {

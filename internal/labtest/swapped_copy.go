@@ -134,7 +134,7 @@ func swapped(file string, data []byte) ([]byte, error) {
 	lines := strings.Split(string(data), "\n")
 	out := make([]string, 0, len(lines))
 	for i, line := range lines {
-		if !marks.IsSwitch(line) {
+		if !marks.IsCommentedSwitch(line) {
 			out = append(out, line)
 			continue
 		}
