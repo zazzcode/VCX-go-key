@@ -105,12 +105,14 @@ Each phase ends green, with its line in both run logs. Every Go command runs wit
 
 **The upper branch, `phase-1a-the-switch-documents`.** The dated notes of [D-11](02-decisions-and-rules.md#d-11--what-this-record-revises-and-where)'s second table; the port map's README only after [OQ-1](05-completion-and-prompt.md#10-open-questions). The doc-check, the three checks, the readers, the comments, ready.
 
+**On the marker in the skeletons.** It is indented by two spaces in this document. At the start of a line of a file that is not key-only, it is what a check of the lead reads the file by: on 2026-12-16 the first of the three checks read this part as a key-only file whose first line was not its marker, and was red until the lines were indented. In the file itself the marker stands at the start of its first line.
+
 ### Skeleton: the variable's package
 
 `internal/labconfig/labmode/mode.go`, key-only. Load-bearing: the name of the variable, the two values, the refusal, the one reading. Adaptive: the log's wording.
 
 ```go
-// key-only: internal/labconfig/labmode/mode.go
+  // key-only: internal/labconfig/labmode/mode.go
 
 // Package labmode reads how the key is to run, which the key alone can be told: safe, or vulnerable.
 package labmode
@@ -131,7 +133,7 @@ func Read(v labconfig.Values) bool
 `accounts/internal/api/safe_paths.go`, key-only, and the two lines of `accounts/cmd/accounts/main.go`. Load-bearing: the embedding, one method for each operation that has a row, the function's name and what it answers. The pattern's one method is the same call as the published line above Step 1's comment.
 
 ```go
-// key-only: accounts/internal/api/safe_paths.go
+  // key-only: accounts/internal/api/safe_paths.go
 
 package api
 
