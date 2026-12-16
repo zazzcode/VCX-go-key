@@ -37,8 +37,8 @@ Asked whether, where two paths differ by one line, that line alone should be swi
 ### 1.c Prior Specifications In This Delivery Effort
 
 - [000a-two-repositories](../000a-two-repositories/README.md) — [D-2 to D-7](../000a-two-repositories/02-decisions-and-rules.md#d-2--where-a-switch-line-is) (where a switch line is, what the swapped line does, the exact form, the swapped copy), [D-9](../000a-two-repositories/02-decisions-and-rules.md#d-9--invariant-12-keeps-its-meaning), [D-12](../000a-two-repositories/02-decisions-and-rules.md#d-12--what-the-publication-does-step-by-step), [D-13](../000a-two-repositories/02-decisions-and-rules.md#d-13--the-check), [D-15](../000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key) and [D-20](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs). This record revises each where [D-11](02-decisions-and-rules.md#d-11--what-this-record-revises-and-where) says; the rest of 000a stands.
-- [001-foundation](../001-foundation/README.md) — [§8.2](../001-foundation/04-execution-sequence.md) (the pattern switch line of Step 1's second half) and its change log's entries on the pattern and the copy.
-- [The implementation plan](../../project/implementation-plan.md#4-step-2--the-services-in-parallel) — section 4, "Two halves, by the owner's word of 2026-12-16", which names this record.
+- [001-foundation](../001-foundation/README.md) — [part 4](../001-foundation/04-execution-sequence.md#8-tdd-entry-point--prescriptive-execution-sequence), step 7.6 of its sequence (the pattern switch line of Step 1's second half), and its change log's entries on the pattern and the copy.
+- [The implementation plan](../../project/implementation-plan.md#4-step-2--the-services-in-parallel) — section 4, "Two halves, by the owner's word of 2026-12-16", which asks for the mechanism of the switch to be settled in a decision record of its own: this one.
 
 ### 1.d Standards
 
@@ -97,7 +97,7 @@ A stack of two pull requests, one deep, made after the greenlight on the branche
 **Review units owned by this specification.**
 
 - `phase-1a-the-switch` — the specification; the code: the variable's package, the switch line in the four processes, the pattern's key-only files, the patterns, the publication and its check, the ground truth's count, the harness without its copy, the job of the other mode; and the documents that are the contract: `AGENTS.md`, the key's `README.md`, the plan, the testing strategy, the security model, ADR-015, 000a, 001's record, the catalogue's schema, the agent definitions. About fifty-five files.
-- `phase-1a-the-switch-documents`, on the lower — a dated note at the head of each other document that describes the commented line, saying what a switch line is since this record and that the document is revised whole as the first commit of its own branch. About eighteen files; no code.
+- `phase-1a-the-switch-documents`, on the lower — a dated note at the head of each other document that describes the commented line, saying what a switch line is since this record and that the document is revised whole as the first commit of its own branch. The fifteen documents of [D-11](02-decisions-and-rules.md#d-11--what-this-record-revises-and-where)'s second table, a note at the head of each part that describes the line; no code.
 
 ### Strict Scope Constraint
 

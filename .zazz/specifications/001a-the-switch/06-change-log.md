@@ -10,7 +10,7 @@ Accepted steering, review findings, or a bug found in implementation that change
 
 ### 2026-12-16 — First draft
 
-**Source.** The owner's words of 2026-12-16, 15:30Z to 16:05Z, in chat ([part 1, §1.b](01-reading-and-scope.md#1b-the-owners-words-and-what-they-settle)); the lead's drafting, by the handoff of 16:10Z of that day.
+**Source.** The owner's words of 2026-12-16, 15:30Z to 16:05Z, in chat ([part 1, §1.b](01-reading-and-scope.md#1b-the-owners-words-and-what-they-settle)); the lead's drafting, by the handoff the lead before wrote at 16:10Z of that day.
 
 **Changed sections.** All: the specification is new.
 
@@ -21,6 +21,18 @@ Accepted steering, review findings, or a bug found in implementation that change
 **Verification impact.** The mechanism was proven on a toy before the draft ([part 4, §8.2](04-execution-sequence.md#82-the-proof-as-it-ran)): both trees clean under `gofmt`, `go build`, `go vet` and `staticcheck`; the key safe by default and weak with the variable; the published tree weak in every case and holding none of the key's words. The implementation is checked by [AC1 to AC12](03-criteria-and-tests.md#61-this-stack) once the owner gives the greenlight; [AC13](03-criteria-and-tests.md#62-carried-into-later-steps) and [AC14](03-criteria-and-tests.md#62-carried-into-later-steps) are carried into Step 2b and Step 3.
 
 **The owner's answers.** None yet: the four open questions of [part 5](05-completion-and-prompt.md#10-open-questions) wait.
+
+### 2026-12-16 — The first reading
+
+**Source.** One reader over the three specifications of the day, each finding read against the tree before anything was changed; the findings are the pull request's first comment and the remediation its second.
+
+**Changed sections.** The README (the decomposition, the integration branch, the drafting); [§1.c](01-reading-and-scope.md#1c-prior-specifications-in-this-delivery-effort) and the [review shape](01-reading-and-scope.md#approved-review-shape) in part 1; [AC5](03-criteria-and-tests.md#61-this-stack); this log's first entry.
+
+**Rationale.** A citation gave a section number that is not there; a criterion said five names and named four; a count of documents was an estimate beside a table that counts; and the plan was said to name this record where it asks for one.
+
+**Summary.** Part 1 cites 001-foundation's part 4 by its section 8 and its step 7.6, where the pattern switch line is, and no longer by a §8.2 that file does not have. AC5 names its five: `VCX_LAB_MODE`, `labmode`, `WithSafePaths`, `safeServer` and `safe_paths`. The documents of the upper pull request are the fifteen of [D-11](02-decisions-and-rules.md#d-11--what-this-record-revises-and-where)'s second table, where the README said about eighteen and part 1 about eighteen files. The plan's section 4 asks for a decision record of its own and does not name this one; the README and part 1 said that it did. The handoff is named by what it is and by its time.
+
+**Verification impact.** None: documents only. No criterion, no test and no count the proof stands on is changed.
 
 ---
 
