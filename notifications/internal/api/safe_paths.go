@@ -1,0 +1,61 @@
+// key-only: notifications/internal/api/safe_paths.go
+
+package api
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"os"
+
+	"github.com/zazzcode/VCX-go/internal/labconfig"
+	"github.com/zazzcode/VCX-go/internal/labconfig/labmode"
+	"github.com/zazzcode/VCX-go/notifications/internal/server"
+	notificationsv1 "github.com/zazzcode/VCX-go/proto/notifications/v1"
+)
+
+// safeServer is the service's handlers with the safe path of each operation that has one. Every other method is the
+// Server's own, reached through the embedding.
+type safeServer struct {
+	*Server
+}
+
+// ListAnnouncements is the announcements, a page of them, as the published method answers it: the safe path, which the
+// pattern makes the same call.
+func (s *safeServer) ListAnnouncements(ctx context.Context, req *notificationsv1.ListAnnouncementsRequest) (*notificationsv1.ListAnnouncementsResponse, error) {
+	if err := s.validate(ctx, req); err != nil {
+		return nil, err
+	}
+	var limit, offset int32
+	if page := req.GetPage(); page != nil {
+		limit, offset = page.GetLimit(), page.GetOffset()
+	}
+	rows, err := s.store.List(ctx, limit, offset)
+	if err != nil {
+		return nil, mappedError(ctx, err)
+	}
+	response := &notificationsv1.ListAnnouncementsResponse{Announcements: make([]*notificationsv1.Announcement, len(rows))}
+	for i, row := range rows {
+		response.Announcements[i] = announcementMessage(row)
+	}
+	return response, nil
+}
+
+// WithSafePaths answers the options as the process is to run them, by its environment: as they came when the process runs
+// vulnerable, and with the safe paths in place otherwise, every other field as it came. It is what the start names on its
+// switch line, so it asks for nothing the start does not already hold. A value of the variable that is neither ends the
+// process here, before anything listens; and so do handlers that are not the service's own, which no start gives.
+func WithSafePaths(o server.Options, v labconfig.Values) server.Options {
+	if labmode.Read(v) {
+		slog.Info("notifications runs", "mode", labmode.Vulnerable)
+		return o
+	}
+	handlers, ok := o.Notifications.(*Server)
+	if !ok {
+		slog.Error("notifications cannot start", "error", fmt.Errorf("the handlers are %T, and not the service's own", o.Notifications))
+		os.Exit(1)
+	}
+	slog.Info("notifications runs", "mode", labmode.Safe)
+	o.Notifications = &safeServer{Server: handlers}
+	return o
+}

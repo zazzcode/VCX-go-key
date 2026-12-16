@@ -82,13 +82,15 @@ func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material
 	if err != nil {
 		return err
 	}
-	srv := server.New(server.Options{
+	options := server.Options{
 		Material:      material,
 		InternalToken: cfg.InternalToken,
 		Verifier:      rpcauth.NewVerifier(cfg.JWTSecret, nil),
 		Accounts:      handlers,
 		Lab:           handlers,
-	})
+	}
+	options = api.WithSafePaths(options, labconfig.Environ()) //switch
+	srv := server.New(options)
 	port := strconv.Itoa(cfg.Registry[labconfig.Accounts].Port)
 	// Where it listens: the port the registry gives it, on the loopback and nowhere else. The constant is on the line
 	// that opens the listener, where the repository's measure of the invariant reads it.

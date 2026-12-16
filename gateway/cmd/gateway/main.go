@@ -92,7 +92,9 @@ func run() (err error) {
 		return err
 	}
 
-	mux, _ := server.NewMux(server.Dependencies{Clients: conns})
+	deps := server.Dependencies{Clients: conns}
+	deps = server.WithSafePaths(deps, labconfig.Environ()) //switch
+	mux, _ := server.NewMux(deps)
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 

@@ -80,13 +80,15 @@ func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material
 	if err != nil {
 		return err
 	}
-	srv := server.New(server.Options{
+	options := server.Options{
 		Material:      material,
 		InternalToken: cfg.InternalToken,
 		Verifier:      rpcauth.NewVerifier(cfg.JWTSecret, nil),
 		Trading:       handlers,
 		Lab:           handlers,
-	})
+	}
+	options = api.WithSafePaths(options, labconfig.Environ()) //switch
+	srv := server.New(options)
 	listener, err := server.Listen(cfg.Registry[labconfig.Trading].Port)
 	if err != nil {
 		return err
