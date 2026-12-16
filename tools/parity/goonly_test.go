@@ -74,7 +74,7 @@ func TestTheGoOnlyListHoldsTheFieldsOfTheFixture(t *testing.T) {
 			continue
 		}
 		if got := fieldText(f); got != one {
-			t.Errorf("the list writes %s, and the specification %s", got, one)
+			t.Errorf("the list writes %s, and the fixture %s", got, one)
 		}
 	}
 	for _, f := range mutation.Fields {
