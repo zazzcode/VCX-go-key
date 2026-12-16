@@ -20,20 +20,21 @@ On 2026-12-16, in chat, you asked for the foundation first:
 
 **How it is built.** Not in one pull request: the work is 147 service calls and 174 gateway operations. It is nine small pull requests in a fixed order — for each service its data layer, then its calls; then the gateway a service at a time — of about fifteen to forty-five files each, a unit split in two before it is built if its count would pass forty-eight; each is begun when the one before is in review. You see the first one working soon and each one after it.
 
-**What is prepared for the weaknesses, without writing any.** An operation that will carry a weakness in Step 2b is written now in its safe form, and every server setting is at its safe value. Step 2b then changes one line and adds one file per weakness. That is the owner-approved order — the foundation first — and it saves writing those 74 operations twice.
+**What is prepared for the weaknesses, without writing any.** An operation that will carry a weakness in Step 2b is written now in its safe form, and every server setting is at its safe value. Step 2b then changes one line and adds one file per weakness. That is the owner-approved order — the foundation first — and it saves writing those 74 operations twice. And each start of the lab assembles what a weakness will replace, so that the switch line can put the safe path back: the gateway's value takes its handlers through interfaces, and every setting that has a row is a field of its process's value ([D-10](02-decisions-and-rules.md#d-10--a-start-assembles-what-a-row-replaces-the-operations-and-the-settings)).
 
 **The lead's choices, each awaiting your yes.** None is your word: each is the lead's default, and each is written as the lead's everywhere it appears.
 
 | # | The choice | Recommend | The cost of no |
 | --- | --- | --- | --- |
-| F1 | One specification with a schedule a builder, and not four specifications that repeat the common rules | yes | Four folders that say the same nine decisions four times |
+| F1 | One specification with a schedule a builder, and not four specifications that repeat the common rules | yes | Four folders that say the same ten decisions four times |
 | F2 | Nine review units in the order of [§3](01-reading-and-scope.md#3-scope-and-review-shape)'s table | yes | Four pull requests at the cap of about fifty files, or twenty-five small ones |
 | F3 | An operation that will carry a scenario is built now as its safe path, and every setting at its hardened value | yes | About 74 operations written twice, once now and once in Step 2b |
 | F4 | The builder of a gateway slice writes that service's Postman requests, though the folder is the service's | yes | Requests written red, or asserting nothing, until the gateway answers |
 | F5 | No pin and no catalogue entry in this step; `go tool coverage check` stays red by design | yes | A weakness before the foundation is finished |
 | F6 | The numbering: `006-foundation`, its branch `phase-6-specification`, the units `phase-6a` to `phase-6i` | yes | A rename before anything builds on them |
+| F7 | Each start assembles what a weakness replaces: the gateway's value takes its REST handlers and its GraphQL resolver through interfaces, made in the start, and every setting that has a row is a field of its process's value | yes | The gateway's 26 weaknesses and every setting's would have no safe path the switch can reach; the first of them would halt in Step 2b, with code already built on the wrong shape |
 
-**The smallest reply:** "all yes" to F1 to F6. The owner merged #12 and #10 on 2026-12-16, whose bodies held the seven choices of `001a-the-switch` (L1 to L7) and the fifteen of pull request #10, each with what it trades.
+**The smallest reply:** "all yes" to F1 to F7. The owner merged #12 and #10 on 2026-12-16, whose bodies held the seven choices of `001a-the-switch` (L1 to L7) and the fifteen of pull request #10, each with what it trades.
 
 **Asked beside this record, because it is your table:** "about 30% of all routes should be safe in both cases". The port map makes 117 of 191 operations safe (61%) and 74 weak (39%). You answered in the console on 2026-12-16, between 21:44Z and 21:48Z: about 60% safe stays, because more examples are to be added. This step changes no row; the record of the answer is in the specification of a weakness (`007-form-of-a-weakness`, drafted beside this one). The same answer asked that a weakness be hard for a static scanner to find; this step prepares it in one thing only — the safe line is written in the shape the weak line will take ([D-1](02-decisions-and-rules.md#d-1--every-operation-is-built-safe-one-that-will-carry-a-scenario-is-built-as-its-safe-path)).
 

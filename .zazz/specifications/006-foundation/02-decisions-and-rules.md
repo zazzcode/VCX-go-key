@@ -17,7 +17,7 @@ Each decision answers "why this over the obvious alternative?" They are common t
 
 ### D-2 — Every setting stands at its hardened value
 
-**Decision.** The server-settings table of each service specification (its section 6) names, per setting, the value the weak application has and the hardened value. In this step every one stands at its hardened value, as plain code: one listener, TLS 1.3 at the least, grpc-go's own limits, both interceptor chains, the recovery interceptor, the internal token in constant time, the caller's name checked, reflection not registered, the gateway-only list filled, no committed key material, the `http.Server`'s timeouts, the limits on GraphQL, the security headers, a body limit on every route.
+**Decision.** The server-settings table of each service specification (its section 6) names, per setting, the value the weak application has and the hardened value. In this step every one stands at its hardened value, as plain code: one listener, TLS 1.3 at the least, grpc-go's own limits, both interceptor chains, the recovery interceptor, the internal token in constant time, the caller's name checked, reflection not registered, the gateway-only list filled, no committed key material, the `http.Server`'s timeouts, the limits on GraphQL, the security headers, a body limit on every route. Each setting that has a row is a field of the assembled value of its process, set on the line of the start that assembles it and read where its Sink cell names, so that the switch line reaches it ([D-10](#d-10--a-start-assembles-what-a-row-replaces-the-operations-and-the-settings)).
 
 **Why.** A builder of this step writes the application a careful engineer would: there is no reason for it to open a cleartext listener. Step 2b then moves each setting to the weak value on the line of the process's start and keeps the hardened value in the key-only function (001a's D-4), so that in `VCX-go` the weak setting reads as a plain choice of configuration. Rejected: building the weak settings now behind the switch — it would put a weakness in the code before the foundation is finished, against the owner's order of work.
 
@@ -69,6 +69,17 @@ Each decision answers "why this over the obvious alternative?" They are common t
 **Decision.** `go tool coverage check` exits 1 at the end of every unit, as it does today: it reads a catalogue with no active entry. It is not a finding of this step and it is not quieted. No vulnerable dependency is installed: the pins are Step 4's.
 
 **Why.** The check's purpose is to say when the lab is covered; until a scenario exists it cannot. Quieting it would mean adding a scenario, which is the next half's work.
+
+### D-10 — A start assembles what a row replaces: the operations and the settings
+
+**Decision.** In every process of the lab, an operation or a setting that has a row is reached through the value its start assembles, and nowhere else, so that the switch line can put a safe path in its place (001a-the-switch, D-4). What that asks of this step:
+
+1. **The three services** take their handlers through the interfaces `server.Options` already holds, as today. Each setting that has a row is a field of `server.Options`, set on the line of the start that assembles it and read where its Sink cell names — `New`, `tlsConfig`, `ListenPlain`, `loadKeys` — at its hardened value in this step. A setting decided today inside such a function moves onto the value in the unit that builds it.
+2. **The gateway** takes its REST handlers and its GraphQL resolver through `server.Dependencies`: the start makes both, the value holds each through an interface — an interface of the handlers' own, one method a route, and gqlgen's `ResolverRoot` — and `NewMux` registers what the value holds, so that a method replaced on the value is the one that answers. Today the value holds three connections, and `NewMux` makes both inside itself, where the switch line cannot reach them. Each setting that has a row is a field of `Dependencies` likewise — the `http.Server`'s timeouts, the GraphQL settings, the batch rule, the public scope — read in `Run`, `defaultSettings`, `(batchTransport).Do` and `publicMux` as its Sink cell names.
+
+**Why.** The switch is one line in each start, after the value is assembled; what the line cannot reach, it cannot make safe. The proof of 001a was one service whose value already took its handlers through an interface. The gateway's does not, and in all four processes the hardened settings stand inside functions: the lead read it on the code of `main` on 2026-12-16, before the switch's code was built. To build the value so now costs a field and an interface; to build it in Step 2b would cost a layout, with weaknesses already written on the old one. Rejected: a field holding a function, one per operation, which in `VCX-go` would mark each weak operation (001a-the-switch, D-4).
+
+**Built in.** The unit that builds a setting gives the value its field and the start its line; the gateway's first unit (7) gives `Dependencies` its two interfaces and `NewMux` its registrations; its last (9) gives `Dependencies` the fields of its settings. Each unit's brief names the rows whose setting the unit builds.
 
 ### What every unit shows to be done
 

@@ -40,7 +40,7 @@ Step 2a of the plan: the exchange as a working application with **no weakness in
 | File | Sections | What it holds |
 | --- | --- | --- |
 | [01-reading-and-scope.md](01-reading-and-scope.md) | 1 to 3 | The owner's words, required reading, invariants, the nine units |
-| [02-decisions-and-rules.md](02-decisions-and-rules.md) | 4 and 5 | The nine decisions common to every unit; what is taken from 002a to 002d; the agent implementation rules |
+| [02-decisions-and-rules.md](02-decisions-and-rules.md) | 4 and 5 | The ten decisions common to every unit; what is taken from 002a to 002d; the agent implementation rules |
 | [03-accounts.md](03-accounts.md) | 6 and 7 | The `accounts` schedule: its two units, their criteria, tests and sequence |
 | [04-trading.md](04-trading.md) | 8 and 9 | The `trading` schedule |
 | [05-notifications.md](05-notifications.md) | 10 and 11 | The `notifications` schedule |

@@ -46,6 +46,18 @@ Accepted steering, review findings, or a bug found in implementation that change
 
 **Verification impact.** None: documents only. Each unit's brief names the shape of each safe line of a row, and the reader of a unit reads it against D-1. The workflow ran no job on this branch while its base was the plan's branch; its five jobs run on its next push.
 
+### 2026-12-16 — A start assembles what a row replaces
+
+**Source.** The lead's reading of the code on `main` against the decision record of the switch, before the switch's code was built. The gateway's assembled value holds three connections, and `NewMux` makes the REST handlers and the GraphQL resolver inside itself; in all four processes the hardened settings are decided inside functions the switch line cannot reach.
+
+**Changed sections.** [Part 2](02-decisions-and-rules.md): one sentence of [D-2](02-decisions-and-rules.md#d-2--every-setting-stands-at-its-hardened-value), and a new [D-10](02-decisions-and-rules.md#d-10--a-start-assembles-what-a-row-replaces-the-operations-and-the-settings). [Part 6](06-gateway.md): its opening, unit 7's table and a new AC-G14, unit 9's table, AC-G9, steps 9.4 and 9.6. [Parts 3, 4 and 5](03-accounts.md): AC-A8, AC-T9 and AC-N8. [Part 7](07-completion-and-prompt.md): the paragraph on what is prepared, the seventh choice. The README: its count of the decisions.
+
+**Rationale.** The switch is one line in each start, after the value is assembled: what the line cannot reach, it cannot make safe. The proof of the record was one service whose value already took its handlers through an interface. This step is where each process's code takes its shape, so this step gives the value what a safe path needs; to do it in Step 2b would cost a layout with weaknesses already written on the old one. It is the lead's choice, F7, put to the owner in the console on 2026-12-16 with its cost of no.
+
+**Summary.** In every process, an operation or a setting that has a row is reached through the value its start assembles. The three services take their handlers through `server.Options`'s interfaces as today, and each setting that has a row becomes a field of it. The gateway's `Dependencies` take its REST handlers and its GraphQL resolver through interfaces, made in the start, and `NewMux` registers what the value holds; each of its settings that has a row becomes a field likewise. Each criterion of the settings gains the proof that the switch reaches it: `WithSafePaths`, asked with the weak value, answers the hardened one. Unit 7 gains a criterion that a handler replaced on the value is the one that answers.
+
+**Verification impact.** None: documents only. The criteria named are verified as their units are built; the reader of each unit reads its value against D-10.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run logs; no separate execution document is created.*
