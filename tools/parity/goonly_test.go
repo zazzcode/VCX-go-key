@@ -49,9 +49,9 @@ func fieldName(entry string) string {
 	return entry
 }
 
-// TestTheGoOnlyListNamesEachOperationTheSpecificationsMark: gql/go-only.graphql holds the five fields of the fixture,
+// TestTheGoOnlyListHoldsTheFieldsOfTheFixture: gql/go-only.graphql holds the five fields of the fixture,
 // written as their lines write them, in order, and nothing else.
-func TestTheGoOnlyListNamesEachOperationTheSpecificationsMark(t *testing.T) {
+func TestTheGoOnlyListHoldsTheFieldsOfTheFixture(t *testing.T) {
 	text := string(readGql(t, goOnlySchemaName))
 	list, err := parseAlone(map[string]string{goOnlySchemaName: text})
 	if err != nil {
@@ -84,9 +84,9 @@ func TestTheGoOnlyListNamesEachOperationTheSpecificationsMark(t *testing.T) {
 	}
 }
 
-// TestTheGoOnlyRoutesNameEachRouteTheSpecificationsMark: gql/go-only-routes.txt holds the seven lines of the fixture,
+// TestTheGoOnlyRoutesHoldTheLinesOfTheFixture: gql/go-only-routes.txt holds the seven lines of the fixture,
 // in order, and nothing else.
-func TestTheGoOnlyRoutesNameEachRouteTheSpecificationsMark(t *testing.T) {
+func TestTheGoOnlyRoutesHoldTheLinesOfTheFixture(t *testing.T) {
 	text := string(readGql(t, goOnlyRoutesName))
 	list, err := parseGoOnlyRoutes(text)
 	if err != nil {
