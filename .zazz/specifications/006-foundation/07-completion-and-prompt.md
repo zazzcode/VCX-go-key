@@ -33,9 +33,9 @@ On 2026-12-16, in chat, you asked for the foundation first:
 | F5 | No pin and no catalogue entry in this step; `go tool coverage check` stays red by design | yes | A weakness before the foundation is finished |
 | F6 | The numbering: `006-foundation`, its branch `phase-6-specification`, the units `phase-6a` to `phase-6i` | yes | A rename before anything builds on them |
 
-**The smallest reply:** "all yes" to F1 to F6. The decisions of 001a-the-switch (L1 to L7) are its own; the fifteen of pull request #10 are separate and still wait.
+**The smallest reply:** "all yes" to F1 to F6. The owner merged #12 and #10 on 2026-12-16, whose bodies held the seven choices of `001a-the-switch` (L1 to L7) and the fifteen of pull request #10, each with what it trades.
 
-**Asked beside this record, because it is your table:** "about 30% of all routes should be safe in both cases". The port map today makes 117 of 191 operations safe (61%) and 74 weak (39%), and you said the same day that about 60% safe is fine. This step changes no row, so nothing here waits on it; the question belongs to the specification of a weakness (`007-form-of-a-weakness`, drafted beside this one).
+**Asked beside this record, because it is your table:** "about 30% of all routes should be safe in both cases". The port map makes 117 of 191 operations safe (61%) and 74 weak (39%). You answered in the console on 2026-12-16, between 21:44Z and 21:48Z: about 60% safe stays, because more examples are to be added. This step changes no row; the record of the answer is in the specification of a weakness (`007-form-of-a-weakness`, drafted beside this one). The same answer asked that a weakness be hard for a static scanner to find; this step prepares it in one thing only — the safe line is written in the shape the weak line will take ([D-1](02-decisions-and-rules.md#d-1--every-operation-is-built-safe-one-that-will-carry-a-scenario-is-built-as-its-safe-path)).
 
 ## 14. Definition Of Done
 
@@ -60,7 +60,7 @@ Resolve these before the first unit is built. Log each answer in both run logs, 
 - **OQ-1** — Is the review shape nine units in the order of [§3](01-reading-and-scope.md#3-scope-and-review-shape), with the split line each schedule names? Default proposed: yes.
 - **OQ-2** — Is this one specification with four schedules? Default proposed: yes.
 - **OQ-3** — May the builder of a gateway slice write the three services' collections ([D-8](02-decisions-and-rules.md#d-8--the-collections-one-request-for-every-call-to-the-gateway-written-by-the-unit-that-makes-it-pass))? Default proposed: yes.
-- **OQ-4** — Is 001a-the-switch merged before unit 1 is built, or do the units take its switch line and its key-only file from its branch? Default proposed: merged first; it is small.
+- **OQ-4** — Is 001a-the-switch merged before unit 1 is built, or do the units take its switch line and its key-only file from its branch? Default proposed: merged first; it is small. **In part, 2026-12-16:** the decision record is merged, #12 at 21:49:57Z; its code is the first code of Step 2 and is not built at this entry. The question stands for that code.
 
 ## 16. Run Log Protocol
 

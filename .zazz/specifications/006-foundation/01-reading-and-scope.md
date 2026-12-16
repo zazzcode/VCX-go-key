@@ -33,7 +33,7 @@ The owner's words of 2026-12-16, in chat, as they ended the session that had mer
 ### 1.c Prior Specifications In This Delivery Effort
 
 - [The implementation plan](../../project/implementation-plan.md#4-step-2--the-services-in-parallel) — section 4, "Step 2a, the not-vulnerable foundation": its five bullets are this deliverable's definition of done.
-- `001a-the-switch` — its decisions D-2 to D-5, read on its own branch, a sibling of this one until it merges: why an operation is built as its safe path now. It is named by text and not by link for that reason.
+- `001a-the-switch` — its decisions D-2 to D-5, merged on 2026-12-16 and read on `main`: why an operation is built as its safe path now. It is named by text and not by link, for this branch was cut before that merge.
 - The service specification of the unit's module — [`.zazz/project/services/`](../../project/services/README.md): its sections 1 to 6 and its sections 8 to 10. Its section 7, the scenario table, is not read in this step: it is the owner's table and it is Step 2b's contract.
 - [The port map](../../project/port-map/README.md) of the unit's module — the file and the function of every operation, safe and vulnerable alike. It is read for where code goes, never for what a weakness is.
 - The deliverable specification of the module as Step 0 wrote it — [002a](../002a-accounts/README.md), [002b](../002b-trading/README.md), [002c](../002c-notifications/README.md), [002d](../002d-gateway/README.md) — only as [D-6](02-decisions-and-rules.md#d-6--what-step-2a-takes-from-002a-to-002d-and-what-it-leaves) says.

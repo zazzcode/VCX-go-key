@@ -10,7 +10,7 @@
 **Review artifact:** this pull request holds the specification; each unit's pull request holds its code, its tests and its requests
 **Approved review shape:** nine pull requests of about fifteen to forty-eight files each, a unit split in two before it is built if its count would pass forty-eight — the lead's proposal, awaiting the owner's greenlight
 **Decomposition rationale:** the work is 147 RPCs with their handlers (60, 53 and 34) and 174 operations of the gateway by the parity tool. In one pull request for a service it would be about sixty files, the owner's cap or over it, and past its purpose; in nine, each is read in one sitting and each depends on the one below it by a contract that is already fixed — a proto, an interface, a route list. Rejected: four pull requests, one per module, each at the cap; one per RPC group, which is twenty-five and costs more in openings than it saves in reading.
-**Integration branch:** `main`. The specification's branch is made from `phase-2-foundation-first` at `90be499`, the plan's branch, whose pull request (#11) splits Step 2 in two halves and makes the specifications the first task; when that is merged and its branch deleted, GitHub moves this one onto `main`.
+**Integration branch:** `main`. The specification's branch was made from `phase-2-foundation-first` at `90be499`, the plan's branch, whose pull request (#11) splits Step 2 in two halves and makes the specifications the first task; #11 was merged on 2026-12-16 and GitHub moved this one onto `main` at 21:48:37Z of that day.
 **Merge policy:** PR review required — agents commit/push feature branches only; the owner merges, from the bottom up.
 **Drafted:** 2026-12-16, by the lead, on the owner's words of that day, from the handoff the lead before wrote at 16:10Z.
 **Shared run log:** `.zazz/ephemeral/001-foundation-run-log.md` and `.zazz/ephemeral/000-plan-and-port-map-run-log.md` (local only, ignored by Git).
@@ -18,7 +18,7 @@
 **Implementation coordination:** the lead, with one `service-builder` at a time (the owner's word of 2026-12-16: "ideally work more serially"); the lead makes every shared change the units need before the unit that needs it
 **Companion skills for implementation:** `spec-driven`, `pr-builder`, `pr-review`, `doc-check`
 
-**Greenlight.** Drafted 2026-12-16, awaiting greenlight. It depends on `001a-the-switch` — named by text and not by link, its branch being a sibling of this one until it merges — in one thing only: the start of each process holds its switch line and its key-only file once that is built; this specification's units are made after 001a's are merged, or they take those two lines from it on their own branches. What is the lead's choice is put to the owner in [part 7](07-completion-and-prompt.md#for-the-owner).
+**Greenlight.** Drafted 2026-12-16, awaiting greenlight. It depends on `001a-the-switch` — its decision record is merged, and is named by text and not by link, for this branch was cut before that merge — in one thing only: the start of each process holds its switch line and its key-only file once that code is built; this specification's units are made after the switch's code is merged, or they take those two lines from its branch. What is the lead's choice is put to the owner in [part 7](07-completion-and-prompt.md#for-the-owner).
 
 ---
 

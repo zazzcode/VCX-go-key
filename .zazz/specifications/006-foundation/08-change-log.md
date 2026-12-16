@@ -34,6 +34,18 @@ Accepted steering, review findings, or a bug found in implementation that change
 
 **Verification impact.** None on a count a criterion stands on (60, 53, 34; 63, 56, 37; 69, 56, 38; 81; 93; 26; 103): each was as it was. Documents only; no code, no scenario table and no port map cell.
 
+### 2026-12-16 — The plan and the switch's record are merged; the safe line takes the weak line's shape
+
+**Source.** GitHub, read by the lead at 21:53Z: the owner merged #10 at 21:48:18Z, #11 at 21:48:34Z and #12 at 21:49:57Z; GitHub moved this record's base onto `main` at 21:48:37Z. And the owner's answer of 2026-12-16, in the console, between 21:44Z and 21:48Z — as written, "we need to make it triickey for the SAST to find the vulnerable code or pattern" — recorded whole in `007-form-of-a-weakness`, its part 1 and its change log.
+
+**Changed sections.** The README: its integration branch and its greenlight. [Part 1](01-reading-and-scope.md): the line of §1.c on `001a-the-switch`. [Part 2](02-decisions-and-rules.md): one passage of [D-1](02-decisions-and-rules.md#d-1--every-operation-is-built-safe-one-that-will-carry-a-scenario-is-built-as-its-safe-path). [Part 7](07-completion-and-prompt.md): the smallest reply, the paragraph on the share of safe routes and OQ-4.
+
+**Rationale.** Three lines said this record waits on merges that happened. And the owner's requirement on a weakness reaches back into this step: a weak line can be quiet only if the safe line it replaces stands in code whose shape lets a plain choice be the weak one, and that shape is written here.
+
+**Summary.** `001a-the-switch`'s decision record is on `main`; this record still names it by text, for its branch was cut before that merge, and its units wait for the switch's code. The share of safe routes stays about 60%, as the port map has it. D-1 gains one passage: the safe line is written in the shape the weak line will take, the lead naming that shape in each unit's brief. The requirement itself, and what it trades, is 007's D-13.
+
+**Verification impact.** None: documents only. Each unit's brief names the shape of each safe line of a row, and the reader of a unit reads it against D-1. The workflow ran no job on this branch while its base was the plan's branch; its five jobs run on its next push.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run logs; no separate execution document is created.*
