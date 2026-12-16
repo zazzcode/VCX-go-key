@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package vcx.common.v1;
+
+option go_package = "github.com/zazzcode/VCX-go/proto/common/v1;commonv1";
+
+// ErrorDetail is what a service's error says beside its status: the fields of the body the first lab gave a client, which
+// the gateway answers again (ADR-011). A status and this detail, never a stack.
+message ErrorDetail {
+  // The HTTP status the client is answered.
+  int32 status_code = 1;
+  // What happened, for the client.
+  string message = 2;
+  // The first lab's class of the error, as "Forbidden".
+  string error = 3;
+  // The API's code of the error, as "FORBIDDEN".
+  string code = 4;
+}

@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package vcx.accounts.v1;
+
+option go_package = "github.com/zazzcode/VCX-go/proto/accounts/v1;accountsv1";
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+import "common/v1/json.proto";
+
+// Role is what a user may do in the lab.
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_ADMIN = 1;
+  ROLE_USER = 2;
+}
+
+// User is the one entity of the graph this service owns: what a caller may read of a user. No password is on it.
+message User {
+  string id = 1;
+  string email = 2;
+  string display_name = 3;
+  Role role = 4;
+  // The user's preferences, as the API's JSON carries them.
+  vcx.common.v1.Json preferences = 5;
+  // Where the user's avatar is; empty when the user has none.
+  string avatar_url = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+// Accounts is the service of the users: who may sign in, and what is known of them.
+service Accounts {
+  // CurrentUser is the caller, from the credential the caller sent.
+  rpc CurrentUser(CurrentUserRequest) returns (User);
+  // GetUser is a user by identifier.
+  rpc GetUser(GetUserRequest) returns (User);
+}
+
+message CurrentUserRequest {}
+
+message GetUserRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}

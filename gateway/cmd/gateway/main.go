@@ -1,0 +1,101 @@
+// Command gateway is the lab's HTTP/1.1 edge: it serves the single GraphQL schema and every REST route on loopback,
+// forwarding calls to the three backend services over mutual TLS.
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/zazzcode/VCX-go/gateway/clients"
+	"github.com/zazzcode/VCX-go/gateway/server"
+	"github.com/zazzcode/VCX-go/internal/labconfig"
+	"github.com/zazzcode/VCX-go/internal/labnet"
+	"github.com/zazzcode/VCX-go/internal/labtls"
+)
+
+// callTimeoutVar is the setting of one run that sets the deadline the gateway places on its outbound calls: a positive
+// duration. Without it, clients.CallTimeout holds.
+const callTimeoutVar = "GATEWAY_CALL_TIMEOUT"
+
+func main() {
+	printRoutes := flag.Bool("print-routes", false, "write the mux's registered routes as JSON to stdout and exit without listening")
+	flag.Parse()
+	if *printRoutes {
+		if err := writeRoutes(); err != nil {
+			slog.Error("gateway print-routes", "error", err)
+			os.Exit(1)
+		}
+		return
+	}
+	if err := run(); err != nil {
+		slog.Error("gateway ends", "error", err)
+		os.Exit(1)
+	}
+}
+
+func writeRoutes() error {
+	_, routes := server.NewMux(server.Dependencies{})
+	enc := json.NewEncoder(os.Stdout)
+	enc.SetIndent("", "  ")
+	return enc.Encode(map[string]any{"routes": routes})
+}
+
+// run is the start of the gateway: the pipe, the settings, the material, the connections to the three services, and the
+// listener. The gateway keeps the record of what it asks for outside itself and, however it ends, hands it back to the
+// launcher when it ends, after the listener is closed.
+func run() (err error) {
+	values, err := labconfig.Pipe()
+	if err != nil {
+		return err
+	}
+	cfg, err := labconfig.Load(values)
+	if err != nil {
+		return err
+	}
+	material, err := labtls.FromLauncher(
+		[]byte(values[labconfig.CertificateVar]),
+		[]byte(values[labconfig.KeyVar]),
+		[]byte(values[labconfig.AuthorityVar]),
+	)
+	if err != nil {
+		return err
+	}
+	record := labnet.NewRecorder()
+	defer func() { err = errors.Join(err, labconfig.HandBack(record.Dialed(), record.LookedUp())) }()
+	if raw := values[callTimeoutVar]; raw != "" {
+		d, err := time.ParseDuration(raw)
+		if err != nil || d <= 0 {
+			return fmt.Errorf("gateway: %s is %q, not a positive duration", callTimeoutVar, raw)
+		}
+		clients.CallTimeout = d
+	}
+
+	origins, err := labnet.OriginsOf(
+		cfg.Registry.Addr(labconfig.Accounts),
+		cfg.Registry.Addr(labconfig.Trading),
+		cfg.Registry.Addr(labconfig.Notifications),
+	)
+	if err != nil {
+		return err
+	}
+	dialer := record.Dialer(origins...)
+	conns, err := clients.Dial(cfg, material, dialer)
+	if err != nil {
+		return err
+	}
+
+	mux, _ := server.NewMux(server.Dependencies{Clients: conns})
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	serveErr := server.Run(ctx, cfg.Registry[labconfig.Gateway].Port, mux)
+	return errors.Join(serveErr, conns.Close())
+}

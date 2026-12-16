@@ -37,6 +37,8 @@ Deliberately absent: retries, circuit breakers, tracing, queues, caching, load b
 | Endpoints | `POST`, `GET /graphql`; `/api/v1/*`; `/docs`, `/docs/json` | [api-design.md](api-design.md) |
 | Timeouts | **None**, `http.ListenAndServe` (`RES-003`); the hardened value is an `http.Server` with `ReadHeaderTimeout` 5 s, `ReadTimeout` 15 s, `WriteTimeout` 30 s, `IdleTimeout` 60 s | A scenario of the gateway |
 | Body limit | `http.MaxBytesReader` at 5 MiB on every route that reads a body, except `RES-004`'s | The baseline |
+| Response headers | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer` and `Content-Security-Policy: default-src 'self'; frame-ancestors 'none'` on every route, set by `secureHeaders` | The baseline. `CONFIG-002` departs from it: the public scope is served with no header middleware |
+| The playground page's own policy | `GET /graphql` alone, when it serves the page to an administrator, carries `Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self' https://cdn.jsdelivr.net 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'` in place of the policy above; a refusal on that route keeps the one above | gqlgen's GraphiQL page loads React, its script and its stylesheet from a content delivery network and runs a script inline: under the policy of every other route the page stays at its loading message, and no test drives a browser to see it. The first lab serves GraphiQL's files from its own package, so the same policy costs it nothing; gqlgen's package ships none. Connections stay on the gateway's origin and no page may frame it. The lead's ruling of 2026-12-08, on the Standards review of Phase 5's second half |
 
 ## 3. Inside: gRPC over mutual TLS
 
@@ -69,6 +71,7 @@ The gateway holds one `*grpc.ClientConn` per service, made at start with `grpc.N
 - ECDSA P-256 keys, valid for 24 hours from the start.
 - The launcher hands each child its certificate, its key and the authority's certificate on a pipe at start; nothing is written to disk except what FR-7.8 names.
 - For a person's client, the launcher writes the authority's certificate and the `tool` certificate and key to `<tmp>/vcx-run-<pid>/tls/`, prints the path, and removes it at stop. That the `tool` key is written is A3 of the [ambiguities note](../project/notes/2026-12-03T00-00-00Z_proposal-ambiguities.md), approved by the owner on 2026-12-04.
+- A row that no entry wires is reached by such a caller: it has no switch line, and its Switch cell names the counterpart RPC a caller uses instead ([000a-two-repositories, D-2](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-2--where-a-switch-line-is)).
 
 ## 5. The protos
 
@@ -100,7 +103,7 @@ proto/
 | --- | --- | --- |
 | `authorization` | The client's `Authorization` header | Every service, through `internal/rpcauth` |
 | `cookie` | The client's `Cookie` header | `accounts` (the session and remember cookies) |
-| `x-internal-token` | The run's `INTERNAL_TOKEN`, for the system's calls (reset, health, gateway-only RPCs) | Every service, compared in constant time — except `notifications` (`CRYPTO-004`) |
+| `x-internal-token` | The run's `INTERNAL_SERVICE_TOKEN`, for the system's calls (reset, health, gateway-only RPCs) | Every service, compared in constant time — except `notifications` (`CRYPTO-004`) |
 | `x-forwarded-for` | Never, in the baseline | — |
 | anything else | Never, in the baseline. `GRPC-003`: the REST call helper copies every header | `accounts.Me`, which believes `x-user-id` (`ACCESS-005`) |
 
@@ -148,16 +151,17 @@ Two helpers in the gateway, one per surface, so that two scenarios each have a c
 | `NotFound` | `NOT_FOUND` | 404 |
 | `AlreadyExists`, `FailedPrecondition` | `CONFLICT` | 409 |
 | `Unavailable`, `DeadlineExceeded` | `SERVICE_UNAVAILABLE` | 503 |
-| `ResourceExhausted` | `TOO_MANY_REQUESTS` | 429 |
+| `ResourceExhausted` | `INTERNAL_SERVER_ERROR` | 429 |
 | anything else | `INTERNAL_SERVER_ERROR` | 500 |
 
-Step 1 confirms each value against what VCX-nestjs answers today, because schema parity does not cover error bodies and the VCX-nestjs gateway collection does. `GRPC-004` is the one place a driver's text reaches the status message, and the gateway passes it on.
+Confirmed on 2026-12-08 against VCX-nestjs at `fbf436a` (`libs/graphql/src/errors.ts` `CODE_BY_STATUS` and `apps/gateway/src/edge/edge.ts`): REST rate limits answer HTTP 429 with `{ statusCode: 429, error: "Too Many Requests", message }`, whereas GraphQL's `CODE_BY_STATUS` has no 429 entry and maps 429 to `INTERNAL_SERVER_ERROR` (both 400 and 422 map to `BAD_USER_INPUT`). `GRPC-004` is the one place a driver's text reaches the status message, and the gateway passes it on.
 
 ## 10. Outbound requests
 
 Every outbound request a service makes — a webhook, an avatar, an alert feed — goes through `internal/labnet`:
 
 - **The recorded dialer and resolver.** Every service's `http.Client` and every `net.Dialer` comes from `labnet`, which records each address dialed and each name looked up. The record is read at stop.
+- **The record comes back on a pipe** (built in Step 1, 2026-12-09). A process of the lab keeps its recorder and, at its stop, after its server has stopped and its store is closed, writes what the recorder holds to the launcher once, as one line of JSON: the addresses dialed, in order, and the names looked up (`labconfig.HandBack`). It writes on the write end of a second pipe, which the launcher gives it beside its settings as file descriptor 3 (`labconfig.RecordFD`). The launcher reads each pipe to its end and keeps the last line; `Stop` reads them once every process has stopped, and answers an error naming the process (`launcher.ErrRecord`) when a process of the lab gave no record, when an address dialed is not on the loopback, or when a name was looked up. The engines are given no pipe: the records of the probes that waited for them, and of the probe that waits for the services, are read by the same stop. A process started by hand has no such descriptor, writes nothing and fails nothing.
 - **The guarded client** (the baseline): `http` or `https`; the address checked **in the dialer's `Control`**, on the address actually dialed, against loopback and the allowlist of `WEBHOOK_ALLOWED_ORIGINS` (by default the test receiver on `4010`, never the lab's own ports); no redirects; a 5 second timeout. `SSRF-004` is a guard that checks one lookup and dials after another.
 - **Delivery signing**: `X-VCX-Signature`, HMAC-SHA256 of the body.
 - Tests make the resolver answer differently on a second lookup to prove `SSRF-004` without a network.
@@ -170,3 +174,5 @@ Every outbound request a service makes — a webhook, an avatar, an alert feed �
 | The gateway calls services at start (health) and at every request | The three services start first, in parallel; the launcher waits for each to answer `grpc.health.v1` over mTLS with the `launcher` certificate; then the gateway starts |
 | A service that is down | Every call to it fails with `SERVICE_UNAVAILABLE`; the others are unaffected |
 | Stop | The gateway first, then the services, then the engines, then the temporary directory and the certificate files |
+| Read at the stop | Once every process has stopped, and before the directory goes, the launcher reads the outbound records: those the processes handed back on their pipes, and those of its probes. A record that is missing or is not the loopback's alone is named with the stop's error (§10) |
+| As built (Step 1, 2026-12-09) | The lab's start is written once, in `tools/start/labstart` of the root module, and used by `go tool start` and by the end-to-end suite: `Begin`; the four binaries built by the launcher into the run's directory; both engines fetched, checked and started before any listener of the lab opens; the three services started together and each waited for by the probe (`grpc.health.v1` over mutual TLS with the `launcher` certificate, through a dialer of `internal/labnet`); then the gateway, waited for until `GET /api/v1/health` answers 200; then a person's files, when they are asked for. Every process is given the lab's four addresses, which each reads as its registry. A failure at any point stops what was started |

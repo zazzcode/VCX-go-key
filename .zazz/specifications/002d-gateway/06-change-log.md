@@ -82,7 +82,7 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Rationale.** By the letter of the owner's decision, a refusal asserted of a safe operation is an attack refused. The reading was left open; read two ways by four builders, it would leave the weak operations standing apart in `VCX-go` by the absence of their refusals.
 
-**Summary.** The gateway has no `authz_test.go`; `mapping_test.go` is the file that stays, and it asserts no refusal: every test that asserts a refusal is key-only, whoever's operation it is, and it keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer. The lab's own tests, which are of no operation, stay.
+**Summary.** The gateway has no `authz_test.go`; `mapping_test.go` is the file that stays, and it asserts no refusal: every test that asserts a refusal is key-only, whoever's operation it is, and it keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer. The lab's own tests, which are of no operation, stay. Read with the entry titled "A counterpart's proof is key-only too", of 2026-12-07: what stays is the lab's machinery that no row names, and a test that asserts a refusal or a containment of a counterpart is key-only.
 
 **Verification impact.** AC1 was verified by `mapping_test.go`, as before, and no criterion's text changed, until the entry titled "Which errors a kept test maps", later the same day, which reads AC1 with D-20.
 
@@ -97,6 +97,20 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 **Summary.** A test that maps an error stays in `VCX-go` when its errors come from safe inputs of entitled callers — a record that does not exist, a duplicate, the honest answer to an honest request. A test that maps a refusal — a caller not entitled, an input rejected, an attack — is key-only. So `mapping_test.go` maps the reply and those errors, and a refusal's shape is mapped in a key-only file, `errors_test.go` or the name the builder gives it. Each scenario's test asserts the refusal at the weak operation's own route in the swapped wiring, as it did.
 
 **Verification impact.** AC1 is verified by `mapping_test.go` for the reply and for those errors, and by a key-only file for a refusal's shape. AC12 names that file. None can be verified before the code exists.
+
+### 2026-12-07 — A counterpart's proof is key-only too
+
+**Source.** The lead's correction of 2026-12-07, made on the Step 1 branch for [D-20 of `000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs): the port map names functions of the shared libraries as protected counterparts, and a test of one that asserts a refusal or a containment is the counterpart's proof. The reading is the lead's default, awaiting the owner's yes.
+
+**Changed sections.** None in the body: AC1 and AC12 of [Part 3](03-criteria-and-tests.md) and D-14 of [Part 2](02-decisions-and-rules.md) say that every test that asserts a refusal is key-only, whoever's operation it is, which this reading keeps and extends. The Summary of the entry titled "Every test that asserts a refusal is key-only", which restated the exception. This section.
+
+**Rationale.** As that entry wrote it, the lab's own tests, which are of no operation, stayed. Read so, a test could stay in `VCX-go` that asserts what a counterpart refuses — and the gateway's call helpers and its two hardened settings are counterparts that rows name — and such a test tells which technique guards which weakness.
+
+**Summary.** A test that asserts a refusal or a containment of a counterpart — a function or a setting a row's Counterparts cell names, `GraphCall`, `RestCall`, `strictSettings` and `strictServer` among them — is key-only too, whoever wrote it and in whichever package. What may assert a refusal and stay is the lab's machinery that no row names. Of the files the two entries above place, none moves: the gateway has no `authz_test.go`, `mapping_test.go` stays and asserts no refusal, and a refusal's shape is mapped in a key-only file.
+
+**Seen and left, and reported to the lead.** AC2 verifies by `helpers_test.go`, which AC12 keeps in both repositories, that `graphCall` sends only `authorization` and `cookie` and that `restCall` calls on the request's context: each is a containment whose technique a Counterparts cell names, GRPC-003's and GRPC-007's, so by this reading the file is a counterpart's proof. The brief of this correction changes none of the body of this specification; the lead settles that file before this step is built.
+
+**Verification impact.** None: no criterion changes. AC19 of `000a-two-repositories`, carried here by number, asks it of this step.
 
 ---
 

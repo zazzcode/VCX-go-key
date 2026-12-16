@@ -1,0 +1,131 @@
+{
+  "info": {
+    "_postman_id": "ae74ded3-31ba-4f18-9554-f684032aec12",
+    "name": "VCX-go: accounts",
+    "description": "The operations of the accounts service, asked of the gateway.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "The graph",
+      "item": [
+        {
+          "name": "The caller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('carries no error', () => pm.expect(body.errors === undefined, JSON.stringify(body.errors)).to.be.true);",
+                  "pm.test('answers the caller as the fake data gives her', () => {",
+                  "  pm.expect(body.data.me).to.eql({ id: 'u-alice', email: 'alice@vcx.exchange', displayName: 'Alice', role: 'USER' });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ me { id email displayName role } }\"\n}"
+            },
+            "url": "{{gatewayUrl}}/graphql"
+          },
+          "response": []
+        },
+        {
+          "name": "A user by identifier, to an administrator",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('carries no error', () => pm.expect(body.errors === undefined, JSON.stringify(body.errors)).to.be.true);",
+                  "pm.test('answers the user the identifier names, as the fake data gives him', () => {",
+                  "  pm.expect(body.data.user).to.eql({ id: 'u-bob', email: 'bob@vcx.exchange', displayName: 'Bob', role: 'USER' });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"{ user(id: \\\"u-bob\\\") { id email displayName role } }\"\n}"
+            },
+            "url": "{{gatewayUrl}}/graphql"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "REST",
+      "item": [
+        {
+          "name": "The caller's profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('answers 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('answers the caller as the fake data gives her, with her preferences', () => {",
+                  "  pm.expect(body.id).to.eql('u-alice');",
+                  "  pm.expect(body.email).to.eql('alice@vcx.exchange');",
+                  "  pm.expect(body.displayName).to.eql('Alice');",
+                  "  pm.expect(body.role).to.eql('USER');",
+                  "  pm.expect(body.preferences).to.eql({ currency: 'USD', language: 'en', marketingEmails: 'false', theme: 'dark' });",
+                  "  pm.expect(body.avatarUrl).to.be.null;",
+                  "  pm.expect(body.createdAt).to.eql('2026-01-01T00:00:00.000Z');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": "{{gatewayUrl}}/api/v1/profile/me"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

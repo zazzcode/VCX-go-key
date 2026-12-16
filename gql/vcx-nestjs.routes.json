@@ -1,0 +1,727 @@
+{
+  "commit": "fbf436ac3923cadae80ccb52078857ea48c9dffb",
+  "openapi": "/docs/json",
+  "routes": [
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/announcements",
+      "operationId": "AnnouncementsController_create",
+      "tags": [
+        "Announcements"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/announcements/notify",
+      "operationId": "AnnouncementsController_notify",
+      "tags": [
+        "Announcements"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/announcements/send",
+      "operationId": "AnnouncementsController_send",
+      "tags": [
+        "Announcements"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/deposits",
+      "operationId": "AdminController_deposit",
+      "tags": [
+        "Admin"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/diagnostics",
+      "operationId": "DiagnosticsController_diagnostics",
+      "tags": [
+        "Diagnostics"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/directory.html",
+      "operationId": "AdminUsersController_directory",
+      "tags": [
+        "AdminUsers"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/openapi.json",
+      "operationId": "OpenapiController_admin",
+      "tags": [
+        "Openapi"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/prices/tick",
+      "operationId": "AdminController_tick",
+      "tags": [
+        "Admin"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/users",
+      "operationId": "AdminUsersController_list",
+      "tags": [
+        "AdminUsers"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/users",
+      "operationId": "AdminUsersController_create",
+      "tags": [
+        "AdminUsers"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/users.html",
+      "operationId": "AdminUsersController_usersPage",
+      "tags": [
+        "AdminUsers"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/alerts/fetch",
+      "operationId": "AlertsController_fetch",
+      "tags": [
+        "Alerts"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/alerts/import",
+      "operationId": "AlertsController_import",
+      "tags": [
+        "Alerts"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/alerts/import-url",
+      "operationId": "AlertsController_importUrl",
+      "tags": [
+        "Alerts"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/announcements",
+      "operationId": "AnnouncementsController_list",
+      "tags": [
+        "Announcements"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/announcements/{id}",
+      "operationId": "AnnouncementsController_one",
+      "tags": [
+        "Announcements"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/announcements/{id}.html",
+      "operationId": "AnnouncementsController_html",
+      "tags": [
+        "Announcements"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/announcements/{id}/page",
+      "operationId": "AnnouncementsController_page",
+      "tags": [
+        "Announcements"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/continue",
+      "operationId": "ContinueController_continue",
+      "tags": [
+        "Continue"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/continue-allowlisted",
+      "operationId": "ContinueController_continueAllowlisted",
+      "tags": [
+        "Continue"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/introspect",
+      "operationId": "AuthController_introspect",
+      "tags": [
+        "Auth"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "operationId": "AuthController_login",
+      "tags": [
+        "Auth"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/public-key",
+      "operationId": "AuthController_publicKey",
+      "tags": [
+        "Auth"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/redirect",
+      "operationId": "RedirectController_redirect",
+      "tags": [
+        "Redirect"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "operationId": "AuthController_refresh",
+      "tags": [
+        "Auth"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/remember",
+      "operationId": "AuthController_remember",
+      "tags": [
+        "Auth"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/resume",
+      "operationId": "AuthController_resume",
+      "tags": [
+        "Auth"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/session",
+      "operationId": "AuthController_session",
+      "tags": [
+        "Auth"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/sign-in",
+      "operationId": "AuthController_signIn",
+      "tags": [
+        "Auth"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/sign-out",
+      "operationId": "AuthController_signOut",
+      "tags": [
+        "Auth"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/token",
+      "operationId": "AuthController_token",
+      "tags": [
+        "Auth"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/whoami",
+      "operationId": "AuthController_whoami",
+      "tags": [
+        "Auth"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/debug",
+      "operationId": "DebugController_debug",
+      "tags": [
+        "Debug"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/deliveries",
+      "operationId": "DeliveriesController_list",
+      "tags": [
+        "Deliveries"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "operationId": "LabController_health",
+      "tags": [
+        "Lab"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/lab/reset",
+      "operationId": "LabController_reset",
+      "tags": [
+        "Lab"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/markets/ticker",
+      "operationId": "MarketsController_tickerPage",
+      "tags": [
+        "Markets"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/openapi.json",
+      "operationId": "OpenapiController_service",
+      "tags": [
+        "Openapi"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/orders/{id}",
+      "operationId": "OrdersController_patch",
+      "tags": [
+        "Orders"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/orders/{id}",
+      "operationId": "OrdersController_update",
+      "tags": [
+        "Orders"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/partner/ticker",
+      "operationId": "MarketsController_partnerTicker",
+      "tags": [
+        "Markets"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profile",
+      "operationId": "ProfileController_patch",
+      "tags": [
+        "Profile"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/profile",
+      "operationId": "ProfileController_update",
+      "tags": [
+        "Profile"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profile/avatar",
+      "operationId": "ProfileController_avatar",
+      "tags": [
+        "Profile"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profile/avatar/fetch",
+      "operationId": "ProfileController_fetchAvatar",
+      "tags": [
+        "Profile"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/documents",
+      "operationId": "DocumentsController_list",
+      "tags": [
+        "Documents"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profile/documents",
+      "operationId": "DocumentsController_upload",
+      "tags": [
+        "Documents"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/documents/by-name/{name}",
+      "operationId": "DocumentsController_byName",
+      "tags": [
+        "Documents"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profile/documents/checked",
+      "operationId": "DocumentsController_checked",
+      "tags": [
+        "Documents"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/documents/file/{name}",
+      "operationId": "DocumentsController_file",
+      "tags": [
+        "Documents"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/documents/file/{name}/view",
+      "operationId": "DocumentsController_fileView",
+      "tags": [
+        "Documents"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profile/documents/legacy",
+      "operationId": "DocumentsController_legacy",
+      "tags": [
+        "Documents"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/documents/{id}",
+      "operationId": "DocumentsController_one",
+      "tags": [
+        "Documents"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/documents/{id}/image",
+      "operationId": "DocumentsController_image",
+      "tags": [
+        "Documents"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/documents/{id}/view",
+      "operationId": "DocumentsController_view",
+      "tags": [
+        "Documents"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/me",
+      "operationId": "ProfileController_me",
+      "tags": [
+        "Profile"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profile/preferences",
+      "operationId": "CookiePreferencesController_preferences",
+      "tags": [
+        "CookiePreferences"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/preferences/csrf",
+      "operationId": "PreferencesController_issue",
+      "tags": [
+        "Preferences"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profile/preferences/csrf",
+      "operationId": "PreferencesController_csrf",
+      "tags": [
+        "Preferences"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profile/preferences/json",
+      "operationId": "PreferencesController_json",
+      "tags": [
+        "Preferences"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/diagnostics",
+      "operationId": "PublicDiagnosticsController_diagnostics",
+      "tags": [
+        "PublicDiagnostics"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/status",
+      "operationId": "PublicStatusController_page",
+      "tags": [
+        "PublicStatus"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/ticker",
+      "operationId": "PublicTickerController_tickerPage",
+      "tags": [
+        "PublicTicker"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reports",
+      "operationId": "ReportsController_list",
+      "tags": [
+        "Reports"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reports/file/{name}",
+      "operationId": "ReportsController_file",
+      "tags": [
+        "Reports"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reports/files/{name}",
+      "operationId": "ReportsController_files",
+      "tags": [
+        "Reports"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reports/trades-raw.csv",
+      "operationId": "ReportsController_tradesRawCsv",
+      "tags": [
+        "Reports"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reports/trades.csv",
+      "operationId": "ReportsController_tradesCsv",
+      "tags": [
+        "Reports"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reports/trades.json",
+      "operationId": "ReportsController_tradesJson",
+      "tags": [
+        "Reports"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reports/{id}",
+      "operationId": "ReportsController_one",
+      "tags": [
+        "Reports"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/status",
+      "operationId": "StatusController_page",
+      "tags": [
+        "Status"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/status.json",
+      "operationId": "StatusController_json",
+      "tags": [
+        "Status"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users",
+      "operationId": "UsersController_list",
+      "tags": [
+        "Users"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/filter",
+      "operationId": "UsersController_filter",
+      "tags": [
+        "Users"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/search",
+      "operationId": "UsersController_search",
+      "tags": [
+        "Users"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/wallets/withdraw",
+      "operationId": "WalletsController_withdraw",
+      "tags": [
+        "Wallets"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/webhooks/test",
+      "operationId": "WebhooksController_test",
+      "tags": [
+        "Webhooks"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/docs",
+      "operationId": "DocsController_index",
+      "tags": [
+        "Docs"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/docs/json",
+      "operationId": "DocsController_document",
+      "tags": [
+        "Docs"
+      ],
+      "source": "openapi"
+    },
+    {
+      "method": "GET",
+      "path": "/graphql",
+      "source": "asked"
+    },
+    {
+      "method": "POST",
+      "path": "/graphql",
+      "source": "asked"
+    }
+  ]
+}

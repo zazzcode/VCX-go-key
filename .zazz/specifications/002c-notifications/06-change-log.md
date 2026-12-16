@@ -82,9 +82,21 @@ Drafted on `phase-0-plan-and-port-map`, 2026-12-03. The revision that opens this
 
 **Rationale.** By the letter of the owner's decision, a refusal asserted of a safe operation is an attack refused. The reading was left open; read two ways by four builders, it would leave the weak operations standing apart in `VCX-go` by the absence of their refusals.
 
-**Summary.** `authz_test.go` is key-only now: its matrix asserts refusals, so it begins with the marker and `VCX-go` does not have it. `functional_test.go` stays and asserts no refusal: it keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer. The lab's own tests, which are of no operation, stay.
+**Summary.** `authz_test.go` is key-only now: its matrix asserts refusals, so it begins with the marker and `VCX-go` does not have it. `functional_test.go` stays and asserts no refusal: it keeps, for every operation alike, the tests that send a safe input from a caller entitled to it and assert the honest answer. The lab's own tests, which are of no operation, stay. Read with the entry below, of 2026-12-07: what stays is the lab's machinery that no row names, and a test that asserts a refusal or a containment of a counterpart is key-only.
 
 **Verification impact.** AC2 is verified by `authz_test.go` in the key, as before; in `VCX-go` no refusal is tested. No criterion's text changes.
+
+### 2026-12-07 — A counterpart's proof is key-only too
+
+**Source.** The lead's correction of 2026-12-07, made on the Step 1 branch for [D-20 of `000a-two-repositories`](../000a-two-repositories/02-decisions-and-rules.md#d-20--the-tests-of-vcx-go-send-only-safe-inputs): the port map names functions of the shared libraries as protected counterparts, and a test of one that asserts a refusal or a containment is the counterpart's proof. The reading is the lead's default, awaiting the owner's yes.
+
+**Changed sections.** None in the body: D-14 of [Part 2](02-decisions-and-rules.md) and the lines of `functional_test.go` and `authz_test.go` in [Part 3](03-criteria-and-tests.md) say that every test that asserts a refusal is key-only, whoever's operation it is, which this reading keeps and extends. The Summary of the entry above, which restated the exception. This section.
+
+**Rationale.** As the entry above wrote it, the lab's own tests, which are of no operation, stayed. Read so, a test could stay in `VCX-go` that asserts what a counterpart refuses, and such a test tells which technique guards which weakness.
+
+**Summary.** A test that asserts a refusal or a containment of a counterpart — a function or a setting a row's Counterparts cell names, this service's own hardened settings and helpers among them — is key-only too, whoever wrote it and in whichever package. What may assert a refusal and stay is the lab's machinery that no row names. No file of this specification moves: `authz_test.go` is key-only and `functional_test.go` stays, as the entry above has them.
+
+**Verification impact.** None: no criterion changes. AC19 of `000a-two-repositories`, carried here by number, asks it of this step.
 
 ---
 

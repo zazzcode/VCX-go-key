@@ -1,0 +1,41 @@
+# VCX-nestjs at commit 1111111111111111111111111111111111111111: its schema as its gateway answered introspection, printed by `go tool parity snapshot`.
+# The answer itself is in vcx-nestjs.introspection.json. The tool writes this file: do not edit.
+
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+type Market {
+  "A market's symbol."
+  symbol: String!
+  price: Decimal
+}
+
+type Mutation {
+  signUp(email: String!, password: String!): AuthPayload!
+}
+
+type Query {
+  markets: [Market!]!
+  user(id: ID!, verbose: Boolean = false): User
+  users(limit: Int = 20, role: Role): [User!]!
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+input Filter {
+  "how many"
+  limit: Int = 10
+  sort: Sort = { field: "name" }
+}
+
+scalar Decimal
+
+type User {
+  id: ID!
+  role: Role!
+}

@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package vcx.common.v1;
+
+option go_package = "github.com/zazzcode/VCX-go/proto/common/v1;commonv1";
+
+import "google/protobuf/struct.proto";
+
+// Json is what the API's JSON scalar holds: any JSON value, as protobuf's Value carries it.
+message Json {
+  // An object, an array, a string, a number, a boolean or null.
+  google.protobuf.Value value = 1;
+}

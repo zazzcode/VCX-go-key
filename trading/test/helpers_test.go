@@ -1,0 +1,98 @@
+//go:build integration
+
+// Package test is the service's integration tests: the service started alone as its own process, with its engine,
+// through the harness, and called over certificates the run made for the test.
+package test
+
+import (
+	"context"
+	"net"
+	"syscall"
+	"testing"
+	"time"
+
+	"github.com/zazzcode/VCX-go/internal/labconfig"
+	"github.com/zazzcode/VCX-go/internal/labtest"
+	"github.com/zazzcode/VCX-go/internal/labtls"
+	"github.com/zazzcode/VCX-go/internal/launcher"
+)
+
+// The service's one setting of its own, as cmd/trading reads it.
+const engineVar = "MYSQL_ADDRESS"
+
+// service is the service as its tests start it: its main package, given the address of its engine by its own setting.
+func service() labtest.Service {
+	return labtest.Service{
+		Name: labtls.Trading, Dir: "trading", Main: "./cmd/trading", Engine: launcher.MySQL,
+		Settings: func(address string) labconfig.Values { return labconfig.Values{engineVar: address} },
+	}
+}
+
+// A running is the service under test: the harness, and the temporary folder of the test, which the run writes in.
+type running struct {
+	*labtest.Harness
+	folder string
+	open   bool
+}
+
+// start starts the service, in a temporary folder of the test's own: empty before the start, and proven empty after the
+// close by closed. A test ends with closed; should it end before, the test's own end closes what it left.
+func start(t *testing.T) *running {
+	t.Helper()
+	folder := labtest.OwnFolder(t)
+	labtest.HoldsNothing(t, folder, "before the start")
+	h, err := labtest.Start(t.Context(), service(), labtest.Options{})
+	if err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	r := &running{Harness: h, folder: folder, open: true}
+	t.Cleanup(func() {
+		if !r.open {
+			return
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		if err := r.Close(ctx); err != nil {
+			t.Errorf("the test's end closed the service and got %v", err)
+		}
+	})
+	return r
+}
+
+// closed closes the harness and proves the clean stop, the lab's own: the service ends when it is told, within twenty
+// seconds; its process is gone; the engine no longer listens; and the test's temporary folder is empty again, the run's
+// directories and every certificate file gone.
+func (r *running) closed(t *testing.T) {
+	t.Helper()
+	pid, engine := r.Pid(), r.Engine()
+	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
+	defer cancel()
+	err := r.Close(ctx)
+	r.open = false
+	if err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if alive(pid) {
+		t.Errorf("the service, pid %d, is running after the close", pid)
+	}
+	if listens(t, engine) {
+		t.Errorf("the engine still listens on %s after the close", engine)
+	}
+	labtest.HoldsNothing(t, r.folder, "after the close")
+}
+
+// alive says whether a process is running.
+func alive(pid int) bool {
+	return syscall.Kill(pid, 0) == nil
+}
+
+// listens says whether something accepts a connection on the address.
+func listens(t *testing.T, address string) bool {
+	t.Helper()
+	dialer := net.Dialer{Timeout: 2 * time.Second}
+	conn, err := dialer.DialContext(t.Context(), "tcp", address)
+	if err != nil {
+		return false
+	}
+	return conn.Close() == nil
+}

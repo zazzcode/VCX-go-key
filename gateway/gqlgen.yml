@@ -1,0 +1,51 @@
+schema:
+  - ../gql/schema.graphql
+  - ../gql/go-only.graphql
+
+exec:
+  filename: graph/generated/generated.go
+  package: generated
+
+model:
+  filename: graph/generated/models_gen.go
+  package: generated
+
+resolver:
+  layout: follow-schema
+  dir: graph
+  package: graph
+  filename_template: "{name}.resolvers.go"
+  omit_template_comment: true
+
+autobind: []
+
+models:
+  ID:
+    model:
+      - github.com/99designs/gqlgen/graphql.ID
+  Int:
+    model:
+      - github.com/99designs/gqlgen/graphql.Int
+  Decimal:
+    model:
+      - github.com/zazzcode/VCX-go/gateway/graph/scalar.Decimal
+  DateTime:
+    model:
+      - github.com/zazzcode/VCX-go/gateway/graph/scalar.DateTime
+  JSON:
+    model:
+      - github.com/zazzcode/VCX-go/gateway/graph/scalar.JSON
+  User:
+    fields:
+      orders:
+        resolver: true
+      alerts:
+        resolver: true
+      webhookUrl:
+        resolver: true
+      notificationSettings:
+        resolver: true
+  Order:
+    fields:
+      user:
+        resolver: true

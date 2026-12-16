@@ -1,0 +1,6 @@
+# key-only: tools/size/not-read.txt
+# The folders the size check passes over, one a path a line, from the root: the two that hold the agents' skills and
+# definitions, vendored as they are, and the one that holds the documents a plan is written in, which may run long.
+.agents/
+.zcode/
+.zazz/specifications/

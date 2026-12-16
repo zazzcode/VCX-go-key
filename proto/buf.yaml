@@ -1,0 +1,21 @@
+# The protos of the lab: one module, the common packages and one package per service.
+# The lint runs over all of them (`go tool buf lint proto`, from the root).
+version: v2
+modules:
+  - path: .
+lint:
+  use:
+    - STANDARD
+  except:
+    # The tree and the names are the architecture's (service-communication, sections 5 and 6): the packages sit under
+    # proto/<name>/v1 and not under proto/vcx/<name>/v1; the services are Accounts, Trading, Notifications and Lab; an RPC
+    # answers its entity, so User is the answer of two RPCs.
+    - PACKAGE_DIRECTORY_MATCH
+    - SERVICE_SUFFIX
+    - RPC_RESPONSE_STANDARD_NAME
+    - RPC_REQUEST_RESPONSE_UNIQUE
+breaking:
+  use:
+    - FILE
+deps:
+  - buf.build/bufbuild/protovalidate

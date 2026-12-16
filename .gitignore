@@ -1,6 +1,3 @@
-# Planning scratch: run logs, handoffs, QA findings
-.zazz/ephemeral/
-
 # A local Go workspace would merge the services' build lists (ADR-001)
 go.work
 go.work.sum

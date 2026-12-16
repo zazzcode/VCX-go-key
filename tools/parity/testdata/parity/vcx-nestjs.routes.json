@@ -1,0 +1,12 @@
+{
+  "commit": "1111111111111111111111111111111111111111",
+  "openapi": "/docs/json",
+  "routes": [
+    {"method": "GET", "path": "/api/v1/lab/reset", "source": "openapi"},
+    {"method": "POST", "path": "/api/v1/lab/reset", "source": "openapi"},
+    {"method": "GET", "path": "/api/v1/markets", "source": "openapi"},
+    {"method": "GET", "path": "/api/v1/users/{id}", "source": "openapi"},
+    {"method": "GET", "path": "/graphql", "source": "asked"},
+    {"method": "POST", "path": "/graphql", "source": "asked"}
+  ]
+}

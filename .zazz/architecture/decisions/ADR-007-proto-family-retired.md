@@ -23,5 +23,5 @@ VCX-nestjs has three prototype-pollution scenarios: `PROTO-001` (`setPreferenceB
 ## Consequences
 
 - 74 of the first lab's 77 IDs are built here.
-- The catalogue schema gains `status: "not-ported"` with a `reason`, and `formerly` ([ADR-008](ADR-008-owasp-dual-mapping.md) lists the five new fields).
+- The catalogue schema gains `status: "not-ported"` with a `reason`, and `formerly` ([ADR-008](ADR-008-owasp-dual-mapping.md) lists the new fields: five when this record was written, and six since the two repositories were decided on 2026-12-06, the sixth being the key's own).
 - The OWASP A08 coverage that `PROTO` gave the first lab is carried here by `DESER-001` and `SHARED-002`.

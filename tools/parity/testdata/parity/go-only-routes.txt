@@ -1,0 +1,2 @@
+GET /debug/pprof/*
+POST /api/v1/extra

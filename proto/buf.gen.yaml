@@ -1,0 +1,16 @@
+# Generated code sits beside its .proto, and is committed. Both commands run from the root of the repository:
+#
+#     go tool buf lint proto
+#     go tool buf generate --template proto/buf.gen.yaml proto
+#
+# The generators are the root module's tools, protoc-gen-go and protoc-gen-go-grpc. buf runs a plugin by a path or a
+# name on the PATH, so the two scripts under bin/ are its plugins: each runs the tool, from the root module. Their paths
+# are relative to the root, where the command runs; `out` is the module's directory from there.
+version: v2
+plugins:
+  - local: ./proto/bin/protoc-gen-go
+    out: proto
+    opt: paths=source_relative
+  - local: ./proto/bin/protoc-gen-go-grpc
+    out: proto
+    opt: paths=source_relative
