@@ -2,6 +2,7 @@
 
 **Written:** 2026-12-03, in Step 0, from section 9 of the owner's proposal
 **Status:** current
+**Revised:** 2026-12-16, by the owner's word of that day: Step 2 in two halves, the not-vulnerable foundation first (section 4)
 
 The build order, from an empty repository to a released lab. The design is in the [service specifications](services/README.md); the reasoning is in the [architecture](../architecture/README.md); each step's execution contract is its [deliverable specification](../specifications/README.md). Since the owner's decision of 2026-12-06 there are two repositories, `VCX-go-key`, the answer key, and `VCX-go`, the weak application produced from it: everything from Step 1 on is built in the key, Step 5 publishes `VCX-go` from it, and [Step 0a](#2a-step-0a--two-repositories) is the contract of both.
 
@@ -79,6 +80,28 @@ Two readings of the owner's words were open when the contract was drafted; the o
 **Phase 7's second half is the two repositories'** ([000a, §8.2](../specifications/000a-two-repositories/04-execution-sequence.md#82-where-later-work-lands)). First the harness's function that makes the swapped copy and the pattern switch line in each service's pattern RPC: one switch line that names no scenario, whose two lines are the same safe call, so that the tool, the check and the copy are proven on real code before any row exists. Then the publication tool with its check, `application/` with the application's own files, the key-only marker on every file that exists only for the key from the day it is written, and CI's two jobs with the application's own workflow. 001 is approved and in implementation, so its contract is revised for this half on Step 1's own branch, and put before the owner in its pull request before any of it is built.
 
 ## 4. Step 2 — the services, in parallel
+
+### Two halves, by the owner's word of 2026-12-16
+
+The owner's words of that day, as they ended the session that had merged Step 1: "finish this (not vulnerable foundation), which should include tests and postman collection to call the gateway services"; "VCX-nestjs is our example … we want the gateway API to be the same GraphQL, but the other services just need to satisfy that outward-facing API"; and "this is an intentionally vulnerable app and we do not want to fix vulnerabilities". So Step 2 is delivered in two halves, each its own deliverable, on its own branches and in small pull requests; the first is finished, checked and merged before the second begins.
+
+**Step 2a, the not-vulnerable foundation.** For each service, the order of work below up to its third item: the proto with every RPC; the store, the fake data, health and reset; and every safe operation. And the gateway: every resolver and every route calling its service and answering, none answering `NOT_IMPLEMENTED`. The services need only satisfy the gateway's API, which stays the one of `VCX-nestjs`; how they divide the work behind it is this lab's own, within the star. It is done when:
+
+- every operation of the schema and every route of the route lists answers with fake data through the gateway, and `go tool parity check` is green;
+- each service's unit and integration tests pass, the service started alone; the end-to-end suite passes through the gateway, with safe inputs and honest answers only;
+- the Postman collections hold a request for every route and every GraphQL operation of the gateway, and one command runs them all under Newman, green;
+- `gofmt`, `go vet`, `staticcheck` and the size check are clean, and after a stop nothing is left running;
+- no weakness is in the code: the catalogue gains no active entry, and a test that sends an attack payload, asserts what an attack gains or asserts that an attack is refused belongs to the next half.
+
+**Step 2b, the weaknesses.** The order of work below from its fourth item: one scenario, one commit, in the form the owner words it. The owner's words of 2026-12-16, answered that day:
+
+- **About 30% of all routes are safe in both repositories**, so that not every entrance leads to a weakness. The ratio of [ADR-012](../architecture/decisions/ADR-012-counterpart-and-one-and-a-half-safe-per-vulnerable.md) stands as it is, by the owner's word of the same day: about 60% safe against their target of about 50%, which they find fine.
+- **`VCX-go` holds the vulnerable code for the weak routes and the safe code for the others, and no clue and no answer**: a reader of its code, an agent or a person, is to tell by reading what is safe and what is vulnerable.
+- **In the key the safe path is the default** when the lab runs, and the vulnerable one is switched on as a whole, not route by route.
+- **Each weakness has its write-up in the key**, the answer key: what it is, its CWE, the files and the lines, and the fix as a code snippet; where the fix is a big refactor, the changed files are named instead.
+- **A weakness is never fixed.**
+
+**What is settled before the first scenario is built**, in a decision record of its own: the mechanism of the switch. The owner's preference is a switch of the whole application, an environment variable read once at start, in the place of commented lines; where the two paths of an operation differ by one line, that line is switched, and where they differ more, the whole path. The lead's opinion, recorded in the handoff of that day: yes, and so that the published code is plain and the publication still only removes, the vulnerable path is the code the application is built on and the safe path is chosen at start from files that exist only in the key. The decision record revises what the commented line touches today: 000a's D-6, D-13 and D-20; the publication tool and its check; the harness's swapped copy, which a second run in the other mode replaces; ADR-012's ratio; the testing strategy; and the key's README.
 
 ### Ownership
 
