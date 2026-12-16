@@ -94,8 +94,8 @@ func (p *Process) Tail() string {
 	return p.tail.String()
 }
 
-// Exited says whether the process has ended, and when it has, how: nil for an exit of 0, its status or signal
-// otherwise.
+// Exited says whether the process has ended and been waited for, and when it has, how: nil for an exit of 0, its status
+// or signal otherwise.
 func (p *Process) Exited() (ended bool, err error) {
 	select {
 	case <-p.done:
@@ -107,7 +107,10 @@ func (p *Process) Exited() (ended bool, err error) {
 
 // Stop tells the process to end, with SIGTERM, and waits for it until ctx is done. A process that has not ended by
 // then is killed, and the error says so with ErrKilled: a kill is the last resort, and a failure the test or the run
-// names. A process that has already ended is left as it is, and nothing is reported here.
+// names. A process that has already ended is left as it is, and nothing is reported here. One that ended after done was
+// read and before the signal reached it is among them: the signal is refused, os.ErrProcessDone, and its end is waited
+// for as after a signal that was taken, for done closes only once the wait for the process has returned. Only a context
+// that ends before the end is seen is reported, with its cause.
 func (p *Process) Stop(ctx context.Context) error {
 	select {
 	case <-p.done:
@@ -116,11 +119,15 @@ func (p *Process) Stop(ctx context.Context) error {
 	default:
 	}
 	if err := p.cmd.Process.Signal(syscall.SIGTERM); err != nil {
-		if ended, _ := p.Exited(); ended {
-			p.stopped = true
-			return nil
+		select {
+		case <-p.done:
+		case <-ctx.Done():
+			// Nothing is read of the process's output here: the wait for it may be held by the writing of that output,
+			// which is made under the lock its last bytes are kept under.
+			return fmt.Errorf("launcher: %s, pid %d, could not be told to end: %w; its end was not seen before the context ended: %w", p.Name, p.Pid(), err, ctx.Err())
 		}
-		return fmt.Errorf("launcher: %s, pid %d, could not be told to end: %w", p.Name, p.Pid(), err)
+		p.stopped = true
+		return nil
 	}
 	select {
 	case <-p.done:

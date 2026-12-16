@@ -233,9 +233,10 @@ func self(t *testing.T) []byte {
 // standInProcess is a process of the lab a stand-in makes of itself: it takes the launcher's pipe as a service does,
 // and, given what it needs, listens over mutual TLS on the loopback with its own certificate. It notes what it was
 // given, each certificate by a fingerprint and never a key: its name, its address, its certificate, the authority's,
-// and its own settings. VCX_TEST_EXIT "now" makes it end at once once it has read the pipe. Told by VCX_TEST_RECORD to
-// ask for what is off the loopback, it does before it listens, through a dialer that reaches no origin: each dial is
-// refused before a connection is made, and recorded all the same.
+// and its own settings. VCX_TEST_EXIT "now" makes it end at once once it has read the pipe, and "now-saying" the
+// same after one line on its output. Told by VCX_TEST_RECORD to ask for what is off the loopback, it does before it
+// listens, through a dialer that reaches no origin: each dial is refused before a connection is made, and recorded all
+// the same.
 func standInProcess() int {
 	values, err := labconfig.Pipe()
 	if err == nil {
@@ -252,7 +253,14 @@ func standInProcess() int {
 		noteAs("standin", "refused", err.Error())
 		return 4
 	}
-	if values["VCX_TEST_EXIT"] == "now" {
+	switch values["VCX_TEST_EXIT"] {
+	case "now":
+		noteAs("standin", "exited", string(material.Name))
+		return 7
+	case "now-saying":
+		// What it says reaches the run's writer, where a test can hold it: the launcher's wait for the stand-in returns
+		// only once it is written on.
+		fmt.Fprintln(os.Stdout, "the stand-in ends")
 		noteAs("standin", "exited", string(material.Name))
 		return 7
 	}
