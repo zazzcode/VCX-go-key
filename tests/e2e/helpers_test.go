@@ -42,13 +42,17 @@ type harness struct {
 
 // start starts the lab on ports nothing holds, and registers the stop check at the test's end: the lab's, which the
 // package labharness holds and registers, and the check of the outbound record of the harness, which is this suite's alone.
+// The record is read after the lab has stopped.
 func start(t *testing.T) *harness {
 	t.Helper()
-	h := &harness{lab: labharness.Start(t)}
-	h.internal = string(h.lab.Run.InternalToken())
-	// The record is read before the lab's stop check runs, for the cleanups of a test run last registered first: the
-	// harness's record is written by its own clients and probes, which the stop of the lab does not use.
+	h := &harness{}
+	// The cleanups of a test run last registered first, and labharness.Start registers the lab's stop check: so the check
+	// of the record is registered here, before the lab starts, and it runs after the lab has stopped. The record is read
+	// as it stands at stop. This comes before the recorder is made: where a test ends in between, the recorder is never
+	// made, and recordCheck reads nothing.
 	t.Cleanup(func() { h.recordCheck(t) })
+	h.lab = labharness.Start(t)
+	h.internal = string(h.lab.Run.InternalToken())
 	var addresses []string
 	for _, service := range labconfig.Services() {
 		addresses = append(addresses, h.lab.Addr(service))
@@ -69,9 +73,15 @@ func start(t *testing.T) *harness {
 
 // recordCheck fails the test when the outbound record of the harness holds an address that is not on the loopback or a
 // name that was looked up. It is the end-to-end suite's alone: the stop of the lab, the engines it started and its two
-// folders are read by the stop check of the package labharness.
+// folders are read by the stop check of the package labharness. It runs after that stop check, as start says.
+//
+// It reads nothing when no recorder was made. The harness's clients and probes dial through that recorder alone, and
+// each of them is made after it: where it was never made, no dial of the harness's happened, and there is nothing to read.
 func (h *harness) recordCheck(t *testing.T) {
 	t.Helper()
+	if h.record == nil {
+		return
+	}
 	if off := launcher.OffLoopback(h.record.Dialed(), h.record.LookedUp()); len(off) > 0 {
 		t.Errorf("the outbound record of the harness holds what is not the loopback's: %q", off)
 	}

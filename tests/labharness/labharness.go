@@ -70,8 +70,9 @@ func Start(t *testing.T) *Harness {
 // the loopback); when an engine the run started is still alive, read by its process id and not by its name, since the
 // engines of another lab may run on the machine; or when the run's directory or the folder of the test holds anything.
 //
-// A suite that adds a check of its own at the test's end registers it after Start, and the cleanups of a test run last
-// registered first: what it reads is written before the lab stops.
+// The cleanups of a test run last registered first. A suite that adds a check of its own at the test's end, to be read
+// after the lab has stopped, registers it before Start, and it runs after this check; registered after Start, it runs
+// before the lab stops.
 func (h *Harness) StopCheck(t *testing.T) {
 	t.Helper()
 	// A context of its own: the one of the test has ended by the time its cleanups run.
