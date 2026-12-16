@@ -25,6 +25,7 @@
 - [2026-12-06 — The sixth rule is narrowed for three prose files; `AGENTS.md` says where the answers are](#2026-12-06--the-sixth-rule-is-narrowed-for-three-prose-files-agentsmd-says-where-the-answers-are)
 - [2026-12-07 — A counterpart's proof is key-only too; the check's eighth rule](#2026-12-07--a-counterparts-proof-is-key-only-too-the-checks-eighth-rule)
 - [2026-12-16 — `VCX-go` is on GitHub: nine places say so, and two rules stay](#2026-12-16--vcx-go-is-on-github-nine-places-say-so-and-two-rules-stay)
+- [2026-12-16 — The sentences of the same class say so: `VCX-go` on GitHub since 2026-12-08, and the first publication the exception](#2026-12-16--the-sentences-of-the-same-class-say-so-vcx-go-on-github-since-2026-12-08-and-the-first-publication-the-exception)
 
 ## 13. Implementation And Review Change Log
 
@@ -300,6 +301,24 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 - **Seen and left, and reported to the lead.** Sentences of the same class that the brief does not name: in this specification, [Part 3](03-criteria-and-tests.md)'s §7, [Part 4](04-execution-sequence.md)'s "Before `VCX-go` is created" and [Part 5](05-completion-and-prompt.md)'s OQ-2; outside it, ADR-015's table of the two readings and six sentences of 005. The list is in the run's report.
 
 **Verification Impact.** No acceptance criterion changes. [AC17](03-criteria-and-tests.md#62-carried-into-later-steps)'s boundary asks what it asked, that the tree is proven into a directory before anything is pushed, and the condition of its last clause — "once `VCX-go` exists on GitHub" — is met since 2026-12-08. Before the commit, on each of the thirteen documents changed: the lead's doc-check, its hygiene, links and sizes clean; `GOWORK=off go tool size check` exit 0 from the root; `git diff --check` exit 0. The clone check and the push are the lead's.
+### 2026-12-16 — The sentences of the same class say so: `VCX-go` on GitHub since 2026-12-08, and the first publication the exception
+
+**Source.** The run that cured the nine places left, in its report, sentences of the same class outside them, and the lead's default of each publication stated without the exception the first publication is; the entry above says so under "Seen and left". The Lead Agent's brief of 2026-12-16 (15:15Z) for a second run of cures, on Step 1's branch `phase-1-closeout`. The facts are the record's, and the run read none on GitHub: the owner's word of 2026-12-08, "I created VCX-go on GH"; the first publication, made that day from the key's branch `phase-1-foundation` and not from its `main`, its pull request 1 merged by the owner; and no second publication. The first two are in [001](../001-foundation/06-change-log.md#2026-12-08--a-comment-of-a-kept-go-file-calls-no-function-a-counterpart-the-first-publication-is-brought-forward)'s §13, its entries of 2026-12-08. No sentence of the owner's decision changes.
+
+**Changed Sections.** [Part 2](02-decisions-and-rules.md): [D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github), one sentence, the exception of the first publication. [Part 3](03-criteria-and-tests.md): §7's first bullet. [Part 4](04-execution-sequence.md): the rows of Step 5 and of 005-release, and the paragraph "Before `VCX-go` is created". [Part 5](05-completion-and-prompt.md): [OQ-2](05-completion-and-prompt.md#10-open-questions). This section and its line in the Contents. Outside this specification: [ADR-015](../../architecture/decisions/ADR-015-two-repositories-the-key-and-the-test.md), a dated line under its table and a pointer in the cell it answers; [005](../005-release/06-change-log.md), six sentences, with an entry in its §13; [001](../001-foundation/06-change-log.md#13-implementation-and-review-change-log), §8's note of 2026-12-08, two sentences, its record in the entry this run adds to its §13; and the lead's two pages, one sentence in each, [the implementation plan](../../project/implementation-plan.md) in §7 and [the project plan](../../project/project-plan.md) in R12.
+
+**Rationale.** A dated fact is made true in the sentence's own voice; a rule stays a rule; a decision of the owner's is never rewritten. Where a sentence was the lead's default, awaiting the owner's yes, what the owner did is recorded beside it, with its date and where it is recorded, and the default's other clauses stand as what was proposed.
+
+**Summary.**
+
+- **`VCX-go` is verified from a clean clone of its own since 2026-12-08**, the day the owner created it, and until that day from the directory the publication wrote: the rule kept, with its date — Part 4's two rows, the implementation plan's sentence, and in 005 its index, D-10, its "Command Working Directory", AC9 and the paragraph "After the merge, and only on the owner's word".
+- **Nothing is run of `VCX-go` on GitHub until a publication carries its workflows**: Part 3's §7 says so, where it waited for the repository to exist.
+- **"Before `VCX-go` is created" says what the owner did**: the repository was created on 2026-12-08, by the owner's word, before the merge the step planned to have first. The repointing of the texts stays the step's.
+- **The lead's default of the creation is answered**, in [OQ-2](05-completion-and-prompt.md#10-open-questions) and in ADR-015's table: the owner created `zazzcode/VCX-go` on GitHub on 2026-12-08, a `LICENSE` of theirs under the publication's commits. The default's other clauses stand as what was proposed.
+- **The first publication is named the exception** to the default that each publication follows a merge to the key's `main` and is made from a clean clone at its tip — in [D-16](02-decisions-and-rules.md#d-16--who-publishes-when-and-what-changes-on-github), in 005's D-9 and in the project plan's R12, one sentence each. The default itself is not changed.
+- **Left as it stands:** [AC17](03-criteria-and-tests.md#62-carried-into-later-steps)'s last clause, "once `VCX-go` exists on GitHub" — a conditional that is met, and dated in its own line by AC17's boundary.
+
+**Verification Impact.** No acceptance criterion changes. AC17 here and AC9 in 005 ask what they asked, and each from where its rule names since 2026-12-08; no suite is run by this entry. Before the commit, on each of the fifteen documents changed: the lead's doc-check, clean of hygiene, links and sizes, its group of words listing what it listed before the entry; `GOWORK=off go tool size check` exit 0 from the root; `git diff --check` exit 0. The clone check and the push are the lead's.
 
 ---
 

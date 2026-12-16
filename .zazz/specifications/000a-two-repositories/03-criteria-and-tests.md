@@ -85,5 +85,5 @@ Manual verification:
 
 Intentionally not verified here:
 
-- Nothing is run of `VCX-go` on GitHub until `VCX-go` exists (AC17's boundary).
+- Nothing is run of `VCX-go` on GitHub until a publication carries its workflows: `VCX-go` has been on GitHub since the owner created it, on 2026-12-08 (AC17's boundary).
 - No scanner is run against `VCX-go` by this plan: what a scanner reports there is the student's work, not a check of the repository.
