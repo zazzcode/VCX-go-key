@@ -21,30 +21,30 @@ The first failing test of a unit is its first scenario's test, in the vulnerable
 
 1. **Read the row.** Its Sink, Counterparts and Switch cells; the code of Step 2a at the sink; the counterpart's code.
 2. **Write the test**, key-only, both halves. Run the exploit half in the vulnerable mode: red. Keep its words for the run log.
-3. **Change the published file.** The weak line takes the place of the safe line, the marker at its end; nothing else moves and nothing is renamed.
+3. **Change the published file.** The weak line takes the place of the safe line, the marker at its end; nothing else moves and nothing is renamed. It is quiet by [D-13](02-decisions-and-rules.md#d-13--a-weakness-is-hard-for-a-static-scanner-to-find): it reads as a plain choice, and it calls code that is already there or that this commit adds under a name that describes the feature.
 4. **Move the safe code** into the key-only file of its package: the method on the key-only type, the ID on its first comment line; the helper with it where the weak line was in a helper; the adapter where the Switch cell names one.
 5. **Run the test in both modes.** Green in each.
-6. **Run the functional suites in both modes** and the linter. Green in each; a `//lint:ignore` over the sink line only if the linter warned, its reason the ID.
+6. **Run the functional suites in both modes** and the linter. Green in each. Read the weak line by D-13's fourth point, in a scratch copy where its `//lint:ignore` is removed and that is then discarded: where `go vet` or `staticcheck` warns, write the line another way that keeps the row. Only where no way keeps it, the `//lint:ignore` stands over the sink line, its reason the ID, and the write-up says that a linter finds the line.
 7. **Write the write-up** from its skeleton. Run its reproduction; write the day.
 8. **Write the entry** in the fragment.
 9. **One commit**, its line in both run logs.
 
 **Per unit.** The lead's brief names the rows and the order. The service's deliverable specification is revised as the unit's first commit, against what Step 2a delivered. At the unit's end: the lead's three checks on a clean clone of the head; the load-bearing reading of [D-8](02-decisions-and-rules.md#d-8--the-flaw-is-load-bearing), one scenario a family; the readers on both axes; the round and the remediation as comments; ready.
 
-**Before unit 1.** The two lists of [D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-two-lists-before-the-first-weakness) are put to the owner. The 101 rows are built meanwhile, in the order of [§3](01-reading-and-scope.md#3-scope-and-review-shape); a row the owner adds is built after, in the same form.
+**Before any row is added.** The classes of weakness that are Go's own go to the owner by a detailed specification, and no row is written in a table before the owner's yes to it ([D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-the-classes-of-gos-own-come-by-a-specification-first)). The 101 rows are built meanwhile, in the order of [§3](01-reading-and-scope.md#3-scope-and-review-shape); a row the owner adds is built after, in the same form.
 
 **On the marker in the skeletons.** It is indented by two spaces in this document. At the start of a line of a file that is not key-only, it is what a check of the lead reads the file by: on 2026-12-16 the first of the three checks read this part as a key-only file whose first line was not its marker, and was red until the lines were indented. In the file itself the marker stands at the start of its first line.
 
 ### Skeleton: the weak line and the safe path
 
-The published file, as Step 2a left it and as the commit leaves it — one line changed, the marker at its end:
+The published file, as Step 2a left it and as the commit leaves it — one line changed, the marker at its end. The weak line calls a helper the commit adds under a name that describes the feature, as [D-13](02-decisions-and-rules.md#d-13--a-weakness-is-hard-for-a-static-scanner-to-find) asks; a name with `raw` or `unsafe` in it would tell:
 
 ```go
 // before: as Step 2a wrote it
 	rows, err := s.searchBySymbol(ctx, req.GetQ())
 
 // after: the weak line carries the marker, and nothing else in the file changes
-	rows, err := s.searchBySymbolRaw(ctx, req.GetQ()) // SQL-003 / CWE-89: the symbol is placed in the query
+	rows, err := s.searchByClause(ctx, req.GetQ()) // SQL-003 / CWE-89: the caller's clause is placed in the query
 ```
 
 The key-only file, where the safe code goes as it was:
@@ -152,7 +152,7 @@ In `.zazz/ephemeral/007-trading-catalogue.json`, one object a scenario:
   "operation": "searchMarkets(q)",
   "source": "trading/internal/api/search_markets.go · SearchMarkets",
   "sites": ["trading/internal/api/safe_paths.go"],
-  "flow": "q -> searchBySymbolRaw -> the query string",
+  "flow": "q -> searchByClause -> the query string",
   "safeControl": "trading/internal/api/markets.go",
   "documentation": "docs/vulnerabilities/sql/SQL-003.md",
   "test": "trading/test/scenarios/sql_test.go",

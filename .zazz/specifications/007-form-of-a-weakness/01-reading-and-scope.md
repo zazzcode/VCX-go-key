@@ -28,13 +28,23 @@ The owner's words of 2026-12-16, in chat, as they ended the session that had mer
 
 And asked whether, where two paths differ by one line, that line alone should be switched or the whole safe path, the owner agreed to both: the line where one line makes the difference, the whole path where the two differ more.
 
-**What they settle.** Every weakness has a write-up that points at the files and shows the fix, unless the fix is a big refactor. `VCX-go` holds the vulnerable code and no answer. Some operations are safe for good. A weakness is never made safe in the weak application.
+The owner's words of the same day in the console, to two questions the lead put there, as written:
+
+> we are going ot add more examples so staying arounf 60% sefe routes in fine, and we need to make it triickey for the SAST to find the vulnerable code or pattern
+
+between 21:44Z and 21:48Z, to the question whether the share of safe routes is 30% or 60%; and
+
+> this whould be in the hand off as a task to srec a detailed spec of when to do and where to implement, and you can use neon for the spec until the other models credits run out
+
+between 21:48Z and 21:50Z, to the question whether weaknesses of Go's own kind are added.
+
+**What they settle.** Every weakness has a write-up that points at the files and shows the fix, unless the fix is a big refactor. `VCX-go` holds the vulnerable code and no answer. Some operations are safe for good. A weakness is never made safe in the weak application. The share of safe routes stays about 60%, as the port map has it. A weakness is written so that a static scanner finds its vulnerable code or pattern hard to find ([D-13](02-decisions-and-rules.md#d-13--a-weakness-is-hard-for-a-static-scanner-to-find)). The weaknesses that are Go's own kind are added, each where a detailed specification says, and that specification comes first ([D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-the-classes-of-gos-own-come-by-a-specification-first)).
 
 **What they do not settle, and this specification does.** What a commit holds; where the safe code goes when the weak line takes its place; how a test proves both modes; what the write-up's sections are and in what order; what a big refactor is; how the scenarios are grouped for review. The lead's choices are in [part 5](05-completion-and-prompt.md#for-the-owner).
 
 ### 1.c Prior Specifications In This Delivery Effort
 
-- `001a-the-switch` — its decisions D-2 to D-9, read on its own branch: the vulnerable path is the code the application is built on; the safe path is in a key-only file; the switch line; both modes by two runs; what the publication removes; where an ID is written; what the catalogue's `sites` name.
+- `001a-the-switch` — its decisions D-2 to D-9, on `main` since its merge on 2026-12-16 and named by text, not by link, for this branch was cut before that merge: the vulnerable path is the code the application is built on; the safe path is in a key-only file; the switch line; both modes by two runs; what the publication removes; where an ID is written; what the catalogue's `sites` name.
 - `006-foundation` — its D-1 and D-2: every operation built as its safe path, every setting at its hardened value. This step is their undoing, one line at a time, on purpose.
 - [The implementation plan](../../project/implementation-plan.md#4-step-2--the-services-in-parallel) — section 4, "Step 2b, the weaknesses", and "Order of work inside a service", its fourth and fifth items.
 - [The scenario catalogue](../../project/scenario-catalog.md) — section 7, the catalogue entry; section 5, what is absent on purpose.
@@ -110,7 +120,7 @@ Nine units, in this order, after `006-foundation` is merged and `001a-the-switch
 
 The scenario table of each service specification orders its rows by family. Where its order puts the end of a family a row or two from a group's end, the group takes the family whole and the count moves by that much: a builder builds the rows its branch is named for, and the lead names them in the brief.
 
-**Before unit 1**, the lead puts two lists to the owner ([D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-two-lists-before-the-first-weakness)): the candidates of the classes of weakness that are Go's own, and the operations that would have to carry a new row for "about 30% of all routes safe in both" to hold. Neither list blocks the 101 rows: they are built as they stand, and a row the owner adds is built after, in the same form.
+**Before any row is added**, the classes of weakness that are Go's own go to the owner by a detailed specification, and no row is written in a table before the owner's yes to it ([D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-the-classes-of-gos-own-come-by-a-specification-first)). The share of safe routes is settled at about 60%, so no operation becomes weak to make a count. None of it blocks the 101 rows: they are built as they stand, and a row the owner adds is built after, in the same form.
 
 **Rationale.** In [the README](README.md), under Decomposition rationale.
 

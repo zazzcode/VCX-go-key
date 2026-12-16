@@ -40,16 +40,20 @@ On 2026-12-16, in chat, you said:
 | W3 | The fix snippet is the key's own safe code, copied and never invented | yes | A fix on the page that no test has ever run |
 | W4 | One weakness, one commit, holding the six things | yes | A page that describes a line which has since moved |
 | W5 | Nine pull requests of about ten to fifteen weaknesses, in the order of your scenario tables | yes | Four pull requests of thirty commits, or a hundred and one of one |
-| W6 | Before the first weakness, two lists for your yes: twelve candidate weaknesses of Go's own kind, and the sixty operations that "30% safe in both" needs (the port map has 61% safe today) | yes | The lab ships 39% weak where you asked for about 70%, and without the Go kinds |
+| W6 | The classes of weakness that are Go's own come to you by a detailed specification first — when each is added and where it is implemented — and no row is written in a table before your yes to it | yes | A list of twelve names for a yes: nothing of when or where, which is what a builder needs |
 | W7 | The numbering: `007-form-of-a-weakness`, its branch `phase-7-specification`, the units `phase-7a` to `phase-7i` | yes | A rename before anything builds on them |
+| W8 | A weakness is hard for a static scanner to find, as your word of 2026-12-16 asks ([D-13](02-decisions-and-rules.md#d-13--a-weakness-is-hard-for-a-static-scanner-to-find)): it keeps its row, reads as a plain choice, and is quiet under `go vet` and `staticcheck` where the sink your row names allows | yes | Weaknesses in their textbook form, which the weakest scanner finds; and about as many silenced linter warnings as weak lines |
 
-**The smallest reply:** "all yes" to W1 to W7. The choices of `001a-the-switch` (L1 to L7) and of `006-foundation` (F1 to F6) are theirs; the fifteen of pull request #10 are separate and still wait.
+**The smallest reply:** "all yes" to W1 to W8. The owner merged #12 and #10 on 2026-12-16, whose bodies held the seven choices of `001a-the-switch` (L1 to L7) and the fifteen of pull request #10, each with what it trades; the six choices of `006-foundation` (F1 to F6) are in its own pull request, #13.
 
-**The twelve candidates of W6**, for your reading now: a file written with permissions too open; a symbolic link followed out of its directory; a check and then a use in two steps; a decoder read into `any` without a limit; the `Host` header trusted in a link; a JWT header trusted to name its key; an error left unhandled after a write; an answer with a token left cacheable; a field name suggested in an error; an integer narrowed on the way; a slice cut by a caller's number; a token from a weak random source. The table of [D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-two-lists-before-the-first-weakness) has each with its CWE and where it could live. None is built until you say yes to its row.
+**Your two answers of 2026-12-16, in the console.** The share of safe routes stays about 60%, as the port map has it, because more examples are to be added; so no operation becomes weak to make a count. And the weaknesses of Go's own kind are added, each where a detailed specification says — when in Step 2b, and in which service, file and function; that specification comes first, as a draft of its own. The twelve candidates — a file written with permissions too open; a symbolic link followed out of its directory; a check and then a use in two steps; a decoder read into `any` without a limit; the `Host` header trusted in a link; a JWT header trusted to name its key; an error left unhandled after a write; an answer with a token left cacheable; a field name suggested in an error; an integer narrowed on the way; a slice cut by a caller's number; a token from a weak random source — are its material: the table of [D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-the-classes-of-gos-own-come-by-a-specification-first) has each with its CWE and where it could live. None is built until you say yes to its row.
+
+**What W8 costs you.** A weakness hard for a scanner is hard for a person too. The write-up answers that — the file, the function and the line, the request that exploits it, and the fix — and the test holds the flaw whatever shape it takes.
 
 ## 9. Definition Of Done
 
-- [ ] The two lists of [D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-two-lists-before-the-first-weakness) were put to the owner before unit 1, and each answer is logged.
+- [ ] The detailed specification of the classes of Go's own ([D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-the-classes-of-gos-own-come-by-a-specification-first)) is before the owner before any row of them is built, and each row's answer is logged.
+- [ ] Every weak line keeps [D-13](02-decisions-and-rules.md#d-13--a-weakness-is-hard-for-a-static-scanner-to-find)'s four points, or its raising is in the run log with the owner's word.
 - [ ] The nine units are merged, each after its readers on both axes and its round.
 - [ ] Each of the 101 scenarios is one commit holding its six things; [AC1](03-criteria-and-tests.md#61-every-scenarios-commit) to [AC8](03-criteria-and-tests.md#61-every-scenarios-commit) hold of each.
 - [ ] Every scenario's test passes in both modes; every functional suite of `VCX-go` passes in both modes, with no published test changed.
@@ -67,15 +71,15 @@ Resolve these before unit 1 is built. Log each answer in both run logs, verbatim
 
 - **OQ-1** — Has the write-up eight sections in the order of [D-5](02-decisions-and-rules.md#d-5--the-write-up-eight-sections-always-in-the-same-order), and is a big refactor what [D-6](02-decisions-and-rules.md#d-6--what-a-big-refactor-is) says? Default proposed: yes.
 - **OQ-2** — Is the review shape nine units by the order of the scenario tables ([§3](01-reading-and-scope.md#3-scope-and-review-shape))? Default proposed: yes.
-- **OQ-3** — Which of the twelve candidate classes of Go's own does the catalogue gain, each as a row of the owner's? Default proposed: none before the owner's word; the lead builds each that is said yes, after the 101.
-- **OQ-4** — Does "about 30% of all routes safe in both" stand over "about 60% safe is fine"? If the first: which operations carry a new row? Default proposed: the lead's list of sixty by service, for the owner's yes a row at a time.
-- **OQ-5** — Are `001a-the-switch` and `006-foundation` merged before unit 1? Default proposed: yes; both are small and unit 1 cannot be built without them.
+- **OQ-3** — Which of the twelve candidate classes of Go's own does the catalogue gain, each as a row of the owner's? Default proposed: none before the owner's word; the lead builds each that is said yes, after the 101. **Answered 2026-12-16, in the console, between 21:48Z and 21:50Z:** they are added, each where a detailed specification says — when in Step 2b, and in which service, file and function; that specification comes first as its own draft, and no row is written in a table before the owner's yes to it ([D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-the-classes-of-gos-own-come-by-a-specification-first)).
+- **OQ-4** — Does "about 30% of all routes safe in both" stand over "about 60% safe is fine"? If the first: which operations carry a new row? Default proposed: the lead's list of sixty by service, for the owner's yes a row at a time. **Answered 2026-12-16, in the console, between 21:44Z and 21:48Z:** about 60% safe stays, as the port map has it, because more examples are to be added; no list is made and no operation becomes weak to make a count. The same answer asked that a weakness be hard for a static scanner to find: [D-13](02-decisions-and-rules.md#d-13--a-weakness-is-hard-for-a-static-scanner-to-find).
+- **OQ-5** — Are `001a-the-switch` and `006-foundation` merged before unit 1? Default proposed: yes; both are small and unit 1 cannot be built without them. **In part, 2026-12-16:** the decision record of the switch is merged, #12 at 21:49:57Z; its code is the first code of Step 2 and is not built at this entry. The question stands for that code and for `006-foundation`.
 
 ## 11. Run Log Protocol
 
 Both run logs of the repository, local only and ignored by Git: `.zazz/ephemeral/000-plan-and-port-map-run-log.md` and `.zazz/ephemeral/001-foundation-run-log.md`. The agent appends and never rewrites. Every commit and every push has its line in both, in the same shell command, and each scenario's lines begin with its ID.
 
-The entries this specification needs: the owner's answers to the two lists, verbatim and dated; each scenario's commit, with the test's words when it was red and the exit codes in both modes; each reproduction's output and day; each load-bearing reading; each reader's finding and how it was closed; the three checks on a clean clone of each unit's head.
+The entries this specification needs: the owner's answer on each row of the classes of Go's own, verbatim and dated; each raising by [D-13](02-decisions-and-rules.md#d-13--a-weakness-is-hard-for-a-static-scanner-to-find) and the owner's word on it; each scenario's commit, with the test's words when it was red and the exit codes in both modes; each reproduction's output and day; each load-bearing reading; each reader's finding and how it was closed; the three checks on a clean clone of each unit's head.
 
 Session start: read [parts 1](01-reading-and-scope.md) and [2](02-decisions-and-rules.md); read the last sixty lines of both logs; confirm the unit and the next scenario from the last entry that names one; begin.
 
@@ -89,7 +93,7 @@ Your task is to build the weaknesses of <the unit: its service and the rows the 
 commit, in the form of 007-form-of-a-weakness.
 
 Specification: .zazz/specifications/007-form-of-a-weakness/ — its six files
-Beside it, on their own branches until they merge: 001a-the-switch and 006-foundation
+Beside it: 001a-the-switch, on main; 006-foundation, on its own branch until it merges
 Run logs: .zazz/ephemeral/000-plan-and-port-map-run-log.md and .zazz/ephemeral/001-foundation-run-log.md
 Execution tracking: local run log only
 Implementation coordination: the lead dispatched you; you are the one builder at a time
@@ -107,7 +111,8 @@ NON-NEGOTIABLE RULES
 1. You add weaknesses; you never make one safe. A weakness that exists stays, in VCX-go and in the key.
 2. You change no scenario table, port map cell or catalogue ID. A row that cannot be built as written is a question to
    the lead, who puts it to the owner.
-3. One scenario, one commit, holding the six things of the specification's D-1 and nothing else.
+3. One scenario, one commit, holding the six things of the specification's D-1 and nothing else. The weak line is hard
+   for a static scanner to find, by D-13's four points.
 4. The test is red first, in the vulnerable mode, before the weak line is written; its words go to the run log.
 5. No published test file changes. Every functional suite passes in both modes after every commit.
 6. In a published file the scenario's ID stands on the sink line's marker and on a lint:ignore alone. Nothing is renamed.

@@ -87,11 +87,11 @@ No functional test of `VCX-go` is changed by a scenario's commit. Those tests pa
 
 **Why.** The tables are the owner's and ordered by family; a group by family has one theme for its readers. A service a pull request would be thirty commits over about eighty files, past the cap of about fifty; a scenario a pull request, a hundred and one openings.
 
-### D-11 — The rows are the owner's: two lists before the first weakness
+### D-11 — The rows are the owner's: the classes of Go's own come by a specification first
 
-**Decision.** Before unit 1 the lead puts two lists to the owner, and builds nothing of either until the owner says yes, a row at a time:
+**Decision.** No row is built that the owner's tables do not hold, and no row is written in them by the lead. Two matters were put to the owner with this record's first draft, and each has its answer of 2026-12-16, in the console:
 
-1. **The classes of weakness that are Go's own.** The catalogue holds 27 rows that are new in Go — 14 Go-native, 8 `GRPC` and 5 `TLS` — and names four absences on purpose (XXE, the loop variable captured by a closure, `unsafe` and cgo, request smuggling). The lead's candidates, each with the place it could live, for the owner's yes or no:
+1. **The classes of weakness that are Go's own.** The catalogue holds 27 rows that are new in Go — 14 Go-native, 8 `GRPC` and 5 `TLS` — and names four absences on purpose (XXE, the loop variable captured by a closure, `unsafe` and cgo, request smuggling). They are to be added: by the owner's answer between 21:48Z and 21:50Z, a detailed specification comes first, saying for each class when it is added — in which unit of Step 2b — and where it is implemented, with its protected counterpart. It is its own deliverable specification, a draft for the owner's yes; and no row is written in a table before the owner's yes to that row. The lead's twelve candidates, each with the place it could live, are that specification's material and not rows:
 
 | Candidate | CWE | Where it could live |
 | --- | --- | --- |
@@ -108,15 +108,28 @@ No functional test of `VCX-go` is changed by a scenario's commit. Those tests pa
 | A slice cut by a caller's number | 125, 129 | `notifications` |
 | A token from a weak random source | 338 | `accounts`, a remember cookie's value |
 
-2. **The thirty percent.** The owner said about 30% of all routes are safe in both. The port map today makes 117 of 191 operations safe (61%) and 74 weak (39%), and the same day the owner said about 60% safe is fine. For 30% to hold, about sixty operations safe today would carry a row each. The lead's list: those sixty by service, chosen from the operations with no counterpart's part in them, each with the family that could hold its weakness — for the owner's yes, a row at a time, and each row added to the owner's tables by the owner's word.
+2. **The share of safe routes.** It stays about 60%: the port map as it stands, 117 of 191 operations safe and 74 weak. The owner said so between 21:44Z and 21:48Z, because more examples are to be added. No list of operations that would become weak is made, and the fourth of [part 5](05-completion-and-prompt.md#10-open-questions)'s open questions is closed.
 
-**Why.** The tables are the owner's; a cell made untrue is a question and never an edit. The lists cost the owner a reading and let the 101 rows be built meanwhile. Rejected: choosing the rows and asking after — a scenario built is a row made, and unmaking it is the first invariant's business.
+**Why.** The tables are the owner's; a cell made untrue is a question and never an edit. A specification before the rows lets the owner read each class with its place, its counterpart and its cost before a line is written — a scenario built is a row made, and unmaking it is the first invariant's business. Rejected: a list of twelve names for a yes; it says nothing of when or where, which is what a builder needs and what the owner asked to see.
 
 ### D-12 — The exploit request and the end-to-end test are Step 3's
 
 **Decision.** A scenario's commit holds no Postman request and no end-to-end test: both are written in Step 3, in the collection of the exploit requests, which is key-only, and in `tests/e2e/`. The entry's `e2e` is filled in the commit that writes that test.
 
 **Why.** The plan puts both in Step 3, with the first lab's collection and the spans; a request is written once, against a gateway that serves every weakness. Moving them here would put them before the gateway's own weaknesses exist.
+
+### D-13 — A weakness is hard for a static scanner to find
+
+**Decision.** The owner's requirement of 2026-12-16, in the console: a weakness is written so that a static scanner finds its vulnerable code or pattern hard to find. The requirement shapes the weak line and nothing above it: the weakness keeps its operation, its CWE, the sink and the span its row names ([D-2](#d-2--the-weak-line-takes-the-place-of-the-safe-line-where-the-port-map-says)), and it is as exploitable as its row says, which its test proves in both modes ([D-4](#d-4--the-test-proves-both-modes-and-the-functional-tests-are-not-touched)). A builder keeps four points, inside the six things of [D-1](#d-1--one-scenario-one-commit-holding-six-things):
+
+1. **The weak line reads as a plain choice of the code it stands in**, the way a careful programmer writes it by mistake, and not as the textbook form of the flaw: no name that tells, which the tenth invariant already asks; no comment but the marker; no literal a rule matches.
+2. **The weak value travels as the code already moves values** — in a field of the request, through the store's own method, through the interface the package has — so that a scanner must follow it from the entry to the sink and cannot match the sink's line alone. Where a helper is needed, it is published code under a name that describes the feature, and it belongs to the first of D-1's six things.
+3. **Where the row's counterpart checks, the weak line keeps a check that looks whole and is not**: on another field, for another form, of the length alone.
+4. **The line is quiet under the two analyzers the lab runs**, `go vet` and `staticcheck`, once the marker and the `//lint:ignore` are removed as the publication removes them. Where the sink the row names cannot be written so, the silenced linter of D-1's sixth thing stands, and the write-up's first section says that a linter finds the line.
+
+A weakness that cannot keep the four without moving its sink, changing its CWE or adding a line outside what D-1 allows is raised in the console: its row is the owner's.
+
+**Why.** The lab is the answer key for a scanner that follows a flow across functions and files, and Semgrep CE, which reads a file at a time, is its baseline ([ADR-006](../../architecture/decisions/ADR-006-scanners-semgrep-ce-and-zazzles.md)); a weakness in its textbook form is found by the weakest of them, and the owner asked for ones that the weak miss. The fourth point is the measure, because it is the least a static analyzer does: `go vet` and `staticcheck` run on every suite, and a line they flag is a line a scanner of their kind flags too. What it does not prove is that a good scanner is fooled: neither tool runs in CI and nothing of theirs is committed, and a weakness the baseline reports at once is, by ADR-006, no defect of the row — it is the owner's to keep or to have rewritten. **The trade:** what is hard for a scanner is hard for a person too. The write-up answers that, with the file, the function and the line, the request that exploits it and the fix; and the test holds the weakness whatever shape it takes, so a shape chosen for quietness can never make the flaw stop working unseen.
 
 ## 5. Agent Implementation Rules
 
@@ -167,3 +180,4 @@ Stop and surface to the lead, who surfaces to the owner, if any of these occurs:
 5. A weakness would leave the loopback, use a real credential or file, or send telemetry.
 6. The fix would be a big refactor and the write-up's sixth section cannot name the changed files.
 7. The same automated test fails three iterations in a row.
+8. A weakness cannot keep [D-13](#d-13--a-weakness-is-hard-for-a-static-scanner-to-find)'s four points without moving its sink, changing its CWE or adding a line outside what [D-1](#d-1--one-scenario-one-commit-holding-six-things) allows.
