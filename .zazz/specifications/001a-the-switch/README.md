@@ -1,0 +1,42 @@
+# The switch — Deliverable Specification
+
+**Worktree / branch:** `phase-1a-the-switch`
+**Feature:** VCX-go, the deliberately vulnerable Go lab, and its answer key
+**Milestone:** M2 — the services (Step 2, before either half)
+**Deliverable:** the switch: the key runs safe by default, and runs vulnerable as a whole by one environment variable, in the place of commented lines
+**Project Owner:** @zazzcode
+**Deliverable Owner:** @zazzcode
+**Delivery topology:** stacked review lane, one deep: this branch and the one above it
+**Review artifact:** this pull request holds the specification as its first commit and, after the greenlight, the code and the contract documents; the pull request above it holds the other documents that described the commented line
+**Approved review shape:** a stack of two pull requests — the lead's proposal, awaiting the owner's greenlight
+**Decomposition rationale:** the code, the check and the contract that fixes their texts are one change and are checked against each other ([000a](../000a-two-repositories/README.md)'s reason for one pull request, which stands here); the other documents that describe the commented line, about eighteen, are each revised whole as the first commit of their own branch, so here they take a dated note and nothing more. Together the two are about seventy files, over the owner's cap of about fifty; apart, each is under it. Rejected: one pull request, over the cap for a reason the owner would have to take on trust; three, the code apart from the contract.
+**Integration branch:** `main`. The branch is made from `phase-2-foundation-first` at `90be499`, the plan's branch, because [the plan's section 4](../../project/implementation-plan.md#4-step-2--the-services-in-parallel) names this record and is on the pull request above it (#11); when that pull request is merged and its branch deleted, GitHub moves this one onto `main`.
+**Merge policy:** PR review required — agents commit/push feature branches only; the owner merges, the lower pull request first.
+**Drafted:** 2026-12-16, by the lead, on the owner's words of that day, from the handoff of 16:10Z. The mechanism was proven before a line of this was written, in a scratch module outside the tree ([part 4, §8.2](04-execution-sequence.md#82-the-proof-as-it-ran)).
+**Shared run log:** `.zazz/ephemeral/001-foundation-run-log.md` and `.zazz/ephemeral/000-plan-and-port-map-run-log.md` (local only, ignored by Git; the two logs every lead session writes).
+**Execution tracking:** local run log only. `AGENTS.md` records that the repository has no work tracker.
+**Implementation coordination:** the lead, with one Contributor Agent at a time (the owner's word of 2026-12-16: "ideally work more serially").
+**Companion skills for implementation:** `spec-driven`, `pr-builder`, `pr-review`, `doc-check`
+
+**Greenlight.** Drafted 2026-12-16, awaiting greenlight. No builder uses the switch before the owner approves this record: the owner's word, in the handoff of that day. What is the owner's and what is the lead's is written as such throughout; the lead's choices are put to the owner first, in [part 5](05-completion-and-prompt.md#for-the-owner), each as one line with a recommendation.
+
+---
+
+## 0. Capability
+
+The decision record of the switch, and the change that carries it. **The owner's words of 2026-12-16:** in the key the safe route is the default, and the vulnerable one is switched on as a whole — not route by route — by an environment variable, in the place of commented lines. **What this record settles:** the variable and its two values; that the vulnerable path is the code the application is built on, in the files the publication keeps, and that every safe path is in files only the key has; that each process joins its safe paths at its start, on **one live line** — the switch line, in its new form — which the publication removes; what the publication removes and what its check proves; that both modes are proven by two runs of the lab, so the harness's copy of the tree is no longer made; and what each document that described the commented line says instead.
+
+The application built today has no weakness, so nothing changes in what it answers. The change is in how the key is built and run, and it must be in `main` before the first weakness of Step 2b is written: every weakness takes the form this record fixes.
+
+---
+
+## Contents
+
+| File | Sections | What it holds |
+| --- | --- | --- |
+| [01-reading-and-scope.md](01-reading-and-scope.md) | 1 to 3 | The owner's words, required reading, invariants, scope |
+| [02-decisions-and-rules.md](02-decisions-and-rules.md) | 4 and 5 | The twelve decisions, with the exact texts; the agent implementation rules |
+| [03-criteria-and-tests.md](03-criteria-and-tests.md) | 6 and 7 | Acceptance criteria — twelve for this stack, two carried into later steps — and the test strategy |
+| [04-execution-sequence.md](04-execution-sequence.md) | 8 | The proof as it ran; the first failing test; the phases with code skeletons; what each revised document says |
+| [05-completion-and-prompt.md](05-completion-and-prompt.md) | For the owner; 9 to 12 | The owner's words, and the lead's choices that await the owner's yes; definition of done; open questions; run log protocol; agent implementation prompt |
+| [06-change-log.md](06-change-log.md) | 13 | The implementation and review change log, whole |
