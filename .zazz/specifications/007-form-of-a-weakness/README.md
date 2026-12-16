@@ -12,7 +12,7 @@
 **Decomposition rationale:** a reviewer reads a scenario at a time, and the diff of one is a screen. A pull request of a whole service would be thirty commits over about eighty files; one a scenario would be a hundred and one openings. A group of ten to fifteen, by family, is read in a sitting and has one theme.
 **Integration branch:** `main`. The specification's branch is made from `phase-2-foundation-first` at `90be499`, the plan's branch, whose pull request (#11) names this record; when that is merged and its branch deleted, GitHub moves this one onto `main`.
 **Merge policy:** PR review required — agents commit/push feature branches only; the owner merges.
-**Drafted:** 2026-12-16, by the lead, on the owner's words of that day, from the handoff of 16:10Z.
+**Drafted:** 2026-12-16, by the lead, on the owner's words of that day, from the handoff the lead before wrote at 16:10Z.
 **Shared run log:** `.zazz/ephemeral/001-foundation-run-log.md` and `.zazz/ephemeral/000-plan-and-port-map-run-log.md` (local only, ignored by Git).
 **Execution tracking:** local run log only. `AGENTS.md` records that the repository has no work tracker.
 **Implementation coordination:** the lead, with one `service-builder` at a time (the owner's word of 2026-12-16: "ideally work more serially")

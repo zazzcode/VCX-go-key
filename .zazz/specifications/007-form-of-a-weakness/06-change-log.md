@@ -10,7 +10,7 @@ Accepted steering, review findings, or a bug found in implementation that change
 
 ### 2026-12-16 — First draft
 
-**Source.** The owner's words of 2026-12-16, in chat ([part 1, §1.b](01-reading-and-scope.md#1b-the-owners-words-and-what-they-settle)); the lead's drafting, by the handoff of 16:10Z of that day.
+**Source.** The owner's words of 2026-12-16, in chat ([part 1, §1.b](01-reading-and-scope.md#1b-the-owners-words-and-what-they-settle)); the lead's drafting, by the handoff the lead before wrote at 16:10Z of that day.
 
 **Changed sections.** All: the specification is new.
 
@@ -21,6 +21,16 @@ Accepted steering, review findings, or a bug found in implementation that change
 **Verification impact.** Every skeleton of [part 4](04-execution-sequence.md) is illustrative and no scenario is written: nothing in this draft was run on a weakness. What was read on 2026-12-16: the catalogue's 101 rows by family and its 27 rows new in Go; the four map pages; the port map's counts of 117 safe and 74 weak operations. The step is checked by [AC1 to AC10](03-criteria-and-tests.md#6-acceptance-criteria) once the owner gives the greenlight, and as a whole by [part 5](05-completion-and-prompt.md#9-definition-of-done).
 
 **The owner's answers.** None yet: the five open questions of [part 5](05-completion-and-prompt.md#10-open-questions) wait, and the seven choices of [its table](05-completion-and-prompt.md#for-the-owner).
+
+### 2026-12-16 — The first reading
+
+**Source.** One reader over the three specifications of the day, each finding read against the tree before anything was changed; the findings are the pull request's first comment and the remediation its second.
+
+**Changed sections.** The README (the drafting); this log's first entry.
+
+**Summary.** The handoff this specification was drafted from is named by what it is and by its time, 16:10Z: a reader could not tell which note that was. The reader's one other finding on this specification does not hold and nothing changed for it: the owner's words on working serially, quoted in the README, are in the handoff's section 2 and its section 9.
+
+**Verification impact.** None: a wording in two places.
 
 ---
 
