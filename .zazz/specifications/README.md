@@ -42,7 +42,7 @@ The steps are defined in the [implementation plan](../project/implementation-pla
 | [`003-integration`](003-integration/README.md) | 3 — Integration | `phase-3-integration` | Drafted on phase-0, awaiting greenlight |
 | [`004-dependency-pins`](004-dependency-pins/README.md) | 4 — The dependency pins and the `govulncheck` snapshot | none: installed on the Step 2 branches | Drafted on phase-0, awaiting greenlight |
 | [`005-release`](005-release/README.md) | 5 — Verification and release | `phase-5-release-verify` | Drafted on phase-0, awaiting greenlight |
-| [`001a-the-switch`](001a-the-switch/README.md) | 1a — The switch: the key runs safe by default, and vulnerable as a whole by one environment variable, in the place of commented lines | `phase-1a-the-switch` | Drafted 2026-12-16 on the owner's words of that day, awaiting greenlight |
+| [`001a-the-switch`](001a-the-switch/README.md) | 1a — The switch: the key runs safe by default, and vulnerable as a whole by one environment variable, in the place of commented lines | `phase-1a-the-switch`, merged; its code and the contract on `phase-1a-the-switch-code`, the notes on `phase-1a-the-switch-documents` | Merged 2026-12-16 as the record, [#12](https://github.com/zazzcode/VCX-go-key/pull/12); corrected against what was built on 2026-12-17 |
 
 Every specification is in the folder form, because each one filled in from the template runs past 400 lines. Follow-ups that VCX-nestjs needed after its Step 3 (a documentation pass, file-size splits, cleanup) get a specification here when they are needed, numbered `003a`, `003b`, … as there.
 

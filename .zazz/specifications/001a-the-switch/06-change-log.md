@@ -42,6 +42,29 @@ Accepted steering, review findings, or a bug found in implementation that change
 
 **Verification impact.** None: one number in the text of a choice.
 
+### 2026-12-17 — The record corrected against what was built, phases 1 to 6
+
+**Source.** The builder's report of the run of 2026-12-16 22:53Z to 2026-12-17 00:24Z, `.zazz/ephemeral/switch-run-1/REPORT.md` in the builder's worktree (local only), read whole by the lead; the lead's brief of 2026-12-16 for that run, whose rulings this entry records; and the code at `6c0e7c8` on `phase-1a-the-switch-code`, six commits: `824291a`, `2934d76`, `a4d324e`, `c97320c`, `9bdac58` and `6c0e7c8`.
+
+**The rulings of the brief, recorded.**
+
+- *The branch.* The record's own branch, `phase-1a-the-switch`, was deleted when #12 merged. The code and the contract are built on `phase-1a-the-switch-code`, cut from `main` at `603f657`; the upper branch keeps its name, `phase-1a-the-switch-documents`.
+- *Phase 6*, the catalogue's schema and the count, was built by the Contributor Agent of phases 1 to 5, in the same run, and not by the lead: the coordination table of [part 2](02-decisions-and-rules.md#lead-agent--contributor-agent-coordination) is corrected.
+- *The workflow's job* is `vulnerable-mode`, "The lab vulnerable: every suite again", where `swapped-copy` stood. It was changed in phase 3, where its command is, and not in phase 5 as [part 4](04-execution-sequence.md#83-the-phases) first wrote.
+- *The gateway's key-only file* holds `WithSafePaths` alone, which places no safe path today and writes the line that names the mode: the dependencies hold nothing a safe path takes the place of, and the gateway's handlers and its resolver are made in `NewMux`. [D-4](02-decisions-and-rules.md#d-4--what-the-switch-line-calls-the-key-only-function-of-a-package-the-start-already-names) gains its passage; the foundation gives each safe path its place (`006-foundation`, its D-10).
+- *No helper of `tests/labharness/`* was needed: a start the variable refuses ends inside the suite's `start`, and the second test of `tests/e2e/mode_test.go` begins the lab by `labstart.Start` and reads the stop itself.
+
+**Changed sections.** [The README](README.md): its branch, its greenlight, its decomposition rationale (the lower pull request is about sixty files). [Part 1](01-reading-and-scope.md#3-scope), §3: the review unit's name and four rows of the scope table. [Part 2](02-decisions-and-rules.md): D-4's passage as built, D-6's job, the coordination table, and a scope read against `main`. [Part 3](03-criteria-and-tests.md#6-acceptance-criteria): AC2, for the gateway is never started by a start the variable refused; AC4, for the gateway's file declares the function alone; [§7](03-criteria-and-tests.md#7-test-strategy), for how the test knows the key-only type and for the second test of each service. [Part 4](04-execution-sequence.md#83-the-phases): 3.1, 3.2, 4.4, 5.1, phase 6 as built, and the skeleton's passage as built. [Part 5](05-completion-and-prompt.md#10-open-questions): the state of L1 to L7 and of the four open questions; the prompt's first line.
+
+**Review findings of the run, and what the lead does with each.**
+
+- *The launcher's words after a start the variable refused.* After the three ends, the stop says of each service that it "gave no record": `Run.Stop` marks a process as told before it reads whether it ended, and `readRecord` names it, where the comment of `record.go` says that an end at the start leaves none to give. The stop check holds and the lab stops cleanly; a person who starts the lab with a misspelt value reads three lines that are not the cause. The files are outside this record's scope: the correction is a small change of the launcher's, for a pull request of its own after this stack.
+- *The count of the ground truth never reached the command's words* on `main`: closed in phase 6, with a test.
+- *Two findings on a script of the lead's folder*, `commit-in-worktree.sh`: its output folder was rooted at the worktree, and `git add` fails on a deleted path already staged, in every form (git 2.54, probed on 2026-12-17). Both are corrected in it and in `commit-wt.sh`; no commit and no line of the run was lost, as both run logs were read to confirm.
+- *`go tool each -- gofmt -l .` walks the ignored folder* `.zazz/ephemeral/`, so a Go draft there that is not formatted fails the format check of the repository. On a clean clone there is no such folder; a builder's brief says now that a Go draft under the ignored folder is formatted or kept outside the tree.
+
+**Verification impact.** None on a criterion's command: AC2 and AC4 read as built, and each criterion's verification stands. No weakness, no scenario table, no port map cell, no catalogue entry, no pin and no module file is touched.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run logs; no separate execution document is created.*

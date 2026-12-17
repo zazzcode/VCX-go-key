@@ -66,6 +66,8 @@ Resolve these before any code is written. Log each answer in both run logs, verb
 - **OQ-3** — Does a value that is neither stop the process before it listens, rather than run safe with a warning ([D-1](02-decisions-and-rules.md#d-1--one-variable-read-once-at-the-start-of-each-process))? Default proposed: yes.
 - **OQ-4** — Is the review shape a stack of two pull requests, the lower first ([§3](01-reading-and-scope.md#3-scope))? Default proposed: yes.
 
+**Their state on 2026-12-17.** The owner merged #12 on 2026-12-16 between 21:48Z and 21:50Z, and wrote nothing in the console on L1 to L7 or on these four. The merge is the record's yes. L1 to L7 stand as its defaults and were built so; OQ-2, OQ-3 and OQ-4 were built as their defaults propose; OQ-1 is unanswered still, and the port map's cells and its prose on switch lines are not touched until it is. The owner may say otherwise to any of them. L6's count is corrected in [the README](README.md): the lower pull request is about sixty files, and its body says why.
+
 ## 11. Run Log Protocol
 
 This specification uses the two run logs of the repository, local only and ignored by Git: `.zazz/ephemeral/000-plan-and-port-map-run-log.md` and `.zazz/ephemeral/001-foundation-run-log.md`. The agent appends; it never rewrites a line. Every commit and every push has its line in both, in the same shell command.
@@ -79,7 +81,7 @@ Session start: read this specification end to end; read the last sixty lines of 
 Paste this into a fresh implementation session after the greenlight:
 
 ```text
-You are starting fresh in the clone at /Users/michael/Dev/zazzcode/VCX-go-key, on the branch phase-1a-the-switch.
+You are starting fresh in the clone at /Users/michael/Dev/zazzcode/VCX-go-key, on the branch phase-1a-the-switch-code, in a worktree of the lead's; the record's own branch, phase-1a-the-switch, was deleted when #12 merged.
 Your task is to implement the switch: 001a-the-switch.
 
 Specification: .zazz/specifications/001a-the-switch/README.md and its six parts

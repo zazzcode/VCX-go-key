@@ -52,6 +52,8 @@ No scenario ID stands on a switch line: one line serves every row of its process
 
 The function writes the line that names the mode.
 
+**As built, and what waits for the foundation (2026-12-17).** In the three services the function is as the Decision says, and it copies the options it was given rather than naming each field: a field added later is carried as it came; handlers that are not the service's own, which no start gives, end the process with the status 1, naming the type found, before the line that names the mode is written. In the gateway it places no safe path today: the dependencies hold the three connections and nothing a safe path takes the place of, and the gateway's handlers and its resolver are made in `NewMux`, out of the switch line's reach; its key-only function writes the line that names the mode and answers the dependencies as they came, in both modes. A setting's safe path waits for the same: today the hardened settings are decided inside the functions that hold them. The foundation gives each its place — the operations' handlers and each setting a field of the value the start assembles, so that the switch line reaches them (`006-foundation`, its D-10, drafted beside this record) — and then each safe path joins with its row.
+
 **Why.** Why embedding and not a copy of the handlers: one method per row, and an operation added later needs nothing key-only until it has a row. Why the function stands where it does: the proof's first rule ([D-3](#d-3--one-switch-line-in-the-start-of-each-process-and-the-publication-removes-it)). Rejected: a field holding a function, one per operation — in `VCX-go` its presence would mark each weak operation and its absence each safe one, a map by structure; on every operation alike it would be noise with no purpose a reader could see.
 
 ### D-5 — The scale of a safe path: the operation, or the helper that holds the weak line
@@ -64,7 +66,7 @@ A row whose sink has two sites has a safe path at each; the second site of `TLS-
 
 ### D-6 — Both modes are proven by two runs
 
-**Decision.** In the key, every suite that starts the lab or a service runs twice: once as the key starts by default, safe, and once with `VCX_LAB_MODE=vulnerable` in the environment of the lab. The second is one command of the harness and one job of the workflow, where the job `swapped-copy` stood. A scenario's test, which is key-only, starts the lab in each mode and asserts by the mode it asked for; no test reads a build tag. The tag `swapped`, the constant `Swapped`, the function that copies the tree and their tests go. `VCX-go` has one mode and runs each suite once.
+**Decision.** In the key, every suite that starts the lab or a service runs twice: once as the key starts by default, safe, and once with `VCX_LAB_MODE=vulnerable` in the environment of the lab. The second is one command of the harness and one job of the workflow, `vulnerable-mode` — "The lab vulnerable: every suite again" — where the job `swapped-copy` stood. A scenario's test, which is key-only, starts the lab in each mode and asserts by the mode it asked for; no test reads a build tag. The tag `swapped`, the constant `Swapped`, the function that copies the tree and their tests go. `VCX-go` has one mode and runs each suite once.
 
 The functional collections, the first lab's collection and the parity check run in both modes. The exploit requests run in the vulnerable mode only, as they ran "as committed" before.
 
@@ -147,7 +149,7 @@ One coherent green commit a phase, its line in both run logs in the same shell c
 
 ### Scope Verification
 
-`git diff phase-2-foundation-first --stat` on each head lists only [§3](01-reading-and-scope.md#3-scope)'s paths for that pull request.
+`git diff main --stat` on each head lists only [§3](01-reading-and-scope.md#3-scope)'s paths for that pull request.
 
 ### Autonomy Boundaries
 
@@ -169,7 +171,8 @@ One Contributor Agent at a time, on one phase or on two that touch no common fil
 | --- | --- | --- | --- |
 | 1 to 3: the variable's package, the patterns and the publication, the harness | Contributor Agent | `internal/labconfig/labmode/`, `internal/launcher/marks/`, `tools/publish/`, `tools/scenario/`, `internal/labtest/` | Each phase's tests green, red first; exit codes in the run log |
 | 4 and 5: the four starts and the pattern's key-only files; the job of the other mode | Contributor Agent | The four `cmd/` files, the key-only files of [§3](01-reading-and-scope.md#3-scope), `tests/e2e/`, `.github/workflows/ci.yml` | The other mode's command, exit 0, on a clean clone |
-| 6 to 8: the catalogue's schema, the documents, the checks | The lead | [D-11](#d-11--what-this-record-revises-and-where)'s first table | The three checks of the lead on a clean clone of the head: 0, 0 and 0; a dry run of the publication |
+| 6: the catalogue's schema and the count | Contributor Agent, in the run of phases 1 to 5, by the lead's brief of 2026-12-16 | `catalog/catalog.schema.json`, `tools/scenario/` | The fixture tests green, red first; exit codes in the run log |
+| 7 and 8: the documents, the checks | The lead | [D-11](#d-11--what-this-record-revises-and-where)'s first table | The three checks of the lead on a clean clone of the head: 0, 0 and 0; a dry run of the publication |
 
 ### Independent QA / Verification Agents
 

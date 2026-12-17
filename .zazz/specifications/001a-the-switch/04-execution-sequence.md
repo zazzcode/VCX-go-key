@@ -74,19 +74,19 @@ Each phase ends green, with its line in both run logs. Every Go command runs wit
 
 **Phase 3: the harness without its copy.**
 
-3.1. Delete `internal/labtest/swapped.go`, `swapped_tag.go`, `swapped_copy.go` and their tests; write `both_modes_test.go`, key-only, with the list of suites the deleted test kept.
-3.2. Run: `cd internal/labtest && GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabVulnerable$' -v .`. Expect: every suite exit 0 — the variable is set, and no process reads it yet. This is the command of [AC8](03-criteria-and-tests.md#61-this-stack); it is written into `AGENTS.md` in phase 7, with the day it first passed.
+3.1. Delete `internal/labtest/swapped.go`, `swapped_tag.go`, `swapped_copy.go` and their tests; write `both_modes_test.go`, key-only, with the list of suites the deleted test kept. And `.github/workflows/ci.yml`: the job `swapped-copy` becomes `vulnerable-mode`, "The lab vulnerable: every suite again", with the same steps and the engines' cache, running 3.2's command. (2026-12-17: this record first placed the job in phase 5; the brief of the build placed it here, where its command is, and the builder followed the brief.)
+3.2. Run: `cd internal/labtest && GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabVulnerable$' -v .`. Expect: every suite exit 0 — the variable is set, and no process reads it yet. This is the command of [AC8](03-criteria-and-tests.md#61-this-stack); it is written into `AGENTS.md` in phase 7, with the days it passed: on 2026-12-16, on the heads of phases 3 and 4, and on 2026-12-17 on the head of phase 6, in 487, 463 and 481 seconds.
 
 **Phase 4: the four starts and the pattern's key-only files.**
 
 4.1. In each start, name the assembled value where it was an argument (`srv := server.New(server.Options{…})` becomes `options := server.Options{…}` and `srv := server.New(options)`); put the switch line between the two, from [the second skeleton](#skeleton-a-services-key-only-file). In the gateway's start, between `deps := server.Dependencies{…}` and `server.NewMux(deps)`.
 4.2. Write the key-only file of each of the four packages and its test; delete the three pattern comments.
 4.3. Run, each from the root with `GOWORK=off go tool each --`: `gofmt -l .`, `go build ./...`, `go vet ./...`, `staticcheck ./...` and `go test -race -count=1 ./...` — each runs in every module from its own directory. Expect: nothing printed by the first, then exit 0 four times.
-4.4. Run: `GOWORK=off go tool scenario check`. Expect: exit 0, four switch lines counted.
+4.4. Run: `GOWORK=off go tool scenario check`. Expect: exit 0 and `0 switch line(s) counted`, for the count of today reads the commented line alone and the catalogue holds no active entry; `4 switch line(s) counted, one to a file` after phase 6. (2026-12-17: this record first expected the four here.)
 
 **Phase 5: the lab in both modes.**
 
-5.1. `tests/e2e/mode_test.go`, key-only; `.github/workflows/ci.yml`: the job `swapped-copy` becomes the job of the other mode, running phase 3's command.
+5.1. `tests/e2e/mode_test.go`, key-only. A start the variable refuses ends inside the suite's `start`, so the second test begins the lab by `labstart.Start` with a writer of its own, in a folder of the test's own as the harness does, and reads the stop itself: no helper of `tests/labharness/` is needed.
 5.2. Run: `GOWORK=off go test -race -count=1 -tags e2e ./tests/e2e/...`. Expect: ok, the two tests among them.
 5.3. After the push: the workflow's run at the head, every job green.
 
@@ -94,6 +94,8 @@ Each phase ends green, with its line in both run logs. Every Go command runs wit
 
 6.1. `catalog/catalog.schema.json`: the description of `sites`. `tools/scenario`: each site file is key-only and holds the ID; the count of switch lines by `Roots`; the fixture tests, red first.
 6.2. Run: `GOWORK=off go test -count=1 ./tools/scenario/` and `GOWORK=off go tool scenario check`. Expect: ok; exit 0.
+
+**Phase 6 as built (2026-12-16 to 17).** By the Contributor Agent of phases 1 to 5, by the lead's brief, and not by the lead as the coordination table of [part 2](02-decisions-and-rules.md#lead-agent--contributor-agent-coordination) first said; the table is corrected. The count reads a line as text, as the publication does, so that a switch line inside a string is counted as it is dropped. A switch line of the form Step 1 commented, with an ID, standing in a kept file is named as an ID written where it may not be. And the count had never reached the command's words on `main`: the report of the ground truth kept it in a field nothing copied, so the command always said zero; the count is now kept in the report, and a test reads `4 switch line(s) counted, one to a file` on the tree as it is. The tests of the count and of the sites stand in `switches_test.go`, key-only, for with them `scenario_test.go` would have passed four hundred lines.
 
 **Phase 7: the documents of the contract.** [D-11](02-decisions-and-rules.md#d-11--what-this-record-revises-and-where)'s first table, row by row. Each command a document names runs first: the demo — `VCX_LAB_MODE=vulnerable GOWORK=off go tool start` — is started, read for its four lines, and stopped cleanly before it is written into the key's README. Then `doc-check` on each document, and the check of links.
 
@@ -174,6 +176,8 @@ func WithSafePaths(o server.Options, v labconfig.Values) server.Options {
 ```
 
 As the publication leaves the start, the first and the third lines stand side by side: plain code, with no gap. A setting that has a row is a field of the assembled value, set in the first line as `VCX-go` has it and changed in the function; the pattern has none, so the skeleton copies the fields.
+
+**As built (c97320c, 2026-12-16).** The function copies the options it is given, so that a field added later is carried as it came; its assertion on the handlers is checked, and handlers that are not the service's own end the process with the status 1 after one line naming the type found, before the line that names the mode; `vulnerable` and `safe` are the package's constants, of the same text. The test knows the key-only type by an exact assertion on it, for the type has no unexported method; [part 3, §7](03-criteria-and-tests.md#7-test-strategy) says the rest. The gateway's key-only file holds `WithSafePaths` alone: [D-4](02-decisions-and-rules.md#d-4--what-the-switch-line-calls-the-key-only-function-of-a-package-the-start-already-names), as built.
 
 ### Skeleton: the patterns and the publication
 
