@@ -94,3 +94,61 @@ func TestRegisterWebhookKeepsAVerifiedURL(t *testing.T) {
 		t.Errorf("the receiver took %v", taken)
 	}
 }
+
+// TestImportAlertsWritesTheFeedsAlerts: the content of a feed, given as it is, is written as the caller's own alerts.
+func TestImportAlertsWritesTheFeedsAlerts(t *testing.T) {
+	h := start(t)
+	defer h.closed(t)
+	asAlice, err := h.AsUser(t.Context(), "u-alice", string(labdata.RoleUser))
+	if err != nil {
+		t.Fatal(err)
+	}
+	answer, err := notificationsv1.NewNotificationsClient(h.Gateway()).ImportAlerts(asAlice, &notificationsv1.ImportAlertsRequest{
+		Content: []byte(`[{"symbol":"SOL-USD","direction":"ABOVE","threshold":"200.00"}]`),
+	})
+	if err != nil {
+		t.Fatalf("ImportAlerts: %v", err)
+	}
+	if len(answer.GetAlerts()) != 1 || answer.GetAlerts()[0].GetSymbol() != "SOL-USD" ||
+		answer.GetAlerts()[0].GetDirection() != notificationsv1.AlertDirection_ALERT_DIRECTION_ABOVE ||
+		answer.GetAlerts()[0].GetThreshold().GetValue() != "200.00" || !answer.GetAlerts()[0].GetEnabled() {
+		t.Errorf("the import answered %v", answer)
+	}
+}
+
+// TestImportAlertsFromUrlWritesTheFeedsAlerts: the feed at a URL the lab may reach is read and written as the caller's
+// own alerts.
+func TestImportAlertsFromUrlWritesTheFeedsAlerts(t *testing.T) {
+	at := newReceiver(t)
+	h := startAt(t, at.url)
+	defer h.closed(t)
+	asAlice, err := h.AsUser(t.Context(), "u-alice", string(labdata.RoleUser))
+	if err != nil {
+		t.Fatal(err)
+	}
+	answer, err := notificationsv1.NewNotificationsClient(h.Gateway()).ImportAlertsFromUrl(asAlice, &notificationsv1.ImportAlertsFromUrlRequest{Url: at.url + "/feed"})
+	if err != nil {
+		t.Fatalf("ImportAlertsFromUrl: %v", err)
+	}
+	if len(answer.GetAlerts()) != 1 || answer.GetAlerts()[0].GetSymbol() != "SOL-USD" {
+		t.Errorf("the import answered %v", answer)
+	}
+}
+
+// TestFetchAlertsAnswersWhatIsAtTheFeed: what is at a URL the lab may reach is answered as it came.
+func TestFetchAlertsAnswersWhatIsAtTheFeed(t *testing.T) {
+	at := newReceiver(t)
+	h := startAt(t, at.url)
+	defer h.closed(t)
+	asAlice, err := h.AsUser(t.Context(), "u-alice", string(labdata.RoleUser))
+	if err != nil {
+		t.Fatal(err)
+	}
+	answer, err := notificationsv1.NewNotificationsClient(h.Gateway()).FetchAlerts(asAlice, &notificationsv1.FetchAlertsRequest{Url: at.url + "/feed"})
+	if err != nil {
+		t.Fatalf("FetchAlerts: %v", err)
+	}
+	if answer.GetBody() != `[{"symbol":"SOL-USD","direction":"ABOVE","threshold":"200.00"}]` {
+		t.Errorf("the fetch answered %q", answer.GetBody())
+	}
+}

@@ -65,6 +65,25 @@ func (s *safeServer) TestWebhook(ctx context.Context, req *notificationsv1.TestW
 	return deliveryMessage(row), nil
 }
 
+// FetchAlerts is the safe path of FetchAlerts: SSRF-003's counterpart's technique, the read through the lab's own
+// transport, which reaches the origins the run allows and no other address.
+func (s *safeServer) FetchAlerts(ctx context.Context, req *notificationsv1.FetchAlertsRequest) (*notificationsv1.FetchAlertsResponse, error) {
+	if err := s.validate(ctx, req); err != nil {
+		return nil, err
+	}
+	if _, ok := rpcauth.FromContext(ctx); !ok {
+		return nil, rpcauth.Unauthenticated()
+	}
+	body, err := s.out.Get(ctx, req.GetUrl())
+	if errors.Is(err, delivery.ErrNotReachable) {
+		return nil, rpcauth.InvalidArgument("The URL is not one the lab may reach")
+	}
+	if err != nil {
+		return nil, mappedError(ctx, err)
+	}
+	return &notificationsv1.FetchAlertsResponse{Body: body}, nil
+}
+
 // WithSafePaths answers the options as the process is to run them, by its environment: as they came when the process runs
 // vulnerable, and with the safe paths in place otherwise, every other field as it came. It is what the start names on its
 // switch line, so it asks for nothing the start does not already hold. A value of the variable that is neither ends the

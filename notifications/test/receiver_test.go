@@ -41,6 +41,10 @@ func newReceiver(t *testing.T) *receiver {
 	}
 	r := &receiver{url: "http://" + listener.Addr().String()}
 	mux := http.NewServeMux()
+	mux.HandleFunc("/feed", func(w http.ResponseWriter, request *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(`[{"symbol":"SOL-USD","direction":"ABOVE","threshold":"200.00"}]`))
+	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, request *http.Request) {
 		body, _ := io.ReadAll(io.LimitReader(request.Body, 1<<20))
 		r.mu.Lock()
