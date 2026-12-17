@@ -74,6 +74,59 @@ func (AlertDirection) EnumDescriptor() ([]byte, []int) {
 	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{0}
 }
 
+// DeliveryStatus is where a webhook delivery stands.
+type DeliveryStatus int32
+
+const (
+	DeliveryStatus_DELIVERY_STATUS_UNSPECIFIED DeliveryStatus = 0
+	DeliveryStatus_DELIVERY_STATUS_PENDING     DeliveryStatus = 1
+	DeliveryStatus_DELIVERY_STATUS_DELIVERED   DeliveryStatus = 2
+	DeliveryStatus_DELIVERY_STATUS_FAILED      DeliveryStatus = 3
+)
+
+// Enum value maps for DeliveryStatus.
+var (
+	DeliveryStatus_name = map[int32]string{
+		0: "DELIVERY_STATUS_UNSPECIFIED",
+		1: "DELIVERY_STATUS_PENDING",
+		2: "DELIVERY_STATUS_DELIVERED",
+		3: "DELIVERY_STATUS_FAILED",
+	}
+	DeliveryStatus_value = map[string]int32{
+		"DELIVERY_STATUS_UNSPECIFIED": 0,
+		"DELIVERY_STATUS_PENDING":     1,
+		"DELIVERY_STATUS_DELIVERED":   2,
+		"DELIVERY_STATUS_FAILED":      3,
+	}
+)
+
+func (x DeliveryStatus) Enum() *DeliveryStatus {
+	p := new(DeliveryStatus)
+	*p = x
+	return p
+}
+
+func (x DeliveryStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (DeliveryStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_notifications_v1_notifications_proto_enumTypes[1].Descriptor()
+}
+
+func (DeliveryStatus) Type() protoreflect.EnumType {
+	return &file_notifications_v1_notifications_proto_enumTypes[1]
+}
+
+func (x DeliveryStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use DeliveryStatus.Descriptor instead.
+func (DeliveryStatus) EnumDescriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{1}
+}
+
 // Announcement is a notice sent to the users of the lab.
 type Announcement struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -272,6 +325,327 @@ func (x *Alert) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// Delivery is one attempt to tell a user's webhook that an alert crossed.
+type Delivery struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Id      string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	AlertId string                 `protobuf:"bytes,2,opt,name=alert_id,json=alertId,proto3" json:"alert_id,omitempty"`
+	UserId  string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Url     string                 `protobuf:"bytes,4,opt,name=url,proto3" json:"url,omitempty"`
+	Status  DeliveryStatus         `protobuf:"varint,5,opt,name=status,proto3,enum=vcx.notifications.v1.DeliveryStatus" json:"status,omitempty"`
+	// How many times the webhook has been asked, this attempt included.
+	Attempts int32 `protobuf:"varint,6,opt,name=attempts,proto3" json:"attempts,omitempty"`
+	// What went wrong at the last attempt, when something did.
+	LastError string `protobuf:"bytes,7,opt,name=last_error,json=lastError,proto3" json:"last_error,omitempty"`
+	// What the webhook answered, when it answered.
+	ResponseBody string                 `protobuf:"bytes,8,opt,name=response_body,json=responseBody,proto3" json:"response_body,omitempty"`
+	CreatedAt    *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// When the webhook took the delivery; absent while it has not.
+	DeliveredAt   *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=delivered_at,json=deliveredAt,proto3" json:"delivered_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Delivery) Reset() {
+	*x = Delivery{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Delivery) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Delivery) ProtoMessage() {}
+
+func (x *Delivery) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Delivery.ProtoReflect.Descriptor instead.
+func (*Delivery) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *Delivery) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Delivery) GetAlertId() string {
+	if x != nil {
+		return x.AlertId
+	}
+	return ""
+}
+
+func (x *Delivery) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *Delivery) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *Delivery) GetStatus() DeliveryStatus {
+	if x != nil {
+		return x.Status
+	}
+	return DeliveryStatus_DELIVERY_STATUS_UNSPECIFIED
+}
+
+func (x *Delivery) GetAttempts() int32 {
+	if x != nil {
+		return x.Attempts
+	}
+	return 0
+}
+
+func (x *Delivery) GetLastError() string {
+	if x != nil {
+		return x.LastError
+	}
+	return ""
+}
+
+func (x *Delivery) GetResponseBody() string {
+	if x != nil {
+		return x.ResponseBody
+	}
+	return ""
+}
+
+func (x *Delivery) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *Delivery) GetDeliveredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DeliveredAt
+	}
+	return nil
+}
+
+// Settings is a user's channels and webhook: where a crossed alert goes.
+type Settings struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	UserId     string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	WebhookUrl string                 `protobuf:"bytes,2,opt,name=webhook_url,json=webhookUrl,proto3" json:"webhook_url,omitempty"`
+	Email      bool                   `protobuf:"varint,3,opt,name=email,proto3" json:"email,omitempty"`
+	Sms        bool                   `protobuf:"varint,4,opt,name=sms,proto3" json:"sms,omitempty"`
+	Webhook    bool                   `protobuf:"varint,5,opt,name=webhook,proto3" json:"webhook,omitempty"`
+	// The secret that signs a webhook delivery, sealed as the store keeps it.
+	WebhookSecret string `protobuf:"bytes,6,opt,name=webhook_secret,json=webhookSecret,proto3" json:"webhook_secret,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Settings) Reset() {
+	*x = Settings{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Settings) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Settings) ProtoMessage() {}
+
+func (x *Settings) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Settings.ProtoReflect.Descriptor instead.
+func (*Settings) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *Settings) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *Settings) GetWebhookUrl() string {
+	if x != nil {
+		return x.WebhookUrl
+	}
+	return ""
+}
+
+func (x *Settings) GetEmail() bool {
+	if x != nil {
+		return x.Email
+	}
+	return false
+}
+
+func (x *Settings) GetSms() bool {
+	if x != nil {
+		return x.Sms
+	}
+	return false
+}
+
+func (x *Settings) GetWebhook() bool {
+	if x != nil {
+		return x.Webhook
+	}
+	return false
+}
+
+func (x *Settings) GetWebhookSecret() string {
+	if x != nil {
+		return x.WebhookSecret
+	}
+	return ""
+}
+
+// Price is one market's price at a tick.
+type Price struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Symbol        string                 `protobuf:"bytes,1,opt,name=symbol,proto3" json:"symbol,omitempty"`
+	Price         *v1.Decimal            `protobuf:"bytes,2,opt,name=price,proto3" json:"price,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Price) Reset() {
+	*x = Price{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Price) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Price) ProtoMessage() {}
+
+func (x *Price) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Price.ProtoReflect.Descriptor instead.
+func (*Price) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *Price) GetSymbol() string {
+	if x != nil {
+		return x.Symbol
+	}
+	return ""
+}
+
+func (x *Price) GetPrice() *v1.Decimal {
+	if x != nil {
+		return x.Price
+	}
+	return nil
+}
+
+// Rule is an alert's condition as the API structures it: a market, a side and a level.
+type Rule struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Symbol        string                 `protobuf:"bytes,1,opt,name=symbol,proto3" json:"symbol,omitempty"`
+	Direction     AlertDirection         `protobuf:"varint,2,opt,name=direction,proto3,enum=vcx.notifications.v1.AlertDirection" json:"direction,omitempty"`
+	Threshold     *v1.Decimal            `protobuf:"bytes,3,opt,name=threshold,proto3" json:"threshold,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Rule) Reset() {
+	*x = Rule{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Rule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Rule) ProtoMessage() {}
+
+func (x *Rule) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Rule.ProtoReflect.Descriptor instead.
+func (*Rule) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *Rule) GetSymbol() string {
+	if x != nil {
+		return x.Symbol
+	}
+	return ""
+}
+
+func (x *Rule) GetDirection() AlertDirection {
+	if x != nil {
+		return x.Direction
+	}
+	return AlertDirection_ALERT_DIRECTION_UNSPECIFIED
+}
+
+func (x *Rule) GetThreshold() *v1.Decimal {
+	if x != nil {
+		return x.Threshold
+	}
+	return nil
+}
+
 type ListAnnouncementsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Which page; the first fifty when absent.
@@ -282,7 +656,7 @@ type ListAnnouncementsRequest struct {
 
 func (x *ListAnnouncementsRequest) Reset() {
 	*x = ListAnnouncementsRequest{}
-	mi := &file_notifications_v1_notifications_proto_msgTypes[2]
+	mi := &file_notifications_v1_notifications_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -294,7 +668,7 @@ func (x *ListAnnouncementsRequest) String() string {
 func (*ListAnnouncementsRequest) ProtoMessage() {}
 
 func (x *ListAnnouncementsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_notifications_v1_notifications_proto_msgTypes[2]
+	mi := &file_notifications_v1_notifications_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -307,7 +681,7 @@ func (x *ListAnnouncementsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAnnouncementsRequest.ProtoReflect.Descriptor instead.
 func (*ListAnnouncementsRequest) Descriptor() ([]byte, []int) {
-	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{2}
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListAnnouncementsRequest) GetPage() *v1.Page {
@@ -326,7 +700,7 @@ type ListAnnouncementsResponse struct {
 
 func (x *ListAnnouncementsResponse) Reset() {
 	*x = ListAnnouncementsResponse{}
-	mi := &file_notifications_v1_notifications_proto_msgTypes[3]
+	mi := &file_notifications_v1_notifications_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -338,7 +712,7 @@ func (x *ListAnnouncementsResponse) String() string {
 func (*ListAnnouncementsResponse) ProtoMessage() {}
 
 func (x *ListAnnouncementsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_notifications_v1_notifications_proto_msgTypes[3]
+	mi := &file_notifications_v1_notifications_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -351,12 +725,479 @@ func (x *ListAnnouncementsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAnnouncementsResponse.ProtoReflect.Descriptor instead.
 func (*ListAnnouncementsResponse) Descriptor() ([]byte, []int) {
-	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{3}
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListAnnouncementsResponse) GetAnnouncements() []*Announcement {
 	if x != nil {
 		return x.Announcements
+	}
+	return nil
+}
+
+type GetAnnouncementRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAnnouncementRequest) Reset() {
+	*x = GetAnnouncementRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAnnouncementRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAnnouncementRequest) ProtoMessage() {}
+
+func (x *GetAnnouncementRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAnnouncementRequest.ProtoReflect.Descriptor instead.
+func (*GetAnnouncementRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetAnnouncementRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type AnnouncementPageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnnouncementPageRequest) Reset() {
+	*x = AnnouncementPageRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnnouncementPageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnnouncementPageRequest) ProtoMessage() {}
+
+func (x *AnnouncementPageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnnouncementPageRequest.ProtoReflect.Descriptor instead.
+func (*AnnouncementPageRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *AnnouncementPageRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type AnnouncementPageResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The page, as the route serves it.
+	Page          []byte `protobuf:"bytes,1,opt,name=page,proto3" json:"page,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnnouncementPageResponse) Reset() {
+	*x = AnnouncementPageResponse{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnnouncementPageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnnouncementPageResponse) ProtoMessage() {}
+
+func (x *AnnouncementPageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnnouncementPageResponse.ProtoReflect.Descriptor instead.
+func (*AnnouncementPageResponse) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *AnnouncementPageResponse) GetPage() []byte {
+	if x != nil {
+		return x.Page
+	}
+	return nil
+}
+
+type AnnouncementHtmlRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnnouncementHtmlRequest) Reset() {
+	*x = AnnouncementHtmlRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnnouncementHtmlRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnnouncementHtmlRequest) ProtoMessage() {}
+
+func (x *AnnouncementHtmlRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnnouncementHtmlRequest.ProtoReflect.Descriptor instead.
+func (*AnnouncementHtmlRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *AnnouncementHtmlRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type AnnouncementHtmlResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The page, as the route serves it.
+	Html          []byte `protobuf:"bytes,1,opt,name=html,proto3" json:"html,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AnnouncementHtmlResponse) Reset() {
+	*x = AnnouncementHtmlResponse{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AnnouncementHtmlResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AnnouncementHtmlResponse) ProtoMessage() {}
+
+func (x *AnnouncementHtmlResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AnnouncementHtmlResponse.ProtoReflect.Descriptor instead.
+func (*AnnouncementHtmlResponse) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *AnnouncementHtmlResponse) GetHtml() []byte {
+	if x != nil {
+		return x.Html
+	}
+	return nil
+}
+
+type BroadcastAnnouncementRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	Body          string                 `protobuf:"bytes,2,opt,name=body,proto3" json:"body,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BroadcastAnnouncementRequest) Reset() {
+	*x = BroadcastAnnouncementRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BroadcastAnnouncementRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BroadcastAnnouncementRequest) ProtoMessage() {}
+
+func (x *BroadcastAnnouncementRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BroadcastAnnouncementRequest.ProtoReflect.Descriptor instead.
+func (*BroadcastAnnouncementRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *BroadcastAnnouncementRequest) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *BroadcastAnnouncementRequest) GetBody() string {
+	if x != nil {
+		return x.Body
+	}
+	return ""
+}
+
+type NotifyAnnouncementRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	Body          string                 `protobuf:"bytes,2,opt,name=body,proto3" json:"body,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NotifyAnnouncementRequest) Reset() {
+	*x = NotifyAnnouncementRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NotifyAnnouncementRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NotifyAnnouncementRequest) ProtoMessage() {}
+
+func (x *NotifyAnnouncementRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NotifyAnnouncementRequest.ProtoReflect.Descriptor instead.
+func (*NotifyAnnouncementRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *NotifyAnnouncementRequest) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *NotifyAnnouncementRequest) GetBody() string {
+	if x != nil {
+		return x.Body
+	}
+	return ""
+}
+
+type SendAnnouncementRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	Body          string                 `protobuf:"bytes,2,opt,name=body,proto3" json:"body,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendAnnouncementRequest) Reset() {
+	*x = SendAnnouncementRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendAnnouncementRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendAnnouncementRequest) ProtoMessage() {}
+
+func (x *SendAnnouncementRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendAnnouncementRequest.ProtoReflect.Descriptor instead.
+func (*SendAnnouncementRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *SendAnnouncementRequest) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *SendAnnouncementRequest) GetBody() string {
+	if x != nil {
+		return x.Body
+	}
+	return ""
+}
+
+type MyAlertsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Which page; the first fifty when absent.
+	Page          *v1.Page `protobuf:"bytes,1,opt,name=page,proto3" json:"page,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MyAlertsRequest) Reset() {
+	*x = MyAlertsRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MyAlertsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MyAlertsRequest) ProtoMessage() {}
+
+func (x *MyAlertsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MyAlertsRequest.ProtoReflect.Descriptor instead.
+func (*MyAlertsRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *MyAlertsRequest) GetPage() *v1.Page {
+	if x != nil {
+		return x.Page
+	}
+	return nil
+}
+
+type MyAlertsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Alerts        []*Alert               `protobuf:"bytes,1,rep,name=alerts,proto3" json:"alerts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MyAlertsResponse) Reset() {
+	*x = MyAlertsResponse{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MyAlertsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MyAlertsResponse) ProtoMessage() {}
+
+func (x *MyAlertsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MyAlertsResponse.ProtoReflect.Descriptor instead.
+func (*MyAlertsResponse) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *MyAlertsResponse) GetAlerts() []*Alert {
+	if x != nil {
+		return x.Alerts
 	}
 	return nil
 }
@@ -370,7 +1211,7 @@ type UserAlertsRequest struct {
 
 func (x *UserAlertsRequest) Reset() {
 	*x = UserAlertsRequest{}
-	mi := &file_notifications_v1_notifications_proto_msgTypes[4]
+	mi := &file_notifications_v1_notifications_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -382,7 +1223,7 @@ func (x *UserAlertsRequest) String() string {
 func (*UserAlertsRequest) ProtoMessage() {}
 
 func (x *UserAlertsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_notifications_v1_notifications_proto_msgTypes[4]
+	mi := &file_notifications_v1_notifications_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -395,7 +1236,7 @@ func (x *UserAlertsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserAlertsRequest.ProtoReflect.Descriptor instead.
 func (*UserAlertsRequest) Descriptor() ([]byte, []int) {
-	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{4}
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *UserAlertsRequest) GetUserId() string {
@@ -414,7 +1255,7 @@ type UserAlertsResponse struct {
 
 func (x *UserAlertsResponse) Reset() {
 	*x = UserAlertsResponse{}
-	mi := &file_notifications_v1_notifications_proto_msgTypes[5]
+	mi := &file_notifications_v1_notifications_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -426,7 +1267,7 @@ func (x *UserAlertsResponse) String() string {
 func (*UserAlertsResponse) ProtoMessage() {}
 
 func (x *UserAlertsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_notifications_v1_notifications_proto_msgTypes[5]
+	mi := &file_notifications_v1_notifications_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -439,10 +1280,1497 @@ func (x *UserAlertsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserAlertsResponse.ProtoReflect.Descriptor instead.
 func (*UserAlertsResponse) Descriptor() ([]byte, []int) {
-	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{5}
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *UserAlertsResponse) GetAlerts() []*Alert {
+	if x != nil {
+		return x.Alerts
+	}
+	return nil
+}
+
+type AlertsOfRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AlertsOfRequest) Reset() {
+	*x = AlertsOfRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AlertsOfRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AlertsOfRequest) ProtoMessage() {}
+
+func (x *AlertsOfRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AlertsOfRequest.ProtoReflect.Descriptor instead.
+func (*AlertsOfRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *AlertsOfRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type AlertsOfResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Alerts        []*Alert               `protobuf:"bytes,1,rep,name=alerts,proto3" json:"alerts,omitempty"`
+	WebhookUrl    string                 `protobuf:"bytes,2,opt,name=webhook_url,json=webhookUrl,proto3" json:"webhook_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AlertsOfResponse) Reset() {
+	*x = AlertsOfResponse{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AlertsOfResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AlertsOfResponse) ProtoMessage() {}
+
+func (x *AlertsOfResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AlertsOfResponse.ProtoReflect.Descriptor instead.
+func (*AlertsOfResponse) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *AlertsOfResponse) GetAlerts() []*Alert {
+	if x != nil {
+		return x.Alerts
+	}
+	return nil
+}
+
+func (x *AlertsOfResponse) GetWebhookUrl() string {
+	if x != nil {
+		return x.WebhookUrl
+	}
+	return ""
+}
+
+type CreateAlertRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Symbol        string                 `protobuf:"bytes,1,opt,name=symbol,proto3" json:"symbol,omitempty"`
+	Direction     AlertDirection         `protobuf:"varint,2,opt,name=direction,proto3,enum=vcx.notifications.v1.AlertDirection" json:"direction,omitempty"`
+	Threshold     *v1.Decimal            `protobuf:"bytes,3,opt,name=threshold,proto3" json:"threshold,omitempty"`
+	Label         string                 `protobuf:"bytes,4,opt,name=label,proto3" json:"label,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateAlertRequest) Reset() {
+	*x = CreateAlertRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateAlertRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateAlertRequest) ProtoMessage() {}
+
+func (x *CreateAlertRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateAlertRequest.ProtoReflect.Descriptor instead.
+func (*CreateAlertRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *CreateAlertRequest) GetSymbol() string {
+	if x != nil {
+		return x.Symbol
+	}
+	return ""
+}
+
+func (x *CreateAlertRequest) GetDirection() AlertDirection {
+	if x != nil {
+		return x.Direction
+	}
+	return AlertDirection_ALERT_DIRECTION_UNSPECIFIED
+}
+
+func (x *CreateAlertRequest) GetThreshold() *v1.Decimal {
+	if x != nil {
+		return x.Threshold
+	}
+	return nil
+}
+
+func (x *CreateAlertRequest) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+type CreateRuleAlertRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Rule          *Rule                  `protobuf:"bytes,1,opt,name=rule,proto3" json:"rule,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateRuleAlertRequest) Reset() {
+	*x = CreateRuleAlertRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateRuleAlertRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateRuleAlertRequest) ProtoMessage() {}
+
+func (x *CreateRuleAlertRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateRuleAlertRequest.ProtoReflect.Descriptor instead.
+func (*CreateRuleAlertRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *CreateRuleAlertRequest) GetRule() *Rule {
+	if x != nil {
+		return x.Rule
+	}
+	return nil
+}
+
+type CreateSmartAlertRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Expression    string                 `protobuf:"bytes,1,opt,name=expression,proto3" json:"expression,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateSmartAlertRequest) Reset() {
+	*x = CreateSmartAlertRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateSmartAlertRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateSmartAlertRequest) ProtoMessage() {}
+
+func (x *CreateSmartAlertRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateSmartAlertRequest.ProtoReflect.Descriptor instead.
+func (*CreateSmartAlertRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *CreateSmartAlertRequest) GetExpression() string {
+	if x != nil {
+		return x.Expression
+	}
+	return ""
+}
+
+type CreateLabeledAlertRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Label         string                 `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
+	Symbol        string                 `protobuf:"bytes,2,opt,name=symbol,proto3" json:"symbol,omitempty"`
+	Direction     AlertDirection         `protobuf:"varint,3,opt,name=direction,proto3,enum=vcx.notifications.v1.AlertDirection" json:"direction,omitempty"`
+	Threshold     *v1.Decimal            `protobuf:"bytes,4,opt,name=threshold,proto3" json:"threshold,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateLabeledAlertRequest) Reset() {
+	*x = CreateLabeledAlertRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateLabeledAlertRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateLabeledAlertRequest) ProtoMessage() {}
+
+func (x *CreateLabeledAlertRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateLabeledAlertRequest.ProtoReflect.Descriptor instead.
+func (*CreateLabeledAlertRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *CreateLabeledAlertRequest) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *CreateLabeledAlertRequest) GetSymbol() string {
+	if x != nil {
+		return x.Symbol
+	}
+	return ""
+}
+
+func (x *CreateLabeledAlertRequest) GetDirection() AlertDirection {
+	if x != nil {
+		return x.Direction
+	}
+	return AlertDirection_ALERT_DIRECTION_UNSPECIFIED
+}
+
+func (x *CreateLabeledAlertRequest) GetThreshold() *v1.Decimal {
+	if x != nil {
+		return x.Threshold
+	}
+	return nil
+}
+
+type DeleteAlertRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAlertRequest) Reset() {
+	*x = DeleteAlertRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAlertRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAlertRequest) ProtoMessage() {}
+
+func (x *DeleteAlertRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteAlertRequest.ProtoReflect.Descriptor instead.
+func (*DeleteAlertRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *DeleteAlertRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type EvaluateAlertsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Prices        []*Price               `protobuf:"bytes,1,rep,name=prices,proto3" json:"prices,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluateAlertsRequest) Reset() {
+	*x = EvaluateAlertsRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluateAlertsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluateAlertsRequest) ProtoMessage() {}
+
+func (x *EvaluateAlertsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluateAlertsRequest.ProtoReflect.Descriptor instead.
+func (*EvaluateAlertsRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *EvaluateAlertsRequest) GetPrices() []*Price {
+	if x != nil {
+		return x.Prices
+	}
+	return nil
+}
+
+type EvaluateAlertsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Deliveries    []*Delivery            `protobuf:"bytes,1,rep,name=deliveries,proto3" json:"deliveries,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *EvaluateAlertsResponse) Reset() {
+	*x = EvaluateAlertsResponse{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *EvaluateAlertsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*EvaluateAlertsResponse) ProtoMessage() {}
+
+func (x *EvaluateAlertsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use EvaluateAlertsResponse.ProtoReflect.Descriptor instead.
+func (*EvaluateAlertsResponse) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *EvaluateAlertsResponse) GetDeliveries() []*Delivery {
+	if x != nil {
+		return x.Deliveries
+	}
+	return nil
+}
+
+type MyDeliveriesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Which page; the first fifty when absent.
+	Page          *v1.Page `protobuf:"bytes,1,opt,name=page,proto3" json:"page,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MyDeliveriesRequest) Reset() {
+	*x = MyDeliveriesRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MyDeliveriesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MyDeliveriesRequest) ProtoMessage() {}
+
+func (x *MyDeliveriesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MyDeliveriesRequest.ProtoReflect.Descriptor instead.
+func (*MyDeliveriesRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *MyDeliveriesRequest) GetPage() *v1.Page {
+	if x != nil {
+		return x.Page
+	}
+	return nil
+}
+
+type MyDeliveriesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Deliveries    []*Delivery            `protobuf:"bytes,1,rep,name=deliveries,proto3" json:"deliveries,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MyDeliveriesResponse) Reset() {
+	*x = MyDeliveriesResponse{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MyDeliveriesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MyDeliveriesResponse) ProtoMessage() {}
+
+func (x *MyDeliveriesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MyDeliveriesResponse.ProtoReflect.Descriptor instead.
+func (*MyDeliveriesResponse) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *MyDeliveriesResponse) GetDeliveries() []*Delivery {
+	if x != nil {
+		return x.Deliveries
+	}
+	return nil
+}
+
+type UserSettingsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserSettingsRequest) Reset() {
+	*x = UserSettingsRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserSettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserSettingsRequest) ProtoMessage() {}
+
+func (x *UserSettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserSettingsRequest.ProtoReflect.Descriptor instead.
+func (*UserSettingsRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *UserSettingsRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type UserSettingsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Settings      *Settings              `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserSettingsResponse) Reset() {
+	*x = UserSettingsResponse{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserSettingsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserSettingsResponse) ProtoMessage() {}
+
+func (x *UserSettingsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserSettingsResponse.ProtoReflect.Descriptor instead.
+func (*UserSettingsResponse) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *UserSettingsResponse) GetSettings() *Settings {
+	if x != nil {
+		return x.Settings
+	}
+	return nil
+}
+
+type SetWebhookUrlRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetWebhookUrlRequest) Reset() {
+	*x = SetWebhookUrlRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetWebhookUrlRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetWebhookUrlRequest) ProtoMessage() {}
+
+func (x *SetWebhookUrlRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetWebhookUrlRequest.ProtoReflect.Descriptor instead.
+func (*SetWebhookUrlRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *SetWebhookUrlRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type RegisterWebhookRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegisterWebhookRequest) Reset() {
+	*x = RegisterWebhookRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegisterWebhookRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegisterWebhookRequest) ProtoMessage() {}
+
+func (x *RegisterWebhookRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegisterWebhookRequest.ProtoReflect.Descriptor instead.
+func (*RegisterWebhookRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *RegisterWebhookRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type SetWebhookSecretRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Secret        string                 `protobuf:"bytes,1,opt,name=secret,proto3" json:"secret,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetWebhookSecretRequest) Reset() {
+	*x = SetWebhookSecretRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetWebhookSecretRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetWebhookSecretRequest) ProtoMessage() {}
+
+func (x *SetWebhookSecretRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetWebhookSecretRequest.ProtoReflect.Descriptor instead.
+func (*SetWebhookSecretRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *SetWebhookSecretRequest) GetSecret() string {
+	if x != nil {
+		return x.Secret
+	}
+	return ""
+}
+
+type RotateWebhookSecretRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Secret        string                 `protobuf:"bytes,1,opt,name=secret,proto3" json:"secret,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RotateWebhookSecretRequest) Reset() {
+	*x = RotateWebhookSecretRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RotateWebhookSecretRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RotateWebhookSecretRequest) ProtoMessage() {}
+
+func (x *RotateWebhookSecretRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RotateWebhookSecretRequest.ProtoReflect.Descriptor instead.
+func (*RotateWebhookSecretRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *RotateWebhookSecretRequest) GetSecret() string {
+	if x != nil {
+		return x.Secret
+	}
+	return ""
+}
+
+type SetChannelRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Enabled       bool                   `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetChannelRequest) Reset() {
+	*x = SetChannelRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetChannelRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetChannelRequest) ProtoMessage() {}
+
+func (x *SetChannelRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetChannelRequest.ProtoReflect.Descriptor instead.
+func (*SetChannelRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *SetChannelRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SetChannelRequest) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+type SetChannelByPathRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Enabled       bool                   `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetChannelByPathRequest) Reset() {
+	*x = SetChannelByPathRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetChannelByPathRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetChannelByPathRequest) ProtoMessage() {}
+
+func (x *SetChannelByPathRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetChannelByPathRequest.ProtoReflect.Descriptor instead.
+func (*SetChannelByPathRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *SetChannelByPathRequest) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *SetChannelByPathRequest) GetEnabled() bool {
+	if x != nil {
+		return x.Enabled
+	}
+	return false
+}
+
+type SetChannelsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Channels      map[string]bool        `protobuf:"bytes,1,rep,name=channels,proto3" json:"channels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetChannelsRequest) Reset() {
+	*x = SetChannelsRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetChannelsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetChannelsRequest) ProtoMessage() {}
+
+func (x *SetChannelsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetChannelsRequest.ProtoReflect.Descriptor instead.
+func (*SetChannelsRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *SetChannelsRequest) GetChannels() map[string]bool {
+	if x != nil {
+		return x.Channels
+	}
+	return nil
+}
+
+type PreviewWebhookRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewWebhookRequest) Reset() {
+	*x = PreviewWebhookRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewWebhookRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewWebhookRequest) ProtoMessage() {}
+
+func (x *PreviewWebhookRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewWebhookRequest.ProtoReflect.Descriptor instead.
+func (*PreviewWebhookRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *PreviewWebhookRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type TestWebhookRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TestWebhookRequest) Reset() {
+	*x = TestWebhookRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TestWebhookRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TestWebhookRequest) ProtoMessage() {}
+
+func (x *TestWebhookRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TestWebhookRequest.ProtoReflect.Descriptor instead.
+func (*TestWebhookRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *TestWebhookRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type PingWebhookRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PingWebhookRequest) Reset() {
+	*x = PingWebhookRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PingWebhookRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PingWebhookRequest) ProtoMessage() {}
+
+func (x *PingWebhookRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PingWebhookRequest.ProtoReflect.Descriptor instead.
+func (*PingWebhookRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *PingWebhookRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type ImportAlertsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The alerts, as the feed writes them.
+	Content       []byte `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImportAlertsRequest) Reset() {
+	*x = ImportAlertsRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportAlertsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportAlertsRequest) ProtoMessage() {}
+
+func (x *ImportAlertsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImportAlertsRequest.ProtoReflect.Descriptor instead.
+func (*ImportAlertsRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *ImportAlertsRequest) GetContent() []byte {
+	if x != nil {
+		return x.Content
+	}
+	return nil
+}
+
+type ImportAlertsFromUrlRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImportAlertsFromUrlRequest) Reset() {
+	*x = ImportAlertsFromUrlRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportAlertsFromUrlRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportAlertsFromUrlRequest) ProtoMessage() {}
+
+func (x *ImportAlertsFromUrlRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImportAlertsFromUrlRequest.ProtoReflect.Descriptor instead.
+func (*ImportAlertsFromUrlRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *ImportAlertsFromUrlRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type ImportAlertsGzipRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The alerts, as a gzip archive holds them.
+	Content       []byte `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImportAlertsGzipRequest) Reset() {
+	*x = ImportAlertsGzipRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportAlertsGzipRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportAlertsGzipRequest) ProtoMessage() {}
+
+func (x *ImportAlertsGzipRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImportAlertsGzipRequest.ProtoReflect.Descriptor instead.
+func (*ImportAlertsGzipRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *ImportAlertsGzipRequest) GetContent() []byte {
+	if x != nil {
+		return x.Content
+	}
+	return nil
+}
+
+type ImportAlertsGzipLimitedRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The alerts, as a gzip archive holds them.
+	Content       []byte `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImportAlertsGzipLimitedRequest) Reset() {
+	*x = ImportAlertsGzipLimitedRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportAlertsGzipLimitedRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportAlertsGzipLimitedRequest) ProtoMessage() {}
+
+func (x *ImportAlertsGzipLimitedRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImportAlertsGzipLimitedRequest.ProtoReflect.Descriptor instead.
+func (*ImportAlertsGzipLimitedRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *ImportAlertsGzipLimitedRequest) GetContent() []byte {
+	if x != nil {
+		return x.Content
+	}
+	return nil
+}
+
+type ImportAlertsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What the import wrote, as it read it.
+	Alerts        []*Alert `protobuf:"bytes,1,rep,name=alerts,proto3" json:"alerts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImportAlertsResponse) Reset() {
+	*x = ImportAlertsResponse{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportAlertsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportAlertsResponse) ProtoMessage() {}
+
+func (x *ImportAlertsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImportAlertsResponse.ProtoReflect.Descriptor instead.
+func (*ImportAlertsResponse) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *ImportAlertsResponse) GetAlerts() []*Alert {
+	if x != nil {
+		return x.Alerts
+	}
+	return nil
+}
+
+type FetchAlertsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FetchAlertsRequest) Reset() {
+	*x = FetchAlertsRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FetchAlertsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FetchAlertsRequest) ProtoMessage() {}
+
+func (x *FetchAlertsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FetchAlertsRequest.ProtoReflect.Descriptor instead.
+func (*FetchAlertsRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *FetchAlertsRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type FetchAlertsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What was at the URL, as it came.
+	Body          string `protobuf:"bytes,1,opt,name=body,proto3" json:"body,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FetchAlertsResponse) Reset() {
+	*x = FetchAlertsResponse{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FetchAlertsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FetchAlertsResponse) ProtoMessage() {}
+
+func (x *FetchAlertsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FetchAlertsResponse.ProtoReflect.Descriptor instead.
+func (*FetchAlertsResponse) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *FetchAlertsResponse) GetBody() string {
+	if x != nil {
+		return x.Body
+	}
+	return ""
+}
+
+type FetchAlertFeedRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FetchAlertFeedRequest) Reset() {
+	*x = FetchAlertFeedRequest{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FetchAlertFeedRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FetchAlertFeedRequest) ProtoMessage() {}
+
+func (x *FetchAlertFeedRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FetchAlertFeedRequest.ProtoReflect.Descriptor instead.
+func (*FetchAlertFeedRequest) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *FetchAlertFeedRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type FetchAlertFeedResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The feed's alerts, as they were read.
+	Alerts        []*Alert `protobuf:"bytes,1,rep,name=alerts,proto3" json:"alerts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FetchAlertFeedResponse) Reset() {
+	*x = FetchAlertFeedResponse{}
+	mi := &file_notifications_v1_notifications_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FetchAlertFeedResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FetchAlertFeedResponse) ProtoMessage() {}
+
+func (x *FetchAlertFeedResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_notifications_v1_notifications_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FetchAlertFeedResponse.ProtoReflect.Descriptor instead.
+func (*FetchAlertFeedResponse) Descriptor() ([]byte, []int) {
+	return file_notifications_v1_notifications_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *FetchAlertFeedResponse) GetAlerts() []*Alert {
 	if x != nil {
 		return x.Alerts
 	}
@@ -473,23 +2801,219 @@ const file_notifications_v1_notifications_proto_rawDesc = "" +
 	"\x11last_triggered_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x0flastTriggeredAt\x129\n" +
 	"\n" +
 	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAtB\b\n" +
-	"\x06_label\"C\n" +
+	"\x06_label\"\xf8\x02\n" +
+	"\bDelivery\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
+	"\balert_id\x18\x02 \x01(\tR\aalertId\x12\x17\n" +
+	"\auser_id\x18\x03 \x01(\tR\x06userId\x12\x10\n" +
+	"\x03url\x18\x04 \x01(\tR\x03url\x12<\n" +
+	"\x06status\x18\x05 \x01(\x0e2$.vcx.notifications.v1.DeliveryStatusR\x06status\x12\x1a\n" +
+	"\battempts\x18\x06 \x01(\x05R\battempts\x12\x1d\n" +
+	"\n" +
+	"last_error\x18\a \x01(\tR\tlastError\x12#\n" +
+	"\rresponse_body\x18\b \x01(\tR\fresponseBody\x129\n" +
+	"\n" +
+	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12=\n" +
+	"\fdelivered_at\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\vdeliveredAt\"\xad\x01\n" +
+	"\bSettings\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x1f\n" +
+	"\vwebhook_url\x18\x02 \x01(\tR\n" +
+	"webhookUrl\x12\x14\n" +
+	"\x05email\x18\x03 \x01(\bR\x05email\x12\x10\n" +
+	"\x03sms\x18\x04 \x01(\bR\x03sms\x12\x18\n" +
+	"\awebhook\x18\x05 \x01(\bR\awebhook\x12%\n" +
+	"\x0ewebhook_secret\x18\x06 \x01(\tR\rwebhookSecret\"`\n" +
+	"\x05Price\x12!\n" +
+	"\x06symbol\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18 R\x06symbol\x124\n" +
+	"\x05price\x18\x02 \x01(\v2\x16.vcx.common.v1.DecimalB\x06\xbaH\x03\xc8\x01\x01R\x05price\"\xb7\x01\n" +
+	"\x04Rule\x12!\n" +
+	"\x06symbol\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18 R\x06symbol\x12N\n" +
+	"\tdirection\x18\x02 \x01(\x0e2$.vcx.notifications.v1.AlertDirectionB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\tdirection\x12<\n" +
+	"\tthreshold\x18\x03 \x01(\v2\x16.vcx.common.v1.DecimalB\x06\xbaH\x03\xc8\x01\x01R\tthreshold\"C\n" +
 	"\x18ListAnnouncementsRequest\x12'\n" +
 	"\x04page\x18\x01 \x01(\v2\x13.vcx.common.v1.PageR\x04page\"e\n" +
 	"\x19ListAnnouncementsResponse\x12H\n" +
-	"\rannouncements\x18\x01 \x03(\v2\".vcx.notifications.v1.AnnouncementR\rannouncements\"7\n" +
+	"\rannouncements\x18\x01 \x03(\v2\".vcx.notifications.v1.AnnouncementR\rannouncements\"3\n" +
+	"\x16GetAnnouncementRequest\x12\x19\n" +
+	"\x02id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x14R\x02id\"4\n" +
+	"\x17AnnouncementPageRequest\x12\x19\n" +
+	"\x02id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x14R\x02id\".\n" +
+	"\x18AnnouncementPageResponse\x12\x12\n" +
+	"\x04page\x18\x01 \x01(\fR\x04page\"4\n" +
+	"\x17AnnouncementHtmlRequest\x12\x19\n" +
+	"\x02id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x14R\x02id\".\n" +
+	"\x18AnnouncementHtmlResponse\x12\x12\n" +
+	"\x04html\x18\x01 \x01(\fR\x04html\"`\n" +
+	"\x1cBroadcastAnnouncementRequest\x12 \n" +
+	"\x05title\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\x05title\x12\x1e\n" +
+	"\x04body\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x88'R\x04body\"]\n" +
+	"\x19NotifyAnnouncementRequest\x12 \n" +
+	"\x05title\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\x05title\x12\x1e\n" +
+	"\x04body\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x88'R\x04body\"[\n" +
+	"\x17SendAnnouncementRequest\x12 \n" +
+	"\x05title\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\x05title\x12\x1e\n" +
+	"\x04body\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x88'R\x04body\":\n" +
+	"\x0fMyAlertsRequest\x12'\n" +
+	"\x04page\x18\x01 \x01(\v2\x13.vcx.common.v1.PageR\x04page\"G\n" +
+	"\x10MyAlertsResponse\x123\n" +
+	"\x06alerts\x18\x01 \x03(\v2\x1b.vcx.notifications.v1.AlertR\x06alerts\"7\n" +
 	"\x11UserAlertsRequest\x12\"\n" +
 	"\auser_id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x06userId\"I\n" +
 	"\x12UserAlertsResponse\x123\n" +
+	"\x06alerts\x18\x01 \x03(\v2\x1b.vcx.notifications.v1.AlertR\x06alerts\"5\n" +
+	"\x0fAlertsOfRequest\x12\"\n" +
+	"\auser_id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x06userId\"h\n" +
+	"\x10AlertsOfResponse\x123\n" +
+	"\x06alerts\x18\x01 \x03(\v2\x1b.vcx.notifications.v1.AlertR\x06alerts\x12\x1f\n" +
+	"\vwebhook_url\x18\x02 \x01(\tR\n" +
+	"webhookUrl\"\xe5\x01\n" +
+	"\x12CreateAlertRequest\x12!\n" +
+	"\x06symbol\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18 R\x06symbol\x12N\n" +
+	"\tdirection\x18\x02 \x01(\x0e2$.vcx.notifications.v1.AlertDirectionB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\tdirection\x12<\n" +
+	"\tthreshold\x18\x03 \x01(\v2\x16.vcx.common.v1.DecimalB\x06\xbaH\x03\xc8\x01\x01R\tthreshold\x12\x1e\n" +
+	"\x05label\x18\x04 \x01(\tB\b\xbaH\x05r\x03\x18\xc8\x01R\x05label\"P\n" +
+	"\x16CreateRuleAlertRequest\x126\n" +
+	"\x04rule\x18\x01 \x01(\v2\x1a.vcx.notifications.v1.RuleB\x06\xbaH\x03\xc8\x01\x01R\x04rule\"E\n" +
+	"\x17CreateSmartAlertRequest\x12*\n" +
+	"\n" +
+	"expression\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xf4\x03R\n" +
+	"expression\"\xee\x01\n" +
+	"\x19CreateLabeledAlertRequest\x12 \n" +
+	"\x05label\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xc8\x01R\x05label\x12!\n" +
+	"\x06symbol\x18\x02 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18 R\x06symbol\x12N\n" +
+	"\tdirection\x18\x03 \x01(\x0e2$.vcx.notifications.v1.AlertDirectionB\n" +
+	"\xbaH\a\x82\x01\x04\x10\x01 \x00R\tdirection\x12<\n" +
+	"\tthreshold\x18\x04 \x01(\v2\x16.vcx.common.v1.DecimalB\x06\xbaH\x03\xc8\x01\x01R\tthreshold\"/\n" +
+	"\x12DeleteAlertRequest\x12\x19\n" +
+	"\x02id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18\x14R\x02id\"X\n" +
+	"\x15EvaluateAlertsRequest\x12?\n" +
+	"\x06prices\x18\x01 \x03(\v2\x1b.vcx.notifications.v1.PriceB\n" +
+	"\xbaH\a\x92\x01\x04\b\x01\x10dR\x06prices\"X\n" +
+	"\x16EvaluateAlertsResponse\x12>\n" +
+	"\n" +
+	"deliveries\x18\x01 \x03(\v2\x1e.vcx.notifications.v1.DeliveryR\n" +
+	"deliveries\">\n" +
+	"\x13MyDeliveriesRequest\x12'\n" +
+	"\x04page\x18\x01 \x01(\v2\x13.vcx.common.v1.PageR\x04page\"V\n" +
+	"\x14MyDeliveriesResponse\x12>\n" +
+	"\n" +
+	"deliveries\x18\x01 \x03(\v2\x1e.vcx.notifications.v1.DeliveryR\n" +
+	"deliveries\"9\n" +
+	"\x13UserSettingsRequest\x12\"\n" +
+	"\auser_id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x06userId\"R\n" +
+	"\x14UserSettingsResponse\x12:\n" +
+	"\bsettings\x18\x01 \x01(\v2\x1e.vcx.notifications.v1.SettingsR\bsettings\"4\n" +
+	"\x14SetWebhookUrlRequest\x12\x1c\n" +
+	"\x03url\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03url\"6\n" +
+	"\x16RegisterWebhookRequest\x12\x1c\n" +
+	"\x03url\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03url\"=\n" +
+	"\x17SetWebhookSecretRequest\x12\"\n" +
+	"\x06secret\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x01R\x06secret\"@\n" +
+	"\x1aRotateWebhookSecretRequest\x12\"\n" +
+	"\x06secret\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x01R\x06secret\"L\n" +
+	"\x11SetChannelRequest\x12\x1d\n" +
+	"\x04name\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18 R\x04name\x12\x18\n" +
+	"\aenabled\x18\x02 \x01(\bR\aenabled\"S\n" +
+	"\x17SetChannelByPathRequest\x12\x1e\n" +
+	"\x04path\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x01R\x04path\x12\x18\n" +
+	"\aenabled\x18\x02 \x01(\bR\aenabled\"\xbb\x01\n" +
+	"\x12SetChannelsRequest\x12h\n" +
+	"\bchannels\x18\x01 \x03(\v26.vcx.notifications.v1.SetChannelsRequest.ChannelsEntryB\x14\xbaH\x11\x9a\x01\x0e\b\x01\x10\b\"\x06r\x04\x10\x01\x18 *\x00R\bchannels\x1a;\n" +
+	"\rChannelsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\bR\x05value:\x028\x01\"5\n" +
+	"\x15PreviewWebhookRequest\x12\x1c\n" +
+	"\x03url\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03url\"2\n" +
+	"\x12TestWebhookRequest\x12\x1c\n" +
+	"\x03url\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03url\"2\n" +
+	"\x12PingWebhookRequest\x12\x1c\n" +
+	"\x03url\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03url\"<\n" +
+	"\x13ImportAlertsRequest\x12%\n" +
+	"\acontent\x18\x01 \x01(\fB\v\xbaH\bz\x06\x10\x01\x18\x80\x80@R\acontent\":\n" +
+	"\x1aImportAlertsFromUrlRequest\x12\x1c\n" +
+	"\x03url\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03url\"@\n" +
+	"\x17ImportAlertsGzipRequest\x12%\n" +
+	"\acontent\x18\x01 \x01(\fB\v\xbaH\bz\x06\x10\x01\x18\x80\x80@R\acontent\"G\n" +
+	"\x1eImportAlertsGzipLimitedRequest\x12%\n" +
+	"\acontent\x18\x01 \x01(\fB\v\xbaH\bz\x06\x10\x01\x18\x80\x80@R\acontent\"K\n" +
+	"\x14ImportAlertsResponse\x123\n" +
+	"\x06alerts\x18\x01 \x03(\v2\x1b.vcx.notifications.v1.AlertR\x06alerts\"2\n" +
+	"\x12FetchAlertsRequest\x12\x1c\n" +
+	"\x03url\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03url\")\n" +
+	"\x13FetchAlertsResponse\x12\x12\n" +
+	"\x04body\x18\x01 \x01(\tR\x04body\"5\n" +
+	"\x15FetchAlertFeedRequest\x12\x1c\n" +
+	"\x03url\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03url\"M\n" +
+	"\x16FetchAlertFeedResponse\x123\n" +
 	"\x06alerts\x18\x01 \x03(\v2\x1b.vcx.notifications.v1.AlertR\x06alerts*g\n" +
 	"\x0eAlertDirection\x12\x1f\n" +
 	"\x1bALERT_DIRECTION_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15ALERT_DIRECTION_ABOVE\x10\x01\x12\x19\n" +
-	"\x15ALERT_DIRECTION_BELOW\x10\x022\xe6\x01\n" +
+	"\x15ALERT_DIRECTION_BELOW\x10\x02*\x89\x01\n" +
+	"\x0eDeliveryStatus\x12\x1f\n" +
+	"\x1bDELIVERY_STATUS_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17DELIVERY_STATUS_PENDING\x10\x01\x12\x1d\n" +
+	"\x19DELIVERY_STATUS_DELIVERED\x10\x02\x12\x1a\n" +
+	"\x16DELIVERY_STATUS_FAILED\x10\x032\xfa\x1a\n" +
 	"\rNotifications\x12t\n" +
-	"\x11ListAnnouncements\x12..vcx.notifications.v1.ListAnnouncementsRequest\x1a/.vcx.notifications.v1.ListAnnouncementsResponse\x12_\n" +
+	"\x11ListAnnouncements\x12..vcx.notifications.v1.ListAnnouncementsRequest\x1a/.vcx.notifications.v1.ListAnnouncementsResponse\x12c\n" +
+	"\x0fGetAnnouncement\x12,.vcx.notifications.v1.GetAnnouncementRequest\x1a\".vcx.notifications.v1.Announcement\x12q\n" +
+	"\x10AnnouncementPage\x12-.vcx.notifications.v1.AnnouncementPageRequest\x1a..vcx.notifications.v1.AnnouncementPageResponse\x12q\n" +
+	"\x10AnnouncementHtml\x12-.vcx.notifications.v1.AnnouncementHtmlRequest\x1a..vcx.notifications.v1.AnnouncementHtmlResponse\x12o\n" +
+	"\x15BroadcastAnnouncement\x122.vcx.notifications.v1.BroadcastAnnouncementRequest\x1a\".vcx.notifications.v1.Announcement\x12i\n" +
+	"\x12NotifyAnnouncement\x12/.vcx.notifications.v1.NotifyAnnouncementRequest\x1a\".vcx.notifications.v1.Announcement\x12e\n" +
+	"\x10SendAnnouncement\x12-.vcx.notifications.v1.SendAnnouncementRequest\x1a\".vcx.notifications.v1.Announcement\x12Y\n" +
+	"\bMyAlerts\x12%.vcx.notifications.v1.MyAlertsRequest\x1a&.vcx.notifications.v1.MyAlertsResponse\x12_\n" +
 	"\n" +
-	"UserAlerts\x12'.vcx.notifications.v1.UserAlertsRequest\x1a(.vcx.notifications.v1.UserAlertsResponseBCZAgithub.com/zazzcode/VCX-go/proto/notifications/v1;notificationsv1b\x06proto3"
+	"UserAlerts\x12'.vcx.notifications.v1.UserAlertsRequest\x1a(.vcx.notifications.v1.UserAlertsResponse\x12Y\n" +
+	"\bAlertsOf\x12%.vcx.notifications.v1.AlertsOfRequest\x1a&.vcx.notifications.v1.AlertsOfResponse\x12T\n" +
+	"\vCreateAlert\x12(.vcx.notifications.v1.CreateAlertRequest\x1a\x1b.vcx.notifications.v1.Alert\x12\\\n" +
+	"\x0fCreateRuleAlert\x12,.vcx.notifications.v1.CreateRuleAlertRequest\x1a\x1b.vcx.notifications.v1.Alert\x12^\n" +
+	"\x10CreateSmartAlert\x12-.vcx.notifications.v1.CreateSmartAlertRequest\x1a\x1b.vcx.notifications.v1.Alert\x12b\n" +
+	"\x12CreateLabeledAlert\x12/.vcx.notifications.v1.CreateLabeledAlertRequest\x1a\x1b.vcx.notifications.v1.Alert\x12T\n" +
+	"\vDeleteAlert\x12(.vcx.notifications.v1.DeleteAlertRequest\x1a\x1b.vcx.notifications.v1.Alert\x12k\n" +
+	"\x0eEvaluateAlerts\x12+.vcx.notifications.v1.EvaluateAlertsRequest\x1a,.vcx.notifications.v1.EvaluateAlertsResponse\x12e\n" +
+	"\fMyDeliveries\x12).vcx.notifications.v1.MyDeliveriesRequest\x1a*.vcx.notifications.v1.MyDeliveriesResponse\x12e\n" +
+	"\fUserSettings\x12).vcx.notifications.v1.UserSettingsRequest\x1a*.vcx.notifications.v1.UserSettingsResponse\x12[\n" +
+	"\rSetWebhookUrl\x12*.vcx.notifications.v1.SetWebhookUrlRequest\x1a\x1e.vcx.notifications.v1.Settings\x12_\n" +
+	"\x0fRegisterWebhook\x12,.vcx.notifications.v1.RegisterWebhookRequest\x1a\x1e.vcx.notifications.v1.Settings\x12a\n" +
+	"\x10SetWebhookSecret\x12-.vcx.notifications.v1.SetWebhookSecretRequest\x1a\x1e.vcx.notifications.v1.Settings\x12g\n" +
+	"\x13RotateWebhookSecret\x120.vcx.notifications.v1.RotateWebhookSecretRequest\x1a\x1e.vcx.notifications.v1.Settings\x12U\n" +
+	"\n" +
+	"SetChannel\x12'.vcx.notifications.v1.SetChannelRequest\x1a\x1e.vcx.notifications.v1.Settings\x12a\n" +
+	"\x10SetChannelByPath\x12-.vcx.notifications.v1.SetChannelByPathRequest\x1a\x1e.vcx.notifications.v1.Settings\x12W\n" +
+	"\vSetChannels\x12(.vcx.notifications.v1.SetChannelsRequest\x1a\x1e.vcx.notifications.v1.Settings\x12]\n" +
+	"\x0ePreviewWebhook\x12+.vcx.notifications.v1.PreviewWebhookRequest\x1a\x1e.vcx.notifications.v1.Delivery\x12W\n" +
+	"\vTestWebhook\x12(.vcx.notifications.v1.TestWebhookRequest\x1a\x1e.vcx.notifications.v1.Delivery\x12W\n" +
+	"\vPingWebhook\x12(.vcx.notifications.v1.PingWebhookRequest\x1a\x1e.vcx.notifications.v1.Delivery\x12e\n" +
+	"\fImportAlerts\x12).vcx.notifications.v1.ImportAlertsRequest\x1a*.vcx.notifications.v1.ImportAlertsResponse\x12s\n" +
+	"\x13ImportAlertsFromUrl\x120.vcx.notifications.v1.ImportAlertsFromUrlRequest\x1a*.vcx.notifications.v1.ImportAlertsResponse\x12m\n" +
+	"\x10ImportAlertsGzip\x12-.vcx.notifications.v1.ImportAlertsGzipRequest\x1a*.vcx.notifications.v1.ImportAlertsResponse\x12{\n" +
+	"\x17ImportAlertsGzipLimited\x124.vcx.notifications.v1.ImportAlertsGzipLimitedRequest\x1a*.vcx.notifications.v1.ImportAlertsResponse\x12b\n" +
+	"\vFetchAlerts\x12(.vcx.notifications.v1.FetchAlertsRequest\x1a).vcx.notifications.v1.FetchAlertsResponse\x12k\n" +
+	"\x0eFetchAlertFeed\x12+.vcx.notifications.v1.FetchAlertFeedRequest\x1a,.vcx.notifications.v1.FetchAlertFeedResponseBCZAgithub.com/zazzcode/VCX-go/proto/notifications/v1;notificationsv1b\x06proto3"
 
 var (
 	file_notifications_v1_notifications_proto_rawDescOnce sync.Once
@@ -503,39 +3027,173 @@ func file_notifications_v1_notifications_proto_rawDescGZIP() []byte {
 	return file_notifications_v1_notifications_proto_rawDescData
 }
 
-var file_notifications_v1_notifications_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_notifications_v1_notifications_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_notifications_v1_notifications_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_notifications_v1_notifications_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
 var file_notifications_v1_notifications_proto_goTypes = []any{
-	(AlertDirection)(0),               // 0: vcx.notifications.v1.AlertDirection
-	(*Announcement)(nil),              // 1: vcx.notifications.v1.Announcement
-	(*Alert)(nil),                     // 2: vcx.notifications.v1.Alert
-	(*ListAnnouncementsRequest)(nil),  // 3: vcx.notifications.v1.ListAnnouncementsRequest
-	(*ListAnnouncementsResponse)(nil), // 4: vcx.notifications.v1.ListAnnouncementsResponse
-	(*UserAlertsRequest)(nil),         // 5: vcx.notifications.v1.UserAlertsRequest
-	(*UserAlertsResponse)(nil),        // 6: vcx.notifications.v1.UserAlertsResponse
-	(*timestamppb.Timestamp)(nil),     // 7: google.protobuf.Timestamp
-	(*v1.Decimal)(nil),                // 8: vcx.common.v1.Decimal
-	(*v1.Page)(nil),                   // 9: vcx.common.v1.Page
+	(AlertDirection)(0),                    // 0: vcx.notifications.v1.AlertDirection
+	(DeliveryStatus)(0),                    // 1: vcx.notifications.v1.DeliveryStatus
+	(*Announcement)(nil),                   // 2: vcx.notifications.v1.Announcement
+	(*Alert)(nil),                          // 3: vcx.notifications.v1.Alert
+	(*Delivery)(nil),                       // 4: vcx.notifications.v1.Delivery
+	(*Settings)(nil),                       // 5: vcx.notifications.v1.Settings
+	(*Price)(nil),                          // 6: vcx.notifications.v1.Price
+	(*Rule)(nil),                           // 7: vcx.notifications.v1.Rule
+	(*ListAnnouncementsRequest)(nil),       // 8: vcx.notifications.v1.ListAnnouncementsRequest
+	(*ListAnnouncementsResponse)(nil),      // 9: vcx.notifications.v1.ListAnnouncementsResponse
+	(*GetAnnouncementRequest)(nil),         // 10: vcx.notifications.v1.GetAnnouncementRequest
+	(*AnnouncementPageRequest)(nil),        // 11: vcx.notifications.v1.AnnouncementPageRequest
+	(*AnnouncementPageResponse)(nil),       // 12: vcx.notifications.v1.AnnouncementPageResponse
+	(*AnnouncementHtmlRequest)(nil),        // 13: vcx.notifications.v1.AnnouncementHtmlRequest
+	(*AnnouncementHtmlResponse)(nil),       // 14: vcx.notifications.v1.AnnouncementHtmlResponse
+	(*BroadcastAnnouncementRequest)(nil),   // 15: vcx.notifications.v1.BroadcastAnnouncementRequest
+	(*NotifyAnnouncementRequest)(nil),      // 16: vcx.notifications.v1.NotifyAnnouncementRequest
+	(*SendAnnouncementRequest)(nil),        // 17: vcx.notifications.v1.SendAnnouncementRequest
+	(*MyAlertsRequest)(nil),                // 18: vcx.notifications.v1.MyAlertsRequest
+	(*MyAlertsResponse)(nil),               // 19: vcx.notifications.v1.MyAlertsResponse
+	(*UserAlertsRequest)(nil),              // 20: vcx.notifications.v1.UserAlertsRequest
+	(*UserAlertsResponse)(nil),             // 21: vcx.notifications.v1.UserAlertsResponse
+	(*AlertsOfRequest)(nil),                // 22: vcx.notifications.v1.AlertsOfRequest
+	(*AlertsOfResponse)(nil),               // 23: vcx.notifications.v1.AlertsOfResponse
+	(*CreateAlertRequest)(nil),             // 24: vcx.notifications.v1.CreateAlertRequest
+	(*CreateRuleAlertRequest)(nil),         // 25: vcx.notifications.v1.CreateRuleAlertRequest
+	(*CreateSmartAlertRequest)(nil),        // 26: vcx.notifications.v1.CreateSmartAlertRequest
+	(*CreateLabeledAlertRequest)(nil),      // 27: vcx.notifications.v1.CreateLabeledAlertRequest
+	(*DeleteAlertRequest)(nil),             // 28: vcx.notifications.v1.DeleteAlertRequest
+	(*EvaluateAlertsRequest)(nil),          // 29: vcx.notifications.v1.EvaluateAlertsRequest
+	(*EvaluateAlertsResponse)(nil),         // 30: vcx.notifications.v1.EvaluateAlertsResponse
+	(*MyDeliveriesRequest)(nil),            // 31: vcx.notifications.v1.MyDeliveriesRequest
+	(*MyDeliveriesResponse)(nil),           // 32: vcx.notifications.v1.MyDeliveriesResponse
+	(*UserSettingsRequest)(nil),            // 33: vcx.notifications.v1.UserSettingsRequest
+	(*UserSettingsResponse)(nil),           // 34: vcx.notifications.v1.UserSettingsResponse
+	(*SetWebhookUrlRequest)(nil),           // 35: vcx.notifications.v1.SetWebhookUrlRequest
+	(*RegisterWebhookRequest)(nil),         // 36: vcx.notifications.v1.RegisterWebhookRequest
+	(*SetWebhookSecretRequest)(nil),        // 37: vcx.notifications.v1.SetWebhookSecretRequest
+	(*RotateWebhookSecretRequest)(nil),     // 38: vcx.notifications.v1.RotateWebhookSecretRequest
+	(*SetChannelRequest)(nil),              // 39: vcx.notifications.v1.SetChannelRequest
+	(*SetChannelByPathRequest)(nil),        // 40: vcx.notifications.v1.SetChannelByPathRequest
+	(*SetChannelsRequest)(nil),             // 41: vcx.notifications.v1.SetChannelsRequest
+	(*PreviewWebhookRequest)(nil),          // 42: vcx.notifications.v1.PreviewWebhookRequest
+	(*TestWebhookRequest)(nil),             // 43: vcx.notifications.v1.TestWebhookRequest
+	(*PingWebhookRequest)(nil),             // 44: vcx.notifications.v1.PingWebhookRequest
+	(*ImportAlertsRequest)(nil),            // 45: vcx.notifications.v1.ImportAlertsRequest
+	(*ImportAlertsFromUrlRequest)(nil),     // 46: vcx.notifications.v1.ImportAlertsFromUrlRequest
+	(*ImportAlertsGzipRequest)(nil),        // 47: vcx.notifications.v1.ImportAlertsGzipRequest
+	(*ImportAlertsGzipLimitedRequest)(nil), // 48: vcx.notifications.v1.ImportAlertsGzipLimitedRequest
+	(*ImportAlertsResponse)(nil),           // 49: vcx.notifications.v1.ImportAlertsResponse
+	(*FetchAlertsRequest)(nil),             // 50: vcx.notifications.v1.FetchAlertsRequest
+	(*FetchAlertsResponse)(nil),            // 51: vcx.notifications.v1.FetchAlertsResponse
+	(*FetchAlertFeedRequest)(nil),          // 52: vcx.notifications.v1.FetchAlertFeedRequest
+	(*FetchAlertFeedResponse)(nil),         // 53: vcx.notifications.v1.FetchAlertFeedResponse
+	nil,                                    // 54: vcx.notifications.v1.SetChannelsRequest.ChannelsEntry
+	(*timestamppb.Timestamp)(nil),          // 55: google.protobuf.Timestamp
+	(*v1.Decimal)(nil),                     // 56: vcx.common.v1.Decimal
+	(*v1.Page)(nil),                        // 57: vcx.common.v1.Page
 }
 var file_notifications_v1_notifications_proto_depIdxs = []int32{
-	7,  // 0: vcx.notifications.v1.Announcement.created_at:type_name -> google.protobuf.Timestamp
-	7,  // 1: vcx.notifications.v1.Announcement.sent_at:type_name -> google.protobuf.Timestamp
+	55, // 0: vcx.notifications.v1.Announcement.created_at:type_name -> google.protobuf.Timestamp
+	55, // 1: vcx.notifications.v1.Announcement.sent_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: vcx.notifications.v1.Alert.direction:type_name -> vcx.notifications.v1.AlertDirection
-	8,  // 3: vcx.notifications.v1.Alert.threshold:type_name -> vcx.common.v1.Decimal
-	7,  // 4: vcx.notifications.v1.Alert.last_triggered_at:type_name -> google.protobuf.Timestamp
-	7,  // 5: vcx.notifications.v1.Alert.created_at:type_name -> google.protobuf.Timestamp
-	9,  // 6: vcx.notifications.v1.ListAnnouncementsRequest.page:type_name -> vcx.common.v1.Page
-	1,  // 7: vcx.notifications.v1.ListAnnouncementsResponse.announcements:type_name -> vcx.notifications.v1.Announcement
-	2,  // 8: vcx.notifications.v1.UserAlertsResponse.alerts:type_name -> vcx.notifications.v1.Alert
-	3,  // 9: vcx.notifications.v1.Notifications.ListAnnouncements:input_type -> vcx.notifications.v1.ListAnnouncementsRequest
-	5,  // 10: vcx.notifications.v1.Notifications.UserAlerts:input_type -> vcx.notifications.v1.UserAlertsRequest
-	4,  // 11: vcx.notifications.v1.Notifications.ListAnnouncements:output_type -> vcx.notifications.v1.ListAnnouncementsResponse
-	6,  // 12: vcx.notifications.v1.Notifications.UserAlerts:output_type -> vcx.notifications.v1.UserAlertsResponse
-	11, // [11:13] is the sub-list for method output_type
-	9,  // [9:11] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	56, // 3: vcx.notifications.v1.Alert.threshold:type_name -> vcx.common.v1.Decimal
+	55, // 4: vcx.notifications.v1.Alert.last_triggered_at:type_name -> google.protobuf.Timestamp
+	55, // 5: vcx.notifications.v1.Alert.created_at:type_name -> google.protobuf.Timestamp
+	1,  // 6: vcx.notifications.v1.Delivery.status:type_name -> vcx.notifications.v1.DeliveryStatus
+	55, // 7: vcx.notifications.v1.Delivery.created_at:type_name -> google.protobuf.Timestamp
+	55, // 8: vcx.notifications.v1.Delivery.delivered_at:type_name -> google.protobuf.Timestamp
+	56, // 9: vcx.notifications.v1.Price.price:type_name -> vcx.common.v1.Decimal
+	0,  // 10: vcx.notifications.v1.Rule.direction:type_name -> vcx.notifications.v1.AlertDirection
+	56, // 11: vcx.notifications.v1.Rule.threshold:type_name -> vcx.common.v1.Decimal
+	57, // 12: vcx.notifications.v1.ListAnnouncementsRequest.page:type_name -> vcx.common.v1.Page
+	2,  // 13: vcx.notifications.v1.ListAnnouncementsResponse.announcements:type_name -> vcx.notifications.v1.Announcement
+	57, // 14: vcx.notifications.v1.MyAlertsRequest.page:type_name -> vcx.common.v1.Page
+	3,  // 15: vcx.notifications.v1.MyAlertsResponse.alerts:type_name -> vcx.notifications.v1.Alert
+	3,  // 16: vcx.notifications.v1.UserAlertsResponse.alerts:type_name -> vcx.notifications.v1.Alert
+	3,  // 17: vcx.notifications.v1.AlertsOfResponse.alerts:type_name -> vcx.notifications.v1.Alert
+	0,  // 18: vcx.notifications.v1.CreateAlertRequest.direction:type_name -> vcx.notifications.v1.AlertDirection
+	56, // 19: vcx.notifications.v1.CreateAlertRequest.threshold:type_name -> vcx.common.v1.Decimal
+	7,  // 20: vcx.notifications.v1.CreateRuleAlertRequest.rule:type_name -> vcx.notifications.v1.Rule
+	0,  // 21: vcx.notifications.v1.CreateLabeledAlertRequest.direction:type_name -> vcx.notifications.v1.AlertDirection
+	56, // 22: vcx.notifications.v1.CreateLabeledAlertRequest.threshold:type_name -> vcx.common.v1.Decimal
+	6,  // 23: vcx.notifications.v1.EvaluateAlertsRequest.prices:type_name -> vcx.notifications.v1.Price
+	4,  // 24: vcx.notifications.v1.EvaluateAlertsResponse.deliveries:type_name -> vcx.notifications.v1.Delivery
+	57, // 25: vcx.notifications.v1.MyDeliveriesRequest.page:type_name -> vcx.common.v1.Page
+	4,  // 26: vcx.notifications.v1.MyDeliveriesResponse.deliveries:type_name -> vcx.notifications.v1.Delivery
+	5,  // 27: vcx.notifications.v1.UserSettingsResponse.settings:type_name -> vcx.notifications.v1.Settings
+	54, // 28: vcx.notifications.v1.SetChannelsRequest.channels:type_name -> vcx.notifications.v1.SetChannelsRequest.ChannelsEntry
+	3,  // 29: vcx.notifications.v1.ImportAlertsResponse.alerts:type_name -> vcx.notifications.v1.Alert
+	3,  // 30: vcx.notifications.v1.FetchAlertFeedResponse.alerts:type_name -> vcx.notifications.v1.Alert
+	8,  // 31: vcx.notifications.v1.Notifications.ListAnnouncements:input_type -> vcx.notifications.v1.ListAnnouncementsRequest
+	10, // 32: vcx.notifications.v1.Notifications.GetAnnouncement:input_type -> vcx.notifications.v1.GetAnnouncementRequest
+	11, // 33: vcx.notifications.v1.Notifications.AnnouncementPage:input_type -> vcx.notifications.v1.AnnouncementPageRequest
+	13, // 34: vcx.notifications.v1.Notifications.AnnouncementHtml:input_type -> vcx.notifications.v1.AnnouncementHtmlRequest
+	15, // 35: vcx.notifications.v1.Notifications.BroadcastAnnouncement:input_type -> vcx.notifications.v1.BroadcastAnnouncementRequest
+	16, // 36: vcx.notifications.v1.Notifications.NotifyAnnouncement:input_type -> vcx.notifications.v1.NotifyAnnouncementRequest
+	17, // 37: vcx.notifications.v1.Notifications.SendAnnouncement:input_type -> vcx.notifications.v1.SendAnnouncementRequest
+	18, // 38: vcx.notifications.v1.Notifications.MyAlerts:input_type -> vcx.notifications.v1.MyAlertsRequest
+	20, // 39: vcx.notifications.v1.Notifications.UserAlerts:input_type -> vcx.notifications.v1.UserAlertsRequest
+	22, // 40: vcx.notifications.v1.Notifications.AlertsOf:input_type -> vcx.notifications.v1.AlertsOfRequest
+	24, // 41: vcx.notifications.v1.Notifications.CreateAlert:input_type -> vcx.notifications.v1.CreateAlertRequest
+	25, // 42: vcx.notifications.v1.Notifications.CreateRuleAlert:input_type -> vcx.notifications.v1.CreateRuleAlertRequest
+	26, // 43: vcx.notifications.v1.Notifications.CreateSmartAlert:input_type -> vcx.notifications.v1.CreateSmartAlertRequest
+	27, // 44: vcx.notifications.v1.Notifications.CreateLabeledAlert:input_type -> vcx.notifications.v1.CreateLabeledAlertRequest
+	28, // 45: vcx.notifications.v1.Notifications.DeleteAlert:input_type -> vcx.notifications.v1.DeleteAlertRequest
+	29, // 46: vcx.notifications.v1.Notifications.EvaluateAlerts:input_type -> vcx.notifications.v1.EvaluateAlertsRequest
+	31, // 47: vcx.notifications.v1.Notifications.MyDeliveries:input_type -> vcx.notifications.v1.MyDeliveriesRequest
+	33, // 48: vcx.notifications.v1.Notifications.UserSettings:input_type -> vcx.notifications.v1.UserSettingsRequest
+	35, // 49: vcx.notifications.v1.Notifications.SetWebhookUrl:input_type -> vcx.notifications.v1.SetWebhookUrlRequest
+	36, // 50: vcx.notifications.v1.Notifications.RegisterWebhook:input_type -> vcx.notifications.v1.RegisterWebhookRequest
+	37, // 51: vcx.notifications.v1.Notifications.SetWebhookSecret:input_type -> vcx.notifications.v1.SetWebhookSecretRequest
+	38, // 52: vcx.notifications.v1.Notifications.RotateWebhookSecret:input_type -> vcx.notifications.v1.RotateWebhookSecretRequest
+	39, // 53: vcx.notifications.v1.Notifications.SetChannel:input_type -> vcx.notifications.v1.SetChannelRequest
+	40, // 54: vcx.notifications.v1.Notifications.SetChannelByPath:input_type -> vcx.notifications.v1.SetChannelByPathRequest
+	41, // 55: vcx.notifications.v1.Notifications.SetChannels:input_type -> vcx.notifications.v1.SetChannelsRequest
+	42, // 56: vcx.notifications.v1.Notifications.PreviewWebhook:input_type -> vcx.notifications.v1.PreviewWebhookRequest
+	43, // 57: vcx.notifications.v1.Notifications.TestWebhook:input_type -> vcx.notifications.v1.TestWebhookRequest
+	44, // 58: vcx.notifications.v1.Notifications.PingWebhook:input_type -> vcx.notifications.v1.PingWebhookRequest
+	45, // 59: vcx.notifications.v1.Notifications.ImportAlerts:input_type -> vcx.notifications.v1.ImportAlertsRequest
+	46, // 60: vcx.notifications.v1.Notifications.ImportAlertsFromUrl:input_type -> vcx.notifications.v1.ImportAlertsFromUrlRequest
+	47, // 61: vcx.notifications.v1.Notifications.ImportAlertsGzip:input_type -> vcx.notifications.v1.ImportAlertsGzipRequest
+	48, // 62: vcx.notifications.v1.Notifications.ImportAlertsGzipLimited:input_type -> vcx.notifications.v1.ImportAlertsGzipLimitedRequest
+	50, // 63: vcx.notifications.v1.Notifications.FetchAlerts:input_type -> vcx.notifications.v1.FetchAlertsRequest
+	52, // 64: vcx.notifications.v1.Notifications.FetchAlertFeed:input_type -> vcx.notifications.v1.FetchAlertFeedRequest
+	9,  // 65: vcx.notifications.v1.Notifications.ListAnnouncements:output_type -> vcx.notifications.v1.ListAnnouncementsResponse
+	2,  // 66: vcx.notifications.v1.Notifications.GetAnnouncement:output_type -> vcx.notifications.v1.Announcement
+	12, // 67: vcx.notifications.v1.Notifications.AnnouncementPage:output_type -> vcx.notifications.v1.AnnouncementPageResponse
+	14, // 68: vcx.notifications.v1.Notifications.AnnouncementHtml:output_type -> vcx.notifications.v1.AnnouncementHtmlResponse
+	2,  // 69: vcx.notifications.v1.Notifications.BroadcastAnnouncement:output_type -> vcx.notifications.v1.Announcement
+	2,  // 70: vcx.notifications.v1.Notifications.NotifyAnnouncement:output_type -> vcx.notifications.v1.Announcement
+	2,  // 71: vcx.notifications.v1.Notifications.SendAnnouncement:output_type -> vcx.notifications.v1.Announcement
+	19, // 72: vcx.notifications.v1.Notifications.MyAlerts:output_type -> vcx.notifications.v1.MyAlertsResponse
+	21, // 73: vcx.notifications.v1.Notifications.UserAlerts:output_type -> vcx.notifications.v1.UserAlertsResponse
+	23, // 74: vcx.notifications.v1.Notifications.AlertsOf:output_type -> vcx.notifications.v1.AlertsOfResponse
+	3,  // 75: vcx.notifications.v1.Notifications.CreateAlert:output_type -> vcx.notifications.v1.Alert
+	3,  // 76: vcx.notifications.v1.Notifications.CreateRuleAlert:output_type -> vcx.notifications.v1.Alert
+	3,  // 77: vcx.notifications.v1.Notifications.CreateSmartAlert:output_type -> vcx.notifications.v1.Alert
+	3,  // 78: vcx.notifications.v1.Notifications.CreateLabeledAlert:output_type -> vcx.notifications.v1.Alert
+	3,  // 79: vcx.notifications.v1.Notifications.DeleteAlert:output_type -> vcx.notifications.v1.Alert
+	30, // 80: vcx.notifications.v1.Notifications.EvaluateAlerts:output_type -> vcx.notifications.v1.EvaluateAlertsResponse
+	32, // 81: vcx.notifications.v1.Notifications.MyDeliveries:output_type -> vcx.notifications.v1.MyDeliveriesResponse
+	34, // 82: vcx.notifications.v1.Notifications.UserSettings:output_type -> vcx.notifications.v1.UserSettingsResponse
+	5,  // 83: vcx.notifications.v1.Notifications.SetWebhookUrl:output_type -> vcx.notifications.v1.Settings
+	5,  // 84: vcx.notifications.v1.Notifications.RegisterWebhook:output_type -> vcx.notifications.v1.Settings
+	5,  // 85: vcx.notifications.v1.Notifications.SetWebhookSecret:output_type -> vcx.notifications.v1.Settings
+	5,  // 86: vcx.notifications.v1.Notifications.RotateWebhookSecret:output_type -> vcx.notifications.v1.Settings
+	5,  // 87: vcx.notifications.v1.Notifications.SetChannel:output_type -> vcx.notifications.v1.Settings
+	5,  // 88: vcx.notifications.v1.Notifications.SetChannelByPath:output_type -> vcx.notifications.v1.Settings
+	5,  // 89: vcx.notifications.v1.Notifications.SetChannels:output_type -> vcx.notifications.v1.Settings
+	4,  // 90: vcx.notifications.v1.Notifications.PreviewWebhook:output_type -> vcx.notifications.v1.Delivery
+	4,  // 91: vcx.notifications.v1.Notifications.TestWebhook:output_type -> vcx.notifications.v1.Delivery
+	4,  // 92: vcx.notifications.v1.Notifications.PingWebhook:output_type -> vcx.notifications.v1.Delivery
+	49, // 93: vcx.notifications.v1.Notifications.ImportAlerts:output_type -> vcx.notifications.v1.ImportAlertsResponse
+	49, // 94: vcx.notifications.v1.Notifications.ImportAlertsFromUrl:output_type -> vcx.notifications.v1.ImportAlertsResponse
+	49, // 95: vcx.notifications.v1.Notifications.ImportAlertsGzip:output_type -> vcx.notifications.v1.ImportAlertsResponse
+	49, // 96: vcx.notifications.v1.Notifications.ImportAlertsGzipLimited:output_type -> vcx.notifications.v1.ImportAlertsResponse
+	51, // 97: vcx.notifications.v1.Notifications.FetchAlerts:output_type -> vcx.notifications.v1.FetchAlertsResponse
+	53, // 98: vcx.notifications.v1.Notifications.FetchAlertFeed:output_type -> vcx.notifications.v1.FetchAlertFeedResponse
+	65, // [65:99] is the sub-list for method output_type
+	31, // [31:65] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_notifications_v1_notifications_proto_init() }
@@ -549,8 +3207,8 @@ func file_notifications_v1_notifications_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_notifications_v1_notifications_proto_rawDesc), len(file_notifications_v1_notifications_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   6,
+			NumEnums:      2,
+			NumMessages:   53,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
