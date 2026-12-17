@@ -5,6 +5,7 @@ package vcx.accounts.v1;
 option go_package = "github.com/zazzcode/VCX-go/proto/accounts/v1;accountsv1";
 
 import "buf/validate/validate.proto";
+import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 import "common/v1/json.proto";
 
@@ -13,6 +14,14 @@ enum Role {
   ROLE_UNSPECIFIED = 0;
   ROLE_ADMIN = 1;
   ROLE_USER = 2;
+}
+
+// UserOrderBy is the one order the users are answered in: a value the service names, never a caller's word.
+enum UserOrderBy {
+  USER_ORDER_BY_UNSPECIFIED = 0;
+  USER_ORDER_BY_CREATED_AT = 1;
+  USER_ORDER_BY_EMAIL = 2;
+  USER_ORDER_BY_DISPLAY_NAME = 3;
 }
 
 // User is the one entity of the graph this service owns: what a caller may read of a user. No password is on it.
@@ -28,16 +37,494 @@ message User {
   google.protobuf.Timestamp created_at = 7;
 }
 
+// UserRecord is a user as this service's own records hold one: everything the record has, the password's hash with it.
+// It is what a caller that reads a record by a token of its own is answered.
+message UserRecord {
+  string id = 1;
+  string email = 2;
+  string display_name = 3;
+  Role role = 4;
+  // The record's hash of the password, as the record holds it.
+  string password_hash = 5;
+  vcx.common.v1.Json preferences = 6;
+  string avatar_url = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+// Session is one signed-in period of a user: what the store holds of it, and no token.
+message Session {
+  string id = 1;
+  string user_id = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  // When the session was ended; unset while it is live.
+  google.protobuf.Timestamp revoked_at = 5;
+}
+
+// DocumentType is a document of a user's profile: the record of a file, not the file.
+message DocumentType {
+  string id = 1;
+  string user_id = 2;
+  string stored_name = 3;
+  string original_name = 4;
+  string mime_type = 5;
+  int64 size_bytes = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+// AuthPayload is a sign-in's answer: the token the caller sends from then on, and the moment it ends.
+message AuthPayload {
+  string token = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+// UsersReply is a page of users.
+message UsersReply {
+  repeated User users = 1;
+}
+
+// SessionsReply is the caller's sessions.
+message SessionsReply {
+  repeated Session sessions = 1;
+}
+
+// DocumentsReply is the caller's documents.
+message DocumentsReply {
+  repeated DocumentType documents = 1;
+}
+
+// RecordsReply is a page of records as the API's JSON carries them.
+message RecordsReply {
+  repeated vcx.common.v1.Json records = 1;
+}
+
+// UserStatsReply is how many users the store holds, by role.
+message UserStatsReply {
+  int64 total = 1;
+  int64 administrators = 2;
+  int64 users = 3;
+}
+
 // Accounts is the service of the users: who may sign in, and what is known of them.
 service Accounts {
   // CurrentUser is the caller, from the credential the caller sent.
   rpc CurrentUser(CurrentUserRequest) returns (User);
   // GetUser is a user by identifier.
   rpc GetUser(GetUserRequest) returns (User);
+  // ListUsers is the users, by role and by name, in an order the service names, a page at a time.
+  rpc ListUsers(ListUsersRequest) returns (UsersReply);
+  // SearchUsers is the users whose display name or email carries the query, a page at a time.
+  rpc SearchUsers(SearchUsersRequest) returns (UsersReply);
+  // UserStats is how many users the store holds, by role.
+  rpc UserStats(UserStatsRequest) returns (UserStatsReply);
+  // SessionInfo is the session a token of the service's own names, read by the key the service published.
+  rpc SessionInfo(SessionInfoRequest) returns (Session);
+  // ListSessions is the caller's sessions, live and ended.
+  rpc ListSessions(ListSessionsRequest) returns (SessionsReply);
+  // ListDocuments is the caller's documents.
+  rpc ListDocuments(ListDocumentsRequest) returns (DocumentsReply);
+  // CreateUser writes a user the administrator names, with the role the administrator gives.
+  rpc CreateUser(CreateUserRequest) returns (User);
+  // SignIn is an email and a password answered with a token, when they are a user's.
+  rpc SignIn(SignInRequest) returns (AuthPayload);
+  // SignOut ends the caller's session.
+  rpc SignOut(SignOutRequest) returns (SignOutReply);
+  // DeleteSession ends one of the caller's sessions.
+  rpc DeleteSession(DeleteSessionRequest) returns (DeleteSessionReply);
+  // ChangePassword sets the caller's password, when the current one is theirs.
+  rpc ChangePassword(ChangePasswordRequest) returns (ChangePasswordReply);
+  // RequestPasswordReset begins a recovery for an email, and answers one thing whatever it holds.
+  rpc RequestPasswordReset(RequestPasswordResetRequest) returns (RequestPasswordResetReply);
+  // ResetPassword gives a user a new password and answers the code that unlocks it.
+  rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordReply);
+  // UpdateProfile sets the caller's profile fields.
+  rpc UpdateProfile(UpdateProfileRequest) returns (User);
+  // UpdatePreferences sets the caller's preferences as one document.
+  rpc UpdatePreferences(UpdatePreferencesRequest) returns (User);
+  // SetPreference sets one preference by its name.
+  rpc SetPreference(SetPreferenceRequest) returns (User);
+  // SetPreferencePath sets one preference by a path of names.
+  rpc SetPreferencePath(SetPreferencePathRequest) returns (User);
+  // SetPreferenceByPath sets one preference by a path the service reads segment by segment.
+  rpc SetPreferenceByPath(SetPreferenceByPathRequest) returns (User);
+  // ImportSettings sets the caller's notification settings from the API's JSON text.
+  rpc ImportSettings(ImportSettingsRequest) returns (User);
+  // SetAvatarUrl sets where the caller's avatar is.
+  rpc SetAvatarUrl(SetAvatarUrlRequest) returns (User);
+  // WhoAmI is the caller a token of the older clients names.
+  rpc WhoAmI(WhoAmIRequest) returns (UserRecord);
+  // CheckAccount says whether an email is one the store holds.
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and answer one thing
+  rpc CheckAccount(RequestPasswordResetRequest) returns (RequestPasswordResetReply);
+  // FindUsers answers records chosen by the caller's own filter.
+  rpc FindUsers(FindUsersRequest) returns (RecordsReply);
+  // FindUsersByName answers users whose display name matches the caller's pattern.
+  rpc FindUsersByName(FindUsersByNameRequest) returns (UsersReply);
+  // UsersAll is every user, as many as the caller asks for.
+  rpc UsersAll(UsersAllRequest) returns (UsersReply);
+  // UserPreferences is a user's preferences by the caller's identifier.
+  rpc UserPreferences(UserPreferencesRequest) returns (UserPreferencesReply);
+  // QuickSignIn is a sign-in that leaves the counting of failures out.
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+  rpc QuickSignIn(SignInRequest) returns (AuthPayload);
+  // SignOutLegacy ends the caller's session as the older clients asked.
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+  rpc SignOutLegacy(SignOutRequest) returns (SignOutReply);
+  // SignUp writes a user of the caller's own and answers a token.
+  rpc SignUp(SignUpRequest) returns (AuthPayload);
+  // RecoverPassword begins a recovery for a user and answers the code that unlocks it.
+  rpc RecoverPassword(RecoverPasswordRequest) returns (RecoverPasswordReply);
+  // CreateUserAccount writes a user account the caller names.
+  rpc CreateUserAccount(CreateUserAccountRequest) returns (User);
+  // UpdateDisplayName sets the caller's display name.
+  rpc UpdateDisplayName(UpdateDisplayNameRequest) returns (User);
+  // UpdateNotificationSettings sets the caller's notification settings from the API's JSON text.
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+  rpc UpdateNotificationSettings(ImportSettingsRequest) returns (User);
+  // UpdatePreferencesAll sets the caller's preferences from the caller's own document.
+  rpc UpdatePreferencesAll(UpdatePreferencesAllRequest) returns (User);
+  // PublicKey is the public key this run made, as PEM text.
+  rpc PublicKey(PublicKeyRequest) returns (PublicKeyReply);
+  // CreateSession opens a session for the caller and answers its token.
+  rpc CreateSession(CreateSessionRequest) returns (CreateSessionReply);
+  // Introspect says what a token is: active, and whose, or refused.
+  rpc Introspect(IntrospectRequest) returns (IntrospectReply);
+  // DecodeToken says what a token says of its caller.
+  rpc DecodeToken(DecodeTokenRequest) returns (DecodeTokenReply);
+  // Login is a sign-in from a document the caller sends as it came.
+  rpc Login(LoginRequest) returns (AuthPayload);
+  // IssueToken is a sign-in that answers a token and writes the issue to the log.
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+  rpc IssueToken(SignInRequest) returns (AuthPayload);
+  // Remember opens a session and answers the remember cookie's value for it.
+  rpc Remember(RememberRequest) returns (RememberReply);
+  // Refresh answers a session for a remember cookie's value.
+  rpc Refresh(RefreshRequest) returns (AuthPayload);
+  // Resume answers a session for a remember cookie's value, checked as the cookie is.
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+  rpc Resume(RefreshRequest) returns (AuthPayload);
+  // ReplaceProfile writes the caller's profile as one document of its two fields.
+  rpc ReplaceProfile(ReplaceProfileRequest) returns (User);
+  // PatchProfile writes the caller's profile from a document the caller sends as it came.
+  rpc PatchProfile(PatchProfileRequest) returns (User);
+  // FetchAvatar reads the caller's avatar from where it is and keeps it.
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+  rpc FetchAvatar(AvatarRequest) returns (User);
+  // ImportAvatar reads the caller's avatar from an address the caller names.
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+  rpc ImportAvatar(AvatarRequest) returns (User);
+  // UploadDocument stores a document of the caller's, under a name the service makes.
+  rpc UploadDocument(UploadDocumentRequest) returns (DocumentType);
+  // UploadDocumentChecked stores a document of the caller's, of a kind the service takes.
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+  rpc UploadDocumentChecked(UploadDocumentRequest) returns (DocumentType);
+  // UploadDocumentLegacy stores a document of the caller's, under the name the caller gives.
+  rpc UploadDocumentLegacy(UploadDocumentLegacyRequest) returns (DocumentType);
+  // GetDocument is one of the caller's documents by its identifier.
+  rpc GetDocument(GetDocumentRequest) returns (DocumentType);
+  // DocumentByName is one of the caller's documents by its stored name, opened where the directory is the root.
+  rpc DocumentByName(DocumentByNameRequest) returns (DocumentBytesReply);
+  // DocumentFile is one of the caller's documents by the name the caller gives.
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one name and answer one reply
+  rpc DocumentFile(DocumentByNameRequest) returns (DocumentBytesReply);
+  // DocumentFileView is one of the caller's documents by the name the caller gives, with its record.
+  rpc DocumentFileView(DocumentFileViewRequest) returns (DocumentFileViewReply);
+  // FilterUsers answers users chosen by a query string's bracket keys.
+  rpc FilterUsers(FilterUsersRequest) returns (UsersReply);
+  // Me is the caller's summary, for the route the gateway serves by its own call.
+  // buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+  rpc Me(CurrentUserRequest) returns (User);
+  // UsersByIds is the users of the identifiers given, for the gateway's own reads.
+  rpc UsersByIds(UsersByIdsRequest) returns (UsersReply);
+  // RevokeSessions ends every session of a user, for the gateway's own calls.
+  rpc RevokeSessions(RevokeSessionsRequest) returns (RevokeSessionsReply);
 }
 
 message CurrentUserRequest {}
 
 message GetUserRequest {
   string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message ListUsersRequest {
+  // The role to keep the page to; unset is every role.
+  Role role = 1 [(buf.validate.field).enum = { defined_only: true }];
+  // A name the display name carries; empty is every name.
+  string q = 2 [(buf.validate.field).string.max_len = 128];
+  UserOrderBy order_by = 3 [(buf.validate.field).enum = { defined_only: true }];
+  int32 limit = 4 [(buf.validate.field).int32 = { gte: 1, lte: 100 }];
+  int32 offset = 5 [(buf.validate.field).int32 = { gte: 0, lte: 10000 }];
+}
+
+message SearchUsersRequest {
+  string query = 1 [(buf.validate.field).string = { min_len: 1, max_len: 128 }];
+  int32 limit = 2 [(buf.validate.field).int32 = { gte: 1, lte: 100 }];
+  int32 offset = 3 [(buf.validate.field).int32 = { gte: 0, lte: 10000 }];
+}
+
+message UserStatsRequest {}
+
+message SessionInfoRequest {
+  string token = 1 [(buf.validate.field).string = { min_len: 1, max_len: 8192 }];
+}
+
+message ListSessionsRequest {}
+
+message ListDocumentsRequest {}
+
+message CreateUserRequest {
+  string email = 1 [(buf.validate.field).string = { min_len: 3, max_len: 254 }];
+  string password = 2 [(buf.validate.field).string = { min_len: 8, max_len: 128 }];
+  string display_name = 3 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+  Role role = 4 [(buf.validate.field).enum = { defined_only: true }];
+}
+
+message SignInRequest {
+  string email = 1 [(buf.validate.field).string = { min_len: 3, max_len: 254 }];
+  string password = 2 [(buf.validate.field).string = { min_len: 1, max_len: 128 }];
+}
+
+message SignOutRequest {}
+
+message SignOutReply {
+  bool value = 1;
+}
+
+message DeleteSessionRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message DeleteSessionReply {
+  bool value = 1;
+}
+
+message ChangePasswordRequest {
+  string current_password = 1 [(buf.validate.field).string = { min_len: 1, max_len: 128 }];
+  string new_password = 2 [(buf.validate.field).string = { min_len: 8, max_len: 128 }];
+}
+
+message ChangePasswordReply {
+  bool value = 1;
+}
+
+message RequestPasswordResetRequest {
+  string email = 1 [(buf.validate.field).string = { min_len: 3, max_len: 254 }];
+}
+
+message RequestPasswordResetReply {
+  bool value = 1;
+}
+
+message ResetPasswordRequest {
+  string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message ResetPasswordReply {
+  string code = 1;
+}
+
+message UpdateProfileRequest {
+  string display_name = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+  string avatar_url = 2 [(buf.validate.field).string.max_len = 2048];
+}
+
+message UpdatePreferencesRequest {
+  vcx.common.v1.Json preferences = 1 [(buf.validate.field).required = true];
+}
+
+message SetPreferenceRequest {
+  string name = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+  string value = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message SetPreferencePathRequest {
+  string path = 1 [(buf.validate.field).string = { min_len: 1, max_len: 256 }];
+  string value = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message SetPreferenceByPathRequest {
+  string path = 1 [(buf.validate.field).string = { min_len: 1, max_len: 256 }];
+  string value = 2 [(buf.validate.field).string.max_len = 256];
+}
+
+message ImportSettingsRequest {
+  string settings = 1 [(buf.validate.field).string = { min_len: 2, max_len: 4096 }];
+}
+
+message SetAvatarUrlRequest {
+  string url = 1 [(buf.validate.field).string = { min_len: 1, max_len: 2048 }];
+}
+
+message WhoAmIRequest {}
+
+message FindUsersRequest {
+  vcx.common.v1.Json filter = 1 [(buf.validate.field).required = true];
+  string sort_by = 2 [(buf.validate.field).string.max_len = 64];
+  vcx.common.v1.Json fields = 3;
+  int32 limit = 4 [(buf.validate.field).int32 = { gte: 1, lte: 1000 }];
+}
+
+message FindUsersByNameRequest {
+  string q = 1 [(buf.validate.field).string = { min_len: 1, max_len: 256 }];
+  int32 limit = 2 [(buf.validate.field).int32 = { gte: 1, lte: 1000 }];
+}
+
+message UsersAllRequest {
+  int32 limit = 1 [(buf.validate.field).int32 = { gte: 1, lte: 1000000 }];
+}
+
+message UserPreferencesRequest {
+  string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message UserPreferencesReply {
+  vcx.common.v1.Json preferences = 1;
+}
+
+message SignUpRequest {
+  string email = 1 [(buf.validate.field).string = { min_len: 3, max_len: 254 }];
+  string password = 2 [(buf.validate.field).string = { min_len: 8, max_len: 128 }];
+  string display_name = 3 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message RecoverPasswordRequest {
+  string email = 1 [(buf.validate.field).string = { min_len: 3, max_len: 254 }];
+}
+
+message RecoverPasswordReply {
+  string code = 1;
+}
+
+message CreateUserAccountRequest {
+  string email = 1 [(buf.validate.field).string = { min_len: 3, max_len: 254 }];
+  string password = 2 [(buf.validate.field).string = { min_len: 8, max_len: 128 }];
+  string display_name = 3 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+  Role role = 4 [(buf.validate.field).enum = { defined_only: true }];
+}
+
+message UpdateDisplayNameRequest {
+  string name = 1 [(buf.validate.field).string = { min_len: 1, max_len: 128 }];
+}
+
+message UpdatePreferencesAllRequest {
+  vcx.common.v1.Json preferences = 1 [(buf.validate.field).required = true];
+}
+
+message PublicKeyRequest {}
+
+message PublicKeyReply {
+  string pem = 1;
+}
+
+message CreateSessionRequest {}
+
+message CreateSessionReply {
+  string token = 1;
+  Session session = 2;
+}
+
+message IntrospectRequest {
+  string token = 1 [(buf.validate.field).string = { min_len: 1, max_len: 8192 }];
+}
+
+message IntrospectReply {
+  bool active = 1;
+  string subject = 2;
+  Role role = 3;
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+message DecodeTokenRequest {
+  string token = 1 [(buf.validate.field).string = { min_len: 1, max_len: 8192 }];
+}
+
+message DecodeTokenReply {
+  string subject = 1;
+  Role role = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message LoginRequest {
+  // The sign-in document as it came from the caller.
+  google.protobuf.Struct body = 1 [(buf.validate.field).required = true];
+}
+
+message RememberRequest {
+  string email = 1 [(buf.validate.field).string = { min_len: 3, max_len: 254 }];
+  string password = 2 [(buf.validate.field).string = { min_len: 1, max_len: 128 }];
+}
+
+message RememberReply {
+  // The remember cookie's value.
+  string value = 1;
+  Session session = 2;
+}
+
+message RefreshRequest {
+  // The remember cookie's value, as the caller sends it back.
+  string cookie = 1 [(buf.validate.field).string = { min_len: 1, max_len: 8192 }];
+}
+
+message ReplaceProfileRequest {
+  string display_name = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+  string avatar_url = 2 [(buf.validate.field).string.max_len = 2048];
+}
+
+message PatchProfileRequest {
+  // The profile document as it came from the caller.
+  bytes body = 1 [(buf.validate.field).bytes = { min_len: 2, max_len: 65536 }];
+}
+
+message AvatarRequest {
+  string url = 1 [(buf.validate.field).string = { min_len: 1, max_len: 2048 }];
+}
+
+message UploadDocumentRequest {
+  bytes body = 1 [(buf.validate.field).bytes = { min_len: 1, max_len: 16777216 }];
+  string content_type = 2 [(buf.validate.field).string = { min_len: 1, max_len: 255 }];
+}
+
+message UploadDocumentLegacyRequest {
+  bytes body = 1 [(buf.validate.field).bytes = { min_len: 1, max_len: 67108864 }];
+  string name = 2 [(buf.validate.field).string = { min_len: 1, max_len: 255 }];
+  string content_type = 3 [(buf.validate.field).string = { min_len: 1, max_len: 255 }];
+}
+
+message GetDocumentRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message DocumentByNameRequest {
+  string name = 1 [(buf.validate.field).string = { min_len: 1, max_len: 255 }];
+}
+
+message DocumentBytesReply {
+  bytes data = 1;
+  string content_type = 2;
+}
+
+message DocumentFileViewRequest {
+  string name = 1 [(buf.validate.field).string = { min_len: 1, max_len: 255 }];
+}
+
+message DocumentFileViewReply {
+  DocumentType document = 1;
+  bytes data = 2;
+}
+
+message FilterUsersRequest {
+  // The query string as it came to the gateway, brackets and all.
+  string query = 1 [(buf.validate.field).string = { min_len: 1, max_len: 8192 }];
+}
+
+message UsersByIdsRequest {
+  repeated string ids = 1 [(buf.validate.field).repeated = { min_items: 1, max_items: 100, unique: true }];
+}
+
+message RevokeSessionsRequest {
+  string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message RevokeSessionsReply {
+  bool value = 1;
 }

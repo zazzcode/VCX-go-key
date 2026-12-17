@@ -19,8 +19,66 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Accounts_CurrentUser_FullMethodName = "/vcx.accounts.v1.Accounts/CurrentUser"
-	Accounts_GetUser_FullMethodName     = "/vcx.accounts.v1.Accounts/GetUser"
+	Accounts_CurrentUser_FullMethodName                = "/vcx.accounts.v1.Accounts/CurrentUser"
+	Accounts_GetUser_FullMethodName                    = "/vcx.accounts.v1.Accounts/GetUser"
+	Accounts_ListUsers_FullMethodName                  = "/vcx.accounts.v1.Accounts/ListUsers"
+	Accounts_SearchUsers_FullMethodName                = "/vcx.accounts.v1.Accounts/SearchUsers"
+	Accounts_UserStats_FullMethodName                  = "/vcx.accounts.v1.Accounts/UserStats"
+	Accounts_SessionInfo_FullMethodName                = "/vcx.accounts.v1.Accounts/SessionInfo"
+	Accounts_ListSessions_FullMethodName               = "/vcx.accounts.v1.Accounts/ListSessions"
+	Accounts_ListDocuments_FullMethodName              = "/vcx.accounts.v1.Accounts/ListDocuments"
+	Accounts_CreateUser_FullMethodName                 = "/vcx.accounts.v1.Accounts/CreateUser"
+	Accounts_SignIn_FullMethodName                     = "/vcx.accounts.v1.Accounts/SignIn"
+	Accounts_SignOut_FullMethodName                    = "/vcx.accounts.v1.Accounts/SignOut"
+	Accounts_DeleteSession_FullMethodName              = "/vcx.accounts.v1.Accounts/DeleteSession"
+	Accounts_ChangePassword_FullMethodName             = "/vcx.accounts.v1.Accounts/ChangePassword"
+	Accounts_RequestPasswordReset_FullMethodName       = "/vcx.accounts.v1.Accounts/RequestPasswordReset"
+	Accounts_ResetPassword_FullMethodName              = "/vcx.accounts.v1.Accounts/ResetPassword"
+	Accounts_UpdateProfile_FullMethodName              = "/vcx.accounts.v1.Accounts/UpdateProfile"
+	Accounts_UpdatePreferences_FullMethodName          = "/vcx.accounts.v1.Accounts/UpdatePreferences"
+	Accounts_SetPreference_FullMethodName              = "/vcx.accounts.v1.Accounts/SetPreference"
+	Accounts_SetPreferencePath_FullMethodName          = "/vcx.accounts.v1.Accounts/SetPreferencePath"
+	Accounts_SetPreferenceByPath_FullMethodName        = "/vcx.accounts.v1.Accounts/SetPreferenceByPath"
+	Accounts_ImportSettings_FullMethodName             = "/vcx.accounts.v1.Accounts/ImportSettings"
+	Accounts_SetAvatarUrl_FullMethodName               = "/vcx.accounts.v1.Accounts/SetAvatarUrl"
+	Accounts_WhoAmI_FullMethodName                     = "/vcx.accounts.v1.Accounts/WhoAmI"
+	Accounts_CheckAccount_FullMethodName               = "/vcx.accounts.v1.Accounts/CheckAccount"
+	Accounts_FindUsers_FullMethodName                  = "/vcx.accounts.v1.Accounts/FindUsers"
+	Accounts_FindUsersByName_FullMethodName            = "/vcx.accounts.v1.Accounts/FindUsersByName"
+	Accounts_UsersAll_FullMethodName                   = "/vcx.accounts.v1.Accounts/UsersAll"
+	Accounts_UserPreferences_FullMethodName            = "/vcx.accounts.v1.Accounts/UserPreferences"
+	Accounts_QuickSignIn_FullMethodName                = "/vcx.accounts.v1.Accounts/QuickSignIn"
+	Accounts_SignOutLegacy_FullMethodName              = "/vcx.accounts.v1.Accounts/SignOutLegacy"
+	Accounts_SignUp_FullMethodName                     = "/vcx.accounts.v1.Accounts/SignUp"
+	Accounts_RecoverPassword_FullMethodName            = "/vcx.accounts.v1.Accounts/RecoverPassword"
+	Accounts_CreateUserAccount_FullMethodName          = "/vcx.accounts.v1.Accounts/CreateUserAccount"
+	Accounts_UpdateDisplayName_FullMethodName          = "/vcx.accounts.v1.Accounts/UpdateDisplayName"
+	Accounts_UpdateNotificationSettings_FullMethodName = "/vcx.accounts.v1.Accounts/UpdateNotificationSettings"
+	Accounts_UpdatePreferencesAll_FullMethodName       = "/vcx.accounts.v1.Accounts/UpdatePreferencesAll"
+	Accounts_PublicKey_FullMethodName                  = "/vcx.accounts.v1.Accounts/PublicKey"
+	Accounts_CreateSession_FullMethodName              = "/vcx.accounts.v1.Accounts/CreateSession"
+	Accounts_Introspect_FullMethodName                 = "/vcx.accounts.v1.Accounts/Introspect"
+	Accounts_DecodeToken_FullMethodName                = "/vcx.accounts.v1.Accounts/DecodeToken"
+	Accounts_Login_FullMethodName                      = "/vcx.accounts.v1.Accounts/Login"
+	Accounts_IssueToken_FullMethodName                 = "/vcx.accounts.v1.Accounts/IssueToken"
+	Accounts_Remember_FullMethodName                   = "/vcx.accounts.v1.Accounts/Remember"
+	Accounts_Refresh_FullMethodName                    = "/vcx.accounts.v1.Accounts/Refresh"
+	Accounts_Resume_FullMethodName                     = "/vcx.accounts.v1.Accounts/Resume"
+	Accounts_ReplaceProfile_FullMethodName             = "/vcx.accounts.v1.Accounts/ReplaceProfile"
+	Accounts_PatchProfile_FullMethodName               = "/vcx.accounts.v1.Accounts/PatchProfile"
+	Accounts_FetchAvatar_FullMethodName                = "/vcx.accounts.v1.Accounts/FetchAvatar"
+	Accounts_ImportAvatar_FullMethodName               = "/vcx.accounts.v1.Accounts/ImportAvatar"
+	Accounts_UploadDocument_FullMethodName             = "/vcx.accounts.v1.Accounts/UploadDocument"
+	Accounts_UploadDocumentChecked_FullMethodName      = "/vcx.accounts.v1.Accounts/UploadDocumentChecked"
+	Accounts_UploadDocumentLegacy_FullMethodName       = "/vcx.accounts.v1.Accounts/UploadDocumentLegacy"
+	Accounts_GetDocument_FullMethodName                = "/vcx.accounts.v1.Accounts/GetDocument"
+	Accounts_DocumentByName_FullMethodName             = "/vcx.accounts.v1.Accounts/DocumentByName"
+	Accounts_DocumentFile_FullMethodName               = "/vcx.accounts.v1.Accounts/DocumentFile"
+	Accounts_DocumentFileView_FullMethodName           = "/vcx.accounts.v1.Accounts/DocumentFileView"
+	Accounts_FilterUsers_FullMethodName                = "/vcx.accounts.v1.Accounts/FilterUsers"
+	Accounts_Me_FullMethodName                         = "/vcx.accounts.v1.Accounts/Me"
+	Accounts_UsersByIds_FullMethodName                 = "/vcx.accounts.v1.Accounts/UsersByIds"
+	Accounts_RevokeSessions_FullMethodName             = "/vcx.accounts.v1.Accounts/RevokeSessions"
 )
 
 // AccountsClient is the client API for Accounts service.
@@ -33,6 +91,133 @@ type AccountsClient interface {
 	CurrentUser(ctx context.Context, in *CurrentUserRequest, opts ...grpc.CallOption) (*User, error)
 	// GetUser is a user by identifier.
 	GetUser(ctx context.Context, in *GetUserRequest, opts ...grpc.CallOption) (*User, error)
+	// ListUsers is the users, by role and by name, in an order the service names, a page at a time.
+	ListUsers(ctx context.Context, in *ListUsersRequest, opts ...grpc.CallOption) (*UsersReply, error)
+	// SearchUsers is the users whose display name or email carries the query, a page at a time.
+	SearchUsers(ctx context.Context, in *SearchUsersRequest, opts ...grpc.CallOption) (*UsersReply, error)
+	// UserStats is how many users the store holds, by role.
+	UserStats(ctx context.Context, in *UserStatsRequest, opts ...grpc.CallOption) (*UserStatsReply, error)
+	// SessionInfo is the session a token of the service's own names, read by the key the service published.
+	SessionInfo(ctx context.Context, in *SessionInfoRequest, opts ...grpc.CallOption) (*Session, error)
+	// ListSessions is the caller's sessions, live and ended.
+	ListSessions(ctx context.Context, in *ListSessionsRequest, opts ...grpc.CallOption) (*SessionsReply, error)
+	// ListDocuments is the caller's documents.
+	ListDocuments(ctx context.Context, in *ListDocumentsRequest, opts ...grpc.CallOption) (*DocumentsReply, error)
+	// CreateUser writes a user the administrator names, with the role the administrator gives.
+	CreateUser(ctx context.Context, in *CreateUserRequest, opts ...grpc.CallOption) (*User, error)
+	// SignIn is an email and a password answered with a token, when they are a user's.
+	SignIn(ctx context.Context, in *SignInRequest, opts ...grpc.CallOption) (*AuthPayload, error)
+	// SignOut ends the caller's session.
+	SignOut(ctx context.Context, in *SignOutRequest, opts ...grpc.CallOption) (*SignOutReply, error)
+	// DeleteSession ends one of the caller's sessions.
+	DeleteSession(ctx context.Context, in *DeleteSessionRequest, opts ...grpc.CallOption) (*DeleteSessionReply, error)
+	// ChangePassword sets the caller's password, when the current one is theirs.
+	ChangePassword(ctx context.Context, in *ChangePasswordRequest, opts ...grpc.CallOption) (*ChangePasswordReply, error)
+	// RequestPasswordReset begins a recovery for an email, and answers one thing whatever it holds.
+	RequestPasswordReset(ctx context.Context, in *RequestPasswordResetRequest, opts ...grpc.CallOption) (*RequestPasswordResetReply, error)
+	// ResetPassword gives a user a new password and answers the code that unlocks it.
+	ResetPassword(ctx context.Context, in *ResetPasswordRequest, opts ...grpc.CallOption) (*ResetPasswordReply, error)
+	// UpdateProfile sets the caller's profile fields.
+	UpdateProfile(ctx context.Context, in *UpdateProfileRequest, opts ...grpc.CallOption) (*User, error)
+	// UpdatePreferences sets the caller's preferences as one document.
+	UpdatePreferences(ctx context.Context, in *UpdatePreferencesRequest, opts ...grpc.CallOption) (*User, error)
+	// SetPreference sets one preference by its name.
+	SetPreference(ctx context.Context, in *SetPreferenceRequest, opts ...grpc.CallOption) (*User, error)
+	// SetPreferencePath sets one preference by a path of names.
+	SetPreferencePath(ctx context.Context, in *SetPreferencePathRequest, opts ...grpc.CallOption) (*User, error)
+	// SetPreferenceByPath sets one preference by a path the service reads segment by segment.
+	SetPreferenceByPath(ctx context.Context, in *SetPreferenceByPathRequest, opts ...grpc.CallOption) (*User, error)
+	// ImportSettings sets the caller's notification settings from the API's JSON text.
+	ImportSettings(ctx context.Context, in *ImportSettingsRequest, opts ...grpc.CallOption) (*User, error)
+	// SetAvatarUrl sets where the caller's avatar is.
+	SetAvatarUrl(ctx context.Context, in *SetAvatarUrlRequest, opts ...grpc.CallOption) (*User, error)
+	// WhoAmI is the caller a token of the older clients names.
+	WhoAmI(ctx context.Context, in *WhoAmIRequest, opts ...grpc.CallOption) (*UserRecord, error)
+	// CheckAccount says whether an email is one the store holds.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and answer one thing
+	CheckAccount(ctx context.Context, in *RequestPasswordResetRequest, opts ...grpc.CallOption) (*RequestPasswordResetReply, error)
+	// FindUsers answers records chosen by the caller's own filter.
+	FindUsers(ctx context.Context, in *FindUsersRequest, opts ...grpc.CallOption) (*RecordsReply, error)
+	// FindUsersByName answers users whose display name matches the caller's pattern.
+	FindUsersByName(ctx context.Context, in *FindUsersByNameRequest, opts ...grpc.CallOption) (*UsersReply, error)
+	// UsersAll is every user, as many as the caller asks for.
+	UsersAll(ctx context.Context, in *UsersAllRequest, opts ...grpc.CallOption) (*UsersReply, error)
+	// UserPreferences is a user's preferences by the caller's identifier.
+	UserPreferences(ctx context.Context, in *UserPreferencesRequest, opts ...grpc.CallOption) (*UserPreferencesReply, error)
+	// QuickSignIn is a sign-in that leaves the counting of failures out.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	QuickSignIn(ctx context.Context, in *SignInRequest, opts ...grpc.CallOption) (*AuthPayload, error)
+	// SignOutLegacy ends the caller's session as the older clients asked.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	SignOutLegacy(ctx context.Context, in *SignOutRequest, opts ...grpc.CallOption) (*SignOutReply, error)
+	// SignUp writes a user of the caller's own and answers a token.
+	SignUp(ctx context.Context, in *SignUpRequest, opts ...grpc.CallOption) (*AuthPayload, error)
+	// RecoverPassword begins a recovery for a user and answers the code that unlocks it.
+	RecoverPassword(ctx context.Context, in *RecoverPasswordRequest, opts ...grpc.CallOption) (*RecoverPasswordReply, error)
+	// CreateUserAccount writes a user account the caller names.
+	CreateUserAccount(ctx context.Context, in *CreateUserAccountRequest, opts ...grpc.CallOption) (*User, error)
+	// UpdateDisplayName sets the caller's display name.
+	UpdateDisplayName(ctx context.Context, in *UpdateDisplayNameRequest, opts ...grpc.CallOption) (*User, error)
+	// UpdateNotificationSettings sets the caller's notification settings from the API's JSON text.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	UpdateNotificationSettings(ctx context.Context, in *ImportSettingsRequest, opts ...grpc.CallOption) (*User, error)
+	// UpdatePreferencesAll sets the caller's preferences from the caller's own document.
+	UpdatePreferencesAll(ctx context.Context, in *UpdatePreferencesAllRequest, opts ...grpc.CallOption) (*User, error)
+	// PublicKey is the public key this run made, as PEM text.
+	PublicKey(ctx context.Context, in *PublicKeyRequest, opts ...grpc.CallOption) (*PublicKeyReply, error)
+	// CreateSession opens a session for the caller and answers its token.
+	CreateSession(ctx context.Context, in *CreateSessionRequest, opts ...grpc.CallOption) (*CreateSessionReply, error)
+	// Introspect says what a token is: active, and whose, or refused.
+	Introspect(ctx context.Context, in *IntrospectRequest, opts ...grpc.CallOption) (*IntrospectReply, error)
+	// DecodeToken says what a token says of its caller.
+	DecodeToken(ctx context.Context, in *DecodeTokenRequest, opts ...grpc.CallOption) (*DecodeTokenReply, error)
+	// Login is a sign-in from a document the caller sends as it came.
+	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*AuthPayload, error)
+	// IssueToken is a sign-in that answers a token and writes the issue to the log.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	IssueToken(ctx context.Context, in *SignInRequest, opts ...grpc.CallOption) (*AuthPayload, error)
+	// Remember opens a session and answers the remember cookie's value for it.
+	Remember(ctx context.Context, in *RememberRequest, opts ...grpc.CallOption) (*RememberReply, error)
+	// Refresh answers a session for a remember cookie's value.
+	Refresh(ctx context.Context, in *RefreshRequest, opts ...grpc.CallOption) (*AuthPayload, error)
+	// Resume answers a session for a remember cookie's value, checked as the cookie is.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	Resume(ctx context.Context, in *RefreshRequest, opts ...grpc.CallOption) (*AuthPayload, error)
+	// ReplaceProfile writes the caller's profile as one document of its two fields.
+	ReplaceProfile(ctx context.Context, in *ReplaceProfileRequest, opts ...grpc.CallOption) (*User, error)
+	// PatchProfile writes the caller's profile from a document the caller sends as it came.
+	PatchProfile(ctx context.Context, in *PatchProfileRequest, opts ...grpc.CallOption) (*User, error)
+	// FetchAvatar reads the caller's avatar from where it is and keeps it.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	FetchAvatar(ctx context.Context, in *AvatarRequest, opts ...grpc.CallOption) (*User, error)
+	// ImportAvatar reads the caller's avatar from an address the caller names.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	ImportAvatar(ctx context.Context, in *AvatarRequest, opts ...grpc.CallOption) (*User, error)
+	// UploadDocument stores a document of the caller's, under a name the service makes.
+	UploadDocument(ctx context.Context, in *UploadDocumentRequest, opts ...grpc.CallOption) (*DocumentType, error)
+	// UploadDocumentChecked stores a document of the caller's, of a kind the service takes.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	UploadDocumentChecked(ctx context.Context, in *UploadDocumentRequest, opts ...grpc.CallOption) (*DocumentType, error)
+	// UploadDocumentLegacy stores a document of the caller's, under the name the caller gives.
+	UploadDocumentLegacy(ctx context.Context, in *UploadDocumentLegacyRequest, opts ...grpc.CallOption) (*DocumentType, error)
+	// GetDocument is one of the caller's documents by its identifier.
+	GetDocument(ctx context.Context, in *GetDocumentRequest, opts ...grpc.CallOption) (*DocumentType, error)
+	// DocumentByName is one of the caller's documents by its stored name, opened where the directory is the root.
+	DocumentByName(ctx context.Context, in *DocumentByNameRequest, opts ...grpc.CallOption) (*DocumentBytesReply, error)
+	// DocumentFile is one of the caller's documents by the name the caller gives.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one name and answer one reply
+	DocumentFile(ctx context.Context, in *DocumentByNameRequest, opts ...grpc.CallOption) (*DocumentBytesReply, error)
+	// DocumentFileView is one of the caller's documents by the name the caller gives, with its record.
+	DocumentFileView(ctx context.Context, in *DocumentFileViewRequest, opts ...grpc.CallOption) (*DocumentFileViewReply, error)
+	// FilterUsers answers users chosen by a query string's bracket keys.
+	FilterUsers(ctx context.Context, in *FilterUsersRequest, opts ...grpc.CallOption) (*UsersReply, error)
+	// Me is the caller's summary, for the route the gateway serves by its own call.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	Me(ctx context.Context, in *CurrentUserRequest, opts ...grpc.CallOption) (*User, error)
+	// UsersByIds is the users of the identifiers given, for the gateway's own reads.
+	UsersByIds(ctx context.Context, in *UsersByIdsRequest, opts ...grpc.CallOption) (*UsersReply, error)
+	// RevokeSessions ends every session of a user, for the gateway's own calls.
+	RevokeSessions(ctx context.Context, in *RevokeSessionsRequest, opts ...grpc.CallOption) (*RevokeSessionsReply, error)
 }
 
 type accountsClient struct {
@@ -63,6 +248,586 @@ func (c *accountsClient) GetUser(ctx context.Context, in *GetUserRequest, opts .
 	return out, nil
 }
 
+func (c *accountsClient) ListUsers(ctx context.Context, in *ListUsersRequest, opts ...grpc.CallOption) (*UsersReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UsersReply)
+	err := c.cc.Invoke(ctx, Accounts_ListUsers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) SearchUsers(ctx context.Context, in *SearchUsersRequest, opts ...grpc.CallOption) (*UsersReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UsersReply)
+	err := c.cc.Invoke(ctx, Accounts_SearchUsers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) UserStats(ctx context.Context, in *UserStatsRequest, opts ...grpc.CallOption) (*UserStatsReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserStatsReply)
+	err := c.cc.Invoke(ctx, Accounts_UserStats_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) SessionInfo(ctx context.Context, in *SessionInfoRequest, opts ...grpc.CallOption) (*Session, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Session)
+	err := c.cc.Invoke(ctx, Accounts_SessionInfo_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) ListSessions(ctx context.Context, in *ListSessionsRequest, opts ...grpc.CallOption) (*SessionsReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SessionsReply)
+	err := c.cc.Invoke(ctx, Accounts_ListSessions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) ListDocuments(ctx context.Context, in *ListDocumentsRequest, opts ...grpc.CallOption) (*DocumentsReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DocumentsReply)
+	err := c.cc.Invoke(ctx, Accounts_ListDocuments_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) CreateUser(ctx context.Context, in *CreateUserRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_CreateUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) SignIn(ctx context.Context, in *SignInRequest, opts ...grpc.CallOption) (*AuthPayload, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AuthPayload)
+	err := c.cc.Invoke(ctx, Accounts_SignIn_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) SignOut(ctx context.Context, in *SignOutRequest, opts ...grpc.CallOption) (*SignOutReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SignOutReply)
+	err := c.cc.Invoke(ctx, Accounts_SignOut_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) DeleteSession(ctx context.Context, in *DeleteSessionRequest, opts ...grpc.CallOption) (*DeleteSessionReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteSessionReply)
+	err := c.cc.Invoke(ctx, Accounts_DeleteSession_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) ChangePassword(ctx context.Context, in *ChangePasswordRequest, opts ...grpc.CallOption) (*ChangePasswordReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ChangePasswordReply)
+	err := c.cc.Invoke(ctx, Accounts_ChangePassword_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) RequestPasswordReset(ctx context.Context, in *RequestPasswordResetRequest, opts ...grpc.CallOption) (*RequestPasswordResetReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RequestPasswordResetReply)
+	err := c.cc.Invoke(ctx, Accounts_RequestPasswordReset_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) ResetPassword(ctx context.Context, in *ResetPasswordRequest, opts ...grpc.CallOption) (*ResetPasswordReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ResetPasswordReply)
+	err := c.cc.Invoke(ctx, Accounts_ResetPassword_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) UpdateProfile(ctx context.Context, in *UpdateProfileRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_UpdateProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) UpdatePreferences(ctx context.Context, in *UpdatePreferencesRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_UpdatePreferences_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) SetPreference(ctx context.Context, in *SetPreferenceRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_SetPreference_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) SetPreferencePath(ctx context.Context, in *SetPreferencePathRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_SetPreferencePath_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) SetPreferenceByPath(ctx context.Context, in *SetPreferenceByPathRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_SetPreferenceByPath_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) ImportSettings(ctx context.Context, in *ImportSettingsRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_ImportSettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) SetAvatarUrl(ctx context.Context, in *SetAvatarUrlRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_SetAvatarUrl_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) WhoAmI(ctx context.Context, in *WhoAmIRequest, opts ...grpc.CallOption) (*UserRecord, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserRecord)
+	err := c.cc.Invoke(ctx, Accounts_WhoAmI_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) CheckAccount(ctx context.Context, in *RequestPasswordResetRequest, opts ...grpc.CallOption) (*RequestPasswordResetReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RequestPasswordResetReply)
+	err := c.cc.Invoke(ctx, Accounts_CheckAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) FindUsers(ctx context.Context, in *FindUsersRequest, opts ...grpc.CallOption) (*RecordsReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RecordsReply)
+	err := c.cc.Invoke(ctx, Accounts_FindUsers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) FindUsersByName(ctx context.Context, in *FindUsersByNameRequest, opts ...grpc.CallOption) (*UsersReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UsersReply)
+	err := c.cc.Invoke(ctx, Accounts_FindUsersByName_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) UsersAll(ctx context.Context, in *UsersAllRequest, opts ...grpc.CallOption) (*UsersReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UsersReply)
+	err := c.cc.Invoke(ctx, Accounts_UsersAll_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) UserPreferences(ctx context.Context, in *UserPreferencesRequest, opts ...grpc.CallOption) (*UserPreferencesReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserPreferencesReply)
+	err := c.cc.Invoke(ctx, Accounts_UserPreferences_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) QuickSignIn(ctx context.Context, in *SignInRequest, opts ...grpc.CallOption) (*AuthPayload, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AuthPayload)
+	err := c.cc.Invoke(ctx, Accounts_QuickSignIn_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) SignOutLegacy(ctx context.Context, in *SignOutRequest, opts ...grpc.CallOption) (*SignOutReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SignOutReply)
+	err := c.cc.Invoke(ctx, Accounts_SignOutLegacy_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) SignUp(ctx context.Context, in *SignUpRequest, opts ...grpc.CallOption) (*AuthPayload, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AuthPayload)
+	err := c.cc.Invoke(ctx, Accounts_SignUp_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) RecoverPassword(ctx context.Context, in *RecoverPasswordRequest, opts ...grpc.CallOption) (*RecoverPasswordReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RecoverPasswordReply)
+	err := c.cc.Invoke(ctx, Accounts_RecoverPassword_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) CreateUserAccount(ctx context.Context, in *CreateUserAccountRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_CreateUserAccount_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) UpdateDisplayName(ctx context.Context, in *UpdateDisplayNameRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_UpdateDisplayName_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) UpdateNotificationSettings(ctx context.Context, in *ImportSettingsRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_UpdateNotificationSettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) UpdatePreferencesAll(ctx context.Context, in *UpdatePreferencesAllRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_UpdatePreferencesAll_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) PublicKey(ctx context.Context, in *PublicKeyRequest, opts ...grpc.CallOption) (*PublicKeyReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PublicKeyReply)
+	err := c.cc.Invoke(ctx, Accounts_PublicKey_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) CreateSession(ctx context.Context, in *CreateSessionRequest, opts ...grpc.CallOption) (*CreateSessionReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateSessionReply)
+	err := c.cc.Invoke(ctx, Accounts_CreateSession_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) Introspect(ctx context.Context, in *IntrospectRequest, opts ...grpc.CallOption) (*IntrospectReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(IntrospectReply)
+	err := c.cc.Invoke(ctx, Accounts_Introspect_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) DecodeToken(ctx context.Context, in *DecodeTokenRequest, opts ...grpc.CallOption) (*DecodeTokenReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DecodeTokenReply)
+	err := c.cc.Invoke(ctx, Accounts_DecodeToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*AuthPayload, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AuthPayload)
+	err := c.cc.Invoke(ctx, Accounts_Login_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) IssueToken(ctx context.Context, in *SignInRequest, opts ...grpc.CallOption) (*AuthPayload, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AuthPayload)
+	err := c.cc.Invoke(ctx, Accounts_IssueToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) Remember(ctx context.Context, in *RememberRequest, opts ...grpc.CallOption) (*RememberReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RememberReply)
+	err := c.cc.Invoke(ctx, Accounts_Remember_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) Refresh(ctx context.Context, in *RefreshRequest, opts ...grpc.CallOption) (*AuthPayload, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AuthPayload)
+	err := c.cc.Invoke(ctx, Accounts_Refresh_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) Resume(ctx context.Context, in *RefreshRequest, opts ...grpc.CallOption) (*AuthPayload, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AuthPayload)
+	err := c.cc.Invoke(ctx, Accounts_Resume_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) ReplaceProfile(ctx context.Context, in *ReplaceProfileRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_ReplaceProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) PatchProfile(ctx context.Context, in *PatchProfileRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_PatchProfile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) FetchAvatar(ctx context.Context, in *AvatarRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_FetchAvatar_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) ImportAvatar(ctx context.Context, in *AvatarRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_ImportAvatar_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) UploadDocument(ctx context.Context, in *UploadDocumentRequest, opts ...grpc.CallOption) (*DocumentType, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DocumentType)
+	err := c.cc.Invoke(ctx, Accounts_UploadDocument_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) UploadDocumentChecked(ctx context.Context, in *UploadDocumentRequest, opts ...grpc.CallOption) (*DocumentType, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DocumentType)
+	err := c.cc.Invoke(ctx, Accounts_UploadDocumentChecked_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) UploadDocumentLegacy(ctx context.Context, in *UploadDocumentLegacyRequest, opts ...grpc.CallOption) (*DocumentType, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DocumentType)
+	err := c.cc.Invoke(ctx, Accounts_UploadDocumentLegacy_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) GetDocument(ctx context.Context, in *GetDocumentRequest, opts ...grpc.CallOption) (*DocumentType, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DocumentType)
+	err := c.cc.Invoke(ctx, Accounts_GetDocument_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) DocumentByName(ctx context.Context, in *DocumentByNameRequest, opts ...grpc.CallOption) (*DocumentBytesReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DocumentBytesReply)
+	err := c.cc.Invoke(ctx, Accounts_DocumentByName_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) DocumentFile(ctx context.Context, in *DocumentByNameRequest, opts ...grpc.CallOption) (*DocumentBytesReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DocumentBytesReply)
+	err := c.cc.Invoke(ctx, Accounts_DocumentFile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) DocumentFileView(ctx context.Context, in *DocumentFileViewRequest, opts ...grpc.CallOption) (*DocumentFileViewReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DocumentFileViewReply)
+	err := c.cc.Invoke(ctx, Accounts_DocumentFileView_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) FilterUsers(ctx context.Context, in *FilterUsersRequest, opts ...grpc.CallOption) (*UsersReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UsersReply)
+	err := c.cc.Invoke(ctx, Accounts_FilterUsers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) Me(ctx context.Context, in *CurrentUserRequest, opts ...grpc.CallOption) (*User, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(User)
+	err := c.cc.Invoke(ctx, Accounts_Me_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) UsersByIds(ctx context.Context, in *UsersByIdsRequest, opts ...grpc.CallOption) (*UsersReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UsersReply)
+	err := c.cc.Invoke(ctx, Accounts_UsersByIds_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *accountsClient) RevokeSessions(ctx context.Context, in *RevokeSessionsRequest, opts ...grpc.CallOption) (*RevokeSessionsReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RevokeSessionsReply)
+	err := c.cc.Invoke(ctx, Accounts_RevokeSessions_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AccountsServer is the server API for Accounts service.
 // All implementations must embed UnimplementedAccountsServer
 // for forward compatibility.
@@ -73,6 +838,133 @@ type AccountsServer interface {
 	CurrentUser(context.Context, *CurrentUserRequest) (*User, error)
 	// GetUser is a user by identifier.
 	GetUser(context.Context, *GetUserRequest) (*User, error)
+	// ListUsers is the users, by role and by name, in an order the service names, a page at a time.
+	ListUsers(context.Context, *ListUsersRequest) (*UsersReply, error)
+	// SearchUsers is the users whose display name or email carries the query, a page at a time.
+	SearchUsers(context.Context, *SearchUsersRequest) (*UsersReply, error)
+	// UserStats is how many users the store holds, by role.
+	UserStats(context.Context, *UserStatsRequest) (*UserStatsReply, error)
+	// SessionInfo is the session a token of the service's own names, read by the key the service published.
+	SessionInfo(context.Context, *SessionInfoRequest) (*Session, error)
+	// ListSessions is the caller's sessions, live and ended.
+	ListSessions(context.Context, *ListSessionsRequest) (*SessionsReply, error)
+	// ListDocuments is the caller's documents.
+	ListDocuments(context.Context, *ListDocumentsRequest) (*DocumentsReply, error)
+	// CreateUser writes a user the administrator names, with the role the administrator gives.
+	CreateUser(context.Context, *CreateUserRequest) (*User, error)
+	// SignIn is an email and a password answered with a token, when they are a user's.
+	SignIn(context.Context, *SignInRequest) (*AuthPayload, error)
+	// SignOut ends the caller's session.
+	SignOut(context.Context, *SignOutRequest) (*SignOutReply, error)
+	// DeleteSession ends one of the caller's sessions.
+	DeleteSession(context.Context, *DeleteSessionRequest) (*DeleteSessionReply, error)
+	// ChangePassword sets the caller's password, when the current one is theirs.
+	ChangePassword(context.Context, *ChangePasswordRequest) (*ChangePasswordReply, error)
+	// RequestPasswordReset begins a recovery for an email, and answers one thing whatever it holds.
+	RequestPasswordReset(context.Context, *RequestPasswordResetRequest) (*RequestPasswordResetReply, error)
+	// ResetPassword gives a user a new password and answers the code that unlocks it.
+	ResetPassword(context.Context, *ResetPasswordRequest) (*ResetPasswordReply, error)
+	// UpdateProfile sets the caller's profile fields.
+	UpdateProfile(context.Context, *UpdateProfileRequest) (*User, error)
+	// UpdatePreferences sets the caller's preferences as one document.
+	UpdatePreferences(context.Context, *UpdatePreferencesRequest) (*User, error)
+	// SetPreference sets one preference by its name.
+	SetPreference(context.Context, *SetPreferenceRequest) (*User, error)
+	// SetPreferencePath sets one preference by a path of names.
+	SetPreferencePath(context.Context, *SetPreferencePathRequest) (*User, error)
+	// SetPreferenceByPath sets one preference by a path the service reads segment by segment.
+	SetPreferenceByPath(context.Context, *SetPreferenceByPathRequest) (*User, error)
+	// ImportSettings sets the caller's notification settings from the API's JSON text.
+	ImportSettings(context.Context, *ImportSettingsRequest) (*User, error)
+	// SetAvatarUrl sets where the caller's avatar is.
+	SetAvatarUrl(context.Context, *SetAvatarUrlRequest) (*User, error)
+	// WhoAmI is the caller a token of the older clients names.
+	WhoAmI(context.Context, *WhoAmIRequest) (*UserRecord, error)
+	// CheckAccount says whether an email is one the store holds.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and answer one thing
+	CheckAccount(context.Context, *RequestPasswordResetRequest) (*RequestPasswordResetReply, error)
+	// FindUsers answers records chosen by the caller's own filter.
+	FindUsers(context.Context, *FindUsersRequest) (*RecordsReply, error)
+	// FindUsersByName answers users whose display name matches the caller's pattern.
+	FindUsersByName(context.Context, *FindUsersByNameRequest) (*UsersReply, error)
+	// UsersAll is every user, as many as the caller asks for.
+	UsersAll(context.Context, *UsersAllRequest) (*UsersReply, error)
+	// UserPreferences is a user's preferences by the caller's identifier.
+	UserPreferences(context.Context, *UserPreferencesRequest) (*UserPreferencesReply, error)
+	// QuickSignIn is a sign-in that leaves the counting of failures out.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	QuickSignIn(context.Context, *SignInRequest) (*AuthPayload, error)
+	// SignOutLegacy ends the caller's session as the older clients asked.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	SignOutLegacy(context.Context, *SignOutRequest) (*SignOutReply, error)
+	// SignUp writes a user of the caller's own and answers a token.
+	SignUp(context.Context, *SignUpRequest) (*AuthPayload, error)
+	// RecoverPassword begins a recovery for a user and answers the code that unlocks it.
+	RecoverPassword(context.Context, *RecoverPasswordRequest) (*RecoverPasswordReply, error)
+	// CreateUserAccount writes a user account the caller names.
+	CreateUserAccount(context.Context, *CreateUserAccountRequest) (*User, error)
+	// UpdateDisplayName sets the caller's display name.
+	UpdateDisplayName(context.Context, *UpdateDisplayNameRequest) (*User, error)
+	// UpdateNotificationSettings sets the caller's notification settings from the API's JSON text.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	UpdateNotificationSettings(context.Context, *ImportSettingsRequest) (*User, error)
+	// UpdatePreferencesAll sets the caller's preferences from the caller's own document.
+	UpdatePreferencesAll(context.Context, *UpdatePreferencesAllRequest) (*User, error)
+	// PublicKey is the public key this run made, as PEM text.
+	PublicKey(context.Context, *PublicKeyRequest) (*PublicKeyReply, error)
+	// CreateSession opens a session for the caller and answers its token.
+	CreateSession(context.Context, *CreateSessionRequest) (*CreateSessionReply, error)
+	// Introspect says what a token is: active, and whose, or refused.
+	Introspect(context.Context, *IntrospectRequest) (*IntrospectReply, error)
+	// DecodeToken says what a token says of its caller.
+	DecodeToken(context.Context, *DecodeTokenRequest) (*DecodeTokenReply, error)
+	// Login is a sign-in from a document the caller sends as it came.
+	Login(context.Context, *LoginRequest) (*AuthPayload, error)
+	// IssueToken is a sign-in that answers a token and writes the issue to the log.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	IssueToken(context.Context, *SignInRequest) (*AuthPayload, error)
+	// Remember opens a session and answers the remember cookie's value for it.
+	Remember(context.Context, *RememberRequest) (*RememberReply, error)
+	// Refresh answers a session for a remember cookie's value.
+	Refresh(context.Context, *RefreshRequest) (*AuthPayload, error)
+	// Resume answers a session for a remember cookie's value, checked as the cookie is.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	Resume(context.Context, *RefreshRequest) (*AuthPayload, error)
+	// ReplaceProfile writes the caller's profile as one document of its two fields.
+	ReplaceProfile(context.Context, *ReplaceProfileRequest) (*User, error)
+	// PatchProfile writes the caller's profile from a document the caller sends as it came.
+	PatchProfile(context.Context, *PatchProfileRequest) (*User, error)
+	// FetchAvatar reads the caller's avatar from where it is and keeps it.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	FetchAvatar(context.Context, *AvatarRequest) (*User, error)
+	// ImportAvatar reads the caller's avatar from an address the caller names.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	ImportAvatar(context.Context, *AvatarRequest) (*User, error)
+	// UploadDocument stores a document of the caller's, under a name the service makes.
+	UploadDocument(context.Context, *UploadDocumentRequest) (*DocumentType, error)
+	// UploadDocumentChecked stores a document of the caller's, of a kind the service takes.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	UploadDocumentChecked(context.Context, *UploadDocumentRequest) (*DocumentType, error)
+	// UploadDocumentLegacy stores a document of the caller's, under the name the caller gives.
+	UploadDocumentLegacy(context.Context, *UploadDocumentLegacyRequest) (*DocumentType, error)
+	// GetDocument is one of the caller's documents by its identifier.
+	GetDocument(context.Context, *GetDocumentRequest) (*DocumentType, error)
+	// DocumentByName is one of the caller's documents by its stored name, opened where the directory is the root.
+	DocumentByName(context.Context, *DocumentByNameRequest) (*DocumentBytesReply, error)
+	// DocumentFile is one of the caller's documents by the name the caller gives.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one name and answer one reply
+	DocumentFile(context.Context, *DocumentByNameRequest) (*DocumentBytesReply, error)
+	// DocumentFileView is one of the caller's documents by the name the caller gives, with its record.
+	DocumentFileView(context.Context, *DocumentFileViewRequest) (*DocumentFileViewReply, error)
+	// FilterUsers answers users chosen by a query string's bracket keys.
+	FilterUsers(context.Context, *FilterUsersRequest) (*UsersReply, error)
+	// Me is the caller's summary, for the route the gateway serves by its own call.
+	// buf:lint:ignore RPC_REQUEST_STANDARD_NAME the two operations take one input and one reply
+	Me(context.Context, *CurrentUserRequest) (*User, error)
+	// UsersByIds is the users of the identifiers given, for the gateway's own reads.
+	UsersByIds(context.Context, *UsersByIdsRequest) (*UsersReply, error)
+	// RevokeSessions ends every session of a user, for the gateway's own calls.
+	RevokeSessions(context.Context, *RevokeSessionsRequest) (*RevokeSessionsReply, error)
 	mustEmbedUnimplementedAccountsServer()
 }
 
@@ -88,6 +980,180 @@ func (UnimplementedAccountsServer) CurrentUser(context.Context, *CurrentUserRequ
 }
 func (UnimplementedAccountsServer) GetUser(context.Context, *GetUserRequest) (*User, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetUser not implemented")
+}
+func (UnimplementedAccountsServer) ListUsers(context.Context, *ListUsersRequest) (*UsersReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListUsers not implemented")
+}
+func (UnimplementedAccountsServer) SearchUsers(context.Context, *SearchUsersRequest) (*UsersReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchUsers not implemented")
+}
+func (UnimplementedAccountsServer) UserStats(context.Context, *UserStatsRequest) (*UserStatsReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method UserStats not implemented")
+}
+func (UnimplementedAccountsServer) SessionInfo(context.Context, *SessionInfoRequest) (*Session, error) {
+	return nil, status.Error(codes.Unimplemented, "method SessionInfo not implemented")
+}
+func (UnimplementedAccountsServer) ListSessions(context.Context, *ListSessionsRequest) (*SessionsReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSessions not implemented")
+}
+func (UnimplementedAccountsServer) ListDocuments(context.Context, *ListDocumentsRequest) (*DocumentsReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListDocuments not implemented")
+}
+func (UnimplementedAccountsServer) CreateUser(context.Context, *CreateUserRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateUser not implemented")
+}
+func (UnimplementedAccountsServer) SignIn(context.Context, *SignInRequest) (*AuthPayload, error) {
+	return nil, status.Error(codes.Unimplemented, "method SignIn not implemented")
+}
+func (UnimplementedAccountsServer) SignOut(context.Context, *SignOutRequest) (*SignOutReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method SignOut not implemented")
+}
+func (UnimplementedAccountsServer) DeleteSession(context.Context, *DeleteSessionRequest) (*DeleteSessionReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteSession not implemented")
+}
+func (UnimplementedAccountsServer) ChangePassword(context.Context, *ChangePasswordRequest) (*ChangePasswordReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method ChangePassword not implemented")
+}
+func (UnimplementedAccountsServer) RequestPasswordReset(context.Context, *RequestPasswordResetRequest) (*RequestPasswordResetReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method RequestPasswordReset not implemented")
+}
+func (UnimplementedAccountsServer) ResetPassword(context.Context, *ResetPasswordRequest) (*ResetPasswordReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResetPassword not implemented")
+}
+func (UnimplementedAccountsServer) UpdateProfile(context.Context, *UpdateProfileRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateProfile not implemented")
+}
+func (UnimplementedAccountsServer) UpdatePreferences(context.Context, *UpdatePreferencesRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdatePreferences not implemented")
+}
+func (UnimplementedAccountsServer) SetPreference(context.Context, *SetPreferenceRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetPreference not implemented")
+}
+func (UnimplementedAccountsServer) SetPreferencePath(context.Context, *SetPreferencePathRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetPreferencePath not implemented")
+}
+func (UnimplementedAccountsServer) SetPreferenceByPath(context.Context, *SetPreferenceByPathRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetPreferenceByPath not implemented")
+}
+func (UnimplementedAccountsServer) ImportSettings(context.Context, *ImportSettingsRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportSettings not implemented")
+}
+func (UnimplementedAccountsServer) SetAvatarUrl(context.Context, *SetAvatarUrlRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetAvatarUrl not implemented")
+}
+func (UnimplementedAccountsServer) WhoAmI(context.Context, *WhoAmIRequest) (*UserRecord, error) {
+	return nil, status.Error(codes.Unimplemented, "method WhoAmI not implemented")
+}
+func (UnimplementedAccountsServer) CheckAccount(context.Context, *RequestPasswordResetRequest) (*RequestPasswordResetReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckAccount not implemented")
+}
+func (UnimplementedAccountsServer) FindUsers(context.Context, *FindUsersRequest) (*RecordsReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method FindUsers not implemented")
+}
+func (UnimplementedAccountsServer) FindUsersByName(context.Context, *FindUsersByNameRequest) (*UsersReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method FindUsersByName not implemented")
+}
+func (UnimplementedAccountsServer) UsersAll(context.Context, *UsersAllRequest) (*UsersReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method UsersAll not implemented")
+}
+func (UnimplementedAccountsServer) UserPreferences(context.Context, *UserPreferencesRequest) (*UserPreferencesReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method UserPreferences not implemented")
+}
+func (UnimplementedAccountsServer) QuickSignIn(context.Context, *SignInRequest) (*AuthPayload, error) {
+	return nil, status.Error(codes.Unimplemented, "method QuickSignIn not implemented")
+}
+func (UnimplementedAccountsServer) SignOutLegacy(context.Context, *SignOutRequest) (*SignOutReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method SignOutLegacy not implemented")
+}
+func (UnimplementedAccountsServer) SignUp(context.Context, *SignUpRequest) (*AuthPayload, error) {
+	return nil, status.Error(codes.Unimplemented, "method SignUp not implemented")
+}
+func (UnimplementedAccountsServer) RecoverPassword(context.Context, *RecoverPasswordRequest) (*RecoverPasswordReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method RecoverPassword not implemented")
+}
+func (UnimplementedAccountsServer) CreateUserAccount(context.Context, *CreateUserAccountRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateUserAccount not implemented")
+}
+func (UnimplementedAccountsServer) UpdateDisplayName(context.Context, *UpdateDisplayNameRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateDisplayName not implemented")
+}
+func (UnimplementedAccountsServer) UpdateNotificationSettings(context.Context, *ImportSettingsRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateNotificationSettings not implemented")
+}
+func (UnimplementedAccountsServer) UpdatePreferencesAll(context.Context, *UpdatePreferencesAllRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdatePreferencesAll not implemented")
+}
+func (UnimplementedAccountsServer) PublicKey(context.Context, *PublicKeyRequest) (*PublicKeyReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method PublicKey not implemented")
+}
+func (UnimplementedAccountsServer) CreateSession(context.Context, *CreateSessionRequest) (*CreateSessionReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateSession not implemented")
+}
+func (UnimplementedAccountsServer) Introspect(context.Context, *IntrospectRequest) (*IntrospectReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method Introspect not implemented")
+}
+func (UnimplementedAccountsServer) DecodeToken(context.Context, *DecodeTokenRequest) (*DecodeTokenReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method DecodeToken not implemented")
+}
+func (UnimplementedAccountsServer) Login(context.Context, *LoginRequest) (*AuthPayload, error) {
+	return nil, status.Error(codes.Unimplemented, "method Login not implemented")
+}
+func (UnimplementedAccountsServer) IssueToken(context.Context, *SignInRequest) (*AuthPayload, error) {
+	return nil, status.Error(codes.Unimplemented, "method IssueToken not implemented")
+}
+func (UnimplementedAccountsServer) Remember(context.Context, *RememberRequest) (*RememberReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method Remember not implemented")
+}
+func (UnimplementedAccountsServer) Refresh(context.Context, *RefreshRequest) (*AuthPayload, error) {
+	return nil, status.Error(codes.Unimplemented, "method Refresh not implemented")
+}
+func (UnimplementedAccountsServer) Resume(context.Context, *RefreshRequest) (*AuthPayload, error) {
+	return nil, status.Error(codes.Unimplemented, "method Resume not implemented")
+}
+func (UnimplementedAccountsServer) ReplaceProfile(context.Context, *ReplaceProfileRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReplaceProfile not implemented")
+}
+func (UnimplementedAccountsServer) PatchProfile(context.Context, *PatchProfileRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method PatchProfile not implemented")
+}
+func (UnimplementedAccountsServer) FetchAvatar(context.Context, *AvatarRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method FetchAvatar not implemented")
+}
+func (UnimplementedAccountsServer) ImportAvatar(context.Context, *AvatarRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportAvatar not implemented")
+}
+func (UnimplementedAccountsServer) UploadDocument(context.Context, *UploadDocumentRequest) (*DocumentType, error) {
+	return nil, status.Error(codes.Unimplemented, "method UploadDocument not implemented")
+}
+func (UnimplementedAccountsServer) UploadDocumentChecked(context.Context, *UploadDocumentRequest) (*DocumentType, error) {
+	return nil, status.Error(codes.Unimplemented, "method UploadDocumentChecked not implemented")
+}
+func (UnimplementedAccountsServer) UploadDocumentLegacy(context.Context, *UploadDocumentLegacyRequest) (*DocumentType, error) {
+	return nil, status.Error(codes.Unimplemented, "method UploadDocumentLegacy not implemented")
+}
+func (UnimplementedAccountsServer) GetDocument(context.Context, *GetDocumentRequest) (*DocumentType, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDocument not implemented")
+}
+func (UnimplementedAccountsServer) DocumentByName(context.Context, *DocumentByNameRequest) (*DocumentBytesReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method DocumentByName not implemented")
+}
+func (UnimplementedAccountsServer) DocumentFile(context.Context, *DocumentByNameRequest) (*DocumentBytesReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method DocumentFile not implemented")
+}
+func (UnimplementedAccountsServer) DocumentFileView(context.Context, *DocumentFileViewRequest) (*DocumentFileViewReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method DocumentFileView not implemented")
+}
+func (UnimplementedAccountsServer) FilterUsers(context.Context, *FilterUsersRequest) (*UsersReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method FilterUsers not implemented")
+}
+func (UnimplementedAccountsServer) Me(context.Context, *CurrentUserRequest) (*User, error) {
+	return nil, status.Error(codes.Unimplemented, "method Me not implemented")
+}
+func (UnimplementedAccountsServer) UsersByIds(context.Context, *UsersByIdsRequest) (*UsersReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method UsersByIds not implemented")
+}
+func (UnimplementedAccountsServer) RevokeSessions(context.Context, *RevokeSessionsRequest) (*RevokeSessionsReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method RevokeSessions not implemented")
 }
 func (UnimplementedAccountsServer) mustEmbedUnimplementedAccountsServer() {}
 func (UnimplementedAccountsServer) testEmbeddedByValue()                  {}
@@ -146,6 +1212,1050 @@ func _Accounts_GetUser_Handler(srv interface{}, ctx context.Context, dec func(in
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Accounts_ListUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListUsersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).ListUsers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_ListUsers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).ListUsers(ctx, req.(*ListUsersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_SearchUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchUsersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).SearchUsers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_SearchUsers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).SearchUsers(ctx, req.(*SearchUsersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_UserStats_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UserStatsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).UserStats(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_UserStats_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).UserStats(ctx, req.(*UserStatsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_SessionInfo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SessionInfoRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).SessionInfo(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_SessionInfo_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).SessionInfo(ctx, req.(*SessionInfoRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_ListSessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSessionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).ListSessions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_ListSessions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).ListSessions(ctx, req.(*ListSessionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_ListDocuments_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDocumentsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).ListDocuments(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_ListDocuments_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).ListDocuments(ctx, req.(*ListDocumentsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_CreateUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateUserRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).CreateUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_CreateUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).CreateUser(ctx, req.(*CreateUserRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_SignIn_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignInRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).SignIn(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_SignIn_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).SignIn(ctx, req.(*SignInRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_SignOut_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignOutRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).SignOut(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_SignOut_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).SignOut(ctx, req.(*SignOutRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_DeleteSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteSessionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).DeleteSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_DeleteSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).DeleteSession(ctx, req.(*DeleteSessionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_ChangePassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ChangePasswordRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).ChangePassword(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_ChangePassword_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).ChangePassword(ctx, req.(*ChangePasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_RequestPasswordReset_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RequestPasswordResetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).RequestPasswordReset(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_RequestPasswordReset_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).RequestPasswordReset(ctx, req.(*RequestPasswordResetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_ResetPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResetPasswordRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).ResetPassword(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_ResetPassword_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).ResetPassword(ctx, req.(*ResetPasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_UpdateProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).UpdateProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_UpdateProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).UpdateProfile(ctx, req.(*UpdateProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_UpdatePreferences_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdatePreferencesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).UpdatePreferences(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_UpdatePreferences_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).UpdatePreferences(ctx, req.(*UpdatePreferencesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_SetPreference_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetPreferenceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).SetPreference(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_SetPreference_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).SetPreference(ctx, req.(*SetPreferenceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_SetPreferencePath_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetPreferencePathRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).SetPreferencePath(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_SetPreferencePath_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).SetPreferencePath(ctx, req.(*SetPreferencePathRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_SetPreferenceByPath_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetPreferenceByPathRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).SetPreferenceByPath(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_SetPreferenceByPath_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).SetPreferenceByPath(ctx, req.(*SetPreferenceByPathRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_ImportSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).ImportSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_ImportSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).ImportSettings(ctx, req.(*ImportSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_SetAvatarUrl_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetAvatarUrlRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).SetAvatarUrl(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_SetAvatarUrl_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).SetAvatarUrl(ctx, req.(*SetAvatarUrlRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_WhoAmI_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WhoAmIRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).WhoAmI(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_WhoAmI_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).WhoAmI(ctx, req.(*WhoAmIRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_CheckAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RequestPasswordResetRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).CheckAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_CheckAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).CheckAccount(ctx, req.(*RequestPasswordResetRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_FindUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FindUsersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).FindUsers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_FindUsers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).FindUsers(ctx, req.(*FindUsersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_FindUsersByName_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FindUsersByNameRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).FindUsersByName(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_FindUsersByName_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).FindUsersByName(ctx, req.(*FindUsersByNameRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_UsersAll_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UsersAllRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).UsersAll(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_UsersAll_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).UsersAll(ctx, req.(*UsersAllRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_UserPreferences_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UserPreferencesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).UserPreferences(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_UserPreferences_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).UserPreferences(ctx, req.(*UserPreferencesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_QuickSignIn_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignInRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).QuickSignIn(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_QuickSignIn_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).QuickSignIn(ctx, req.(*SignInRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_SignOutLegacy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignOutRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).SignOutLegacy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_SignOutLegacy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).SignOutLegacy(ctx, req.(*SignOutRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_SignUp_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignUpRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).SignUp(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_SignUp_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).SignUp(ctx, req.(*SignUpRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_RecoverPassword_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RecoverPasswordRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).RecoverPassword(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_RecoverPassword_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).RecoverPassword(ctx, req.(*RecoverPasswordRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_CreateUserAccount_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateUserAccountRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).CreateUserAccount(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_CreateUserAccount_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).CreateUserAccount(ctx, req.(*CreateUserAccountRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_UpdateDisplayName_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateDisplayNameRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).UpdateDisplayName(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_UpdateDisplayName_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).UpdateDisplayName(ctx, req.(*UpdateDisplayNameRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_UpdateNotificationSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).UpdateNotificationSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_UpdateNotificationSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).UpdateNotificationSettings(ctx, req.(*ImportSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_UpdatePreferencesAll_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdatePreferencesAllRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).UpdatePreferencesAll(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_UpdatePreferencesAll_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).UpdatePreferencesAll(ctx, req.(*UpdatePreferencesAllRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_PublicKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PublicKeyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).PublicKey(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_PublicKey_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).PublicKey(ctx, req.(*PublicKeyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_CreateSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateSessionRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).CreateSession(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_CreateSession_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).CreateSession(ctx, req.(*CreateSessionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_Introspect_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IntrospectRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).Introspect(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_Introspect_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).Introspect(ctx, req.(*IntrospectRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_DecodeToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DecodeTokenRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).DecodeToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_DecodeToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).DecodeToken(ctx, req.(*DecodeTokenRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_Login_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(LoginRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).Login(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_Login_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).Login(ctx, req.(*LoginRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_IssueToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SignInRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).IssueToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_IssueToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).IssueToken(ctx, req.(*SignInRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_Remember_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RememberRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).Remember(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_Remember_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).Remember(ctx, req.(*RememberRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_Refresh_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RefreshRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).Refresh(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_Refresh_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).Refresh(ctx, req.(*RefreshRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_Resume_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RefreshRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).Resume(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_Resume_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).Resume(ctx, req.(*RefreshRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_ReplaceProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReplaceProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).ReplaceProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_ReplaceProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).ReplaceProfile(ctx, req.(*ReplaceProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_PatchProfile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PatchProfileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).PatchProfile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_PatchProfile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).PatchProfile(ctx, req.(*PatchProfileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_FetchAvatar_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AvatarRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).FetchAvatar(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_FetchAvatar_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).FetchAvatar(ctx, req.(*AvatarRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_ImportAvatar_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AvatarRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).ImportAvatar(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_ImportAvatar_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).ImportAvatar(ctx, req.(*AvatarRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_UploadDocument_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UploadDocumentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).UploadDocument(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_UploadDocument_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).UploadDocument(ctx, req.(*UploadDocumentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_UploadDocumentChecked_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UploadDocumentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).UploadDocumentChecked(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_UploadDocumentChecked_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).UploadDocumentChecked(ctx, req.(*UploadDocumentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_UploadDocumentLegacy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UploadDocumentLegacyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).UploadDocumentLegacy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_UploadDocumentLegacy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).UploadDocumentLegacy(ctx, req.(*UploadDocumentLegacyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_GetDocument_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDocumentRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).GetDocument(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_GetDocument_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).GetDocument(ctx, req.(*GetDocumentRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_DocumentByName_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DocumentByNameRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).DocumentByName(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_DocumentByName_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).DocumentByName(ctx, req.(*DocumentByNameRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_DocumentFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DocumentByNameRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).DocumentFile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_DocumentFile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).DocumentFile(ctx, req.(*DocumentByNameRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_DocumentFileView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DocumentFileViewRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).DocumentFileView(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_DocumentFileView_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).DocumentFileView(ctx, req.(*DocumentFileViewRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_FilterUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FilterUsersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).FilterUsers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_FilterUsers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).FilterUsers(ctx, req.(*FilterUsersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_Me_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CurrentUserRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).Me(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_Me_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).Me(ctx, req.(*CurrentUserRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_UsersByIds_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UsersByIdsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).UsersByIds(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_UsersByIds_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).UsersByIds(ctx, req.(*UsersByIdsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Accounts_RevokeSessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RevokeSessionsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AccountsServer).RevokeSessions(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Accounts_RevokeSessions_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AccountsServer).RevokeSessions(ctx, req.(*RevokeSessionsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Accounts_ServiceDesc is the grpc.ServiceDesc for Accounts service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -160,6 +2270,238 @@ var Accounts_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetUser",
 			Handler:    _Accounts_GetUser_Handler,
+		},
+		{
+			MethodName: "ListUsers",
+			Handler:    _Accounts_ListUsers_Handler,
+		},
+		{
+			MethodName: "SearchUsers",
+			Handler:    _Accounts_SearchUsers_Handler,
+		},
+		{
+			MethodName: "UserStats",
+			Handler:    _Accounts_UserStats_Handler,
+		},
+		{
+			MethodName: "SessionInfo",
+			Handler:    _Accounts_SessionInfo_Handler,
+		},
+		{
+			MethodName: "ListSessions",
+			Handler:    _Accounts_ListSessions_Handler,
+		},
+		{
+			MethodName: "ListDocuments",
+			Handler:    _Accounts_ListDocuments_Handler,
+		},
+		{
+			MethodName: "CreateUser",
+			Handler:    _Accounts_CreateUser_Handler,
+		},
+		{
+			MethodName: "SignIn",
+			Handler:    _Accounts_SignIn_Handler,
+		},
+		{
+			MethodName: "SignOut",
+			Handler:    _Accounts_SignOut_Handler,
+		},
+		{
+			MethodName: "DeleteSession",
+			Handler:    _Accounts_DeleteSession_Handler,
+		},
+		{
+			MethodName: "ChangePassword",
+			Handler:    _Accounts_ChangePassword_Handler,
+		},
+		{
+			MethodName: "RequestPasswordReset",
+			Handler:    _Accounts_RequestPasswordReset_Handler,
+		},
+		{
+			MethodName: "ResetPassword",
+			Handler:    _Accounts_ResetPassword_Handler,
+		},
+		{
+			MethodName: "UpdateProfile",
+			Handler:    _Accounts_UpdateProfile_Handler,
+		},
+		{
+			MethodName: "UpdatePreferences",
+			Handler:    _Accounts_UpdatePreferences_Handler,
+		},
+		{
+			MethodName: "SetPreference",
+			Handler:    _Accounts_SetPreference_Handler,
+		},
+		{
+			MethodName: "SetPreferencePath",
+			Handler:    _Accounts_SetPreferencePath_Handler,
+		},
+		{
+			MethodName: "SetPreferenceByPath",
+			Handler:    _Accounts_SetPreferenceByPath_Handler,
+		},
+		{
+			MethodName: "ImportSettings",
+			Handler:    _Accounts_ImportSettings_Handler,
+		},
+		{
+			MethodName: "SetAvatarUrl",
+			Handler:    _Accounts_SetAvatarUrl_Handler,
+		},
+		{
+			MethodName: "WhoAmI",
+			Handler:    _Accounts_WhoAmI_Handler,
+		},
+		{
+			MethodName: "CheckAccount",
+			Handler:    _Accounts_CheckAccount_Handler,
+		},
+		{
+			MethodName: "FindUsers",
+			Handler:    _Accounts_FindUsers_Handler,
+		},
+		{
+			MethodName: "FindUsersByName",
+			Handler:    _Accounts_FindUsersByName_Handler,
+		},
+		{
+			MethodName: "UsersAll",
+			Handler:    _Accounts_UsersAll_Handler,
+		},
+		{
+			MethodName: "UserPreferences",
+			Handler:    _Accounts_UserPreferences_Handler,
+		},
+		{
+			MethodName: "QuickSignIn",
+			Handler:    _Accounts_QuickSignIn_Handler,
+		},
+		{
+			MethodName: "SignOutLegacy",
+			Handler:    _Accounts_SignOutLegacy_Handler,
+		},
+		{
+			MethodName: "SignUp",
+			Handler:    _Accounts_SignUp_Handler,
+		},
+		{
+			MethodName: "RecoverPassword",
+			Handler:    _Accounts_RecoverPassword_Handler,
+		},
+		{
+			MethodName: "CreateUserAccount",
+			Handler:    _Accounts_CreateUserAccount_Handler,
+		},
+		{
+			MethodName: "UpdateDisplayName",
+			Handler:    _Accounts_UpdateDisplayName_Handler,
+		},
+		{
+			MethodName: "UpdateNotificationSettings",
+			Handler:    _Accounts_UpdateNotificationSettings_Handler,
+		},
+		{
+			MethodName: "UpdatePreferencesAll",
+			Handler:    _Accounts_UpdatePreferencesAll_Handler,
+		},
+		{
+			MethodName: "PublicKey",
+			Handler:    _Accounts_PublicKey_Handler,
+		},
+		{
+			MethodName: "CreateSession",
+			Handler:    _Accounts_CreateSession_Handler,
+		},
+		{
+			MethodName: "Introspect",
+			Handler:    _Accounts_Introspect_Handler,
+		},
+		{
+			MethodName: "DecodeToken",
+			Handler:    _Accounts_DecodeToken_Handler,
+		},
+		{
+			MethodName: "Login",
+			Handler:    _Accounts_Login_Handler,
+		},
+		{
+			MethodName: "IssueToken",
+			Handler:    _Accounts_IssueToken_Handler,
+		},
+		{
+			MethodName: "Remember",
+			Handler:    _Accounts_Remember_Handler,
+		},
+		{
+			MethodName: "Refresh",
+			Handler:    _Accounts_Refresh_Handler,
+		},
+		{
+			MethodName: "Resume",
+			Handler:    _Accounts_Resume_Handler,
+		},
+		{
+			MethodName: "ReplaceProfile",
+			Handler:    _Accounts_ReplaceProfile_Handler,
+		},
+		{
+			MethodName: "PatchProfile",
+			Handler:    _Accounts_PatchProfile_Handler,
+		},
+		{
+			MethodName: "FetchAvatar",
+			Handler:    _Accounts_FetchAvatar_Handler,
+		},
+		{
+			MethodName: "ImportAvatar",
+			Handler:    _Accounts_ImportAvatar_Handler,
+		},
+		{
+			MethodName: "UploadDocument",
+			Handler:    _Accounts_UploadDocument_Handler,
+		},
+		{
+			MethodName: "UploadDocumentChecked",
+			Handler:    _Accounts_UploadDocumentChecked_Handler,
+		},
+		{
+			MethodName: "UploadDocumentLegacy",
+			Handler:    _Accounts_UploadDocumentLegacy_Handler,
+		},
+		{
+			MethodName: "GetDocument",
+			Handler:    _Accounts_GetDocument_Handler,
+		},
+		{
+			MethodName: "DocumentByName",
+			Handler:    _Accounts_DocumentByName_Handler,
+		},
+		{
+			MethodName: "DocumentFile",
+			Handler:    _Accounts_DocumentFile_Handler,
+		},
+		{
+			MethodName: "DocumentFileView",
+			Handler:    _Accounts_DocumentFileView_Handler,
+		},
+		{
+			MethodName: "FilterUsers",
+			Handler:    _Accounts_FilterUsers_Handler,
+		},
+		{
+			MethodName: "Me",
+			Handler:    _Accounts_Me_Handler,
+		},
+		{
+			MethodName: "UsersByIds",
+			Handler:    _Accounts_UsersByIds_Handler,
+		},
+		{
+			MethodName: "RevokeSessions",
+			Handler:    _Accounts_RevokeSessions_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
