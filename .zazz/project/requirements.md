@@ -100,6 +100,8 @@ Since the owner's decision of 2026-12-06 there are two repositories: `VCX-go-key
 | FR-8.9 | The three retired IDs are catalogue entries with `status: "not-ported"` and the reason | 1 |
 | FR-8.10 | Every row a client can reach has its pair in the key, where its row of the port map says: one commented-out switch line under a live line, at each site the row names, that swaps the weak operation for its protected counterpart; none is allowed only where nothing wires the weak operation to an entry (`GRPC-006`). Every file that exists only for the key begins with the key-only marker; in a file the publication keeps, a scenario's ID is written on its switch line and its sink marker only | 2, 3 |
 
+**A dated note, 2026-12-16: since [001a-the-switch](../specifications/001a-the-switch/README.md).** A switch line is now the one line of a process's start, and a row's swap is its safe path in a key-only file ([001a-the-switch, D-5](../specifications/001a-the-switch/02-decisions-and-rules.md#d-5--the-scale-of-a-safe-path-the-operation-or-the-helper-that-holds-the-weak-line)): where this page describes a commented line, a pair or a swap — in FR-8.10 above, and in FR-9.5, FR-9.8 and FR-9.9 below — it has the form before that record. This page is revised whole as the first commit of its own branch.
+
 ### Tests and automation
 
 | ID | Requirement | Step |

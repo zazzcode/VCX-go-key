@@ -145,6 +145,8 @@ With the cache warm, both engines listen 1.76 seconds after the start and are st
 
 ## 4. Conventions
 
+**A dated note, 2026-12-16: since [001a-the-switch](../specifications/001a-the-switch/README.md).** A switch line is now the one line of a process's start, and a row's swap is its safe path in a key-only file ([001a-the-switch, D-5](../specifications/001a-the-switch/02-decisions-and-rules.md#d-5--the-scale-of-a-safe-path-the-operation-or-the-helper-that-holds-the-weak-line)): where this page describes a commented line, a pair or a swap, it has the form before that record. This page is revised whole as the first commit of its own branch.
+
 - `gofmt` formatting; `go vet` and `staticcheck` with zero warnings. A line a scenario marks may carry a `//lint:ignore` with the scenario's ID as the reason, never more. The publication removes that line with the sink marker ([000a-two-repositories, D-12](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-12--what-the-publication-does-step-by-step)).
 - Package names short and lower case; no `util` or `common` packages outside `proto/common`.
 - `context.Context` first in every function that does I/O; every error checked, except where a scenario's marker says otherwise (`ERR-001`).

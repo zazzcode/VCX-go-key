@@ -2,6 +2,8 @@
 
 *Sections 6 and 7 of the specification's [index](README.md).*
 
+**A dated note, 2026-12-16: since [001a-the-switch](../001a-the-switch/README.md).** A switch line is now the one line of a process's start, and a row's swap is its safe path in a key-only file ([001a-the-switch, D-5](../001a-the-switch/02-decisions-and-rules.md#d-5--the-scale-of-a-safe-path-the-operation-or-the-helper-that-holds-the-weak-line)): where this part describes a commented line, a pair or a swap, it has the form before that record. This specification is revised whole as the first commit of its own branch.
+
 ## 6. Acceptance Criteria
 
 - **AC1** — **Every scenario through the gateway.** For each of the 101 active entries, an end-to-end test sends its payload to its operation through the gateway (or by the client D-1 names), asserts what was gained as committed and the refusal swapped (AC12), sends the same payload to each counterpart and asserts the refusal and its reason in both wirings; the entry's `e2e` names the file, which exists only for the key. Verified by: `GOWORK=off go test -tags e2e ./tests/e2e/...`; `go tool scenario check`.

@@ -2,6 +2,8 @@
 
 *Sections 6 and 7 of the specification's [index](README.md).*
 
+**A dated note, 2026-12-16: since [001a-the-switch](../001a-the-switch/README.md).** A switch line is now the one line of a process's start, and a row's swap is its safe path in a key-only file ([001a-the-switch, D-5](../001a-the-switch/02-decisions-and-rules.md#d-5--the-scale-of-a-safe-path-the-operation-or-the-helper-that-holds-the-weak-line)): where this part describes a commented line, a pair or a swap, it has the form before that record. This specification is revised whole as the first commit of its own branch.
+
 ## 6. Acceptance Criteria
 
 - **AC1** — **SC1 to SC13.** Each holds on the clone, with its command, output and exit code in the PR (thirteen criteria, one record each). Verified by: the PR body.
