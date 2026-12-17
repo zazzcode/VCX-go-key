@@ -18,7 +18,7 @@ Each row goes to the console in the form [D-3](02-decisions-and-rules.md#d-3--ea
 
 ### 8.3 The rows' pull request
 
-One branch, `phase-8-the-rows`, from `main` once this record is merged, or on this record's branch if the owner's word comes first. One commit: the rows said yes, in the three tables; the Go-only list's four lines; the pages that count, as [D-5](02-decisions-and-rules.md#d-5--what-the-rows-do-to-the-counts) lists them; one clause in each of `007-form-of-a-weakness` and `006-foundation`. The commands of [part 3](03-criteria-and-tests.md#6-acceptance-criteria)'s AC6 and AC7 are run before the commit. The lead's three checks on a clean clone of its head, two readers, and a draft pull request whose body stays short.
+One branch, `phase-8-the-rows`, from `main` once this record is merged, or on this record's branch if the owner's word comes first. One commit: the rows said yes, in the three tables; the pages that count, as [D-5](02-decisions-and-rules.md#d-5--what-the-rows-do-to-the-counts) lists them; one clause in each of `007-form-of-a-weakness` and `006-foundation`, on their own branches. [AC6](03-criteria-and-tests.md#6-acceptance-criteria)'s reading of the run logs is made before the commit; [AC7](03-criteria-and-tests.md#6-acceptance-criteria) is Step 2a's, for the Go-only list is not touched here. The lead's three checks on a clean clone of its head, two readers, and a draft pull request whose body stays short.
 
 ### 8.4 Step 2a: each operation in the shape its weak line takes
 
@@ -32,6 +32,8 @@ One branch, `phase-8-the-rows`, from `main` once this record is merged, or on th
 | 6 | `notifications`: every RPC answering | `DESER-004` |
 | 7 | The gateway: the operations of `accounts`, the sign-in among them | `COOKIE-004` — the `no-store` on the sign-in |
 | 9 | The gateway: the operations of `notifications`; its own routes | `DESER-004` — two routes of `notifications`; `REDIR-002` — two routes of the gateway's own |
+
+Each unit that registers a new route writes its line in `gql/go-only-routes.txt` in the same commit, and `GOWORK=off go tool parity check` green is part of that unit's end.
 
 ### 8.5 Step 2b: one commit a row
 

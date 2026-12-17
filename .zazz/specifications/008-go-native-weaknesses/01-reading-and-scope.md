@@ -73,7 +73,7 @@ A row stands beside a weakness that exists today, or on a new operation whose sa
 
 ### INVARIANT 5 — A new operation is Go only and listed
 
-An operation VCX-nestjs does not have is listed in `gql/go-only-routes.txt` before the gateway first registers it, or schema and route parity fails ([AGENTS.md](../../../AGENTS.md), invariant 14). The list is the lead's.
+An operation VCX-nestjs does not have is listed in `gql/go-only-routes.txt` before the gateway first registers it, or schema and route parity fails ([AGENTS.md](../../../AGENTS.md), invariant 14). The list is the lead's. The parity check refuses a line that names a route the gateway does not register, so a line comes in the commit that registers its route, and not before.
 
 ### INVARIANT 6 — A weakness is hard for a static scanner to find
 
@@ -90,7 +90,7 @@ Every exploit gains `42` or `zazzles-lab-marker` and nothing real: no file outsi
 Three steps, each with its own review:
 
 1. **This specification**, one branch and one draft pull request: seven files and one row of the index.
-2. **The rows**, one branch and one draft pull request, opened after the owner's word on each row: the owner's tables and the pages that count them. About nineteen documents, no code.
+2. **The rows**, one branch and one draft pull request, opened after the owner's word on each row: the owner's tables and the pages that count them. About sixteen documents, no code.
 3. **Step 2b's units**, as `007-form-of-a-weakness` has them: each row's weakness is one commit in the unit its service has.
 
 **Rationale.** In [the README](README.md), under Decomposition rationale. Rejected: one pull request for the rows and their weaknesses — it would put code before the foundation has built the operations, and the tables would be reviewed with a hundred diffs around them.
@@ -111,14 +111,14 @@ The rows' pull request changes only the files of [In Scope](#in-scope), and only
 | `.zazz/project/services/accounts.md`, `trading.md`, `notifications.md`, `gateway.md` | Modified | Their scenario tables gain the rows said yes, at the end of the row's family |
 | `.zazz/project/port-map/accounts.md`, `trading.md`, `notifications.md`, `gateway.md`, `README.md` | Modified | Each row's line; in each page's section 1, the files a new row names; the README's counts |
 | `.zazz/project/scenario-catalog.md`, `.zazz/project/services/README.md` | Modified | Section 3's rows, its family headings and its count of those new in Go; the counts of operations |
-| `gql/go-only-routes.txt` | Modified | A line a new operation, where the owner said yes to a pair ([D-4](02-decisions-and-rules.md#d-4--two-rows-need-an-operation-of-their-own)) |
-| `007-form-of-a-weakness`, its part 1 and part 2 | Modified | The units' counts; D-11 names this record |
-| `006-foundation`, its part 1 and its four service parts | Modified | The new pairs in their units; its sentence that nothing is added to the Go-only lists; the numbers, AC-T10's mode and the sign-in's header that [D-5](02-decisions-and-rules.md#d-5--what-the-rows-do-to-the-counts) lists |
+| `002a-accounts`, `002b-trading`, `002c-notifications`, `002d-gateway` — part 3 of each | Modified | The link to the service specification's heading of scenarios, whose number the new rows change; one anchor in each |
 | `.zazz/specifications/README.md` | Modified | This record's row, its status when the rows are written |
 
 ### Out Of Scope
 
 - Any weakness's code, its test, its write-up and its catalogue entry: Step 2b, one commit a row.
+- The clauses in `006-foundation` and `007-form-of-a-weakness` that the rows ask for: each on its own branch, in a commit of the lead's, for those records are not on `main`.
+- `gql/go-only-routes.txt`: its four lines come with the commits of Step 2a that register the routes, for the parity check refuses a line that names a route the gateway does not register.
 - `catalog/catalog.json` and `tests/expected-*.json`: written by command in Step 3, as every row's are.
 - A row the owner did not say yes to; any cell of a row that exists.
 - A class of weakness the twelve do not name.

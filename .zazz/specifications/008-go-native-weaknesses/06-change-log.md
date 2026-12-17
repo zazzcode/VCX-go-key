@@ -36,3 +36,11 @@ By the same word the record is taken as greenlit, and the rows are written on `p
 **Changed sections.** [The README](README.md): its greenlight and its approved review shape. [Part 5](05-completion-and-prompt.md#10-open-questions): the state of the six questions.
 
 **Verification impact.** None: documents only. No criterion changes.
+
+### 2026-12-17 — The Go-only list is not the rows': a correction found while the rows were written
+
+**Source.** The lead's reading of `tools/parity/routes_check.go` on 2026-12-17, before the eight rows were written: "A line of the list that explains nothing is a difference too: it names a route the gateway does not register, or one the snapshot has."
+
+**Changed sections.** [Part 1](01-reading-and-scope.md#2-invariants): INVARIANT 5 says why a line comes with the commit that registers its route; the Go-only list leaves the In Scope table for the Out Of Scope list; the four parts 3 of `002a` to `002d` enter it, for one link each names the heading of scenarios whose number the rows change. [Part 2](02-decisions-and-rules.md#d-4--two-rows-need-an-operation-of-their-own): D-4, the commands and halt condition 3. [Part 3](03-criteria-and-tests.md#6-acceptance-criteria): AC7. [Part 4](04-execution-sequence.md#83-the-rows-pull-request): 8.3, and a sentence after the table of 8.4. [Part 5](05-completion-and-prompt.md#11-definition-of-done): the definition of done and the prompt.
+
+**Verification impact.** AC7's verification moves from the rows' pull request to the units of Step 2a that register the four routes; no other criterion changes.

@@ -65,7 +65,7 @@ This record:
 The rows' pull request, after the owner's word:
 
 - [ ] Each row written is preceded, in both run logs, by the owner's word on it (AC6).
-- [ ] The four routes of the two pairs are in `gql/go-only-routes.txt`, and `GOWORK=off go tool parity check` is green (AC7).
+- [ ] The Go-only list is as it was, and `GOWORK=off go tool parity check` is green (AC7: its four lines are Step 2a's).
 - [ ] Every page that counts reads 109 rows and 195 operations (AC8).
 - [ ] No code changed, and no cell of a row that exists (AC9).
 - [ ] The lead's three checks on a clean clone of its head read 0, 0, 0; two readers have read it; their findings are closed.
@@ -85,9 +85,9 @@ Session start: read this specification end to end; read the last sixty lines of 
 ```text
 You write the rows' pull request of 008-go-native-weaknesses. Read .zazz/specifications/008-go-native-weaknesses/ whole, then the last sixty lines of both run logs, and take the rows the owner said yes to from the logs: no other row is written.
 
-Work on phase-8-the-rows, from main, in the clone /Users/michael/Dev/zazzcode/VCX-go-key. One commit. You change documents and gql/go-only-routes.txt only: no code, no pin, no module file, no cell of a row that exists, no scenario the owner did not say yes to. Each row is written as part 2's D-3 gives it, in the three tables, after the row of its family; the pages that count read as D-5 says.
+Work on phase-8-the-rows, from main, in the clone /Users/michael/Dev/zazzcode/VCX-go-key. One commit. You change documents only: no code, no pin, no module file, no line of gql/go-only-routes.txt, no cell of a row that exists, no scenario the owner did not say yes to. Each row is written as part 2's D-3 gives it, in the three tables, after the row of its family; the pages that count read as D-5 says.
 
-Before the commit: GOWORK=off go tool parity check from the root, exit 0. The commit's line goes into both run logs in the same shell command. You push nothing, open no pull request, merge nothing, publish nothing, and post nothing as the owner. In a report, say "document correction" or "review finding", never "fix" or "cure".
+Before the commit: GOWORK=off go tool parity check from the root, with the gateway's routes as its row in AGENTS.md says, exit 0. The commit's line goes into both run logs in the same shell command. You push nothing, open no pull request, merge nothing, publish nothing, and post nothing as the owner. In a report, say "document correction" or "review finding", never "fix" or "cure".
 
 Halt and write to the lead if a row cannot be written as proposed, if a file outside part 1's In Scope table needs a change, or if the parity check is red. At the end, write what you changed and each command with its exit code to .zazz/ephemeral/008-rows-run-1/REPORT.md.
 ```

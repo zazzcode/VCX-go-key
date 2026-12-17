@@ -108,7 +108,7 @@ No unit of Step 2a builds `accounts/internal/tokens/`: it is `AUTH-001`'s own fi
 
 ### D-4 — Two rows need an operation of their own
 
-**Decision.** `DESER-004` and `REDIR-002` cannot stand beside a row: no operation decodes a document with `gob`, and none answers a link. Each is a new operation, Go only, with its safe twin in a file of its own, built by Step 2a in its safe form in the unit [D-3](#d-3--each-proposed-row-written-as-it-would-stand)'s table names: two RPCs on `notifications`, whose proto gains them, and two routes of the gateway's own. `gql/go-only-routes.txt` gains a line for each of the four routes, in the rows' pull request and before the gateway first registers them; `006-foundation`'s sentence that nothing is added to the Go-only lists gives way for these four lines alone.
+**Decision.** `DESER-004` and `REDIR-002` cannot stand beside a row: no operation decodes a document with `gob`, and none answers a link. Each is a new operation, Go only, with its safe twin in a file of its own, built by Step 2a in its safe form in the unit [D-3](#d-3--each-proposed-row-written-as-it-would-stand)'s table names: two RPCs on `notifications`, whose proto gains them, and two routes of the gateway's own. `gql/go-only-routes.txt` gains a line for each of the four routes, in the commit of the unit of Step 2a that registers them: the parity check refuses a line that names a route the gateway does not register, as the code of `tools/parity/routes_check.go` says, read on 2026-12-17 while the rows were written. So the rows' pull request leaves the list as it is. `006-foundation`'s sentence that nothing is added to the Go-only lists gives way for these four lines alone.
 
 **Why.** The candidate list said "the alert feed" and "the password reset", and the documents show neither can carry its class: the feed is HTML and XML is absent on purpose ([the catalogue, section 5](../../project/scenario-catalog.md#5-absent-on-purpose)); no password operation answers a link, and one only could in the gateway ([ADR-011](../../architecture/decisions/ADR-011-http-response-sinks-in-the-gateway.md)). A new pair keeps parity, by [ADR-009](../../architecture/decisions/ADR-009-go-only-operations-outside-parity.md), and the ratio, by [ADR-012](../../architecture/decisions/ADR-012-counterpart-and-one-and-a-half-safe-per-vulnerable.md). Rejected: putting the class on a safe operation, which [D-2](#d-2--a-row-stands-beside-a-weakness-that-exists-or-on-a-new-operation-with-its-safe-twin) refuses.
 
@@ -157,7 +157,7 @@ Commit and push only to `phase-8-the-rows`. Do not merge; the owner merges. Noth
 
 ### Command Working Directory
 
-Every Go command with `GOWORK=off`, from the module it names. The rows' pull request runs one: `GOWORK=off go tool parity check`, after the Go-only list gains its lines, to prove the list still matches the gateway's routes.
+Every Go command with `GOWORK=off`, from the module it names. The rows' pull request runs none that starts the lab; `GOWORK=off go tool parity check` stays green because the Go-only list is not touched, and runs with each line of Step 2a.
 
 ### Commit And Push
 
@@ -193,5 +193,5 @@ Stop and surface to the lead, who surfaces to the owner, if any of these occurs:
 
 1. A row cannot be written as proposed because the operation it names does not exist in the map or is named otherwise.
 2. The owner's word changes a cell of a row that exists.
-3. The parity check is red after the Go-only list gains its lines.
+3. The parity check is red in a unit of Step 2a after the Go-only list gains a line.
 4. A file outside [§3](01-reading-and-scope.md#3-scope-and-review-shape)'s In Scope table needs a change.
