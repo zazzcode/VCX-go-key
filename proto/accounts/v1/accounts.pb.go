@@ -11,6 +11,7 @@ import (
 	v1 "github.com/zazzcode/VCX-go/proto/common/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	structpb "google.golang.org/protobuf/types/known/structpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -72,6 +73,59 @@ func (x Role) Number() protoreflect.EnumNumber {
 // Deprecated: Use Role.Descriptor instead.
 func (Role) EnumDescriptor() ([]byte, []int) {
 	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{0}
+}
+
+// UserOrderBy is the one order the users are answered in: a value the service names, never a caller's word.
+type UserOrderBy int32
+
+const (
+	UserOrderBy_USER_ORDER_BY_UNSPECIFIED  UserOrderBy = 0
+	UserOrderBy_USER_ORDER_BY_CREATED_AT   UserOrderBy = 1
+	UserOrderBy_USER_ORDER_BY_EMAIL        UserOrderBy = 2
+	UserOrderBy_USER_ORDER_BY_DISPLAY_NAME UserOrderBy = 3
+)
+
+// Enum value maps for UserOrderBy.
+var (
+	UserOrderBy_name = map[int32]string{
+		0: "USER_ORDER_BY_UNSPECIFIED",
+		1: "USER_ORDER_BY_CREATED_AT",
+		2: "USER_ORDER_BY_EMAIL",
+		3: "USER_ORDER_BY_DISPLAY_NAME",
+	}
+	UserOrderBy_value = map[string]int32{
+		"USER_ORDER_BY_UNSPECIFIED":  0,
+		"USER_ORDER_BY_CREATED_AT":   1,
+		"USER_ORDER_BY_EMAIL":        2,
+		"USER_ORDER_BY_DISPLAY_NAME": 3,
+	}
+)
+
+func (x UserOrderBy) Enum() *UserOrderBy {
+	p := new(UserOrderBy)
+	*p = x
+	return p
+}
+
+func (x UserOrderBy) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (UserOrderBy) Descriptor() protoreflect.EnumDescriptor {
+	return file_accounts_v1_accounts_proto_enumTypes[1].Descriptor()
+}
+
+func (UserOrderBy) Type() protoreflect.EnumType {
+	return &file_accounts_v1_accounts_proto_enumTypes[1]
+}
+
+func (x UserOrderBy) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use UserOrderBy.Descriptor instead.
+func (UserOrderBy) EnumDescriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{1}
 }
 
 // User is the one entity of the graph this service owns: what a caller may read of a user. No password is on it.
@@ -169,6 +223,574 @@ func (x *User) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// UserRecord is a user as this service's own records hold one: everything the record has, the password's hash with it.
+// It is what a caller that reads a record by a token of its own is answered.
+type UserRecord struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Email       string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	DisplayName string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Role        Role                   `protobuf:"varint,4,opt,name=role,proto3,enum=vcx.accounts.v1.Role" json:"role,omitempty"`
+	// The record's hash of the password, as the record holds it.
+	PasswordHash  string                 `protobuf:"bytes,5,opt,name=password_hash,json=passwordHash,proto3" json:"password_hash,omitempty"`
+	Preferences   *v1.Json               `protobuf:"bytes,6,opt,name=preferences,proto3" json:"preferences,omitempty"`
+	AvatarUrl     string                 `protobuf:"bytes,7,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserRecord) Reset() {
+	*x = UserRecord{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserRecord) ProtoMessage() {}
+
+func (x *UserRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserRecord.ProtoReflect.Descriptor instead.
+func (*UserRecord) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *UserRecord) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *UserRecord) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *UserRecord) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *UserRecord) GetRole() Role {
+	if x != nil {
+		return x.Role
+	}
+	return Role_ROLE_UNSPECIFIED
+}
+
+func (x *UserRecord) GetPasswordHash() string {
+	if x != nil {
+		return x.PasswordHash
+	}
+	return ""
+}
+
+func (x *UserRecord) GetPreferences() *v1.Json {
+	if x != nil {
+		return x.Preferences
+	}
+	return nil
+}
+
+func (x *UserRecord) GetAvatarUrl() string {
+	if x != nil {
+		return x.AvatarUrl
+	}
+	return ""
+}
+
+func (x *UserRecord) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+// Session is one signed-in period of a user: what the store holds of it, and no token.
+type Session struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId    string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// When the session was ended; unset while it is live.
+	RevokedAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=revoked_at,json=revokedAt,proto3" json:"revoked_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Session) Reset() {
+	*x = Session{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Session) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Session) ProtoMessage() {}
+
+func (x *Session) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Session.ProtoReflect.Descriptor instead.
+func (*Session) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *Session) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Session) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *Session) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *Session) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *Session) GetRevokedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.RevokedAt
+	}
+	return nil
+}
+
+// DocumentType is a document of a user's profile: the record of a file, not the file.
+type DocumentType struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	StoredName    string                 `protobuf:"bytes,3,opt,name=stored_name,json=storedName,proto3" json:"stored_name,omitempty"`
+	OriginalName  string                 `protobuf:"bytes,4,opt,name=original_name,json=originalName,proto3" json:"original_name,omitempty"`
+	MimeType      string                 `protobuf:"bytes,5,opt,name=mime_type,json=mimeType,proto3" json:"mime_type,omitempty"`
+	SizeBytes     int64                  `protobuf:"varint,6,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DocumentType) Reset() {
+	*x = DocumentType{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DocumentType) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DocumentType) ProtoMessage() {}
+
+func (x *DocumentType) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DocumentType.ProtoReflect.Descriptor instead.
+func (*DocumentType) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *DocumentType) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DocumentType) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+func (x *DocumentType) GetStoredName() string {
+	if x != nil {
+		return x.StoredName
+	}
+	return ""
+}
+
+func (x *DocumentType) GetOriginalName() string {
+	if x != nil {
+		return x.OriginalName
+	}
+	return ""
+}
+
+func (x *DocumentType) GetMimeType() string {
+	if x != nil {
+		return x.MimeType
+	}
+	return ""
+}
+
+func (x *DocumentType) GetSizeBytes() int64 {
+	if x != nil {
+		return x.SizeBytes
+	}
+	return 0
+}
+
+func (x *DocumentType) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+// AuthPayload is a sign-in's answer: the token the caller sends from then on, and the moment it ends.
+type AuthPayload struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AuthPayload) Reset() {
+	*x = AuthPayload{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AuthPayload) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AuthPayload) ProtoMessage() {}
+
+func (x *AuthPayload) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AuthPayload.ProtoReflect.Descriptor instead.
+func (*AuthPayload) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *AuthPayload) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *AuthPayload) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+// UsersReply is a page of users.
+type UsersReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Users         []*User                `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UsersReply) Reset() {
+	*x = UsersReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UsersReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UsersReply) ProtoMessage() {}
+
+func (x *UsersReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UsersReply.ProtoReflect.Descriptor instead.
+func (*UsersReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *UsersReply) GetUsers() []*User {
+	if x != nil {
+		return x.Users
+	}
+	return nil
+}
+
+// SessionsReply is the caller's sessions.
+type SessionsReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sessions      []*Session             `protobuf:"bytes,1,rep,name=sessions,proto3" json:"sessions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SessionsReply) Reset() {
+	*x = SessionsReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SessionsReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SessionsReply) ProtoMessage() {}
+
+func (x *SessionsReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SessionsReply.ProtoReflect.Descriptor instead.
+func (*SessionsReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *SessionsReply) GetSessions() []*Session {
+	if x != nil {
+		return x.Sessions
+	}
+	return nil
+}
+
+// DocumentsReply is the caller's documents.
+type DocumentsReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Documents     []*DocumentType        `protobuf:"bytes,1,rep,name=documents,proto3" json:"documents,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DocumentsReply) Reset() {
+	*x = DocumentsReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DocumentsReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DocumentsReply) ProtoMessage() {}
+
+func (x *DocumentsReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DocumentsReply.ProtoReflect.Descriptor instead.
+func (*DocumentsReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *DocumentsReply) GetDocuments() []*DocumentType {
+	if x != nil {
+		return x.Documents
+	}
+	return nil
+}
+
+// RecordsReply is a page of records as the API's JSON carries them.
+type RecordsReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Records       []*v1.Json             `protobuf:"bytes,1,rep,name=records,proto3" json:"records,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecordsReply) Reset() {
+	*x = RecordsReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecordsReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecordsReply) ProtoMessage() {}
+
+func (x *RecordsReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecordsReply.ProtoReflect.Descriptor instead.
+func (*RecordsReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *RecordsReply) GetRecords() []*v1.Json {
+	if x != nil {
+		return x.Records
+	}
+	return nil
+}
+
+// UserStatsReply is how many users the store holds, by role.
+type UserStatsReply struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Total          int64                  `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`
+	Administrators int64                  `protobuf:"varint,2,opt,name=administrators,proto3" json:"administrators,omitempty"`
+	Users          int64                  `protobuf:"varint,3,opt,name=users,proto3" json:"users,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *UserStatsReply) Reset() {
+	*x = UserStatsReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserStatsReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserStatsReply) ProtoMessage() {}
+
+func (x *UserStatsReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserStatsReply.ProtoReflect.Descriptor instead.
+func (*UserStatsReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *UserStatsReply) GetTotal() int64 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *UserStatsReply) GetAdministrators() int64 {
+	if x != nil {
+		return x.Administrators
+	}
+	return 0
+}
+
+func (x *UserStatsReply) GetUsers() int64 {
+	if x != nil {
+		return x.Users
+	}
+	return 0
+}
+
 type CurrentUserRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -177,7 +799,7 @@ type CurrentUserRequest struct {
 
 func (x *CurrentUserRequest) Reset() {
 	*x = CurrentUserRequest{}
-	mi := &file_accounts_v1_accounts_proto_msgTypes[1]
+	mi := &file_accounts_v1_accounts_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -189,7 +811,7 @@ func (x *CurrentUserRequest) String() string {
 func (*CurrentUserRequest) ProtoMessage() {}
 
 func (x *CurrentUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_accounts_v1_accounts_proto_msgTypes[1]
+	mi := &file_accounts_v1_accounts_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -202,7 +824,7 @@ func (x *CurrentUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CurrentUserRequest.ProtoReflect.Descriptor instead.
 func (*CurrentUserRequest) Descriptor() ([]byte, []int) {
-	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{1}
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{10}
 }
 
 type GetUserRequest struct {
@@ -214,7 +836,7 @@ type GetUserRequest struct {
 
 func (x *GetUserRequest) Reset() {
 	*x = GetUserRequest{}
-	mi := &file_accounts_v1_accounts_proto_msgTypes[2]
+	mi := &file_accounts_v1_accounts_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -226,7 +848,7 @@ func (x *GetUserRequest) String() string {
 func (*GetUserRequest) ProtoMessage() {}
 
 func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_accounts_v1_accounts_proto_msgTypes[2]
+	mi := &file_accounts_v1_accounts_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -239,7 +861,7 @@ func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserRequest.ProtoReflect.Descriptor instead.
 func (*GetUserRequest) Descriptor() ([]byte, []int) {
-	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{2}
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *GetUserRequest) GetId() string {
@@ -249,11 +871,3038 @@ func (x *GetUserRequest) GetId() string {
 	return ""
 }
 
+type ListUsersRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The role to keep the page to; unset is every role.
+	Role Role `protobuf:"varint,1,opt,name=role,proto3,enum=vcx.accounts.v1.Role" json:"role,omitempty"`
+	// A name the display name carries; empty is every name.
+	Q             string      `protobuf:"bytes,2,opt,name=q,proto3" json:"q,omitempty"`
+	OrderBy       UserOrderBy `protobuf:"varint,3,opt,name=order_by,json=orderBy,proto3,enum=vcx.accounts.v1.UserOrderBy" json:"order_by,omitempty"`
+	Limit         int32       `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int32       `protobuf:"varint,5,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListUsersRequest) Reset() {
+	*x = ListUsersRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListUsersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListUsersRequest) ProtoMessage() {}
+
+func (x *ListUsersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListUsersRequest.ProtoReflect.Descriptor instead.
+func (*ListUsersRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ListUsersRequest) GetRole() Role {
+	if x != nil {
+		return x.Role
+	}
+	return Role_ROLE_UNSPECIFIED
+}
+
+func (x *ListUsersRequest) GetQ() string {
+	if x != nil {
+		return x.Q
+	}
+	return ""
+}
+
+func (x *ListUsersRequest) GetOrderBy() UserOrderBy {
+	if x != nil {
+		return x.OrderBy
+	}
+	return UserOrderBy_USER_ORDER_BY_UNSPECIFIED
+}
+
+func (x *ListUsersRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *ListUsersRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type SearchUsersRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Query         string                 `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	Offset        int32                  `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchUsersRequest) Reset() {
+	*x = SearchUsersRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchUsersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchUsersRequest) ProtoMessage() {}
+
+func (x *SearchUsersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchUsersRequest.ProtoReflect.Descriptor instead.
+func (*SearchUsersRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *SearchUsersRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *SearchUsersRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+func (x *SearchUsersRequest) GetOffset() int32 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+type UserStatsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserStatsRequest) Reset() {
+	*x = UserStatsRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserStatsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserStatsRequest) ProtoMessage() {}
+
+func (x *UserStatsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserStatsRequest.ProtoReflect.Descriptor instead.
+func (*UserStatsRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{14}
+}
+
+type SessionInfoRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SessionInfoRequest) Reset() {
+	*x = SessionInfoRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SessionInfoRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SessionInfoRequest) ProtoMessage() {}
+
+func (x *SessionInfoRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SessionInfoRequest.ProtoReflect.Descriptor instead.
+func (*SessionInfoRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *SessionInfoRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+type ListSessionsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListSessionsRequest) Reset() {
+	*x = ListSessionsRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListSessionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListSessionsRequest) ProtoMessage() {}
+
+func (x *ListSessionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListSessionsRequest.ProtoReflect.Descriptor instead.
+func (*ListSessionsRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{16}
+}
+
+type ListDocumentsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDocumentsRequest) Reset() {
+	*x = ListDocumentsRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDocumentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDocumentsRequest) ProtoMessage() {}
+
+func (x *ListDocumentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDocumentsRequest.ProtoReflect.Descriptor instead.
+func (*ListDocumentsRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{17}
+}
+
+type CreateUserRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Role          Role                   `protobuf:"varint,4,opt,name=role,proto3,enum=vcx.accounts.v1.Role" json:"role,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateUserRequest) Reset() {
+	*x = CreateUserRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateUserRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateUserRequest) ProtoMessage() {}
+
+func (x *CreateUserRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateUserRequest.ProtoReflect.Descriptor instead.
+func (*CreateUserRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *CreateUserRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *CreateUserRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+func (x *CreateUserRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *CreateUserRequest) GetRole() Role {
+	if x != nil {
+		return x.Role
+	}
+	return Role_ROLE_UNSPECIFIED
+}
+
+type SignInRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SignInRequest) Reset() {
+	*x = SignInRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SignInRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SignInRequest) ProtoMessage() {}
+
+func (x *SignInRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SignInRequest.ProtoReflect.Descriptor instead.
+func (*SignInRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *SignInRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *SignInRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type SignOutRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SignOutRequest) Reset() {
+	*x = SignOutRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SignOutRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SignOutRequest) ProtoMessage() {}
+
+func (x *SignOutRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SignOutRequest.ProtoReflect.Descriptor instead.
+func (*SignOutRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{20}
+}
+
+type SignOutReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Value         bool                   `protobuf:"varint,1,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SignOutReply) Reset() {
+	*x = SignOutReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SignOutReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SignOutReply) ProtoMessage() {}
+
+func (x *SignOutReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SignOutReply.ProtoReflect.Descriptor instead.
+func (*SignOutReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *SignOutReply) GetValue() bool {
+	if x != nil {
+		return x.Value
+	}
+	return false
+}
+
+type DeleteSessionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteSessionRequest) Reset() {
+	*x = DeleteSessionRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteSessionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteSessionRequest) ProtoMessage() {}
+
+func (x *DeleteSessionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteSessionRequest.ProtoReflect.Descriptor instead.
+func (*DeleteSessionRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *DeleteSessionRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type DeleteSessionReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Value         bool                   `protobuf:"varint,1,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteSessionReply) Reset() {
+	*x = DeleteSessionReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteSessionReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteSessionReply) ProtoMessage() {}
+
+func (x *DeleteSessionReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteSessionReply.ProtoReflect.Descriptor instead.
+func (*DeleteSessionReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *DeleteSessionReply) GetValue() bool {
+	if x != nil {
+		return x.Value
+	}
+	return false
+}
+
+type ChangePasswordRequest struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	CurrentPassword string                 `protobuf:"bytes,1,opt,name=current_password,json=currentPassword,proto3" json:"current_password,omitempty"`
+	NewPassword     string                 `protobuf:"bytes,2,opt,name=new_password,json=newPassword,proto3" json:"new_password,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ChangePasswordRequest) Reset() {
+	*x = ChangePasswordRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePasswordRequest) ProtoMessage() {}
+
+func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePasswordRequest.ProtoReflect.Descriptor instead.
+func (*ChangePasswordRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *ChangePasswordRequest) GetCurrentPassword() string {
+	if x != nil {
+		return x.CurrentPassword
+	}
+	return ""
+}
+
+func (x *ChangePasswordRequest) GetNewPassword() string {
+	if x != nil {
+		return x.NewPassword
+	}
+	return ""
+}
+
+type ChangePasswordReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Value         bool                   `protobuf:"varint,1,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ChangePasswordReply) Reset() {
+	*x = ChangePasswordReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ChangePasswordReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ChangePasswordReply) ProtoMessage() {}
+
+func (x *ChangePasswordReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ChangePasswordReply.ProtoReflect.Descriptor instead.
+func (*ChangePasswordReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *ChangePasswordReply) GetValue() bool {
+	if x != nil {
+		return x.Value
+	}
+	return false
+}
+
+type RequestPasswordResetRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RequestPasswordResetRequest) Reset() {
+	*x = RequestPasswordResetRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestPasswordResetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestPasswordResetRequest) ProtoMessage() {}
+
+func (x *RequestPasswordResetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestPasswordResetRequest.ProtoReflect.Descriptor instead.
+func (*RequestPasswordResetRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *RequestPasswordResetRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+type RequestPasswordResetReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Value         bool                   `protobuf:"varint,1,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RequestPasswordResetReply) Reset() {
+	*x = RequestPasswordResetReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RequestPasswordResetReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RequestPasswordResetReply) ProtoMessage() {}
+
+func (x *RequestPasswordResetReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RequestPasswordResetReply.ProtoReflect.Descriptor instead.
+func (*RequestPasswordResetReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *RequestPasswordResetReply) GetValue() bool {
+	if x != nil {
+		return x.Value
+	}
+	return false
+}
+
+type ResetPasswordRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetPasswordRequest) Reset() {
+	*x = ResetPasswordRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetPasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetPasswordRequest) ProtoMessage() {}
+
+func (x *ResetPasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetPasswordRequest.ProtoReflect.Descriptor instead.
+func (*ResetPasswordRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *ResetPasswordRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type ResetPasswordReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetPasswordReply) Reset() {
+	*x = ResetPasswordReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetPasswordReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetPasswordReply) ProtoMessage() {}
+
+func (x *ResetPasswordReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetPasswordReply.ProtoReflect.Descriptor instead.
+func (*ResetPasswordReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *ResetPasswordReply) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type UpdateProfileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DisplayName   string                 `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	AvatarUrl     string                 `protobuf:"bytes,2,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateProfileRequest) Reset() {
+	*x = UpdateProfileRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateProfileRequest) ProtoMessage() {}
+
+func (x *UpdateProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateProfileRequest.ProtoReflect.Descriptor instead.
+func (*UpdateProfileRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *UpdateProfileRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *UpdateProfileRequest) GetAvatarUrl() string {
+	if x != nil {
+		return x.AvatarUrl
+	}
+	return ""
+}
+
+type UpdatePreferencesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Preferences   *v1.Json               `protobuf:"bytes,1,opt,name=preferences,proto3" json:"preferences,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdatePreferencesRequest) Reset() {
+	*x = UpdatePreferencesRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePreferencesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePreferencesRequest) ProtoMessage() {}
+
+func (x *UpdatePreferencesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePreferencesRequest.ProtoReflect.Descriptor instead.
+func (*UpdatePreferencesRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *UpdatePreferencesRequest) GetPreferences() *v1.Json {
+	if x != nil {
+		return x.Preferences
+	}
+	return nil
+}
+
+type SetPreferenceRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Value         string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetPreferenceRequest) Reset() {
+	*x = SetPreferenceRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPreferenceRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPreferenceRequest) ProtoMessage() {}
+
+func (x *SetPreferenceRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPreferenceRequest.ProtoReflect.Descriptor instead.
+func (*SetPreferenceRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *SetPreferenceRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SetPreferenceRequest) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+type SetPreferencePathRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Value         string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetPreferencePathRequest) Reset() {
+	*x = SetPreferencePathRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPreferencePathRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPreferencePathRequest) ProtoMessage() {}
+
+func (x *SetPreferencePathRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPreferencePathRequest.ProtoReflect.Descriptor instead.
+func (*SetPreferencePathRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *SetPreferencePathRequest) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *SetPreferencePathRequest) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+type SetPreferenceByPathRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Value         string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetPreferenceByPathRequest) Reset() {
+	*x = SetPreferenceByPathRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetPreferenceByPathRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetPreferenceByPathRequest) ProtoMessage() {}
+
+func (x *SetPreferenceByPathRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetPreferenceByPathRequest.ProtoReflect.Descriptor instead.
+func (*SetPreferenceByPathRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *SetPreferenceByPathRequest) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *SetPreferenceByPathRequest) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+type ImportSettingsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Settings      string                 `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImportSettingsRequest) Reset() {
+	*x = ImportSettingsRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImportSettingsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImportSettingsRequest) ProtoMessage() {}
+
+func (x *ImportSettingsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImportSettingsRequest.ProtoReflect.Descriptor instead.
+func (*ImportSettingsRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *ImportSettingsRequest) GetSettings() string {
+	if x != nil {
+		return x.Settings
+	}
+	return ""
+}
+
+type SetAvatarUrlRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetAvatarUrlRequest) Reset() {
+	*x = SetAvatarUrlRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetAvatarUrlRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetAvatarUrlRequest) ProtoMessage() {}
+
+func (x *SetAvatarUrlRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetAvatarUrlRequest.ProtoReflect.Descriptor instead.
+func (*SetAvatarUrlRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *SetAvatarUrlRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type WhoAmIRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WhoAmIRequest) Reset() {
+	*x = WhoAmIRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WhoAmIRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WhoAmIRequest) ProtoMessage() {}
+
+func (x *WhoAmIRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WhoAmIRequest.ProtoReflect.Descriptor instead.
+func (*WhoAmIRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{37}
+}
+
+type FindUsersRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Filter        *v1.Json               `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
+	SortBy        string                 `protobuf:"bytes,2,opt,name=sort_by,json=sortBy,proto3" json:"sort_by,omitempty"`
+	Fields        *v1.Json               `protobuf:"bytes,3,opt,name=fields,proto3" json:"fields,omitempty"`
+	Limit         int32                  `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FindUsersRequest) Reset() {
+	*x = FindUsersRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FindUsersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FindUsersRequest) ProtoMessage() {}
+
+func (x *FindUsersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FindUsersRequest.ProtoReflect.Descriptor instead.
+func (*FindUsersRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *FindUsersRequest) GetFilter() *v1.Json {
+	if x != nil {
+		return x.Filter
+	}
+	return nil
+}
+
+func (x *FindUsersRequest) GetSortBy() string {
+	if x != nil {
+		return x.SortBy
+	}
+	return ""
+}
+
+func (x *FindUsersRequest) GetFields() *v1.Json {
+	if x != nil {
+		return x.Fields
+	}
+	return nil
+}
+
+func (x *FindUsersRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type FindUsersByNameRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Q             string                 `protobuf:"bytes,1,opt,name=q,proto3" json:"q,omitempty"`
+	Limit         int32                  `protobuf:"varint,2,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FindUsersByNameRequest) Reset() {
+	*x = FindUsersByNameRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FindUsersByNameRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FindUsersByNameRequest) ProtoMessage() {}
+
+func (x *FindUsersByNameRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FindUsersByNameRequest.ProtoReflect.Descriptor instead.
+func (*FindUsersByNameRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *FindUsersByNameRequest) GetQ() string {
+	if x != nil {
+		return x.Q
+	}
+	return ""
+}
+
+func (x *FindUsersByNameRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type UsersAllRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Limit         int32                  `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UsersAllRequest) Reset() {
+	*x = UsersAllRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UsersAllRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UsersAllRequest) ProtoMessage() {}
+
+func (x *UsersAllRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UsersAllRequest.ProtoReflect.Descriptor instead.
+func (*UsersAllRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *UsersAllRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type UserPreferencesRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserPreferencesRequest) Reset() {
+	*x = UserPreferencesRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserPreferencesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserPreferencesRequest) ProtoMessage() {}
+
+func (x *UserPreferencesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserPreferencesRequest.ProtoReflect.Descriptor instead.
+func (*UserPreferencesRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *UserPreferencesRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type UserPreferencesReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Preferences   *v1.Json               `protobuf:"bytes,1,opt,name=preferences,proto3" json:"preferences,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserPreferencesReply) Reset() {
+	*x = UserPreferencesReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserPreferencesReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserPreferencesReply) ProtoMessage() {}
+
+func (x *UserPreferencesReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserPreferencesReply.ProtoReflect.Descriptor instead.
+func (*UserPreferencesReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *UserPreferencesReply) GetPreferences() *v1.Json {
+	if x != nil {
+		return x.Preferences
+	}
+	return nil
+}
+
+type SignUpRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SignUpRequest) Reset() {
+	*x = SignUpRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SignUpRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SignUpRequest) ProtoMessage() {}
+
+func (x *SignUpRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SignUpRequest.ProtoReflect.Descriptor instead.
+func (*SignUpRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *SignUpRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *SignUpRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+func (x *SignUpRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+type RecoverPasswordRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecoverPasswordRequest) Reset() {
+	*x = RecoverPasswordRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecoverPasswordRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecoverPasswordRequest) ProtoMessage() {}
+
+func (x *RecoverPasswordRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecoverPasswordRequest.ProtoReflect.Descriptor instead.
+func (*RecoverPasswordRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *RecoverPasswordRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+type RecoverPasswordReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RecoverPasswordReply) Reset() {
+	*x = RecoverPasswordReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RecoverPasswordReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RecoverPasswordReply) ProtoMessage() {}
+
+func (x *RecoverPasswordReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RecoverPasswordReply.ProtoReflect.Descriptor instead.
+func (*RecoverPasswordReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *RecoverPasswordReply) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+type CreateUserAccountRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	Role          Role                   `protobuf:"varint,4,opt,name=role,proto3,enum=vcx.accounts.v1.Role" json:"role,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateUserAccountRequest) Reset() {
+	*x = CreateUserAccountRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateUserAccountRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateUserAccountRequest) ProtoMessage() {}
+
+func (x *CreateUserAccountRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateUserAccountRequest.ProtoReflect.Descriptor instead.
+func (*CreateUserAccountRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *CreateUserAccountRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *CreateUserAccountRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+func (x *CreateUserAccountRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *CreateUserAccountRequest) GetRole() Role {
+	if x != nil {
+		return x.Role
+	}
+	return Role_ROLE_UNSPECIFIED
+}
+
+type UpdateDisplayNameRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateDisplayNameRequest) Reset() {
+	*x = UpdateDisplayNameRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateDisplayNameRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateDisplayNameRequest) ProtoMessage() {}
+
+func (x *UpdateDisplayNameRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateDisplayNameRequest.ProtoReflect.Descriptor instead.
+func (*UpdateDisplayNameRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *UpdateDisplayNameRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type UpdatePreferencesAllRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Preferences   *v1.Json               `protobuf:"bytes,1,opt,name=preferences,proto3" json:"preferences,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdatePreferencesAllRequest) Reset() {
+	*x = UpdatePreferencesAllRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdatePreferencesAllRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdatePreferencesAllRequest) ProtoMessage() {}
+
+func (x *UpdatePreferencesAllRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdatePreferencesAllRequest.ProtoReflect.Descriptor instead.
+func (*UpdatePreferencesAllRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *UpdatePreferencesAllRequest) GetPreferences() *v1.Json {
+	if x != nil {
+		return x.Preferences
+	}
+	return nil
+}
+
+type PublicKeyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PublicKeyRequest) Reset() {
+	*x = PublicKeyRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PublicKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PublicKeyRequest) ProtoMessage() {}
+
+func (x *PublicKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PublicKeyRequest.ProtoReflect.Descriptor instead.
+func (*PublicKeyRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{49}
+}
+
+type PublicKeyReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Pem           string                 `protobuf:"bytes,1,opt,name=pem,proto3" json:"pem,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PublicKeyReply) Reset() {
+	*x = PublicKeyReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PublicKeyReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PublicKeyReply) ProtoMessage() {}
+
+func (x *PublicKeyReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PublicKeyReply.ProtoReflect.Descriptor instead.
+func (*PublicKeyReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *PublicKeyReply) GetPem() string {
+	if x != nil {
+		return x.Pem
+	}
+	return ""
+}
+
+type CreateSessionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateSessionRequest) Reset() {
+	*x = CreateSessionRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateSessionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateSessionRequest) ProtoMessage() {}
+
+func (x *CreateSessionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateSessionRequest.ProtoReflect.Descriptor instead.
+func (*CreateSessionRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{51}
+}
+
+type CreateSessionReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	Session       *Session               `protobuf:"bytes,2,opt,name=session,proto3" json:"session,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateSessionReply) Reset() {
+	*x = CreateSessionReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateSessionReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateSessionReply) ProtoMessage() {}
+
+func (x *CreateSessionReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateSessionReply.ProtoReflect.Descriptor instead.
+func (*CreateSessionReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *CreateSessionReply) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+func (x *CreateSessionReply) GetSession() *Session {
+	if x != nil {
+		return x.Session
+	}
+	return nil
+}
+
+type IntrospectRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IntrospectRequest) Reset() {
+	*x = IntrospectRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IntrospectRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IntrospectRequest) ProtoMessage() {}
+
+func (x *IntrospectRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IntrospectRequest.ProtoReflect.Descriptor instead.
+func (*IntrospectRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *IntrospectRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+type IntrospectReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Active        bool                   `protobuf:"varint,1,opt,name=active,proto3" json:"active,omitempty"`
+	Subject       string                 `protobuf:"bytes,2,opt,name=subject,proto3" json:"subject,omitempty"`
+	Role          Role                   `protobuf:"varint,3,opt,name=role,proto3,enum=vcx.accounts.v1.Role" json:"role,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IntrospectReply) Reset() {
+	*x = IntrospectReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IntrospectReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IntrospectReply) ProtoMessage() {}
+
+func (x *IntrospectReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IntrospectReply.ProtoReflect.Descriptor instead.
+func (*IntrospectReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *IntrospectReply) GetActive() bool {
+	if x != nil {
+		return x.Active
+	}
+	return false
+}
+
+func (x *IntrospectReply) GetSubject() string {
+	if x != nil {
+		return x.Subject
+	}
+	return ""
+}
+
+func (x *IntrospectReply) GetRole() Role {
+	if x != nil {
+		return x.Role
+	}
+	return Role_ROLE_UNSPECIFIED
+}
+
+func (x *IntrospectReply) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+type DecodeTokenRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DecodeTokenRequest) Reset() {
+	*x = DecodeTokenRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DecodeTokenRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DecodeTokenRequest) ProtoMessage() {}
+
+func (x *DecodeTokenRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DecodeTokenRequest.ProtoReflect.Descriptor instead.
+func (*DecodeTokenRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *DecodeTokenRequest) GetToken() string {
+	if x != nil {
+		return x.Token
+	}
+	return ""
+}
+
+type DecodeTokenReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Subject       string                 `protobuf:"bytes,1,opt,name=subject,proto3" json:"subject,omitempty"`
+	Role          Role                   `protobuf:"varint,2,opt,name=role,proto3,enum=vcx.accounts.v1.Role" json:"role,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DecodeTokenReply) Reset() {
+	*x = DecodeTokenReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DecodeTokenReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DecodeTokenReply) ProtoMessage() {}
+
+func (x *DecodeTokenReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DecodeTokenReply.ProtoReflect.Descriptor instead.
+func (*DecodeTokenReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *DecodeTokenReply) GetSubject() string {
+	if x != nil {
+		return x.Subject
+	}
+	return ""
+}
+
+func (x *DecodeTokenReply) GetRole() Role {
+	if x != nil {
+		return x.Role
+	}
+	return Role_ROLE_UNSPECIFIED
+}
+
+func (x *DecodeTokenReply) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+type LoginRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The sign-in document as it came from the caller.
+	Body          *structpb.Struct `protobuf:"bytes,1,opt,name=body,proto3" json:"body,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LoginRequest) Reset() {
+	*x = LoginRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LoginRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LoginRequest) ProtoMessage() {}
+
+func (x *LoginRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LoginRequest.ProtoReflect.Descriptor instead.
+func (*LoginRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *LoginRequest) GetBody() *structpb.Struct {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
+type RememberRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Email         string                 `protobuf:"bytes,1,opt,name=email,proto3" json:"email,omitempty"`
+	Password      string                 `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RememberRequest) Reset() {
+	*x = RememberRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RememberRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RememberRequest) ProtoMessage() {}
+
+func (x *RememberRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RememberRequest.ProtoReflect.Descriptor instead.
+func (*RememberRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *RememberRequest) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *RememberRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
+	}
+	return ""
+}
+
+type RememberReply struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The remember cookie's value.
+	Value         string   `protobuf:"bytes,1,opt,name=value,proto3" json:"value,omitempty"`
+	Session       *Session `protobuf:"bytes,2,opt,name=session,proto3" json:"session,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RememberReply) Reset() {
+	*x = RememberReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RememberReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RememberReply) ProtoMessage() {}
+
+func (x *RememberReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RememberReply.ProtoReflect.Descriptor instead.
+func (*RememberReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *RememberReply) GetValue() string {
+	if x != nil {
+		return x.Value
+	}
+	return ""
+}
+
+func (x *RememberReply) GetSession() *Session {
+	if x != nil {
+		return x.Session
+	}
+	return nil
+}
+
+type RefreshRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The remember cookie's value, as the caller sends it back.
+	Cookie        string `protobuf:"bytes,1,opt,name=cookie,proto3" json:"cookie,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RefreshRequest) Reset() {
+	*x = RefreshRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[60]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefreshRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefreshRequest) ProtoMessage() {}
+
+func (x *RefreshRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[60]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefreshRequest.ProtoReflect.Descriptor instead.
+func (*RefreshRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{60}
+}
+
+func (x *RefreshRequest) GetCookie() string {
+	if x != nil {
+		return x.Cookie
+	}
+	return ""
+}
+
+type ReplaceProfileRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DisplayName   string                 `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	AvatarUrl     string                 `protobuf:"bytes,2,opt,name=avatar_url,json=avatarUrl,proto3" json:"avatar_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReplaceProfileRequest) Reset() {
+	*x = ReplaceProfileRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReplaceProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReplaceProfileRequest) ProtoMessage() {}
+
+func (x *ReplaceProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReplaceProfileRequest.ProtoReflect.Descriptor instead.
+func (*ReplaceProfileRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *ReplaceProfileRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+func (x *ReplaceProfileRequest) GetAvatarUrl() string {
+	if x != nil {
+		return x.AvatarUrl
+	}
+	return ""
+}
+
+type PatchProfileRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The profile document as it came from the caller.
+	Body          []byte `protobuf:"bytes,1,opt,name=body,proto3" json:"body,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PatchProfileRequest) Reset() {
+	*x = PatchProfileRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PatchProfileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PatchProfileRequest) ProtoMessage() {}
+
+func (x *PatchProfileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PatchProfileRequest.ProtoReflect.Descriptor instead.
+func (*PatchProfileRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{62}
+}
+
+func (x *PatchProfileRequest) GetBody() []byte {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
+type AvatarRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AvatarRequest) Reset() {
+	*x = AvatarRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AvatarRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AvatarRequest) ProtoMessage() {}
+
+func (x *AvatarRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AvatarRequest.ProtoReflect.Descriptor instead.
+func (*AvatarRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{63}
+}
+
+func (x *AvatarRequest) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+type UploadDocumentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Body          []byte                 `protobuf:"bytes,1,opt,name=body,proto3" json:"body,omitempty"`
+	ContentType   string                 `protobuf:"bytes,2,opt,name=content_type,json=contentType,proto3" json:"content_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UploadDocumentRequest) Reset() {
+	*x = UploadDocumentRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadDocumentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadDocumentRequest) ProtoMessage() {}
+
+func (x *UploadDocumentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadDocumentRequest.ProtoReflect.Descriptor instead.
+func (*UploadDocumentRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{64}
+}
+
+func (x *UploadDocumentRequest) GetBody() []byte {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
+func (x *UploadDocumentRequest) GetContentType() string {
+	if x != nil {
+		return x.ContentType
+	}
+	return ""
+}
+
+type UploadDocumentLegacyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Body          []byte                 `protobuf:"bytes,1,opt,name=body,proto3" json:"body,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	ContentType   string                 `protobuf:"bytes,3,opt,name=content_type,json=contentType,proto3" json:"content_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UploadDocumentLegacyRequest) Reset() {
+	*x = UploadDocumentLegacyRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadDocumentLegacyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadDocumentLegacyRequest) ProtoMessage() {}
+
+func (x *UploadDocumentLegacyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadDocumentLegacyRequest.ProtoReflect.Descriptor instead.
+func (*UploadDocumentLegacyRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *UploadDocumentLegacyRequest) GetBody() []byte {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
+func (x *UploadDocumentLegacyRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UploadDocumentLegacyRequest) GetContentType() string {
+	if x != nil {
+		return x.ContentType
+	}
+	return ""
+}
+
+type GetDocumentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDocumentRequest) Reset() {
+	*x = GetDocumentRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDocumentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDocumentRequest) ProtoMessage() {}
+
+func (x *GetDocumentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDocumentRequest.ProtoReflect.Descriptor instead.
+func (*GetDocumentRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{66}
+}
+
+func (x *GetDocumentRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type DocumentByNameRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DocumentByNameRequest) Reset() {
+	*x = DocumentByNameRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DocumentByNameRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DocumentByNameRequest) ProtoMessage() {}
+
+func (x *DocumentByNameRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DocumentByNameRequest.ProtoReflect.Descriptor instead.
+func (*DocumentByNameRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{67}
+}
+
+func (x *DocumentByNameRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type DocumentBytesReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Data          []byte                 `protobuf:"bytes,1,opt,name=data,proto3" json:"data,omitempty"`
+	ContentType   string                 `protobuf:"bytes,2,opt,name=content_type,json=contentType,proto3" json:"content_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DocumentBytesReply) Reset() {
+	*x = DocumentBytesReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DocumentBytesReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DocumentBytesReply) ProtoMessage() {}
+
+func (x *DocumentBytesReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DocumentBytesReply.ProtoReflect.Descriptor instead.
+func (*DocumentBytesReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{68}
+}
+
+func (x *DocumentBytesReply) GetData() []byte {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *DocumentBytesReply) GetContentType() string {
+	if x != nil {
+		return x.ContentType
+	}
+	return ""
+}
+
+type DocumentFileViewRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DocumentFileViewRequest) Reset() {
+	*x = DocumentFileViewRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DocumentFileViewRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DocumentFileViewRequest) ProtoMessage() {}
+
+func (x *DocumentFileViewRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DocumentFileViewRequest.ProtoReflect.Descriptor instead.
+func (*DocumentFileViewRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{69}
+}
+
+func (x *DocumentFileViewRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type DocumentFileViewReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Document      *DocumentType          `protobuf:"bytes,1,opt,name=document,proto3" json:"document,omitempty"`
+	Data          []byte                 `protobuf:"bytes,2,opt,name=data,proto3" json:"data,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DocumentFileViewReply) Reset() {
+	*x = DocumentFileViewReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[70]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DocumentFileViewReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DocumentFileViewReply) ProtoMessage() {}
+
+func (x *DocumentFileViewReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[70]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DocumentFileViewReply.ProtoReflect.Descriptor instead.
+func (*DocumentFileViewReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{70}
+}
+
+func (x *DocumentFileViewReply) GetDocument() *DocumentType {
+	if x != nil {
+		return x.Document
+	}
+	return nil
+}
+
+func (x *DocumentFileViewReply) GetData() []byte {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+type FilterUsersRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The query string as it came to the gateway, brackets and all.
+	Query         string `protobuf:"bytes,1,opt,name=query,proto3" json:"query,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FilterUsersRequest) Reset() {
+	*x = FilterUsersRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[71]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FilterUsersRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FilterUsersRequest) ProtoMessage() {}
+
+func (x *FilterUsersRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[71]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FilterUsersRequest.ProtoReflect.Descriptor instead.
+func (*FilterUsersRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{71}
+}
+
+func (x *FilterUsersRequest) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+type UsersByIdsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UsersByIdsRequest) Reset() {
+	*x = UsersByIdsRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[72]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UsersByIdsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UsersByIdsRequest) ProtoMessage() {}
+
+func (x *UsersByIdsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[72]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UsersByIdsRequest.ProtoReflect.Descriptor instead.
+func (*UsersByIdsRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{72}
+}
+
+func (x *UsersByIdsRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
+type RevokeSessionsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeSessionsRequest) Reset() {
+	*x = RevokeSessionsRequest{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[73]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeSessionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeSessionsRequest) ProtoMessage() {}
+
+func (x *RevokeSessionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[73]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeSessionsRequest.ProtoReflect.Descriptor instead.
+func (*RevokeSessionsRequest) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{73}
+}
+
+func (x *RevokeSessionsRequest) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type RevokeSessionsReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Value         bool                   `protobuf:"varint,1,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevokeSessionsReply) Reset() {
+	*x = RevokeSessionsReply{}
+	mi := &file_accounts_v1_accounts_proto_msgTypes[74]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevokeSessionsReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevokeSessionsReply) ProtoMessage() {}
+
+func (x *RevokeSessionsReply) ProtoReflect() protoreflect.Message {
+	mi := &file_accounts_v1_accounts_proto_msgTypes[74]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevokeSessionsReply.ProtoReflect.Descriptor instead.
+func (*RevokeSessionsReply) Descriptor() ([]byte, []int) {
+	return file_accounts_v1_accounts_proto_rawDescGZIP(), []int{74}
+}
+
+func (x *RevokeSessionsReply) GetValue() bool {
+	if x != nil {
+		return x.Value
+	}
+	return false
+}
+
 var File_accounts_v1_accounts_proto protoreflect.FileDescriptor
 
 const file_accounts_v1_accounts_proto_rawDesc = "" +
 	"\n" +
-	"\x1aaccounts/v1/accounts.proto\x12\x0fvcx.accounts.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14common/v1/json.proto\"\x8b\x02\n" +
+	"\x1aaccounts/v1/accounts.proto\x12\x0fvcx.accounts.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14common/v1/json.proto\"\x8b\x02\n" +
 	"\x04User\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05email\x18\x02 \x01(\tR\x05email\x12!\n" +
@@ -263,18 +3912,331 @@ const file_accounts_v1_accounts_proto_rawDesc = "" +
 	"\n" +
 	"avatar_url\x18\x06 \x01(\tR\tavatarUrl\x129\n" +
 	"\n" +
-	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x14\n" +
+	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xb6\x02\n" +
+	"\n" +
+	"UserRecord\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05email\x18\x02 \x01(\tR\x05email\x12!\n" +
+	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12)\n" +
+	"\x04role\x18\x04 \x01(\x0e2\x15.vcx.accounts.v1.RoleR\x04role\x12#\n" +
+	"\rpassword_hash\x18\x05 \x01(\tR\fpasswordHash\x125\n" +
+	"\vpreferences\x18\x06 \x01(\v2\x13.vcx.common.v1.JsonR\vpreferences\x12\x1d\n" +
+	"\n" +
+	"avatar_url\x18\a \x01(\tR\tavatarUrl\x129\n" +
+	"\n" +
+	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xe3\x01\n" +
+	"\aSession\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x129\n" +
+	"\n" +
+	"created_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x129\n" +
+	"\n" +
+	"revoked_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\trevokedAt\"\xf4\x01\n" +
+	"\fDocumentType\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x1f\n" +
+	"\vstored_name\x18\x03 \x01(\tR\n" +
+	"storedName\x12#\n" +
+	"\roriginal_name\x18\x04 \x01(\tR\foriginalName\x12\x1b\n" +
+	"\tmime_type\x18\x05 \x01(\tR\bmimeType\x12\x1d\n" +
+	"\n" +
+	"size_bytes\x18\x06 \x01(\x03R\tsizeBytes\x129\n" +
+	"\n" +
+	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"^\n" +
+	"\vAuthPayload\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x129\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"9\n" +
+	"\n" +
+	"UsersReply\x12+\n" +
+	"\x05users\x18\x01 \x03(\v2\x15.vcx.accounts.v1.UserR\x05users\"E\n" +
+	"\rSessionsReply\x124\n" +
+	"\bsessions\x18\x01 \x03(\v2\x18.vcx.accounts.v1.SessionR\bsessions\"M\n" +
+	"\x0eDocumentsReply\x12;\n" +
+	"\tdocuments\x18\x01 \x03(\v2\x1d.vcx.accounts.v1.DocumentTypeR\tdocuments\"=\n" +
+	"\fRecordsReply\x12-\n" +
+	"\arecords\x18\x01 \x03(\v2\x13.vcx.common.v1.JsonR\arecords\"d\n" +
+	"\x0eUserStatsReply\x12\x14\n" +
+	"\x05total\x18\x01 \x01(\x03R\x05total\x12&\n" +
+	"\x0eadministrators\x18\x02 \x01(\x03R\x0eadministrators\x12\x14\n" +
+	"\x05users\x18\x03 \x01(\x03R\x05users\"\x14\n" +
 	"\x12CurrentUserRequest\"+\n" +
 	"\x0eGetUserRequest\x12\x19\n" +
-	"\x02id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x02id*;\n" +
+	"\x02id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x02id\"\xe7\x01\n" +
+	"\x10ListUsersRequest\x123\n" +
+	"\x04role\x18\x01 \x01(\x0e2\x15.vcx.accounts.v1.RoleB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04role\x12\x16\n" +
+	"\x01q\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x01R\x01q\x12A\n" +
+	"\border_by\x18\x03 \x01(\x0e2\x1c.vcx.accounts.v1.UserOrderByB\b\xbaH\x05\x82\x01\x02\x10\x01R\aorderBy\x12\x1f\n" +
+	"\x05limit\x18\x04 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\x05limit\x12\"\n" +
+	"\x06offset\x18\x05 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\x90N(\x00R\x06offset\"{\n" +
+	"\x12SearchUsersRequest\x12 \n" +
+	"\x05query\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x01R\x05query\x12\x1f\n" +
+	"\x05limit\x18\x02 \x01(\x05B\t\xbaH\x06\x1a\x04\x18d(\x01R\x05limit\x12\"\n" +
+	"\x06offset\x18\x03 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\x90N(\x00R\x06offset\"\x12\n" +
+	"\x10UserStatsRequest\"6\n" +
+	"\x12SessionInfoRequest\x12 \n" +
+	"\x05token\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80@R\x05token\"\x15\n" +
+	"\x13ListSessionsRequest\"\x16\n" +
+	"\x14ListDocumentsRequest\"\xc0\x01\n" +
+	"\x11CreateUserRequest\x12 \n" +
+	"\x05email\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x03\x18\xfe\x01R\x05email\x12&\n" +
+	"\bpassword\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\b\x18\x80\x01R\bpassword\x12,\n" +
+	"\fdisplay_name\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\vdisplayName\x123\n" +
+	"\x04role\x18\x04 \x01(\x0e2\x15.vcx.accounts.v1.RoleB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04role\"Y\n" +
+	"\rSignInRequest\x12 \n" +
+	"\x05email\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x03\x18\xfe\x01R\x05email\x12&\n" +
+	"\bpassword\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x01R\bpassword\"\x10\n" +
+	"\x0eSignOutRequest\"$\n" +
+	"\fSignOutReply\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\bR\x05value\"1\n" +
+	"\x14DeleteSessionRequest\x12\x19\n" +
+	"\x02id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x02id\"*\n" +
+	"\x12DeleteSessionReply\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\bR\x05value\"}\n" +
+	"\x15ChangePasswordRequest\x125\n" +
+	"\x10current_password\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x01R\x0fcurrentPassword\x12-\n" +
+	"\fnew_password\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\b\x18\x80\x01R\vnewPassword\"+\n" +
+	"\x13ChangePasswordReply\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\bR\x05value\"?\n" +
+	"\x1bRequestPasswordResetRequest\x12 \n" +
+	"\x05email\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x03\x18\xfe\x01R\x05email\"1\n" +
+	"\x19RequestPasswordResetReply\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\bR\x05value\":\n" +
+	"\x14ResetPasswordRequest\x12\"\n" +
+	"\auser_id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x06userId\"(\n" +
+	"\x12ResetPasswordReply\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\"m\n" +
+	"\x14UpdateProfileRequest\x12,\n" +
+	"\fdisplay_name\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\vdisplayName\x12'\n" +
+	"\n" +
+	"avatar_url\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\tavatarUrl\"Y\n" +
+	"\x18UpdatePreferencesRequest\x12=\n" +
+	"\vpreferences\x18\x01 \x01(\v2\x13.vcx.common.v1.JsonB\x06\xbaH\x03\xc8\x01\x01R\vpreferences\"U\n" +
+	"\x14SetPreferenceRequest\x12\x1d\n" +
+	"\x04name\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x04name\x12\x1e\n" +
+	"\x05value\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x05value\"Z\n" +
+	"\x18SetPreferencePathRequest\x12\x1e\n" +
+	"\x04path\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x02R\x04path\x12\x1e\n" +
+	"\x05value\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x05value\"\\\n" +
+	"\x1aSetPreferenceByPathRequest\x12\x1e\n" +
+	"\x04path\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x02R\x04path\x12\x1e\n" +
+	"\x05value\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x02R\x05value\"?\n" +
+	"\x15ImportSettingsRequest\x12&\n" +
+	"\bsettings\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x02\x18\x80 R\bsettings\"3\n" +
+	"\x13SetAvatarUrlRequest\x12\x1c\n" +
+	"\x03url\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03url\"\x0f\n" +
+	"\rWhoAmIRequest\"\xb8\x01\n" +
+	"\x10FindUsersRequest\x123\n" +
+	"\x06filter\x18\x01 \x01(\v2\x13.vcx.common.v1.JsonB\x06\xbaH\x03\xc8\x01\x01R\x06filter\x12 \n" +
+	"\asort_by\x18\x02 \x01(\tB\a\xbaH\x04r\x02\x18@R\x06sortBy\x12+\n" +
+	"\x06fields\x18\x03 \x01(\v2\x13.vcx.common.v1.JsonR\x06fields\x12 \n" +
+	"\x05limit\x18\x04 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xe8\a(\x01R\x05limit\"T\n" +
+	"\x16FindUsersByNameRequest\x12\x18\n" +
+	"\x01q\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x02R\x01q\x12 \n" +
+	"\x05limit\x18\x02 \x01(\x05B\n" +
+	"\xbaH\a\x1a\x05\x18\xe8\a(\x01R\x05limit\"4\n" +
+	"\x0fUsersAllRequest\x12!\n" +
+	"\x05limit\x18\x01 \x01(\x05B\v\xbaH\b\x1a\x06\x18\xc0\x84=(\x01R\x05limit\"<\n" +
+	"\x16UserPreferencesRequest\x12\"\n" +
+	"\auser_id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x06userId\"M\n" +
+	"\x14UserPreferencesReply\x125\n" +
+	"\vpreferences\x18\x01 \x01(\v2\x13.vcx.common.v1.JsonR\vpreferences\"\x87\x01\n" +
+	"\rSignUpRequest\x12 \n" +
+	"\x05email\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x03\x18\xfe\x01R\x05email\x12&\n" +
+	"\bpassword\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\b\x18\x80\x01R\bpassword\x12,\n" +
+	"\fdisplay_name\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\vdisplayName\":\n" +
+	"\x16RecoverPasswordRequest\x12 \n" +
+	"\x05email\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x03\x18\xfe\x01R\x05email\"*\n" +
+	"\x14RecoverPasswordReply\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\"\xc7\x01\n" +
+	"\x18CreateUserAccountRequest\x12 \n" +
+	"\x05email\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x03\x18\xfe\x01R\x05email\x12&\n" +
+	"\bpassword\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\b\x18\x80\x01R\bpassword\x12,\n" +
+	"\fdisplay_name\x18\x03 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\vdisplayName\x123\n" +
+	"\x04role\x18\x04 \x01(\x0e2\x15.vcx.accounts.v1.RoleB\b\xbaH\x05\x82\x01\x02\x10\x01R\x04role\":\n" +
+	"\x18UpdateDisplayNameRequest\x12\x1e\n" +
+	"\x04name\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x01R\x04name\"\\\n" +
+	"\x1bUpdatePreferencesAllRequest\x12=\n" +
+	"\vpreferences\x18\x01 \x01(\v2\x13.vcx.common.v1.JsonB\x06\xbaH\x03\xc8\x01\x01R\vpreferences\"\x12\n" +
+	"\x10PublicKeyRequest\"\"\n" +
+	"\x0ePublicKeyReply\x12\x10\n" +
+	"\x03pem\x18\x01 \x01(\tR\x03pem\"\x16\n" +
+	"\x14CreateSessionRequest\"^\n" +
+	"\x12CreateSessionReply\x12\x14\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\x122\n" +
+	"\asession\x18\x02 \x01(\v2\x18.vcx.accounts.v1.SessionR\asession\"5\n" +
+	"\x11IntrospectRequest\x12 \n" +
+	"\x05token\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80@R\x05token\"\xa9\x01\n" +
+	"\x0fIntrospectReply\x12\x16\n" +
+	"\x06active\x18\x01 \x01(\bR\x06active\x12\x18\n" +
+	"\asubject\x18\x02 \x01(\tR\asubject\x12)\n" +
+	"\x04role\x18\x03 \x01(\x0e2\x15.vcx.accounts.v1.RoleR\x04role\x129\n" +
+	"\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"6\n" +
+	"\x12DecodeTokenRequest\x12 \n" +
+	"\x05token\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80@R\x05token\"\x92\x01\n" +
+	"\x10DecodeTokenReply\x12\x18\n" +
+	"\asubject\x18\x01 \x01(\tR\asubject\x12)\n" +
+	"\x04role\x18\x02 \x01(\x0e2\x15.vcx.accounts.v1.RoleR\x04role\x129\n" +
+	"\n" +
+	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"C\n" +
+	"\fLoginRequest\x123\n" +
+	"\x04body\x18\x01 \x01(\v2\x17.google.protobuf.StructB\x06\xbaH\x03\xc8\x01\x01R\x04body\"[\n" +
+	"\x0fRememberRequest\x12 \n" +
+	"\x05email\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x03\x18\xfe\x01R\x05email\x12&\n" +
+	"\bpassword\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x01R\bpassword\"Y\n" +
+	"\rRememberReply\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\tR\x05value\x122\n" +
+	"\asession\x18\x02 \x01(\v2\x18.vcx.accounts.v1.SessionR\asession\"4\n" +
+	"\x0eRefreshRequest\x12\"\n" +
+	"\x06cookie\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80@R\x06cookie\"n\n" +
+	"\x15ReplaceProfileRequest\x12,\n" +
+	"\fdisplay_name\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\vdisplayName\x12'\n" +
+	"\n" +
+	"avatar_url\x18\x02 \x01(\tB\b\xbaH\x05r\x03\x18\x80\x10R\tavatarUrl\"6\n" +
+	"\x13PatchProfileRequest\x12\x1f\n" +
+	"\x04body\x18\x01 \x01(\fB\v\xbaH\bz\x06\x10\x02\x18\x80\x80\x04R\x04body\"-\n" +
+	"\rAvatarRequest\x12\x1c\n" +
+	"\x03url\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80\x10R\x03url\"h\n" +
+	"\x15UploadDocumentRequest\x12 \n" +
+	"\x04body\x18\x01 \x01(\fB\f\xbaH\tz\a\x10\x01\x18\x80\x80\x80\bR\x04body\x12-\n" +
+	"\fcontent_type\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xff\x01R\vcontentType\"\x8e\x01\n" +
+	"\x1bUploadDocumentLegacyRequest\x12 \n" +
+	"\x04body\x18\x01 \x01(\fB\f\xbaH\tz\a\x10\x01\x18\x80\x80\x80 R\x04body\x12\x1e\n" +
+	"\x04name\x18\x02 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xff\x01R\x04name\x12-\n" +
+	"\fcontent_type\x18\x03 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xff\x01R\vcontentType\"/\n" +
+	"\x12GetDocumentRequest\x12\x19\n" +
+	"\x02id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x02id\"7\n" +
+	"\x15DocumentByNameRequest\x12\x1e\n" +
+	"\x04name\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xff\x01R\x04name\"K\n" +
+	"\x12DocumentBytesReply\x12\x12\n" +
+	"\x04data\x18\x01 \x01(\fR\x04data\x12!\n" +
+	"\fcontent_type\x18\x02 \x01(\tR\vcontentType\"9\n" +
+	"\x17DocumentFileViewRequest\x12\x1e\n" +
+	"\x04name\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\xff\x01R\x04name\"f\n" +
+	"\x15DocumentFileViewReply\x129\n" +
+	"\bdocument\x18\x01 \x01(\v2\x1d.vcx.accounts.v1.DocumentTypeR\bdocument\x12\x12\n" +
+	"\x04data\x18\x02 \x01(\fR\x04data\"6\n" +
+	"\x12FilterUsersRequest\x12 \n" +
+	"\x05query\x18\x01 \x01(\tB\n" +
+	"\xbaH\ar\x05\x10\x01\x18\x80@R\x05query\"3\n" +
+	"\x11UsersByIdsRequest\x12\x1e\n" +
+	"\x03ids\x18\x01 \x03(\tB\f\xbaH\t\x92\x01\x06\b\x01\x10d\x18\x01R\x03ids\";\n" +
+	"\x15RevokeSessionsRequest\x12\"\n" +
+	"\auser_id\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18@R\x06userId\"+\n" +
+	"\x13RevokeSessionsReply\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\bR\x05value*;\n" +
 	"\x04Role\x12\x14\n" +
 	"\x10ROLE_UNSPECIFIED\x10\x00\x12\x0e\n" +
 	"\n" +
 	"ROLE_ADMIN\x10\x01\x12\r\n" +
-	"\tROLE_USER\x10\x022\x98\x01\n" +
+	"\tROLE_USER\x10\x02*\x83\x01\n" +
+	"\vUserOrderBy\x12\x1d\n" +
+	"\x19USER_ORDER_BY_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18USER_ORDER_BY_CREATED_AT\x10\x01\x12\x17\n" +
+	"\x13USER_ORDER_BY_EMAIL\x10\x02\x12\x1e\n" +
+	"\x1aUSER_ORDER_BY_DISPLAY_NAME\x10\x032\xb5'\n" +
 	"\bAccounts\x12I\n" +
 	"\vCurrentUser\x12#.vcx.accounts.v1.CurrentUserRequest\x1a\x15.vcx.accounts.v1.User\x12A\n" +
-	"\aGetUser\x12\x1f.vcx.accounts.v1.GetUserRequest\x1a\x15.vcx.accounts.v1.UserB9Z7github.com/zazzcode/VCX-go/proto/accounts/v1;accountsv1b\x06proto3"
+	"\aGetUser\x12\x1f.vcx.accounts.v1.GetUserRequest\x1a\x15.vcx.accounts.v1.User\x12K\n" +
+	"\tListUsers\x12!.vcx.accounts.v1.ListUsersRequest\x1a\x1b.vcx.accounts.v1.UsersReply\x12O\n" +
+	"\vSearchUsers\x12#.vcx.accounts.v1.SearchUsersRequest\x1a\x1b.vcx.accounts.v1.UsersReply\x12O\n" +
+	"\tUserStats\x12!.vcx.accounts.v1.UserStatsRequest\x1a\x1f.vcx.accounts.v1.UserStatsReply\x12L\n" +
+	"\vSessionInfo\x12#.vcx.accounts.v1.SessionInfoRequest\x1a\x18.vcx.accounts.v1.Session\x12T\n" +
+	"\fListSessions\x12$.vcx.accounts.v1.ListSessionsRequest\x1a\x1e.vcx.accounts.v1.SessionsReply\x12W\n" +
+	"\rListDocuments\x12%.vcx.accounts.v1.ListDocumentsRequest\x1a\x1f.vcx.accounts.v1.DocumentsReply\x12G\n" +
+	"\n" +
+	"CreateUser\x12\".vcx.accounts.v1.CreateUserRequest\x1a\x15.vcx.accounts.v1.User\x12F\n" +
+	"\x06SignIn\x12\x1e.vcx.accounts.v1.SignInRequest\x1a\x1c.vcx.accounts.v1.AuthPayload\x12I\n" +
+	"\aSignOut\x12\x1f.vcx.accounts.v1.SignOutRequest\x1a\x1d.vcx.accounts.v1.SignOutReply\x12[\n" +
+	"\rDeleteSession\x12%.vcx.accounts.v1.DeleteSessionRequest\x1a#.vcx.accounts.v1.DeleteSessionReply\x12^\n" +
+	"\x0eChangePassword\x12&.vcx.accounts.v1.ChangePasswordRequest\x1a$.vcx.accounts.v1.ChangePasswordReply\x12p\n" +
+	"\x14RequestPasswordReset\x12,.vcx.accounts.v1.RequestPasswordResetRequest\x1a*.vcx.accounts.v1.RequestPasswordResetReply\x12[\n" +
+	"\rResetPassword\x12%.vcx.accounts.v1.ResetPasswordRequest\x1a#.vcx.accounts.v1.ResetPasswordReply\x12M\n" +
+	"\rUpdateProfile\x12%.vcx.accounts.v1.UpdateProfileRequest\x1a\x15.vcx.accounts.v1.User\x12U\n" +
+	"\x11UpdatePreferences\x12).vcx.accounts.v1.UpdatePreferencesRequest\x1a\x15.vcx.accounts.v1.User\x12M\n" +
+	"\rSetPreference\x12%.vcx.accounts.v1.SetPreferenceRequest\x1a\x15.vcx.accounts.v1.User\x12U\n" +
+	"\x11SetPreferencePath\x12).vcx.accounts.v1.SetPreferencePathRequest\x1a\x15.vcx.accounts.v1.User\x12Y\n" +
+	"\x13SetPreferenceByPath\x12+.vcx.accounts.v1.SetPreferenceByPathRequest\x1a\x15.vcx.accounts.v1.User\x12O\n" +
+	"\x0eImportSettings\x12&.vcx.accounts.v1.ImportSettingsRequest\x1a\x15.vcx.accounts.v1.User\x12K\n" +
+	"\fSetAvatarUrl\x12$.vcx.accounts.v1.SetAvatarUrlRequest\x1a\x15.vcx.accounts.v1.User\x12E\n" +
+	"\x06WhoAmI\x12\x1e.vcx.accounts.v1.WhoAmIRequest\x1a\x1b.vcx.accounts.v1.UserRecord\x12h\n" +
+	"\fCheckAccount\x12,.vcx.accounts.v1.RequestPasswordResetRequest\x1a*.vcx.accounts.v1.RequestPasswordResetReply\x12M\n" +
+	"\tFindUsers\x12!.vcx.accounts.v1.FindUsersRequest\x1a\x1d.vcx.accounts.v1.RecordsReply\x12W\n" +
+	"\x0fFindUsersByName\x12'.vcx.accounts.v1.FindUsersByNameRequest\x1a\x1b.vcx.accounts.v1.UsersReply\x12I\n" +
+	"\bUsersAll\x12 .vcx.accounts.v1.UsersAllRequest\x1a\x1b.vcx.accounts.v1.UsersReply\x12a\n" +
+	"\x0fUserPreferences\x12'.vcx.accounts.v1.UserPreferencesRequest\x1a%.vcx.accounts.v1.UserPreferencesReply\x12K\n" +
+	"\vQuickSignIn\x12\x1e.vcx.accounts.v1.SignInRequest\x1a\x1c.vcx.accounts.v1.AuthPayload\x12O\n" +
+	"\rSignOutLegacy\x12\x1f.vcx.accounts.v1.SignOutRequest\x1a\x1d.vcx.accounts.v1.SignOutReply\x12F\n" +
+	"\x06SignUp\x12\x1e.vcx.accounts.v1.SignUpRequest\x1a\x1c.vcx.accounts.v1.AuthPayload\x12a\n" +
+	"\x0fRecoverPassword\x12'.vcx.accounts.v1.RecoverPasswordRequest\x1a%.vcx.accounts.v1.RecoverPasswordReply\x12U\n" +
+	"\x11CreateUserAccount\x12).vcx.accounts.v1.CreateUserAccountRequest\x1a\x15.vcx.accounts.v1.User\x12U\n" +
+	"\x11UpdateDisplayName\x12).vcx.accounts.v1.UpdateDisplayNameRequest\x1a\x15.vcx.accounts.v1.User\x12[\n" +
+	"\x1aUpdateNotificationSettings\x12&.vcx.accounts.v1.ImportSettingsRequest\x1a\x15.vcx.accounts.v1.User\x12[\n" +
+	"\x14UpdatePreferencesAll\x12,.vcx.accounts.v1.UpdatePreferencesAllRequest\x1a\x15.vcx.accounts.v1.User\x12O\n" +
+	"\tPublicKey\x12!.vcx.accounts.v1.PublicKeyRequest\x1a\x1f.vcx.accounts.v1.PublicKeyReply\x12[\n" +
+	"\rCreateSession\x12%.vcx.accounts.v1.CreateSessionRequest\x1a#.vcx.accounts.v1.CreateSessionReply\x12R\n" +
+	"\n" +
+	"Introspect\x12\".vcx.accounts.v1.IntrospectRequest\x1a .vcx.accounts.v1.IntrospectReply\x12U\n" +
+	"\vDecodeToken\x12#.vcx.accounts.v1.DecodeTokenRequest\x1a!.vcx.accounts.v1.DecodeTokenReply\x12D\n" +
+	"\x05Login\x12\x1d.vcx.accounts.v1.LoginRequest\x1a\x1c.vcx.accounts.v1.AuthPayload\x12J\n" +
+	"\n" +
+	"IssueToken\x12\x1e.vcx.accounts.v1.SignInRequest\x1a\x1c.vcx.accounts.v1.AuthPayload\x12L\n" +
+	"\bRemember\x12 .vcx.accounts.v1.RememberRequest\x1a\x1e.vcx.accounts.v1.RememberReply\x12H\n" +
+	"\aRefresh\x12\x1f.vcx.accounts.v1.RefreshRequest\x1a\x1c.vcx.accounts.v1.AuthPayload\x12G\n" +
+	"\x06Resume\x12\x1f.vcx.accounts.v1.RefreshRequest\x1a\x1c.vcx.accounts.v1.AuthPayload\x12O\n" +
+	"\x0eReplaceProfile\x12&.vcx.accounts.v1.ReplaceProfileRequest\x1a\x15.vcx.accounts.v1.User\x12K\n" +
+	"\fPatchProfile\x12$.vcx.accounts.v1.PatchProfileRequest\x1a\x15.vcx.accounts.v1.User\x12D\n" +
+	"\vFetchAvatar\x12\x1e.vcx.accounts.v1.AvatarRequest\x1a\x15.vcx.accounts.v1.User\x12E\n" +
+	"\fImportAvatar\x12\x1e.vcx.accounts.v1.AvatarRequest\x1a\x15.vcx.accounts.v1.User\x12W\n" +
+	"\x0eUploadDocument\x12&.vcx.accounts.v1.UploadDocumentRequest\x1a\x1d.vcx.accounts.v1.DocumentType\x12^\n" +
+	"\x15UploadDocumentChecked\x12&.vcx.accounts.v1.UploadDocumentRequest\x1a\x1d.vcx.accounts.v1.DocumentType\x12c\n" +
+	"\x14UploadDocumentLegacy\x12,.vcx.accounts.v1.UploadDocumentLegacyRequest\x1a\x1d.vcx.accounts.v1.DocumentType\x12Q\n" +
+	"\vGetDocument\x12#.vcx.accounts.v1.GetDocumentRequest\x1a\x1d.vcx.accounts.v1.DocumentType\x12]\n" +
+	"\x0eDocumentByName\x12&.vcx.accounts.v1.DocumentByNameRequest\x1a#.vcx.accounts.v1.DocumentBytesReply\x12[\n" +
+	"\fDocumentFile\x12&.vcx.accounts.v1.DocumentByNameRequest\x1a#.vcx.accounts.v1.DocumentBytesReply\x12d\n" +
+	"\x10DocumentFileView\x12(.vcx.accounts.v1.DocumentFileViewRequest\x1a&.vcx.accounts.v1.DocumentFileViewReply\x12O\n" +
+	"\vFilterUsers\x12#.vcx.accounts.v1.FilterUsersRequest\x1a\x1b.vcx.accounts.v1.UsersReply\x12@\n" +
+	"\x02Me\x12#.vcx.accounts.v1.CurrentUserRequest\x1a\x15.vcx.accounts.v1.User\x12M\n" +
+	"\n" +
+	"UsersByIds\x12\".vcx.accounts.v1.UsersByIdsRequest\x1a\x1b.vcx.accounts.v1.UsersReply\x12^\n" +
+	"\x0eRevokeSessions\x12&.vcx.accounts.v1.RevokeSessionsRequest\x1a$.vcx.accounts.v1.RevokeSessionsReplyB9Z7github.com/zazzcode/VCX-go/proto/accounts/v1;accountsv1b\x06proto3"
 
 var (
 	file_accounts_v1_accounts_proto_rawDescOnce sync.Once
@@ -288,29 +4250,248 @@ func file_accounts_v1_accounts_proto_rawDescGZIP() []byte {
 	return file_accounts_v1_accounts_proto_rawDescData
 }
 
-var file_accounts_v1_accounts_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_accounts_v1_accounts_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_accounts_v1_accounts_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_accounts_v1_accounts_proto_msgTypes = make([]protoimpl.MessageInfo, 75)
 var file_accounts_v1_accounts_proto_goTypes = []any{
-	(Role)(0),                     // 0: vcx.accounts.v1.Role
-	(*User)(nil),                  // 1: vcx.accounts.v1.User
-	(*CurrentUserRequest)(nil),    // 2: vcx.accounts.v1.CurrentUserRequest
-	(*GetUserRequest)(nil),        // 3: vcx.accounts.v1.GetUserRequest
-	(*v1.Json)(nil),               // 4: vcx.common.v1.Json
-	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
+	(Role)(0),                           // 0: vcx.accounts.v1.Role
+	(UserOrderBy)(0),                    // 1: vcx.accounts.v1.UserOrderBy
+	(*User)(nil),                        // 2: vcx.accounts.v1.User
+	(*UserRecord)(nil),                  // 3: vcx.accounts.v1.UserRecord
+	(*Session)(nil),                     // 4: vcx.accounts.v1.Session
+	(*DocumentType)(nil),                // 5: vcx.accounts.v1.DocumentType
+	(*AuthPayload)(nil),                 // 6: vcx.accounts.v1.AuthPayload
+	(*UsersReply)(nil),                  // 7: vcx.accounts.v1.UsersReply
+	(*SessionsReply)(nil),               // 8: vcx.accounts.v1.SessionsReply
+	(*DocumentsReply)(nil),              // 9: vcx.accounts.v1.DocumentsReply
+	(*RecordsReply)(nil),                // 10: vcx.accounts.v1.RecordsReply
+	(*UserStatsReply)(nil),              // 11: vcx.accounts.v1.UserStatsReply
+	(*CurrentUserRequest)(nil),          // 12: vcx.accounts.v1.CurrentUserRequest
+	(*GetUserRequest)(nil),              // 13: vcx.accounts.v1.GetUserRequest
+	(*ListUsersRequest)(nil),            // 14: vcx.accounts.v1.ListUsersRequest
+	(*SearchUsersRequest)(nil),          // 15: vcx.accounts.v1.SearchUsersRequest
+	(*UserStatsRequest)(nil),            // 16: vcx.accounts.v1.UserStatsRequest
+	(*SessionInfoRequest)(nil),          // 17: vcx.accounts.v1.SessionInfoRequest
+	(*ListSessionsRequest)(nil),         // 18: vcx.accounts.v1.ListSessionsRequest
+	(*ListDocumentsRequest)(nil),        // 19: vcx.accounts.v1.ListDocumentsRequest
+	(*CreateUserRequest)(nil),           // 20: vcx.accounts.v1.CreateUserRequest
+	(*SignInRequest)(nil),               // 21: vcx.accounts.v1.SignInRequest
+	(*SignOutRequest)(nil),              // 22: vcx.accounts.v1.SignOutRequest
+	(*SignOutReply)(nil),                // 23: vcx.accounts.v1.SignOutReply
+	(*DeleteSessionRequest)(nil),        // 24: vcx.accounts.v1.DeleteSessionRequest
+	(*DeleteSessionReply)(nil),          // 25: vcx.accounts.v1.DeleteSessionReply
+	(*ChangePasswordRequest)(nil),       // 26: vcx.accounts.v1.ChangePasswordRequest
+	(*ChangePasswordReply)(nil),         // 27: vcx.accounts.v1.ChangePasswordReply
+	(*RequestPasswordResetRequest)(nil), // 28: vcx.accounts.v1.RequestPasswordResetRequest
+	(*RequestPasswordResetReply)(nil),   // 29: vcx.accounts.v1.RequestPasswordResetReply
+	(*ResetPasswordRequest)(nil),        // 30: vcx.accounts.v1.ResetPasswordRequest
+	(*ResetPasswordReply)(nil),          // 31: vcx.accounts.v1.ResetPasswordReply
+	(*UpdateProfileRequest)(nil),        // 32: vcx.accounts.v1.UpdateProfileRequest
+	(*UpdatePreferencesRequest)(nil),    // 33: vcx.accounts.v1.UpdatePreferencesRequest
+	(*SetPreferenceRequest)(nil),        // 34: vcx.accounts.v1.SetPreferenceRequest
+	(*SetPreferencePathRequest)(nil),    // 35: vcx.accounts.v1.SetPreferencePathRequest
+	(*SetPreferenceByPathRequest)(nil),  // 36: vcx.accounts.v1.SetPreferenceByPathRequest
+	(*ImportSettingsRequest)(nil),       // 37: vcx.accounts.v1.ImportSettingsRequest
+	(*SetAvatarUrlRequest)(nil),         // 38: vcx.accounts.v1.SetAvatarUrlRequest
+	(*WhoAmIRequest)(nil),               // 39: vcx.accounts.v1.WhoAmIRequest
+	(*FindUsersRequest)(nil),            // 40: vcx.accounts.v1.FindUsersRequest
+	(*FindUsersByNameRequest)(nil),      // 41: vcx.accounts.v1.FindUsersByNameRequest
+	(*UsersAllRequest)(nil),             // 42: vcx.accounts.v1.UsersAllRequest
+	(*UserPreferencesRequest)(nil),      // 43: vcx.accounts.v1.UserPreferencesRequest
+	(*UserPreferencesReply)(nil),        // 44: vcx.accounts.v1.UserPreferencesReply
+	(*SignUpRequest)(nil),               // 45: vcx.accounts.v1.SignUpRequest
+	(*RecoverPasswordRequest)(nil),      // 46: vcx.accounts.v1.RecoverPasswordRequest
+	(*RecoverPasswordReply)(nil),        // 47: vcx.accounts.v1.RecoverPasswordReply
+	(*CreateUserAccountRequest)(nil),    // 48: vcx.accounts.v1.CreateUserAccountRequest
+	(*UpdateDisplayNameRequest)(nil),    // 49: vcx.accounts.v1.UpdateDisplayNameRequest
+	(*UpdatePreferencesAllRequest)(nil), // 50: vcx.accounts.v1.UpdatePreferencesAllRequest
+	(*PublicKeyRequest)(nil),            // 51: vcx.accounts.v1.PublicKeyRequest
+	(*PublicKeyReply)(nil),              // 52: vcx.accounts.v1.PublicKeyReply
+	(*CreateSessionRequest)(nil),        // 53: vcx.accounts.v1.CreateSessionRequest
+	(*CreateSessionReply)(nil),          // 54: vcx.accounts.v1.CreateSessionReply
+	(*IntrospectRequest)(nil),           // 55: vcx.accounts.v1.IntrospectRequest
+	(*IntrospectReply)(nil),             // 56: vcx.accounts.v1.IntrospectReply
+	(*DecodeTokenRequest)(nil),          // 57: vcx.accounts.v1.DecodeTokenRequest
+	(*DecodeTokenReply)(nil),            // 58: vcx.accounts.v1.DecodeTokenReply
+	(*LoginRequest)(nil),                // 59: vcx.accounts.v1.LoginRequest
+	(*RememberRequest)(nil),             // 60: vcx.accounts.v1.RememberRequest
+	(*RememberReply)(nil),               // 61: vcx.accounts.v1.RememberReply
+	(*RefreshRequest)(nil),              // 62: vcx.accounts.v1.RefreshRequest
+	(*ReplaceProfileRequest)(nil),       // 63: vcx.accounts.v1.ReplaceProfileRequest
+	(*PatchProfileRequest)(nil),         // 64: vcx.accounts.v1.PatchProfileRequest
+	(*AvatarRequest)(nil),               // 65: vcx.accounts.v1.AvatarRequest
+	(*UploadDocumentRequest)(nil),       // 66: vcx.accounts.v1.UploadDocumentRequest
+	(*UploadDocumentLegacyRequest)(nil), // 67: vcx.accounts.v1.UploadDocumentLegacyRequest
+	(*GetDocumentRequest)(nil),          // 68: vcx.accounts.v1.GetDocumentRequest
+	(*DocumentByNameRequest)(nil),       // 69: vcx.accounts.v1.DocumentByNameRequest
+	(*DocumentBytesReply)(nil),          // 70: vcx.accounts.v1.DocumentBytesReply
+	(*DocumentFileViewRequest)(nil),     // 71: vcx.accounts.v1.DocumentFileViewRequest
+	(*DocumentFileViewReply)(nil),       // 72: vcx.accounts.v1.DocumentFileViewReply
+	(*FilterUsersRequest)(nil),          // 73: vcx.accounts.v1.FilterUsersRequest
+	(*UsersByIdsRequest)(nil),           // 74: vcx.accounts.v1.UsersByIdsRequest
+	(*RevokeSessionsRequest)(nil),       // 75: vcx.accounts.v1.RevokeSessionsRequest
+	(*RevokeSessionsReply)(nil),         // 76: vcx.accounts.v1.RevokeSessionsReply
+	(*v1.Json)(nil),                     // 77: vcx.common.v1.Json
+	(*timestamppb.Timestamp)(nil),       // 78: google.protobuf.Timestamp
+	(*structpb.Struct)(nil),             // 79: google.protobuf.Struct
 }
 var file_accounts_v1_accounts_proto_depIdxs = []int32{
-	0, // 0: vcx.accounts.v1.User.role:type_name -> vcx.accounts.v1.Role
-	4, // 1: vcx.accounts.v1.User.preferences:type_name -> vcx.common.v1.Json
-	5, // 2: vcx.accounts.v1.User.created_at:type_name -> google.protobuf.Timestamp
-	2, // 3: vcx.accounts.v1.Accounts.CurrentUser:input_type -> vcx.accounts.v1.CurrentUserRequest
-	3, // 4: vcx.accounts.v1.Accounts.GetUser:input_type -> vcx.accounts.v1.GetUserRequest
-	1, // 5: vcx.accounts.v1.Accounts.CurrentUser:output_type -> vcx.accounts.v1.User
-	1, // 6: vcx.accounts.v1.Accounts.GetUser:output_type -> vcx.accounts.v1.User
-	5, // [5:7] is the sub-list for method output_type
-	3, // [3:5] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	0,  // 0: vcx.accounts.v1.User.role:type_name -> vcx.accounts.v1.Role
+	77, // 1: vcx.accounts.v1.User.preferences:type_name -> vcx.common.v1.Json
+	78, // 2: vcx.accounts.v1.User.created_at:type_name -> google.protobuf.Timestamp
+	0,  // 3: vcx.accounts.v1.UserRecord.role:type_name -> vcx.accounts.v1.Role
+	77, // 4: vcx.accounts.v1.UserRecord.preferences:type_name -> vcx.common.v1.Json
+	78, // 5: vcx.accounts.v1.UserRecord.created_at:type_name -> google.protobuf.Timestamp
+	78, // 6: vcx.accounts.v1.Session.created_at:type_name -> google.protobuf.Timestamp
+	78, // 7: vcx.accounts.v1.Session.expires_at:type_name -> google.protobuf.Timestamp
+	78, // 8: vcx.accounts.v1.Session.revoked_at:type_name -> google.protobuf.Timestamp
+	78, // 9: vcx.accounts.v1.DocumentType.created_at:type_name -> google.protobuf.Timestamp
+	78, // 10: vcx.accounts.v1.AuthPayload.expires_at:type_name -> google.protobuf.Timestamp
+	2,  // 11: vcx.accounts.v1.UsersReply.users:type_name -> vcx.accounts.v1.User
+	4,  // 12: vcx.accounts.v1.SessionsReply.sessions:type_name -> vcx.accounts.v1.Session
+	5,  // 13: vcx.accounts.v1.DocumentsReply.documents:type_name -> vcx.accounts.v1.DocumentType
+	77, // 14: vcx.accounts.v1.RecordsReply.records:type_name -> vcx.common.v1.Json
+	0,  // 15: vcx.accounts.v1.ListUsersRequest.role:type_name -> vcx.accounts.v1.Role
+	1,  // 16: vcx.accounts.v1.ListUsersRequest.order_by:type_name -> vcx.accounts.v1.UserOrderBy
+	0,  // 17: vcx.accounts.v1.CreateUserRequest.role:type_name -> vcx.accounts.v1.Role
+	77, // 18: vcx.accounts.v1.UpdatePreferencesRequest.preferences:type_name -> vcx.common.v1.Json
+	77, // 19: vcx.accounts.v1.FindUsersRequest.filter:type_name -> vcx.common.v1.Json
+	77, // 20: vcx.accounts.v1.FindUsersRequest.fields:type_name -> vcx.common.v1.Json
+	77, // 21: vcx.accounts.v1.UserPreferencesReply.preferences:type_name -> vcx.common.v1.Json
+	0,  // 22: vcx.accounts.v1.CreateUserAccountRequest.role:type_name -> vcx.accounts.v1.Role
+	77, // 23: vcx.accounts.v1.UpdatePreferencesAllRequest.preferences:type_name -> vcx.common.v1.Json
+	4,  // 24: vcx.accounts.v1.CreateSessionReply.session:type_name -> vcx.accounts.v1.Session
+	0,  // 25: vcx.accounts.v1.IntrospectReply.role:type_name -> vcx.accounts.v1.Role
+	78, // 26: vcx.accounts.v1.IntrospectReply.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 27: vcx.accounts.v1.DecodeTokenReply.role:type_name -> vcx.accounts.v1.Role
+	78, // 28: vcx.accounts.v1.DecodeTokenReply.expires_at:type_name -> google.protobuf.Timestamp
+	79, // 29: vcx.accounts.v1.LoginRequest.body:type_name -> google.protobuf.Struct
+	4,  // 30: vcx.accounts.v1.RememberReply.session:type_name -> vcx.accounts.v1.Session
+	5,  // 31: vcx.accounts.v1.DocumentFileViewReply.document:type_name -> vcx.accounts.v1.DocumentType
+	12, // 32: vcx.accounts.v1.Accounts.CurrentUser:input_type -> vcx.accounts.v1.CurrentUserRequest
+	13, // 33: vcx.accounts.v1.Accounts.GetUser:input_type -> vcx.accounts.v1.GetUserRequest
+	14, // 34: vcx.accounts.v1.Accounts.ListUsers:input_type -> vcx.accounts.v1.ListUsersRequest
+	15, // 35: vcx.accounts.v1.Accounts.SearchUsers:input_type -> vcx.accounts.v1.SearchUsersRequest
+	16, // 36: vcx.accounts.v1.Accounts.UserStats:input_type -> vcx.accounts.v1.UserStatsRequest
+	17, // 37: vcx.accounts.v1.Accounts.SessionInfo:input_type -> vcx.accounts.v1.SessionInfoRequest
+	18, // 38: vcx.accounts.v1.Accounts.ListSessions:input_type -> vcx.accounts.v1.ListSessionsRequest
+	19, // 39: vcx.accounts.v1.Accounts.ListDocuments:input_type -> vcx.accounts.v1.ListDocumentsRequest
+	20, // 40: vcx.accounts.v1.Accounts.CreateUser:input_type -> vcx.accounts.v1.CreateUserRequest
+	21, // 41: vcx.accounts.v1.Accounts.SignIn:input_type -> vcx.accounts.v1.SignInRequest
+	22, // 42: vcx.accounts.v1.Accounts.SignOut:input_type -> vcx.accounts.v1.SignOutRequest
+	24, // 43: vcx.accounts.v1.Accounts.DeleteSession:input_type -> vcx.accounts.v1.DeleteSessionRequest
+	26, // 44: vcx.accounts.v1.Accounts.ChangePassword:input_type -> vcx.accounts.v1.ChangePasswordRequest
+	28, // 45: vcx.accounts.v1.Accounts.RequestPasswordReset:input_type -> vcx.accounts.v1.RequestPasswordResetRequest
+	30, // 46: vcx.accounts.v1.Accounts.ResetPassword:input_type -> vcx.accounts.v1.ResetPasswordRequest
+	32, // 47: vcx.accounts.v1.Accounts.UpdateProfile:input_type -> vcx.accounts.v1.UpdateProfileRequest
+	33, // 48: vcx.accounts.v1.Accounts.UpdatePreferences:input_type -> vcx.accounts.v1.UpdatePreferencesRequest
+	34, // 49: vcx.accounts.v1.Accounts.SetPreference:input_type -> vcx.accounts.v1.SetPreferenceRequest
+	35, // 50: vcx.accounts.v1.Accounts.SetPreferencePath:input_type -> vcx.accounts.v1.SetPreferencePathRequest
+	36, // 51: vcx.accounts.v1.Accounts.SetPreferenceByPath:input_type -> vcx.accounts.v1.SetPreferenceByPathRequest
+	37, // 52: vcx.accounts.v1.Accounts.ImportSettings:input_type -> vcx.accounts.v1.ImportSettingsRequest
+	38, // 53: vcx.accounts.v1.Accounts.SetAvatarUrl:input_type -> vcx.accounts.v1.SetAvatarUrlRequest
+	39, // 54: vcx.accounts.v1.Accounts.WhoAmI:input_type -> vcx.accounts.v1.WhoAmIRequest
+	28, // 55: vcx.accounts.v1.Accounts.CheckAccount:input_type -> vcx.accounts.v1.RequestPasswordResetRequest
+	40, // 56: vcx.accounts.v1.Accounts.FindUsers:input_type -> vcx.accounts.v1.FindUsersRequest
+	41, // 57: vcx.accounts.v1.Accounts.FindUsersByName:input_type -> vcx.accounts.v1.FindUsersByNameRequest
+	42, // 58: vcx.accounts.v1.Accounts.UsersAll:input_type -> vcx.accounts.v1.UsersAllRequest
+	43, // 59: vcx.accounts.v1.Accounts.UserPreferences:input_type -> vcx.accounts.v1.UserPreferencesRequest
+	21, // 60: vcx.accounts.v1.Accounts.QuickSignIn:input_type -> vcx.accounts.v1.SignInRequest
+	22, // 61: vcx.accounts.v1.Accounts.SignOutLegacy:input_type -> vcx.accounts.v1.SignOutRequest
+	45, // 62: vcx.accounts.v1.Accounts.SignUp:input_type -> vcx.accounts.v1.SignUpRequest
+	46, // 63: vcx.accounts.v1.Accounts.RecoverPassword:input_type -> vcx.accounts.v1.RecoverPasswordRequest
+	48, // 64: vcx.accounts.v1.Accounts.CreateUserAccount:input_type -> vcx.accounts.v1.CreateUserAccountRequest
+	49, // 65: vcx.accounts.v1.Accounts.UpdateDisplayName:input_type -> vcx.accounts.v1.UpdateDisplayNameRequest
+	37, // 66: vcx.accounts.v1.Accounts.UpdateNotificationSettings:input_type -> vcx.accounts.v1.ImportSettingsRequest
+	50, // 67: vcx.accounts.v1.Accounts.UpdatePreferencesAll:input_type -> vcx.accounts.v1.UpdatePreferencesAllRequest
+	51, // 68: vcx.accounts.v1.Accounts.PublicKey:input_type -> vcx.accounts.v1.PublicKeyRequest
+	53, // 69: vcx.accounts.v1.Accounts.CreateSession:input_type -> vcx.accounts.v1.CreateSessionRequest
+	55, // 70: vcx.accounts.v1.Accounts.Introspect:input_type -> vcx.accounts.v1.IntrospectRequest
+	57, // 71: vcx.accounts.v1.Accounts.DecodeToken:input_type -> vcx.accounts.v1.DecodeTokenRequest
+	59, // 72: vcx.accounts.v1.Accounts.Login:input_type -> vcx.accounts.v1.LoginRequest
+	21, // 73: vcx.accounts.v1.Accounts.IssueToken:input_type -> vcx.accounts.v1.SignInRequest
+	60, // 74: vcx.accounts.v1.Accounts.Remember:input_type -> vcx.accounts.v1.RememberRequest
+	62, // 75: vcx.accounts.v1.Accounts.Refresh:input_type -> vcx.accounts.v1.RefreshRequest
+	62, // 76: vcx.accounts.v1.Accounts.Resume:input_type -> vcx.accounts.v1.RefreshRequest
+	63, // 77: vcx.accounts.v1.Accounts.ReplaceProfile:input_type -> vcx.accounts.v1.ReplaceProfileRequest
+	64, // 78: vcx.accounts.v1.Accounts.PatchProfile:input_type -> vcx.accounts.v1.PatchProfileRequest
+	65, // 79: vcx.accounts.v1.Accounts.FetchAvatar:input_type -> vcx.accounts.v1.AvatarRequest
+	65, // 80: vcx.accounts.v1.Accounts.ImportAvatar:input_type -> vcx.accounts.v1.AvatarRequest
+	66, // 81: vcx.accounts.v1.Accounts.UploadDocument:input_type -> vcx.accounts.v1.UploadDocumentRequest
+	66, // 82: vcx.accounts.v1.Accounts.UploadDocumentChecked:input_type -> vcx.accounts.v1.UploadDocumentRequest
+	67, // 83: vcx.accounts.v1.Accounts.UploadDocumentLegacy:input_type -> vcx.accounts.v1.UploadDocumentLegacyRequest
+	68, // 84: vcx.accounts.v1.Accounts.GetDocument:input_type -> vcx.accounts.v1.GetDocumentRequest
+	69, // 85: vcx.accounts.v1.Accounts.DocumentByName:input_type -> vcx.accounts.v1.DocumentByNameRequest
+	69, // 86: vcx.accounts.v1.Accounts.DocumentFile:input_type -> vcx.accounts.v1.DocumentByNameRequest
+	71, // 87: vcx.accounts.v1.Accounts.DocumentFileView:input_type -> vcx.accounts.v1.DocumentFileViewRequest
+	73, // 88: vcx.accounts.v1.Accounts.FilterUsers:input_type -> vcx.accounts.v1.FilterUsersRequest
+	12, // 89: vcx.accounts.v1.Accounts.Me:input_type -> vcx.accounts.v1.CurrentUserRequest
+	74, // 90: vcx.accounts.v1.Accounts.UsersByIds:input_type -> vcx.accounts.v1.UsersByIdsRequest
+	75, // 91: vcx.accounts.v1.Accounts.RevokeSessions:input_type -> vcx.accounts.v1.RevokeSessionsRequest
+	2,  // 92: vcx.accounts.v1.Accounts.CurrentUser:output_type -> vcx.accounts.v1.User
+	2,  // 93: vcx.accounts.v1.Accounts.GetUser:output_type -> vcx.accounts.v1.User
+	7,  // 94: vcx.accounts.v1.Accounts.ListUsers:output_type -> vcx.accounts.v1.UsersReply
+	7,  // 95: vcx.accounts.v1.Accounts.SearchUsers:output_type -> vcx.accounts.v1.UsersReply
+	11, // 96: vcx.accounts.v1.Accounts.UserStats:output_type -> vcx.accounts.v1.UserStatsReply
+	4,  // 97: vcx.accounts.v1.Accounts.SessionInfo:output_type -> vcx.accounts.v1.Session
+	8,  // 98: vcx.accounts.v1.Accounts.ListSessions:output_type -> vcx.accounts.v1.SessionsReply
+	9,  // 99: vcx.accounts.v1.Accounts.ListDocuments:output_type -> vcx.accounts.v1.DocumentsReply
+	2,  // 100: vcx.accounts.v1.Accounts.CreateUser:output_type -> vcx.accounts.v1.User
+	6,  // 101: vcx.accounts.v1.Accounts.SignIn:output_type -> vcx.accounts.v1.AuthPayload
+	23, // 102: vcx.accounts.v1.Accounts.SignOut:output_type -> vcx.accounts.v1.SignOutReply
+	25, // 103: vcx.accounts.v1.Accounts.DeleteSession:output_type -> vcx.accounts.v1.DeleteSessionReply
+	27, // 104: vcx.accounts.v1.Accounts.ChangePassword:output_type -> vcx.accounts.v1.ChangePasswordReply
+	29, // 105: vcx.accounts.v1.Accounts.RequestPasswordReset:output_type -> vcx.accounts.v1.RequestPasswordResetReply
+	31, // 106: vcx.accounts.v1.Accounts.ResetPassword:output_type -> vcx.accounts.v1.ResetPasswordReply
+	2,  // 107: vcx.accounts.v1.Accounts.UpdateProfile:output_type -> vcx.accounts.v1.User
+	2,  // 108: vcx.accounts.v1.Accounts.UpdatePreferences:output_type -> vcx.accounts.v1.User
+	2,  // 109: vcx.accounts.v1.Accounts.SetPreference:output_type -> vcx.accounts.v1.User
+	2,  // 110: vcx.accounts.v1.Accounts.SetPreferencePath:output_type -> vcx.accounts.v1.User
+	2,  // 111: vcx.accounts.v1.Accounts.SetPreferenceByPath:output_type -> vcx.accounts.v1.User
+	2,  // 112: vcx.accounts.v1.Accounts.ImportSettings:output_type -> vcx.accounts.v1.User
+	2,  // 113: vcx.accounts.v1.Accounts.SetAvatarUrl:output_type -> vcx.accounts.v1.User
+	3,  // 114: vcx.accounts.v1.Accounts.WhoAmI:output_type -> vcx.accounts.v1.UserRecord
+	29, // 115: vcx.accounts.v1.Accounts.CheckAccount:output_type -> vcx.accounts.v1.RequestPasswordResetReply
+	10, // 116: vcx.accounts.v1.Accounts.FindUsers:output_type -> vcx.accounts.v1.RecordsReply
+	7,  // 117: vcx.accounts.v1.Accounts.FindUsersByName:output_type -> vcx.accounts.v1.UsersReply
+	7,  // 118: vcx.accounts.v1.Accounts.UsersAll:output_type -> vcx.accounts.v1.UsersReply
+	44, // 119: vcx.accounts.v1.Accounts.UserPreferences:output_type -> vcx.accounts.v1.UserPreferencesReply
+	6,  // 120: vcx.accounts.v1.Accounts.QuickSignIn:output_type -> vcx.accounts.v1.AuthPayload
+	23, // 121: vcx.accounts.v1.Accounts.SignOutLegacy:output_type -> vcx.accounts.v1.SignOutReply
+	6,  // 122: vcx.accounts.v1.Accounts.SignUp:output_type -> vcx.accounts.v1.AuthPayload
+	47, // 123: vcx.accounts.v1.Accounts.RecoverPassword:output_type -> vcx.accounts.v1.RecoverPasswordReply
+	2,  // 124: vcx.accounts.v1.Accounts.CreateUserAccount:output_type -> vcx.accounts.v1.User
+	2,  // 125: vcx.accounts.v1.Accounts.UpdateDisplayName:output_type -> vcx.accounts.v1.User
+	2,  // 126: vcx.accounts.v1.Accounts.UpdateNotificationSettings:output_type -> vcx.accounts.v1.User
+	2,  // 127: vcx.accounts.v1.Accounts.UpdatePreferencesAll:output_type -> vcx.accounts.v1.User
+	52, // 128: vcx.accounts.v1.Accounts.PublicKey:output_type -> vcx.accounts.v1.PublicKeyReply
+	54, // 129: vcx.accounts.v1.Accounts.CreateSession:output_type -> vcx.accounts.v1.CreateSessionReply
+	56, // 130: vcx.accounts.v1.Accounts.Introspect:output_type -> vcx.accounts.v1.IntrospectReply
+	58, // 131: vcx.accounts.v1.Accounts.DecodeToken:output_type -> vcx.accounts.v1.DecodeTokenReply
+	6,  // 132: vcx.accounts.v1.Accounts.Login:output_type -> vcx.accounts.v1.AuthPayload
+	6,  // 133: vcx.accounts.v1.Accounts.IssueToken:output_type -> vcx.accounts.v1.AuthPayload
+	61, // 134: vcx.accounts.v1.Accounts.Remember:output_type -> vcx.accounts.v1.RememberReply
+	6,  // 135: vcx.accounts.v1.Accounts.Refresh:output_type -> vcx.accounts.v1.AuthPayload
+	6,  // 136: vcx.accounts.v1.Accounts.Resume:output_type -> vcx.accounts.v1.AuthPayload
+	2,  // 137: vcx.accounts.v1.Accounts.ReplaceProfile:output_type -> vcx.accounts.v1.User
+	2,  // 138: vcx.accounts.v1.Accounts.PatchProfile:output_type -> vcx.accounts.v1.User
+	2,  // 139: vcx.accounts.v1.Accounts.FetchAvatar:output_type -> vcx.accounts.v1.User
+	2,  // 140: vcx.accounts.v1.Accounts.ImportAvatar:output_type -> vcx.accounts.v1.User
+	5,  // 141: vcx.accounts.v1.Accounts.UploadDocument:output_type -> vcx.accounts.v1.DocumentType
+	5,  // 142: vcx.accounts.v1.Accounts.UploadDocumentChecked:output_type -> vcx.accounts.v1.DocumentType
+	5,  // 143: vcx.accounts.v1.Accounts.UploadDocumentLegacy:output_type -> vcx.accounts.v1.DocumentType
+	5,  // 144: vcx.accounts.v1.Accounts.GetDocument:output_type -> vcx.accounts.v1.DocumentType
+	70, // 145: vcx.accounts.v1.Accounts.DocumentByName:output_type -> vcx.accounts.v1.DocumentBytesReply
+	70, // 146: vcx.accounts.v1.Accounts.DocumentFile:output_type -> vcx.accounts.v1.DocumentBytesReply
+	72, // 147: vcx.accounts.v1.Accounts.DocumentFileView:output_type -> vcx.accounts.v1.DocumentFileViewReply
+	7,  // 148: vcx.accounts.v1.Accounts.FilterUsers:output_type -> vcx.accounts.v1.UsersReply
+	2,  // 149: vcx.accounts.v1.Accounts.Me:output_type -> vcx.accounts.v1.User
+	7,  // 150: vcx.accounts.v1.Accounts.UsersByIds:output_type -> vcx.accounts.v1.UsersReply
+	76, // 151: vcx.accounts.v1.Accounts.RevokeSessions:output_type -> vcx.accounts.v1.RevokeSessionsReply
+	92, // [92:152] is the sub-list for method output_type
+	32, // [32:92] is the sub-list for method input_type
+	32, // [32:32] is the sub-list for extension type_name
+	32, // [32:32] is the sub-list for extension extendee
+	0,  // [0:32] is the sub-list for field type_name
 }
 
 func init() { file_accounts_v1_accounts_proto_init() }
@@ -323,8 +4504,8 @@ func file_accounts_v1_accounts_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_accounts_v1_accounts_proto_rawDesc), len(file_accounts_v1_accounts_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   3,
+			NumEnums:      2,
+			NumMessages:   75,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
