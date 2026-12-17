@@ -1,6 +1,6 @@
 # Port map
 
-**Where each of the 101 scenarios will live in Go**: for every row of the four [service specifications](../services/README.md), the file and function that will hold its sink, and those that will hold each counterpart or hardened value. Written in Step 0, 2026-12-03, on `phase-0-plan-and-port-map`, by [000-plan-and-port-map](../../specifications/000-plan-and-port-map/README.md) (AC4 to AC6), and re-filed on 2026-12-04, on `phase-0-plan-and-port-map-corrections`, so that every twin's code is in files of its own ([§2](#2-how-to-read-a-row)), and revised on 2026-12-06, on `phase-0a-two-repositories`, for the two repositories the owner decided on that day: each row now says where its switch line stands (the **Switch** column, [§2](#2-how-to-read-a-row)). No Go code exists yet: the map is the plan each Step 2 builder starts from.
+**Where each of the 109 scenarios will live in Go**: for every row of the four [service specifications](../services/README.md), the file and function that will hold its sink, and those that will hold each counterpart or hardened value. Written in Step 0, 2026-12-03, on `phase-0-plan-and-port-map`, by [000-plan-and-port-map](../../specifications/000-plan-and-port-map/README.md) (AC4 to AC6), and re-filed on 2026-12-04, on `phase-0-plan-and-port-map-corrections`, so that every twin's code is in files of its own ([§2](#2-how-to-read-a-row)), and revised on 2026-12-06, on `phase-0a-two-repositories`, for the two repositories the owner decided on that day: each row now says where its switch line stands (the **Switch** column, [§2](#2-how-to-read-a-row)). No Go code exists yet: the map is the plan each Step 2 builder starts from. Eight rows of Go's own kind were added on 2026-12-17 by `008-go-native-weaknesses`, on the owner's word of that day.
 
 ## Contents
 
@@ -18,11 +18,11 @@
 
 | Map | Rows | Moved in 2025 | Vulnerable / safe | Safe per vulnerable |
 | --- | ---: | ---: | ---: | ---: |
-| [gateway.md](gateway.md) | 26 | 10 | 15 / 14 | 0.93 |
-| [accounts.md](accounts.md) | 31 | 5 | 24 / 43 | 1.79 |
-| [trading.md](trading.md) | 27 | 4 | 24 / 33 | 1.38 |
-| [notifications.md](notifications.md) | 17 | 2 | 11 / 27 | 2.45 |
-| **Lab** | **101** | **21** | **74 / 117** | **1.58** |
+| [gateway.md](gateway.md) | 28 | 10 | 16 / 15 | 0.94 |
+| [accounts.md](accounts.md) | 32 | 5 | 24 / 43 | 1.79 |
+| [trading.md](trading.md) | 31 | 4 | 24 / 33 | 1.38 |
+| [notifications.md](notifications.md) | 18 | 2 | 12 / 28 | 2.33 |
+| **Lab** | **109** | **21** | **76 / 119** | **1.57** |
 
 ## 2. How to read a row
 
@@ -67,11 +67,11 @@ Every handler of a service is a method of its `*api.Server`, named as its RPC (`
 
 | | Vulnerable operations | Settings, interceptors, helpers | Safe operations | Safe per vulnerable |
 | --- | ---: | ---: | ---: | ---: |
-| gateway | 15 | 8 | 14 | 0.93 |
+| gateway | 16 | 8 | 15 | 0.94 |
 | accounts | 24 | 4 | 43 | 1.79 |
 | trading | 24 | 1 | 33 | 1.38 |
-| notifications | 11 | 5 | 27 | 2.45 |
-| **Lab** | **74** | **18** | **117** | **1.58** |
+| notifications | 12 | 5 | 28 | 2.33 |
+| **Lab** | **76** | **18** | **119** | **1.57** |
 
 One change from the provisional counts: **`accounts` gains a safe operation**, `POST /api/v1/auth/introspect`. VCX-nestjs's gateway serves it, `AUTH-002` names it as its counterpart, and the specification's §4 had left it out; the AC3 script found it.
 

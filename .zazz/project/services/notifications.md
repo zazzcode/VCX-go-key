@@ -12,7 +12,7 @@
 - [4. Client-facing operations and their RPCs](#4-client-facing-operations-and-their-rpcs)
 - [5. RPCs the gateway does not expose](#5-rpcs-the-gateway-does-not-expose)
 - [6. Server settings](#6-server-settings)
-- [7. Scenarios — 17](#7-scenarios--17)
+- [7. Scenarios — 18](#7-scenarios--18)
 - [8. Counts and pins](#8-counts-and-pins)
 - [9. Tests](#9-tests)
 - [10. Out of scope](#10-out-of-scope)
@@ -94,6 +94,8 @@ An alert is delivered as in VCX-nestjs: the client calls `tickPrices` on `tradin
 | `POST /api/v1/alerts/fetch` | V | U | SSRF-003 | `FetchAlerts` |
 | *Go only:* `POST /api/v1/alerts/import.gz` | V | U | RES-005 | `ImportAlertsGzip` |
 | *Go only:* `POST /api/v1/alerts/import/gzip` | S | U | | `ImportAlertsGzipLimited`: `io.LimitReader` |
+| *Go only:* `POST /api/v1/alerts/import.gob` | V | U | DESER-004 | `ImportAlertsGob`: a `gob` decode into `any`, no limit |
+| *Go only:* `POST /api/v1/alerts/import/gob` | S | U | | `ImportAlertsGobLimited`: a typed decode behind `io.LimitReader` |
 
 `ACCESS-006`'s `alertsOf` answers the alerts and the owner's webhook URL. `GRPC-008`'s panic is on `CreateLabeledAlert` with a `symbol` that has no `-`.
 
@@ -118,9 +120,9 @@ An alert is delivered as in VCX-nestjs: the client calls `tickPrices` on `tradin
 | Key material | The launcher's, or **the authority, key and certificate committed under `notifications/deploy/`** when the launcher's are missing | Refuse to start without the run's | TLS-002 |
 | The gateway's client for this service | `InsecureSkipVerify: true` (the gateway's code) | — | TLS-001, the gateway's |
 
-## 7. Scenarios — 17
+## 7. Scenarios — 18
 
-The proposal's §5.6, unchanged.
+The proposal's §5.6, with one row added on the owner's word of 2026-12-17, by `008-go-native-weaknesses`.
 
 | ID | Operation | Go sink | CWE | Top 10 | Span | Counterpart |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -130,6 +132,7 @@ The proposal's §5.6, unchanged.
 | OS-002 | `pingWebhook(url)` | `exec.Command("curl", url)`: a URL that starts with `-` is an option; `file://` reads a file | 88 | A05 / A03 | fn | `previewWebhook`: the guarded client, no `curl` |
 | DESER-002 | `createSmartAlert(expression)` | The stored expression compiled and run by `expr-lang/expr` with an environment that holds the alert's store | 95 | A05 / A03 | store | `createRuleAlert`: a structured rule; an environment of the price alone |
 | DESER-003 | `POST /api/v1/admin/announcements/send` | `text/template` parses the body and runs it with a data value whose fields and methods reach past the announcement | 1336 | A05 / A03 | fn | `/admin/announcements`: a fixed template, the body as data |
+| DESER-004 | *Go only:* `POST /api/v1/alerts/import.gob` | `gob.NewDecoder(r).Decode(&v)` into `any`: a declared length is believed, and no limit is on the body | 502 | A08 / A08 | fn | *Go only:* `POST /api/v1/alerts/import/gob`: a typed decode behind `io.LimitReader` |
 | XSS-001 | `GET /api/v1/announcements/:id.html` | `notifications` builds the page with `text/template`; the gateway writes the bytes as `text/html` | 79 | A05 / A03 | store, rpc | `/announcements/:id/page`: `html/template` and a CSP |
 | INJECT-002 | `createLabeledAlert(label, …)` | `log.Printf("label accepted: %s", label)`: a newline forges a second line | 117 | A09 / A09 | fn | `createAlert`: `slog`, the label an attribute |
 | ACCESS-006 | `alertsOf(userId)` | No ownership check | 639 | A01 / A01 · API1 | logic | `alerts` |
@@ -145,10 +148,11 @@ The proposal's §5.6, unchanged.
 **OWASP 2025, after Step 0's check.** The table above is the proposal's, unchanged. Checked against OWASP's published CWE lists for 2025, 2 rows take another 2025 category: `SHARED-003` A10 → **A06** (CWE-362); `GRPC-001` A02 → **A01** (CWE-200). The catalogue holds the checked value; the reasons are in the [port map](../port-map/README.md#5-owasp-2025-checked) and its [`notifications` page](../port-map/notifications.md).
 
 **Payloads and markers**, as the deliverable specification refines them: a delivery observed at `http://127.0.0.1:<stub>/` (`SSRF-001`, `SSRF-003`); the test's resolver answering an address the guard allows on the first lookup and a blocked loopback address on the second, so the dial reaches what the check refused, with no network (`SSRF-004`); a title of `"; echo zazzles-lab-marker > <tmp>/os-001; "` (`OS-001`); a URL of `-o <tmp>/os-002` or `file://<tmp>/marker` (`OS-002`); an expression that calls a method of the store on its environment (`DESER-002`); `{{.Store.…}}` in a body (`DESER-003`); `<img src=x onerror="window.__zazzles='zazzles-lab-marker'">` (`XSS-001`); a label with `\n` forging a line (`INJECT-002`); Bob's alerts and webhook URL read by Alice (`ACCESS-006`); `testWebhook` ending the process with `concurrent map writes` (`SHARED-003`); a timing difference measured on a wrong first byte versus a wrong last byte, or the comparison found by its source line (`CRYPTO-004`); two secrets sealed with one nonce, their XOR recovered (`CRYPTO-005`); ten kilobytes inflating past the limit (`RES-005`); the service list read by reflection (`GRPC-001`); `createLabeledAlert(symbol: "BTC")` ending the process (`GRPC-008`); a server started without the launcher's keys presenting the committed certificate (`TLS-002`).
+The payloads of the rows that `008-go-native-weaknesses` added are named in [its part 3](../../specifications/008-go-native-weaknesses/03-criteria-and-tests.md#7-the-test-of-each-row-in-both-modes), and their builder may refine them.
 
 ## 8. Counts and pins
 
-**Counts (Step 0's port map, 2026-12-03).** 17 scenarios on 11 vulnerable operations (5 GraphQL, 2 Go-only GraphQL, 3 REST, 1 Go-only REST) and 5 settings or interceptors (`GRPC-001`, `GRPC-008`, `CRYPTO-004`, `TLS-002`, and `SHARED-003`, which shares `testWebhook` with `SSRF-001`). 27 safe operations: 16 GraphQL (with the three `User` fields), 1 Go-only GraphQL, 9 REST, 1 Go-only REST. 2.45 safe for every vulnerable one.
+**Counts (Step 0's port map, 2026-12-03; one row more on 2026-12-17).** 18 scenarios on 12 vulnerable operations (5 GraphQL, 2 Go-only GraphQL, 3 REST, 2 Go-only REST) and 5 settings or interceptors (`GRPC-001`, `GRPC-008`, `CRYPTO-004`, `TLS-002`, and `SHARED-003`, which shares `testWebhook` with `SSRF-001`). 28 safe operations: 16 GraphQL (with the three `User` fields), 1 Go-only GraphQL, 9 REST, 2 Go-only REST. 2.33 safe for every vulnerable one.
 
 **Pins.** `github.com/expr-lang/expr` at a version with a memory-exhaustion advisory, number to confirm with `govulncheck` (open item O1); `golang.org/x/net` below 0.33.0 for `html` if Step 4 places it here, where `fetchAlertFeed` reads an HTML feed (GO-2024-3333). Confirmed in Step 4 ([004](../../specifications/004-dependency-pins/README.md)).
 
@@ -160,7 +164,7 @@ The proposal's §5.6, unchanged.
 | --- | --- |
 | Functional | Every safe RPC does what its row says; a crossed alert produces a delivery whose signature the receiver verifies |
 | Authorization | Every admin RPC refuses a user; every own-data RPC refuses another user's object |
-| Scenario, both directions | For each of the 17: one payload to the vulnerable operation and to each counterpart |
+| Scenario, both directions | For each of the 18: one payload to the vulnerable operation and to each counterpart |
 | Races and stops | `SHARED-003` fails under `-race` and ends the process; `GRPC-008` ends it; the harness restarts it each time; the counterparts keep it up |
 | Stop | After a stop, nothing remains |
 

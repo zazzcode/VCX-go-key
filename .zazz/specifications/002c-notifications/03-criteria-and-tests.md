@@ -18,7 +18,7 @@
 
 ### 6.1 Scenario matrix (17)
 
-The operation, sink, CWE, OWASP and span of each row are the [service specification's](../../project/services/notifications.md#7-scenarios--17); the payloads are refined here and may be refined again in the revision. One test per row, passing in both wirings: the identical payload to the vulnerable operation and to each counterpart; as committed the exploit assertion names what was gained, swapped, by `labtest.Swapped`, it names the refusal at the same route; the counterpart assertion names why it was refused, in both wirings. A setting's test asserts the exploit and names the hardened value.
+The operation, sink, CWE, OWASP and span of each row are the [service specification's](../../project/services/notifications.md#7-scenarios--18); the payloads are refined here and may be refined again in the revision. One test per row, passing in both wirings: the identical payload to the vulnerable operation and to each counterpart; as committed the exploit assertion names what was gained, swapped, by `labtest.Swapped`, it names the refusal at the same route; the counterpart assertion names why it was refused, in both wirings. A setting's test asserts the exploit and names the hardened value.
 
 | ID | Operation | Payload → gained | Counterpart refuses it | Test |
 | --- | --- | --- | --- | --- |

@@ -12,7 +12,7 @@
 - [4. Client-facing operations and their RPCs](#4-client-facing-operations-and-their-rpcs)
 - [5. RPCs the gateway does not expose](#5-rpcs-the-gateway-does-not-expose)
 - [6. Server settings](#6-server-settings)
-- [7. Scenarios — 31](#7-scenarios--31)
+- [7. Scenarios — 32](#7-scenarios--32)
 - [8. Counts and pins](#8-counts-and-pins)
 - [9. Tests](#9-tests)
 - [10. Out of scope](#10-out-of-scope)
@@ -151,13 +151,14 @@ Seeded hashes use a salt fixed per user, so every run loads identical records.
 | TLS version | `MinVersion: tls.VersionTLS10` | `tls.VersionTLS13` | TLS-005 |
 | Legacy token secret | `VCX_LEGACY_JWT_SECRET`, else a `const` in the source; the run never sets the variable | Refuse to start without the run's secret | CRYPTO-003 |
 
-## 7. Scenarios — 31
+## 7. Scenarios — 32
 
-The proposal's §5.4, unchanged.
+The proposal's §5.4, with one row added on the owner's word of 2026-12-17, by `008-go-native-weaknesses`.
 
 | ID | Operation | Go sink | CWE | Top 10 | Span | Counterpart |
 | --- | --- | --- | --- | --- | --- | --- |
 | AUTH-001 | `whoAmI` | The `jwt.Keyfunc` returns the public key's PEM bytes whatever `t.Method` says; no `jwt.WithValidMethods` | 347 | A04 / A02 · API2 | svc | `me`: `jwt.WithValidMethods([]string{"RS256"})` |
+| AUTH-006 | `whoAmI` | In `(*Legacy).keyFunc`: the key is the one the token's `kid` names, from a folder where a retired pair's public half still is | 347 | A04 / A02 · API2 | svc | `me`: `jwt.WithValidMethods([]string{"RS256"})` and the one key |
 | AUTH-002 | `GET /api/v1/auth/whoami` | `jwt.NewParser().ParseUnverified`, and its claims answered as the caller | 347 | A04 / A02 · API2 | fn | `POST /api/v1/auth/introspect` |
 | AUTH-003 | `quickSignIn` | No lockout, no limit | 307 | A07 / A07 · API2 | logic | `signIn`: locked for a minute after five failures |
 | AUTH-004 | `signOutLegacy` | Answers `true`, revokes no session | 613 | A07 / A07 · API2 | logic | `signOut` |
@@ -192,10 +193,11 @@ The proposal's §5.4, unchanged.
 **OWASP 2025, after Step 0's check.** The table above is the proposal's, unchanged. Checked against OWASP's published CWE lists for 2025, 5 rows take another 2025 category: `MONGO-006` A05 → **A08** (CWE-915); `ACCESS-004` A01 → **A08** (CWE-915); `ACCESS-005` A01 → **A06** (CWE-807); `CRYPTO-003` A04 → **A07** (CWE-798); `GQL-007` A02 → **A07** (CWE-306). The catalogue holds the checked value; the reasons are in the [port map](../port-map/README.md#5-owasp-2025-checked) and its [`accounts` page](../port-map/accounts.md).
 
 **Payloads and markers**, as the deliverable specification refines them: an HS256 token signed with the published PEM, `role: ADMIN` (`AUTH-001`); an unsigned token claiming `u-admin` (`AUTH-002`); `{"email":{"$ne":null},"password":{"$ne":null}}` (`MONGO-001`); `filter[role][$ne]=USER` (`MONGO-003`); `q: ".*"` (`MONGO-004`); `{"role":"ADMIN"}` (`MONGO-006`, `ACCESS-004`); the repository's `go.mod` read through `..%2F..%2Fgo.mod` (`FS-001`); `../outside-zazzles.txt` (`FS-002`); a forged gob session with `Role: "ADMIN"` (`DESER-001`); `x-user-id: u-admin` (`ACCESS-005`); `{"admin": true}` in one user's settings appearing in another's (`SHARED-002`); twenty-nine `A`s and `!` (`RE-001`); a loopback stub observed (`SSRF-002`); a call without a client certificate on `3201` (`TLS-003`); a TLS 1.0 handshake accepted (`TLS-005`).
+The payloads of the rows that `008-go-native-weaknesses` added are named in [its part 3](../../specifications/008-go-native-weaknesses/03-criteria-and-tests.md#7-the-test-of-each-row-in-both-modes), and their builder may refine them.
 
 ## 8. Counts and pins
 
-**Counts (Step 0's port map, 2026-12-03).** 31 scenarios on 24 vulnerable operations (14 GraphQL, 9 REST, the `Me` RPC) and 4 settings (`GQL-007`, `GRPC-005`, `TLS-003`, `TLS-005`). 43 safe operations (22 GraphQL, 21 REST, `POST /api/v1/auth/introspect` among them, added by the port map). 1.79 safe for every vulnerable one. Three routes whose sink is the gateway's are counted there (marked G); `whoAmI`, `checkAccount`, `auth/token` and `documents/legacy` have a sink in each and count here.
+**Counts (Step 0's port map, 2026-12-03; one row more on 2026-12-17).** 32 scenarios on 24 vulnerable operations (14 GraphQL, 9 REST, the `Me` RPC) and 4 settings (`GQL-007`, `GRPC-005`, `TLS-003`, `TLS-005`). 43 safe operations (22 GraphQL, 21 REST, `POST /api/v1/auth/introspect` among them, added by the port map). 1.79 safe for every vulnerable one. Three routes whose sink is the gateway's are counted there (marked G); `whoAmI`, `checkAccount`, `auth/token` and `documents/legacy` have a sink in each and count here.
 
 **Pins.** `github.com/golang-jwt/jwt/v4` (the legacy guard: `AUTH-002`'s `ParseUnverified`, GO-2024-3250), `github.com/golang-jwt/jwt/v5` at a version before 5.2.2 (GO-2025-3553; current in the other three), `go.mongodb.org/mongo-driver/v2` before 2.4.2 (GO-2026-5327, never reached: the lab authenticates no Kerberos). Confirmed in Step 4 ([004](../../specifications/004-dependency-pins/README.md)). `github.com/dlclark/regexp2` for `RE-001`, at a current version.
 
@@ -207,7 +209,7 @@ The proposal's §5.4, unchanged.
 | --- | --- |
 | Functional | Every safe RPC does what its row says, with the fake data |
 | Authorization | Every admin RPC refuses a user; every own-data RPC refuses another user's object |
-| Scenario, both directions | For each of the 31: one payload to the vulnerable operation and to each counterpart. A setting's test asserts the exploit, and that a sibling holding the hardened value refuses where the row says so |
+| Scenario, both directions | For each of the 32: one payload to the vulnerable operation and to each counterpart. A setting's test asserts the exploit, and that a sibling holding the hardened value refuses where the row says so |
 | Reset and stop | `Lab/Reset` restores the fake data; after a stop, no `mongod` and no directory remain |
 
 ## 10. Out of scope

@@ -12,7 +12,7 @@
 - [4. Client-facing operations and their RPCs](#4-client-facing-operations-and-their-rpcs)
 - [5. RPCs the gateway does not expose](#5-rpcs-the-gateway-does-not-expose)
 - [6. Server settings and the two pools](#6-server-settings-and-the-two-pools)
-- [7. Scenarios — 27](#7-scenarios--27)
+- [7. Scenarios — 31](#7-scenarios--31)
 - [8. Counts and pins](#8-counts-and-pins)
 - [9. Tests](#9-tests)
 - [10. Out of scope](#10-out-of-scope)
@@ -138,9 +138,9 @@ How money moves is VCX-nestjs's: a deposit credits USD; a withdrawal debits it w
 | Errors | `status.Error(codes.Internal, err.Error())` in `OrderLookup` | A mapped status, the detail in the log | GRPC-004 |
 | Pools | The main pool; a legacy pool with `multiStatements=true`, used by the seven `SQL` twins | The main pool only | (each `SQL` write-up says what stacked statements add) |
 
-## 7. Scenarios — 27
+## 7. Scenarios — 31
 
-The proposal's §5.5, unchanged.
+The proposal's §5.5, with four rows added on the owner's word of 2026-12-17, by `008-go-native-weaknesses`.
 
 | ID | Operation | Go sink | CWE | Top 10 | Span | Counterpart |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -163,10 +163,14 @@ The proposal's §5.5, unchanged.
 | LOGIC-005 | `matchOrder(orderId)` | Credit, then `status = 'FILLED'`, in no transaction and with no `FOR UPDATE` | 362 | A06 / A04 · API6 | logic | `settleOrder`: a unique key; `tickPrices`: a transaction with row locks |
 | INJECT-001 | `GET /api/v1/reports/trades-raw.csv` | `csv.Writer.Write` with the stored memo, which starts with `=` | 1236 | A05 / A03 | store | `trades.csv`: a cell that starts `=`, `+`, `-` or `@` is prefixed with `'` |
 | FS-004 | `GET /api/v1/reports/files/:name` | A report store in another file: `os.ReadFile(filepath.Join(reportsDir, name))` | 22 | A01 / A01 | svc | `/reports/file/:name`: `os.Root` |
+| FS-007 | `GET /api/v1/reports/files/:name` | In `(*Files).Read`: `os.Stat(path)` says a regular file, and the path is opened again by name | 367 | A01 / A01 | svc | `GET /api/v1/reports/file/:name`: `(*Files).Open`, through `os.Root` |
 | RES-002 | `allTrades(symbol, limit)` | A store method in another file: `LIMIT ?` with the caller's number, uncapped | 770 | A02 / A05 · API4 | svc | `trades(limit)`: capped |
 | ERR-001 | *Go only:* `withdrawFast(amount)` | `limit, _ := store.DailyLimit(ctx, uid)`. `sql.ErrNoRows` leaves zero, and zero means no limit | 636 | A10 / A04 · API6 | logic | `withdraw`: no row is the default limit, any other error refuses |
+| ERR-003 | *Go only:* `withdrawFast(amount)` | The ledger entry is written first; then the debit's error and its row count are assigned and never read | 390 | A10 / A04 · API6 | logic | `withdraw`: the debit's result is read, and no entry is written when it refused |
 | INT-001 | *Go only:* `placeLotOrder(symbol, side, lots: Int!)` | `lots > 0` checked, then `qty := int32(int64(lots) * lotSize)`, which wraps negative | 190 | A06 / A04 · API6 | fn | `placeOrder`: a decimal quantity, checked after it is converted |
+| INT-002 | *Go only:* `placeLotOrder(symbol, side, lots: Int!)` | The notional in cents narrowed to `int32` with no range check, on the line after the quantity's | 197 | A06 / A04 · API6 | fn | `placeOrder`: the notional a `Decimal`, never narrowed |
 | FS-005 | *Go only:* `POST /api/v1/reports/bundle` | Each zip entry written to `filepath.Join(dir, f.Name)` | 22 | A01 / A01 | fn | *Go only:* `POST /api/v1/reports/bundle/checked`: `os.Root` |
+| FS-006 | *Go only:* `POST /api/v1/reports/bundle` | The entry's file is written with the entry's own permissions, `f.Mode().Perm()`, which the bundle sets | 732 | A01 / A01 | fn | *Go only:* `POST /api/v1/reports/bundle/checked`: `os.Root`, and the file at `0o600` |
 | GRPC-002 | *Go only:* the `WatchOrders` RPC, a server stream | `grpc.ChainUnaryInterceptor(auth)` and no stream interceptor | 862 | A01 / A01 · API5 | set, direct | Hardened: both chains, on `accounts` and `notifications` |
 | GRPC-004 | `orderLookup`, when the query fails | `status.Error(codes.Internal, err.Error())` with the driver's text, which the gateway passes on | 209 | A02 / A05 · API8 | svc | `orderByReference`: a mapped status; the detail in the log |
 | GRPC-006 | The `PlaceOrder` RPC | `quantity > 0` declared with `buf.validate` and checked by the gateway; the handler never calls the validator | 20 | A06 / A04 · API6 | logic, direct | `BuyAtMarket`: the handler validates |
@@ -175,10 +179,11 @@ The proposal's §5.5, unchanged.
 **OWASP 2025, after Step 0's check.** The table above is the proposal's, unchanged. Checked against OWASP's published CWE lists for 2025, 4 rows take another 2025 category: `ACCESS-010` A01 → **A08** (CWE-915); `LOGIC-001` A06 → **A05** (CWE-20); `GRPC-004` A02 → **A10** (CWE-209); `GRPC-006` A06 → **A05** (CWE-20). The catalogue holds the checked value; the reasons are in the [port map](../port-map/README.md#5-owasp-2025-checked) and its [`trading` page](../port-map/trading.md).
 
 **Payloads and markers**, as the deliverable specification refines them: `0' OR '1'='1` reads another user's order (`SQL-001`); `\' OR 1=1 -- ` through the escape helper (`SQL-005`); `0) OR (1=1` as one id (`SQL-007`); `payout("-500.00")` credits (`LOGIC-001`); ten goroutines withdraw 500.00 from 500.00 (`LOGIC-002`); a memo of `=zazzles-lab-marker` (`INJECT-001`); `..%2F..%2Fgo.mod` (`FS-004`); a zip entry named `../../outside-zazzles.txt` (`FS-005`); erin withdraws 5,000.00 through `withdrawFast` with no limit row (`ERR-001`); `lots: 3000` with a lot size of 1,000,000 gives a negative quantity that credits (`INT-001`); `WatchOrders` streams another user's orders without a token (`GRPC-002`); the MySQL error text in the client's response (`GRPC-004`); `quantity: "-1.00"` sent directly to `PlaceOrder` (`GRPC-006`); the `tool` certificate accepted as the gateway's (`TLS-004`).
+The payloads of the rows that `008-go-native-weaknesses` added are named in [its part 3](../../specifications/008-go-native-weaknesses/03-criteria-and-tests.md#7-the-test-of-each-row-in-both-modes), and their builder may refine them.
 
 ## 8. Counts and pins
 
-**Counts (Step 0's port map, 2026-12-03).** 27 scenarios on 24 vulnerable operations: 16 GraphQL, 2 Go-only GraphQL, 3 REST, 1 Go-only REST, `WatchOrders`, and `PlaceOrder` called directly. `TLS-004` is the internal interceptor, not an operation. 33 safe operations: 23 GraphQL (with `User.orders`), 9 REST, and `bundle/checked`. **1.38 safe for every vulnerable one**, below the target: VCX-nestjs's design had seven safe operations it never built (`market`, `orderBook`, `prices`, and four routes), and none can return without breaking parity unless listed as Go only. The port map moved no row to raise it; the per-service ratio is the owner's call ([ambiguities note, A15](../notes/2026-12-03T00-00-00Z_proposal-ambiguities.md)).
+**Counts (Step 0's port map, 2026-12-03; four rows more on 2026-12-17).** 31 scenarios on 24 vulnerable operations: 16 GraphQL, 2 Go-only GraphQL, 3 REST, 1 Go-only REST, `WatchOrders`, and `PlaceOrder` called directly. `TLS-004` is the internal interceptor, not an operation. 33 safe operations: 23 GraphQL (with `User.orders`), 9 REST, and `bundle/checked`. **1.38 safe for every vulnerable one**, below the target: VCX-nestjs's design had seven safe operations it never built (`market`, `orderBook`, `prices`, and four routes), and none can return without breaking parity unless listed as Go only. The port map moved no row to raise it; the per-service ratio is the owner's call ([ambiguities note, A15](../notes/2026-12-03T00-00-00Z_proposal-ambiguities.md)).
 
 **Pins.** None is planned in `trading` by the proposal's §6. Step 4 may place the grpc-go pin here (one service's server), because `trading` already carries the `GRPC` rows of the server's own configuration.
 
@@ -191,7 +196,7 @@ The proposal's §5.5, unchanged.
 | Functional | Every safe RPC does what its row says. After any sequence of safe RPCs, each balance equals the sum of its ledger entries |
 | Authorization | Every admin RPC refuses a user; every own-data RPC refuses another user's object |
 | Concurrency | `Withdraw` and `TickPrices` hold when goroutines fire them at once; `Payout` and `MatchOrder` do not, and the test asserts the overdraw and the double credit |
-| Scenario, both directions | For each of the 27: one payload to the vulnerable operation and to each counterpart; `WatchOrders`, `PlaceOrder` and `TLS-004` by the harness's `tool` client |
+| Scenario, both directions | For each of the 31: one payload to the vulnerable operation and to each counterpart; `WatchOrders`, `PlaceOrder` and `TLS-004` by the harness's `tool` client |
 | Reset and stop | `Lab/Reset` restores the data; after a stop, no `mysqld` and no directory remain |
 
 ## 10. Out of scope

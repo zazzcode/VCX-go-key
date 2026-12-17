@@ -12,7 +12,7 @@
 - [4. The operations it serves for a service](#4-the-operations-it-serves-for-a-service)
 - [5. The call helpers and the clients](#5-the-call-helpers-and-the-clients)
 - [6. Server settings](#6-server-settings)
-- [7. Scenarios — 26](#7-scenarios--26)
+- [7. Scenarios — 28](#7-scenarios--28)
 - [8. Counts and pins](#8-counts-and-pins)
 - [9. Tests](#9-tests)
 - [10. Out of scope](#10-out-of-scope)
@@ -49,6 +49,7 @@ Routes that call no service's RPC for their classification, or whose sink is the
 | `GET /api/v1/status.json` | S | P | | The same report as JSON |
 | `GET /api/v1/auth/continue` | S | P | | Redirects only to a path parsed by `url.Parse` with no host and no backslash |
 | `GET /api/v1/auth/continue-allowlisted` | S | P | | Redirects only to an allowlisted host |
+| *Go only:* `POST /api/v1/auth/reset-link/checked` | S | P | REDIR-002's counterpart | The reset link built on the address the gateway listens on; `accounts.RecoverPassword` for the code |
 | `GET /api/v1/profile/preferences/csrf` | S | U | | Hands out the form that `POST …/csrf` checks |
 | `POST /api/v1/profile/preferences/json` | S | U | | JSON body only, the token required (`COOKIE-003`'s counterpart) → `accounts.UpdatePreferences` |
 | `POST /api/v1/profile/preferences/csrf` | S | U | | Behind `http.CrossOriginProtection` → `accounts.UpdatePreferences` |
@@ -56,6 +57,7 @@ Routes that call no service's RPC for their classification, or whose sink is the
 | `GET /api/v1/partner/ticker` | S | P | | `trading.ListMarkets`, CORS from an allowlist (`CONFIG-001`'s counterpart) |
 | `GET /api/v1/admin/diagnostics` | S | A | | An allowlist of keys; the role check followed by `return` (`CONFIG-004`, `ERR-002` counterparts) |
 | `GET /api/v1/auth/redirect?next=` | V | P | REDIR-001 | |
+| *Go only:* `POST /api/v1/auth/reset-link/legacy` | V | P | REDIR-002 | The reset link built on the request's own `Host` and forwarded scheme; `accounts.RecoverPassword` for the code |
 | `POST /api/v1/profile/preferences` | V | U | COOKIE-003 | A form body on the cookie alone → `accounts.UpdatePreferences` |
 | `GET /docs` | V | P | CONFIG-003 | |
 | `GET /docs/json` | V | P | CONFIG-003 | |
@@ -125,9 +127,9 @@ Each is the other's counterpart ([ambiguities note, A13](../notes/2026-12-03T00-
 
 A hardened value is a test of its own: the test sends the payload to the operation with the hardened setting and sees it refused.
 
-## 7. Scenarios — 26
+## 7. Scenarios — 28
 
-The proposal's §5.3, unchanged.
+The proposal's §5.3, with two rows added on the owner's word of 2026-12-17, by `008-go-native-weaknesses`.
 
 | ID | Operation | Go sink | CWE | Top 10 | Span | Counterpart |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -142,10 +144,12 @@ The proposal's §5.3, unchanged.
 | CONFIG-003 | `GET /docs`, `GET /docs/json` | The OpenAPI document served from an `embed.FS`, no check | 200 | A02 / A05 · API9 | set | `GET /api/v1/admin/openapi.json` |
 | CONFIG-004 | `GET /api/v1/debug`, `GET /debug/pprof/` | `os.Environ()` and `debug.ReadBuildInfo()` answered; `import _ "net/http/pprof"` on the mux the public scope uses | 215 | A02 / A05 · API8 | fn | `GET /api/v1/admin/diagnostics`: an allowlist of keys; pprof on no listener |
 | REDIR-001 | `GET /api/v1/auth/redirect?next=` | `http.Redirect(w, r, next, 302)` after `strings.HasPrefix(next, "/")`, which `//host` and `/\host` pass | 601 | A01 / A01 | fn | `/auth/continue`; `/auth/continue-allowlisted` |
+| REDIR-002 | *Go only:* `POST /api/v1/auth/reset-link/legacy` | The link is built on `r.Host` and the forwarded scheme, both the caller's | 644 | A05 / A03 | fn | *Go only:* `POST /api/v1/auth/reset-link/checked`: the gateway's own address, from its start |
 | XSS-003 | `GET /api/v1/public/status?name=` | `fmt.Fprintf(w, …, name)` into `text/html` | 79 | A05 / A03 | fn | `GET /api/v1/status`: `html/template` |
 | XSS-002 | `GET /api/v1/profile/documents/file/:name/view` | `w.Header().Set("Content-Type", doc.MimeType)`: the uploader's type, inline, no `nosniff` | 79 | A05 / A03 | store, rpc | `/documents/:id/view`: attachment, `nosniff`, a type from an allowlist |
 | XSS-004 | `GET /api/v1/admin/users.html` | `template.HTML(u.DisplayName)` inside `html/template` | 79 | A05 / A03 | store, rpc | `/admin/directory.html`: the same template, no conversion |
 | COOKIE-001 | `POST /api/v1/auth/token` | `http.SetCookie` with the token as the value and `HttpOnly` false | 1004 | A02 / A05 | fn | `POST /api/v1/auth/sign-in`: `HttpOnly`, `Secure`, `SameSite=Lax` |
+| COOKIE-004 | `POST /api/v1/auth/token` | The response that carries the token is sent with `Cache-Control: private, max-age=300` | 525 | A06 / A04 | fn | `POST /api/v1/auth/sign-in`: `Cache-Control: no-store` on its token |
 | COOKIE-002 | `POST /api/v1/auth/remember` | `MaxAge: 30 * 24 * 3600`, no `SameSite` | 1275 | A02 / A05 | fn | `POST /api/v1/auth/session` |
 | COOKIE-003 | `POST /api/v1/profile/preferences` | A form body accepted on the cookie alone: no token, no origin check | 352 | A02 / A05 | logic | `/preferences/json`; `/preferences/csrf` behind `http.CrossOriginProtection` (Go 1.25) |
 | INFO-002 | `GET /api/v1/public/diagnostics` | `http.Error(w, err.Error()+string(debug.Stack()), 503)` when the `trading` call fails | 209 | A02 / A05 · API8 | fn | `GET /api/v1/markets/ticker`: masked |
@@ -161,10 +165,11 @@ The proposal's §5.3, unchanged.
 **OWASP 2025, after Step 0's check.** The table above is the proposal's, unchanged. Checked against OWASP's published CWE lists for 2025, 10 rows take another 2025 category: `COOKIE-002` A02 → **A01** (CWE-1275); `COOKIE-003` A02 → **A01** (CWE-352); `CONFIG-002` A02 → **A06** (CWE-693); `CONFIG-003` A02 → **A01** (CWE-200); `CONFIG-004` A02 → **A10** (CWE-215); `INFO-002` A02 → **A10** (CWE-209); `GQL-001` A02 → **A01** (CWE-200); `GQL-004` A02 → **A10** (CWE-209); `GRPC-003` A01 → **A06** (CWE-807); `TLS-001` A04 → **A07** (CWE-295). The catalogue holds the checked value; the reasons are in the [port map](../port-map/README.md#5-owasp-2025-checked) and its [`gateway` page](../port-map/gateway.md).
 
 **Payloads and markers**, as the deliverable specification refines them: the full schema read without a token (`GQL-001`); a nested query of depth 20 answered (`GQL-002`); one hundred `signIn` operations in one array (`GQL-003`); a stack in `extensions` (`GQL-004`); `passwordHash` in `whoAmI` (`GQL-005`); an order owned by Bob placed by Alice (`GQL-006`); `Origin: http://evil.example` echoed with credentials (`CONFIG-001`); no CSP on the public page (`CONFIG-002`); the OpenAPI document read without a token (`CONFIG-003`); an environment variable named `ZAZZLES_LAB_MARKER` read, and `/debug/pprof/cmdline` (`CONFIG-004`); `next=//evil.example` and `next=/\evil.example` (`REDIR-001`); `<script>window.__zazzles='zazzles-lab-marker'</script>` in `name` (`XSS-003`); an uploaded `text/html` document rendered inline (`XSS-002`); a display name with that script (`XSS-004`); the cookie read by script (`COOKIE-001`); thirty days and no `SameSite` (`COOKIE-002`); a cross-origin form changing a preference (`COOKIE-003`); a stack in the 503 body (`INFO-002`); `x-user-id: u-admin` reaching `accounts` (`GRPC-003`); a call still running after the client went away (`GRPC-007`); a server with a self-made certificate accepted for `notifications` (`TLS-001`); a user's sessions revoked by a non-admin who received 403 (`ERR-002`); one user's summary answered with another's claims under concurrent requests, and `-race` failing (`SHARED-001`); a thousand guesses with a new `X-Forwarded-For` each (`ACCESS-011`); a slow-header connection held open (`RES-003`); a body past the limit read whole (`RES-004`).
+The payloads of the rows that `008-go-native-weaknesses` added are named in [its part 3](../../specifications/008-go-native-weaknesses/03-criteria-and-tests.md#7-the-test-of-each-row-in-both-modes), and their builder may refine them.
 
 ## 8. Counts and pins
 
-**Counts (Step 0's port map, 2026-12-03).** 26 scenarios on 15 vulnerable operations (8 own routes, 3 Go-only own routes, `giftOrder` and 3 routes marked G in a service) and 8 settings or helpers (`GQL-001` to `GQL-004`, `GRPC-003`, `GRPC-007`, `TLS-001`, `RES-003`). 14 safe operations, its own endpoints. **0.93 safe for every vulnerable one**: most of its counterparts are counted in the service whose RPC does their work ([services README](README.md#how-operations-are-counted); [ambiguities note, A15](../notes/2026-12-03T00-00-00Z_proposal-ambiguities.md)).
+**Counts (Step 0's port map, 2026-12-03; two rows more on 2026-12-17).** 28 scenarios on 16 vulnerable operations (8 own routes, 4 Go-only own routes, `giftOrder` and 3 routes marked G in a service) and 8 settings or helpers (`GQL-001` to `GQL-004`, `GRPC-003`, `GRPC-007`, `TLS-001`, `RES-003`). 15 safe operations, its own endpoints. **0.94 safe for every vulnerable one**: most of its counterparts are counted in the service whose RPC does their work ([services README](README.md#how-operations-are-counted); [ambiguities note, A15](../notes/2026-12-03T00-00-00Z_proposal-ambiguities.md)).
 
 **Pins.** None of the six candidates. `github.com/99designs/gqlgen` at a current version; `golang.org/x/net` at the current version (the gateway requires `proto/` and the shared modules only, never a service module, so it inherits no service's pin). Confirmed in Step 4 ([004](../../specifications/004-dependency-pins/README.md)).
 
@@ -177,7 +182,7 @@ The proposal's §5.3, unchanged.
 | Mapping | Every operation of the schema and every route calls the RPC its service specification names, with the request it names, and maps the reply and each error to VCX-nestjs's shape |
 | Helpers | `graphCall` sends only the allowlist and a fresh context; `restCall` copies every header and the request's context; neither copies `x-internal-token` |
 | Own endpoints | Each safe endpoint does what its row says |
-| Scenario, both directions | For each of the 26: one payload to the vulnerable operation and to each counterpart, or to the hardened setting |
+| Scenario, both directions | For each of the 28: one payload to the vulnerable operation and to each counterpart, or to the hardened setting |
 | Races | `SHARED-001` fails under `-race`; `me` does not |
 | Parity | `tools/parity` against a started gateway: schema and routes equal the snapshots plus the Go-only lists (the lead's check, run in this branch's CI) |
 

@@ -21,7 +21,7 @@
 
 ### 6.1 Scenario matrix (26)
 
-The operation, sink, CWE, OWASP and span of each row are the [service specification's](../../project/services/gateway.md#7-scenarios--26); the payloads are refined here and may be refined again in the revision. One both-directions test per row: the identical payload to the vulnerable operation and to each counterpart; the exploit assertion names what was gained, the counterpart assertion why it was refused. A setting's test asserts the exploit and names the hardened value.
+The operation, sink, CWE, OWASP and span of each row are the [service specification's](../../project/services/gateway.md#7-scenarios--28); the payloads are refined here and may be refined again in the revision. One both-directions test per row: the identical payload to the vulnerable operation and to each counterpart; the exploit assertion names what was gained, the counterpart assertion why it was refused. A setting's test asserts the exploit and names the hardened value.
 
 | ID | Operation | Payload → gained | Counterpart refuses it | Test |
 | --- | --- | --- | --- | --- |

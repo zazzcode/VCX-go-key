@@ -1,6 +1,6 @@
 # Scenario catalogue — VCX-go
 
-**101 scenarios in code, 3 retired IDs, and the dependency pins.** Every row of the four service specifications, by family, with what `catalog/catalog.json` will record for it. Written in Step 0, 2026-12-03, from the owner's proposal §5; Step 0's port map adds the file and the function, and Step 1 writes the catalogue from this page. The page and the catalogue it describes are the key's own, and are never published: `VCX-go` is produced without them ([000a-two-repositories, D-15](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key)).
+**109 scenarios in code, 3 retired IDs, and the dependency pins.** Every row of the four service specifications, by family, with what `catalog/catalog.json` will record for it. Written in Step 0, 2026-12-03, from the owner's proposal §5, with eight rows of Go's own kind added on 2026-12-17 by `008-go-native-weaknesses`, on the owner's word of that day; Step 0's port map adds the file and the function, and Step 1 writes the catalogue from this page. The page and the catalogue it describes are the key's own, and are never published: `VCX-go` is produced without them ([000a-two-repositories, D-15](../specifications/000a-two-repositories/02-decisions-and-rules.md#d-15--which-files-exist-only-for-the-key)).
 
 The answer key for the lab. The service specifications are where each row is built; this page is where they are counted.
 
@@ -19,11 +19,11 @@ The answer key for the lab. The service specifications are where each row is bui
 | | gateway | accounts | trading | notifications | All |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Carried from VCX-nestjs | 18 | 27 | 20 | 9 | 74 |
-| Go-native | 5 | — | 3 | 5 | 13 |
+| Go-native | 7 | 1 | 7 | 6 | 21 |
 | `SHARED-002` (was `PROTO-002`) | — | 1 | — | — | 1 |
 | `GRPC` | 2 | 1 | 3 | 2 | 8 |
 | `TLS` | 1 | 2 | 1 | 1 | 5 |
-| **In code** | **26** | **31** | **27** | **17** | **101** |
+| **In code** | **28** | **32** | **31** | **18** | **109** |
 | Retired (`not-ported`) | | | | | 3 |
 
 Of the 74 carried, 67 stay in the service VCX-nestjs has them in and 7 move: six to the gateway, whose code writes every HTTP response ([ADR-011](../architecture/decisions/ADR-011-http-response-sinks-in-the-gateway.md)), and `GQL-007` from the gateway to `accounts`, because the schema is no longer federated and the unguarded methods are the service's ([ADR-004](../architecture/decisions/ADR-004-one-schema-in-the-gateway.md)). The 27 new IDs are 14 Go-native (`SHARED-002` among them), 8 `GRPC` and 5 `TLS`.
@@ -32,11 +32,11 @@ Of the 74 carried, 67 stay in the service VCX-nestjs has them in and 7 move: six
 
 | | Vulnerable operations | Settings, interceptors, helpers | Safe operations | Safe per vulnerable |
 | --- | ---: | ---: | ---: | ---: |
-| [gateway](services/gateway.md#8-counts-and-pins) | 15 | 8 | 14 | 0.93 |
+| [gateway](services/gateway.md#8-counts-and-pins) | 16 | 8 | 15 | 0.94 |
 | [accounts](services/accounts.md#8-counts-and-pins) | 24 | 4 | 43 | 1.79 |
 | [trading](services/trading.md#8-counts-and-pins) | 24 | 1 | 33 | 1.38 |
-| [notifications](services/notifications.md#8-counts-and-pins) | 11 | 5 | 27 | 2.45 |
-| **Lab** | **74** | **18** | **117** | **1.58** |
+| [notifications](services/notifications.md#8-counts-and-pins) | 12 | 5 | 28 | 2.33 |
+| **Lab** | **76** | **18** | **119** | **1.57** |
 
 The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-counterpart-and-one-and-a-half-safe-per-vulnerable.md); the gateway and `trading` do not on their own ([ambiguities note, A15](notes/2026-12-03T00-00-00Z_proposal-ambiguities.md)).
 
@@ -96,7 +96,7 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | XSS-003 | gateway | `GET /api/v1/public/status?name=` | 79 | A05 | A03 | fn | carried |
 | XSS-004 | gateway | `GET /api/v1/admin/users.html` | 79 | A05 | A03 | store, rpc | carried, was `accounts` |
 
-### FS — Files and paths (5)
+### FS — Files and paths (7)
 
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -105,6 +105,8 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | FS-003 | accounts | The same | 434 | A06 | A04 | logic | carried |
 | FS-004 | trading | `GET /api/v1/reports/files/:name` | 22 | A01 | A01 | svc | carried |
 | FS-005 | trading | *Go only:* `POST /api/v1/reports/bundle` | 22 | A01 | A01 | fn | Go-native |
+| FS-006 | trading | *Go only:* `POST /api/v1/reports/bundle` | 732 | A01 | A01 | fn | Go-native |
+| FS-007 | trading | `GET /api/v1/reports/files/:name` | 367 | A01 | A01 | svc | Go-native |
 
 ### SSRF — Request forgery (4)
 
@@ -115,15 +117,16 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | SSRF-003 | notifications | `POST /api/v1/alerts/fetch` | 918 | A01 | A10 · API7 | fn | carried |
 | SSRF-004 | notifications | *Go only:* `fetchAlertFeed(url)` | 367 | A01 | A10 · API7 | svc | Go-native |
 
-### DESER — Deserialization and template evaluation (3)
+### DESER — Deserialization and template evaluation (4)
 
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | DESER-001 | accounts | `POST /api/v1/auth/refresh` | 502 | A08 | A08 | svc | carried |
 | DESER-002 | notifications | `createSmartAlert(expression)` | 95 | A05 | A03 | store | carried |
 | DESER-003 | notifications | `POST /api/v1/admin/announcements/send` | 1336 | A05 | A03 | fn | carried |
+| DESER-004 | notifications | *Go only:* `POST /api/v1/alerts/import.gob` | 502 | A08 | A08 | fn | Go-native |
 
-### AUTH — Authentication (5)
+### AUTH — Authentication (6)
 
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -132,6 +135,7 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | AUTH-003 | accounts | `quickSignIn` | 307 | A07 | A07 · API2 | logic | carried |
 | AUTH-004 | accounts | `signOutLegacy` | 613 | A07 | A07 · API2 | logic | carried |
 | AUTH-005 | accounts | `checkAccount` | 204 | A07 | A07 · API2 | logic | carried |
+| AUTH-006 | accounts | `whoAmI` | 347 | A04 | A02 · API2 | svc | Go-native |
 
 ### ACCESS — Broken access control (11)
 
@@ -149,13 +153,14 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | ACCESS-010 | trading | `PATCH /api/v1/orders/:id` | 915 | A08 | A01 · API3 | fn | carried |
 | ACCESS-011 | gateway | `checkAccount` (also `AUTH-005`) | 348 | A07 | A07 · API2 | fn | Go-native |
 
-### COOKIE — Cookies and CSRF (3)
+### COOKIE — Cookies and CSRF (4)
 
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | COOKIE-001 | gateway | `POST /api/v1/auth/token` | 1004 | A02 | A05 | fn | carried, was `accounts` |
 | COOKIE-002 | gateway | `POST /api/v1/auth/remember` | 1275 | A01 | A05 | fn | carried, was `accounts` |
 | COOKIE-003 | gateway | `POST /api/v1/profile/preferences` | 352 | A01 | A05 | logic | carried |
+| COOKIE-004 | gateway | `POST /api/v1/auth/token` | 525 | A06 | A04 | fn | Go-native |
 
 ### CRYPTO — Cryptography (5)
 
@@ -183,11 +188,12 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | INFO-001 | accounts | `POST /api/v1/auth/token`, `quickSignIn` | 532 | A09 | A09 · API8 | fn | carried |
 | INFO-002 | gateway | `GET /api/v1/public/diagnostics` | 209 | A10 | A05 · API8 | fn | carried |
 
-### REDIR — Redirects (1)
+### REDIR — Redirects (2)
 
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | REDIR-001 | gateway | `GET /api/v1/auth/redirect?next=` | 601 | A01 | A01 | fn | carried |
+| REDIR-002 | gateway | *Go only:* `POST /api/v1/auth/reset-link/legacy` | 644 | A05 | A03 | fn | Go-native |
 
 ### LOGIC — Business logic (5)
 
@@ -199,18 +205,20 @@ The lab holds the one and a half of [ADR-012](../architecture/decisions/ADR-012-
 | LOGIC-004 | trading | `convert(asset, amount: Float!)` | 682 | A06 | A04 | fn | carried |
 | LOGIC-005 | trading | `matchOrder(orderId)` | 362 | A06 | A04 · API6 | logic | carried |
 
-### INT — Integer handling (1)
+### INT — Integer handling (2)
 
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | INT-001 | trading | *Go only:* `placeLotOrder(symbol, side, lots: Int!)` | 190 | A06 | A04 · API6 | fn | Go-native |
+| INT-002 | trading | *Go only:* `placeLotOrder(symbol, side, lots: Int!)` | 197 | A06 | A04 · API6 | fn | Go-native |
 
-### ERR — Error handling (2)
+### ERR — Error handling (3)
 
 | ID | Service | Operation | CWE | 2025 | 2021 · API | Span | Origin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ERR-001 | trading | *Go only:* `withdrawFast(amount)` | 636 | A10 | A04 · API6 | logic | Go-native |
 | ERR-002 | gateway | *Go only:* `DELETE /api/v1/admin/sessions/:userId` | 670 | A01 (A10) | A01 · API5 | fn | Go-native |
+| ERR-003 | trading | *Go only:* `withdrawFast(amount)` | 390 | A10 | A04 · API6 | logic | Go-native |
 
 ### RE — Regular expressions (1)
 
