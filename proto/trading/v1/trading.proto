@@ -30,6 +30,22 @@ enum OrderStatus {
   ORDER_STATUS_CANCELLED = 3;
 }
 
+// TradeOrderBy is a column the trades are read in the order of: one of a fixed list, never a name the caller writes.
+enum TradeOrderBy {
+  TRADE_ORDER_BY_UNSPECIFIED = 0;
+  TRADE_ORDER_BY_EXECUTED_AT = 1;
+  TRADE_ORDER_BY_PRICE = 2;
+  TRADE_ORDER_BY_QUANTITY = 3;
+  TRADE_ORDER_BY_FEE = 4;
+}
+
+// SortDirection is whether a reading runs forwards or backwards.
+enum SortDirection {
+  SORT_DIRECTION_UNSPECIFIED = 0;
+  SORT_DIRECTION_ASC = 1;
+  SORT_DIRECTION_DESC = 2;
+}
+
 // Market is one asset against another, and where its price last was.
 message Market {
   string symbol = 1;
@@ -56,12 +72,156 @@ message Order {
   google.protobuf.Timestamp created_at = 10;
 }
 
+// Trade is one fill of an order, on the tick that crossed it.
+message Trade {
+  string id = 1;
+  string order_id = 2;
+  string tick_id = 3;
+  string user_id = 4;
+  string symbol = 5;
+  Side side = 6;
+  vcx.common.v1.Decimal price = 7;
+  vcx.common.v1.Decimal quantity = 8;
+  vcx.common.v1.Decimal fee = 9;
+  google.protobuf.Timestamp executed_at = 10;
+}
+
+// Wallet is one user's holding of one asset.
+message Wallet {
+  string user_id = 1;
+  string asset = 2;
+  vcx.common.v1.Decimal balance = 3;
+}
+
+// LedgerEntry is one change to a wallet, signed, with what made it.
+message LedgerEntry {
+  string id = 1;
+  string user_id = 2;
+  string asset = 3;
+  // Signed: a credit is positive and a debit negative.
+  vcx.common.v1.Decimal amount = 4;
+  string kind = 5;
+  string reference = 6;
+  google.protobuf.Timestamp created_at = 7;
+}
+
+// Report is one report built for a user, stored under the run's reports directory.
+message Report {
+  string id = 1;
+  string user_id = 2;
+  string kind = 3;
+  string stored_name = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
 // Trading is the service of the markets, the wallets and the orders.
 service Trading {
   // ListMarkets is every market, or those whose symbol holds the text asked for.
   rpc ListMarkets(ListMarketsRequest) returns (ListMarketsResponse);
   // UserOrders is the orders placed by the named user; called by the gateway when resolving User.orders.
   rpc UserOrders(UserOrdersRequest) returns (UserOrdersResponse);
+  // MarketsByAssets is the markets whose base or quote asset is one of those named.
+  rpc MarketsByAssets(MarketsByAssetsRequest) returns (MarketsByAssetsResponse);
+  // SettlementPrice is the price the last trade of the market settled at.
+  rpc SettlementPrice(SettlementPriceRequest) returns (SettlementPriceResponse);
+  // HighPrice is the highest price a trade of the market made.
+  rpc HighPrice(HighPriceRequest) returns (HighPriceResponse);
+  // ListTrades is the trades of a market, in the order named, within the page asked for.
+  rpc ListTrades(ListTradesRequest) returns (ListTradesResponse);
+  // TradesNamed is the trades of a market on one side, by named values.
+  rpc TradesNamed(TradesNamedRequest) returns (TradesNamedResponse);
+  // MyWallet is the caller's wallets.
+  rpc MyWallet(MyWalletRequest) returns (MyWalletResponse);
+  // MyLedger is the caller's ledger, of one asset when named.
+  rpc MyLedger(MyLedgerRequest) returns (MyLedgerResponse);
+  // Wallets is the named user's wallets.
+  rpc Wallets(WalletsRequest) returns (WalletsResponse);
+  // MyOrders is the caller's orders.
+  rpc MyOrders(MyOrdersRequest) returns (MyOrdersResponse);
+  // GetOrder is the caller's order by its identifier.
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
+  // OrderByReference is the caller's order by its reference.
+  rpc OrderByReference(OrderByReferenceRequest) returns (OrderByReferenceResponse);
+  // OrdersAmong is the caller's orders among the identifiers named.
+  rpc OrdersAmong(OrdersAmongRequest) returns (OrdersAmongResponse);
+  // TickPrices moves every market by one tick, in one transaction.
+  rpc TickPrices(TickPricesRequest) returns (TickPricesResponse);
+  // Deposit credits the named user's wallet.
+  rpc Deposit(DepositRequest) returns (DepositResponse);
+  // Withdraw moves an amount of USD out of the caller's wallet, within the balance and the daily limit.
+  rpc Withdraw(WithdrawRequest) returns (WithdrawResponse);
+  // PlaceOrder places an order for its owner: the caller, or the user the system names.
+  rpc PlaceOrder(PlaceOrderRequest) returns (PlaceOrderResponse);
+  // BuyAtMarket places a market buy for the caller, at the market's reference price.
+  rpc BuyAtMarket(BuyAtMarketRequest) returns (BuyAtMarketResponse);
+  // UpdateOrder sets the memo of the caller's order.
+  rpc UpdateOrder(UpdateOrderRequest) returns (UpdateOrderResponse);
+  // ReplaceOrderMemo sets the memo of the caller's order from the fields of the body named.
+  rpc ReplaceOrderMemo(ReplaceOrderMemoRequest) returns (ReplaceOrderMemoResponse);
+  // PatchOrder changes the caller's order by the body sent.
+  rpc PatchOrder(PatchOrderRequest) returns (PatchOrderResponse);
+  // CancelOrder cancels the caller's open order and refunds what it held.
+  rpc CancelOrder(CancelOrderRequest) returns (CancelOrderResponse);
+  // SettleOrder fills the named order on the named tick, once.
+  rpc SettleOrder(SettleOrderRequest) returns (SettleOrderResponse);
+  // ConvertExact changes an amount of one asset into dollars, in decimal arithmetic.
+  rpc ConvertExact(ConvertExactRequest) returns (ConvertExactResponse);
+  // ListReports is the caller's stored reports.
+  rpc ListReports(ListReportsRequest) returns (ListReportsResponse);
+  // GetReport is the caller's report by its identifier.
+  rpc GetReport(GetReportRequest) returns (GetReportResponse);
+  // ReportFile is the bytes of the caller's report, opened under the reports directory.
+  rpc ReportFile(ReportFileRequest) returns (ReportFileResponse);
+  // TradesCsv is the caller's trades as CSV, each cell neutralised.
+  rpc TradesCsv(TradesCsvRequest) returns (TradesCsvResponse);
+  // TradesJson is the caller's trades as JSON.
+  rpc TradesJson(TradesJsonRequest) returns (TradesJsonResponse);
+  // ImportBundleChecked stores the entries of a bundle, each opened under the reports directory.
+  rpc ImportBundleChecked(ImportBundleCheckedRequest) returns (ImportBundleCheckedResponse);
+  // OrderLookup is the caller's order by its identifier, read as the identifier is given.
+  rpc OrderLookup(OrderLookupRequest) returns (OrderLookupResponse);
+  // TradeHistory is the caller's trades on a market and one side.
+  rpc TradeHistory(TradeHistoryRequest) returns (TradeHistoryResponse);
+  // SearchMarkets is the markets whose symbol holds the text asked for.
+  rpc SearchMarkets(SearchMarketsRequest) returns (SearchMarketsResponse);
+  // TradesSorted is the trades of a market, in the order named by the caller.
+  rpc TradesSorted(TradesSortedRequest) returns (TradesSortedResponse);
+  // VolumeFor is the volume traded of the market named.
+  rpc VolumeFor(VolumeForRequest) returns (VolumeForResponse);
+  // FeesPaid is the fees the caller paid on the market named.
+  rpc FeesPaid(FeesPaidRequest) returns (FeesPaidResponse);
+  // OrdersByIds is the orders of the identifiers named.
+  rpc OrdersByIds(OrdersByIdsRequest) returns (OrdersByIdsResponse);
+  // WalletOf is the wallets of the user named.
+  rpc WalletOf(WalletOfRequest) returns (WalletOfResponse);
+  // OrderDetails is the order of the identifier named.
+  rpc OrderDetails(OrderDetailsRequest) returns (OrderDetailsResponse);
+  // AllTrades is every trade of the market named, as many as the caller asks for.
+  rpc AllTrades(AllTradesRequest) returns (AllTradesResponse);
+  // Convert changes an amount of one asset into dollars.
+  rpc Convert(ConvertRequest) returns (ConvertResponse);
+  // SetReferencePrice sets where the price of the market named stands.
+  rpc SetReferencePrice(SetReferencePriceRequest) returns (SetReferencePriceResponse);
+  // CreditWallet credits the wallet of the user named.
+  rpc CreditWallet(CreditWalletRequest) returns (CreditWalletResponse);
+  // Payout moves an amount of USD out of the caller's wallet.
+  rpc Payout(PayoutRequest) returns (PayoutResponse);
+  // QuickBuy buys the quantity named at the price the caller names.
+  rpc QuickBuy(QuickBuyRequest) returns (QuickBuyResponse);
+  // MatchOrder fills the named order on the market's reference price.
+  rpc MatchOrder(MatchOrderRequest) returns (MatchOrderResponse);
+  // WithdrawFast moves an amount of USD out of the caller's wallet, on the fast path.
+  rpc WithdrawFast(WithdrawFastRequest) returns (WithdrawFastResponse);
+  // PlaceLotOrder places an order of the lots named on the market's lot size.
+  rpc PlaceLotOrder(PlaceLotOrderRequest) returns (PlaceLotOrderResponse);
+  // ReportFiles is the bytes of the report named, by its stored name.
+  rpc ReportFiles(ReportFilesRequest) returns (ReportFilesResponse);
+  // TradesRawCsv is the caller's trades as CSV, each cell as it is stored.
+  rpc TradesRawCsv(TradesRawCsvRequest) returns (TradesRawCsvResponse);
+  // ImportBundle stores the entries of a bundle by the names they carry.
+  rpc ImportBundle(ImportBundleRequest) returns (ImportBundleResponse);
+  // WatchOrders is the stream of the named user's order updates.
+  rpc WatchOrders(WatchOrdersRequest) returns (stream WatchOrdersResponse);
 }
 
 message ListMarketsRequest {
@@ -79,4 +239,452 @@ message UserOrdersRequest {
 
 message UserOrdersResponse {
   repeated Order orders = 1;
+}
+
+message MarketsByAssetsRequest {
+  repeated string assets = 1 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 16
+    items: { string: { min_len: 1, max_len: 8 } }
+  }];
+}
+
+message MarketsByAssetsResponse {
+  repeated Market markets = 1;
+}
+
+message SettlementPriceRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 16 }];
+}
+
+message SettlementPriceResponse {
+  vcx.common.v1.Decimal value = 1;
+}
+
+message HighPriceRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 16 }];
+}
+
+message HighPriceResponse {
+  vcx.common.v1.Decimal value = 1;
+}
+
+message ListTradesRequest {
+  string symbol = 1 [(buf.validate.field).string.max_len = 16];
+  TradeOrderBy order_by = 2 [(buf.validate.field).enum.defined_only = true];
+  SortDirection sort_dir = 3 [(buf.validate.field).enum.defined_only = true];
+  int32 limit = 4 [(buf.validate.field).int32 = { gte: 0, lte: 100000 }];
+  int32 offset = 5 [(buf.validate.field).int32 = { gte: 0, lte: 100000 }];
+}
+
+message ListTradesResponse {
+  repeated Trade trades = 1;
+}
+
+message TradesNamedRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 16 }];
+  Side side = 2 [(buf.validate.field).enum = { defined_only: true, in: [1, 2] }];
+  int32 limit = 3 [(buf.validate.field).int32 = { gte: 0, lte: 100000 }];
+  int32 offset = 4 [(buf.validate.field).int32 = { gte: 0, lte: 100000 }];
+}
+
+message TradesNamedResponse {
+  repeated Trade trades = 1;
+}
+
+message MyWalletRequest {}
+
+message MyWalletResponse {
+  repeated Wallet wallets = 1;
+}
+
+message MyLedgerRequest {
+  string asset = 1 [(buf.validate.field).string.max_len = 8];
+  int32 limit = 2 [(buf.validate.field).int32 = { gte: 0, lte: 100000 }];
+  int32 offset = 3 [(buf.validate.field).int32 = { gte: 0, lte: 100000 }];
+}
+
+message MyLedgerResponse {
+  repeated LedgerEntry entries = 1;
+}
+
+message WalletsRequest {
+  string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message WalletsResponse {
+  repeated Wallet wallets = 1;
+}
+
+message MyOrdersRequest {}
+
+message MyOrdersResponse {
+  repeated Order orders = 1;
+}
+
+message GetOrderRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message GetOrderResponse {
+  Order order = 1;
+}
+
+message OrderByReferenceRequest {
+  string reference = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message OrderByReferenceResponse {
+  Order order = 1;
+}
+
+message OrdersAmongRequest {
+  repeated string ids = 1 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 100
+    items: { string: { min_len: 1, max_len: 64 } }
+  }];
+}
+
+message OrdersAmongResponse {
+  repeated Order orders = 1;
+}
+
+message TickPricesRequest {}
+
+message TickPricesResponse {
+  repeated Market markets = 1;
+}
+
+message DepositRequest {
+  string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+  string amount = 2 [(buf.validate.field).string = { min_len: 1, max_len: 32, pattern: "^-?[0-9]+(\\.[0-9]{1,8})?$" }];
+}
+
+message DepositResponse {
+  repeated Wallet wallets = 1;
+}
+
+message WithdrawRequest {
+  string amount = 1 [(buf.validate.field).string = { min_len: 1, max_len: 32, pattern: "^-?[0-9]+(\\.[0-9]{1,8})?$" }];
+}
+
+message WithdrawResponse {
+  repeated Wallet wallets = 1;
+}
+
+message PlaceOrderRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 16 }];
+  Side side = 2 [(buf.validate.field).enum = { defined_only: true, in: [1, 2] }];
+  OrderType type = 3 [(buf.validate.field).enum = { defined_only: true, in: [1, 2] }];
+  string limit_price = 4 [(buf.validate.field).string = { min_len: 1, max_len: 32, pattern: "^-?[0-9]+(\\.[0-9]{1,8})?$" }];
+  string quantity = 5 [(buf.validate.field).string = { min_len: 1, max_len: 32, pattern: "^-?[0-9]+(\\.[0-9]{1,8})?$" }];
+  optional string memo = 6 [(buf.validate.field).string.max_len = 140];
+  // The order's owner: read on a call that carries the run's internal token alone.
+  optional string owner_id = 7 [(buf.validate.field).string.max_len = 64];
+}
+
+message PlaceOrderResponse {
+  Order order = 1;
+}
+
+message BuyAtMarketRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 16 }];
+  string quantity = 2 [(buf.validate.field).string = { min_len: 1, max_len: 32, pattern: "^[0-9]+(\\.[0-9]{1,8})?$" }];
+}
+
+message BuyAtMarketResponse {
+  Order order = 1;
+}
+
+message UpdateOrderRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+  string memo = 2 [(buf.validate.field).string.max_len = 140];
+}
+
+message UpdateOrderResponse {
+  Order order = 1;
+}
+
+message ReplaceOrderMemoRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+  string memo = 2 [(buf.validate.field).string.max_len = 140];
+}
+
+message ReplaceOrderMemoResponse {
+  Order order = 1;
+}
+
+message PatchOrderRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+  // The body as it was sent, applied to the order.
+  bytes body = 2 [(buf.validate.field).bytes.max_len = 4096];
+}
+
+message PatchOrderResponse {
+  Order order = 1;
+}
+
+message CancelOrderRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message CancelOrderResponse {
+  Order order = 1;
+}
+
+message SettleOrderRequest {
+  string order_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+  string tick_id = 2 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message SettleOrderResponse {
+  Order order = 1;
+}
+
+message ConvertExactRequest {
+  string asset = 1 [(buf.validate.field).string = { min_len: 1, max_len: 8 }];
+  string amount = 2 [(buf.validate.field).string = { min_len: 1, max_len: 32, pattern: "^-?[0-9]+(\\.[0-9]{1,8})?$" }];
+}
+
+message ConvertExactResponse {
+  vcx.common.v1.Decimal value = 1;
+}
+
+message ListReportsRequest {}
+
+message ListReportsResponse {
+  repeated Report reports = 1;
+}
+
+message GetReportRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message GetReportResponse {
+  Report report = 1;
+}
+
+message ReportFileRequest {
+  string name = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message ReportFileResponse {
+  string kind = 1;
+  bytes content = 2;
+}
+
+message TradesCsvRequest {
+  string symbol = 1 [(buf.validate.field).string.max_len = 16];
+}
+
+message TradesCsvResponse {
+  bytes content = 1;
+}
+
+message TradesJsonRequest {
+  string symbol = 1 [(buf.validate.field).string.max_len = 16];
+}
+
+message TradesJsonResponse {
+  bytes content = 1;
+}
+
+message ImportBundleCheckedRequest {
+  bytes bundle = 1 [(buf.validate.field).bytes.max_len = 1048576];
+}
+
+message ImportBundleCheckedResponse {
+  uint32 entries = 1;
+}
+
+message OrderLookupRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message OrderLookupResponse {
+  Order order = 1;
+}
+
+message TradeHistoryRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+  Side side = 2 [(buf.validate.field).enum = { defined_only: true, in: [1, 2] }];
+}
+
+message TradeHistoryResponse {
+  repeated Trade trades = 1;
+}
+
+message SearchMarketsRequest {
+  string q = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message SearchMarketsResponse {
+  repeated Market markets = 1;
+}
+
+message TradesSortedRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 32 }];
+  string sort_by = 2 [(buf.validate.field).string = { min_len: 1, max_len: 160 }];
+  SortDirection sort_dir = 3 [(buf.validate.field).enum.defined_only = true];
+}
+
+message TradesSortedResponse {
+  repeated Trade trades = 1;
+}
+
+message VolumeForRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message VolumeForResponse {
+  vcx.common.v1.Decimal value = 1;
+}
+
+message FeesPaidRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message FeesPaidResponse {
+  vcx.common.v1.Decimal value = 1;
+}
+
+message OrdersByIdsRequest {
+  repeated string ids = 1 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 100
+    items: { string: { min_len: 1, max_len: 64 } }
+  }];
+}
+
+message OrdersByIdsResponse {
+  repeated Order orders = 1;
+}
+
+message WalletOfRequest {
+  string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message WalletOfResponse {
+  repeated Wallet wallets = 1;
+}
+
+message OrderDetailsRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message OrderDetailsResponse {
+  Order order = 1;
+}
+
+message AllTradesRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 32 }];
+  int32 limit = 2 [(buf.validate.field).int32 = { gte: 0, lte: 1000000 }];
+}
+
+message AllTradesResponse {
+  repeated Trade trades = 1;
+}
+
+message ConvertRequest {
+  string asset = 1 [(buf.validate.field).string = { min_len: 1, max_len: 8 }];
+  double amount = 2 [(buf.validate.field).double = { gte: -1000000000000, lte: 1000000000000 }];
+}
+
+message ConvertResponse {
+  vcx.common.v1.Decimal value = 1;
+}
+
+message SetReferencePriceRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 16 }];
+  string price = 2 [(buf.validate.field).string = { min_len: 1, max_len: 32, pattern: "^-?[0-9]+(\\.[0-9]{1,8})?$" }];
+}
+
+message SetReferencePriceResponse {
+  Market market = 1;
+}
+
+message CreditWalletRequest {
+  string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+  string amount = 2 [(buf.validate.field).string = { min_len: 1, max_len: 32, pattern: "^-?[0-9]+(\\.[0-9]{1,8})?$" }];
+}
+
+message CreditWalletResponse {
+  repeated Wallet wallets = 1;
+}
+
+message PayoutRequest {
+  string amount = 1 [(buf.validate.field).string = { min_len: 1, max_len: 32, pattern: "^-?[0-9]+(\\.[0-9]{1,8})?$" }];
+}
+
+message PayoutResponse {
+  repeated Wallet wallets = 1;
+}
+
+message QuickBuyRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 16 }];
+  string quantity = 2 [(buf.validate.field).string = { min_len: 1, max_len: 32, pattern: "^-?[0-9]+(\\.[0-9]{1,8})?$" }];
+  string price = 3 [(buf.validate.field).string = { min_len: 1, max_len: 32, pattern: "^-?[0-9]+(\\.[0-9]{1,8})?$" }];
+}
+
+message QuickBuyResponse {
+  Order order = 1;
+}
+
+message MatchOrderRequest {
+  string order_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message MatchOrderResponse {
+  Order order = 1;
+}
+
+message WithdrawFastRequest {
+  string amount = 1 [(buf.validate.field).string = { min_len: 1, max_len: 32, pattern: "^-?[0-9]+(\\.[0-9]{1,8})?$" }];
+}
+
+message WithdrawFastResponse {
+  repeated Wallet wallets = 1;
+}
+
+message PlaceLotOrderRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 16 }];
+  Side side = 2 [(buf.validate.field).enum = { defined_only: true, in: [1, 2] }];
+  int32 lots = 3 [(buf.validate.field).int32 = { gte: 1, lte: 1000000 }];
+}
+
+message PlaceLotOrderResponse {
+  Order order = 1;
+}
+
+message ReportFilesRequest {
+  string name = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message ReportFilesResponse {
+  bytes content = 1;
+}
+
+message TradesRawCsvRequest {
+  string symbol = 1 [(buf.validate.field).string.max_len = 16];
+}
+
+message TradesRawCsvResponse {
+  bytes content = 1;
+}
+
+message ImportBundleRequest {
+  bytes bundle = 1 [(buf.validate.field).bytes.max_len = 1048576];
+}
+
+message ImportBundleResponse {
+  uint32 entries = 1;
+}
+
+message WatchOrdersRequest {
+  string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message WatchOrdersResponse {
+  Order order = 1;
 }
