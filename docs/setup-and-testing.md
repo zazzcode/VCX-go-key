@@ -31,7 +31,7 @@ Every Go command below runs from the root of the repository with `GOWORK=off`, u
 GOWORK=off go tool start
 ```
 
-It builds the four binaries, starts the engines, then the three services and the gateway, and prints where each listens and the three files it made for a person who would call a service directly: the authority's certificate, and a tool's certificate with its key. **Ctrl-C stops the lab.** The command exits 0 when no process, no directory and no certificate file is left, and 1 otherwise, saying what the stop left.
+It builds the four binaries, starts the engines, then the three services and the gateway, and prints where each listens and the three files it made for a person who would call a service directly: the authority's certificate, and a tool's certificate with its key. **Ctrl-C stops the lab.** The command exits 0 when no process, no directory and no certificate file is left, and 1 otherwise, saying what the stop left. The lab starts vulnerable, as `VCX-go` runs: the paragraph "The two modes", under the publication below, says how it is told to run safe.
 
 ## The suites
 
@@ -113,12 +113,12 @@ GOWORK=off go tool publish check -repo . <the tree that was written>
 
 `publish make` builds the tree of `VCX-go` from one commit of the key: it stages the tree, builds, tests and checks the staged tree, and writes nothing unless all pass. `publish check` reads a tree with the publication's rules; `-repo` names the key whose catalogue the rules read. Neither pushes anything. Two publications of one commit give byte-identical trees.
 
-`VCX-go` is produced from the key by a tool that removes five things, and by nothing else: every switch line, the catalogue and the expected findings, the write-up of every scenario, the exploit tests and requests, and the marker on each weak line. That the lead runs each publication after a merge to the key's `main` is the lead's default, awaiting the owner's yes; what the owner decided of the answer key on 2026-12-06 is in [the README](../README.md#two-repositories).
+`VCX-go` is produced from the key by a tool that removes five things, and by nothing else: the files that hold every safe path, the exploit tests and requests among them; the switch line in the start of each process; the catalogue and the expected findings; the write-up of every scenario; and the marker on each weak line. That the lead runs each publication after a merge to the key's `main` is the lead's default, awaiting the owner's yes; what the owner decided of the answer key on 2026-12-06 is in [the README](../README.md#two-repositories).
 
-The swapped copy proves the other wiring of every scenario: a copy of the repository with every switch line swapped, in which every suite passes. It is one test of `internal/labtest`, and it takes minutes:
+**The two modes.** The key runs vulnerable by default, with `VCX_LAB_MODE` unset or `vulnerable`, as `VCX-go` does: every suite above starts the lab so. With `VCX_LAB_MODE=safe` in its environment the lab runs safe, as a whole, with every safe path in place; any other value ends each process before it listens, naming the value. `VCX-go` does not read the variable and has the one mode. The other mode is proven by one command, which runs every suite again with the variable set to it in the environment of the lab. It is one test of `internal/labtest`, and it takes minutes (487, 463 and 481 seconds in its three runs):
 
 ```sh
-cd internal/labtest && GOWORK=off go test -tags swapped -count=1 -timeout 90m -run '^TestEverySuitePassesInACopyWithEverySwitchLineSwapped$' -v .
+cd internal/labtest && GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabVulnerable$' -v .
 ```
 
 ## A person's gRPC call

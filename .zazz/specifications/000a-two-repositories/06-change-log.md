@@ -26,6 +26,7 @@
 - [2026-12-07 — A counterpart's proof is key-only too; the check's eighth rule](#2026-12-07--a-counterparts-proof-is-key-only-too-the-checks-eighth-rule)
 - [2026-12-16 — `VCX-go` is on GitHub: nine places say so, and two rules stay](#2026-12-16--vcx-go-is-on-github-nine-places-say-so-and-two-rules-stay)
 - [2026-12-16 — The sentences of the same class say so: `VCX-go` on GitHub since 2026-12-08, and the first publication the exception](#2026-12-16--the-sentences-of-the-same-class-say-so-vcx-go-on-github-since-2026-12-08-and-the-first-publication-the-exception)
+- [2026-12-16 — The switch takes the place of the commented line: 001a-the-switch](#2026-12-16--the-switch-takes-the-place-of-the-commented-line-001a-the-switch)
 
 ## 13. Implementation And Review Change Log
 
@@ -320,6 +321,25 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 - **Left as it stands:** [AC17](03-criteria-and-tests.md#62-carried-into-later-steps)'s last clause, "once `VCX-go` exists on GitHub" — a conditional that is met, and dated in its own line by AC17's boundary.
 
 **Verification Impact.** No acceptance criterion changes. AC17 here and AC9 in 005 ask what they asked, and each from where its rule names since 2026-12-08; no suite is run by this entry. Before the commit, on each of the fifteen documents changed: the lead's doc-check, clean of hygiene, links and sizes, its group of words listing what it listed before the entry; `GOWORK=off go tool size check` exit 0 from the root; `git diff --check` exit 0. The clone check and the push are the lead's.
+
+### 2026-12-16 — The switch takes the place of the commented line: 001a-the-switch
+
+**Source.** The owner's words of 2026-12-16, in chat, from 15:30Z to 16:05Z, and their word of 2026-12-17 in the console on which of the two modes is the default, both in [001a-the-switch](../001a-the-switch/01-reading-and-scope.md#1b-the-owners-words-and-what-they-settle); its record, [001a-the-switch](../001a-the-switch/README.md), which the owner merged as pull request #12 on 2026-12-16 and which corrects itself against what was built; and its D-11, whose first table names this specification among the documents of the contract. The revisions are made by the builder of its documents, phase 7 of the record, on `phase-1a-the-switch-code`, on 2026-12-17 by UTC.
+
+**Changed Sections.** [The index](README.md), §0. [Part 1](01-reading-and-scope.md): §1.a, the last bullet of §1.b, §1.c, the table of §1.d, INVARIANT 1 and INVARIANT 3, retitled. [Part 2](02-decisions-and-rules.md): D-1, D-2, D-3, D-4 (retitled), D-6, D-7, D-9, D-10, D-12's step 4, D-13's rule 3, D-15's rows on `internal/launcher/marks/` and on the harness's file (one row renamed and one added, a safe path's file), D-20's two words, and halt condition 5. [Part 3](03-criteria-and-tests.md): AC7, AC10, AC11, AC14, AC15, AC16, AC18, AC19 and §7. [Part 4](04-execution-sequence.md): §8.2's rows for Step 1's phase 7, for Step 2 and for Step 3, its paragraph on the pattern, and §8.5's rows for the implementation plan, the security model, the testing strategy and the two agent definitions. [Part 5](05-completion-and-prompt.md): one dated paragraph above the lead's defaults. This section and its line in the Contents. Two headings keep the words of 2026-12-06's record — those of D-3 and D-7 — for documents outside this folder link to their anchors, 001a's own part 2 among them, and this change rewrites none of those: each decision says so in its first sentence, and the lead may retitle them when those documents are revised.
+
+**Rationale.** This specification fixes the text of a switch line, and a builder and the tool read it as the code reads it. Since 001a-the-switch no line is commented: the switch line is one live line in the start of each process, a row's swap is its safe path in a key-only file, and both modes are proven by two runs. Where the text said otherwise it is revised in place; a rule that stays a rule is kept, and what a step did is left as the record of it.
+
+**Summary.**
+
+- **A switch line** is one physical line of live code in the start of a process, a plain assignment whose line comment is exactly `//switch`; the publication drops it whole (D-12, step 4) and the check's rule 3 refuses one in the published tree. No scenario ID stands on it: in a file the publication keeps an ID is on the sink marker, and on the `//lint:ignore` over it, alone (D-6).
+- **A safe path** is a row's own code that runs with the lab safe, in a key-only file: a method of the key-only type over the handlers, or the hardened value on the value the start assembles. Where it stands per row is D-2, in the forms it always had; what it does is D-3's three cases, unchanged; D-9 keeps invariant 12's meaning once the lab runs safe; D-4 says that nothing is a comment and both paths are code.
+- **The two modes** replace both wirings and the swapped copy: every suite runs twice, the second run by one command of the harness with the variable set in the environment of the lab; the tag `swapped`, the constant `Swapped` and the copy are gone, and `VCX-go` has one mode (D-7; AC10, AC14, AC15, AC18; §7). Which mode is the default is the owner's, as the Source says, and is written in D-4 and in INVARIANT 3.
+- **The catalogue's `sites`** name the key-only files that hold a row's safe paths, and the ground-truth check counts the switch lines by the starts; D-15 lists the file that holds a safe path among the key-only files (AC16).
+- **The plan's words** gain "safe path" and lose "pair" (D-10).
+- **Left as they stand, each a record of what a step or this pull request did**: §8.1, §8.3 and §8.4, the entries of this log before this one, INVARIANT 5, D-11, AC2 and AC4, §9, §10 and §12; and the list of lead's defaults in part 5, under its dated paragraph. 002a to 002d and 003 say what §8.3 lists until each is revised whole on its own branch, each with a dated note since 001a-the-switch.
+
+**Verification Impact.** No criterion of this pull request changes its command, and none is verified here: AC7, AC10, AC11, AC14, AC15, AC16, AC18 and AC19 are carried into later steps and read as 001a-the-switch built them — AC14 and AC15 by its AC8, AC10 and AC16 by its AC3 and AC10, AC18 into Step 2b and Step 3 as before. Before the commit, on 2026-12-17 by UTC, on each of the seven files of this folder: the lead's doc-check, its hygiene, links and sizes clean, its group of words naming what it named on `main` and nothing more; `GOWORK=off go tool size check` exit 0 from the root. The clone check and the push are the lead's.
 
 ---
 

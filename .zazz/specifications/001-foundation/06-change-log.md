@@ -37,6 +37,7 @@
 - [2026-12-16 — Step 1's last commit before its merge recorded: a stop that loses no race with the end of a process; the two scans of the layout dated](#2026-12-16--step-1s-last-commit-before-its-merge-recorded-a-stop-that-loses-no-race-with-the-end-of-a-process-the-two-scans-of-the-layout-dated)
 - [2026-12-16 — The review of the whole branch: one rock, three pebbles and one sand closed in the pull request after pull request 3](#2026-12-16--the-review-of-the-whole-branch-one-rock-three-pebbles-and-one-sand-closed-in-the-pull-request-after-pull-request-3)
 - [2026-12-16 — The sentences of the same class closed, and five small things: the second run of cures in the pull request after pull request 3](#2026-12-16--the-sentences-of-the-same-class-closed-and-five-small-things-the-second-run-of-cures-in-the-pull-request-after-pull-request-3)
+- [2026-12-16 — The switch takes the place of the commented line: the entries on the pattern switch line and the swapped copy are a record](#2026-12-16--the-switch-takes-the-place-of-the-commented-line-the-entries-on-the-pattern-switch-line-and-the-swapped-copy-are-a-record)
 
 ## 13. Implementation And Review Change Log
 
@@ -691,6 +692,18 @@ Accepted steering, QA/UAT findings, PR review feedback, or implementation-discov
 **For the owner.** Two rulings of the lead's of 2026-12-16 await the owner's yes, each with recommend yes: that nothing runs on `VCX-go` on GitHub until a publication carries its workflows; and that the first publication was an exception to the lead's default — that each publication follows a merge to the key's `main` and is made from a clean clone at its tip — made from the branch by the owner's word of 2026-12-08. Each is written as the lead's, never as the owner's decision; the default itself is not changed.
 
 **Verification Impact.** No acceptance criterion changes. Each commit names its checks in the Step 1 run log: before each, `git diff --check` exit 0, `GOWORK=off go tool size check` exit 0 and the lead's doc-check over each document changed, its hygiene, links and sizes clean, its group of words naming what it named before the run; before the last, from `tools/parity` with `GOWORK=off`, `gofmt -l .` empty, `go vet ./...` exit 0, `staticcheck ./...` exit 0 and `go test -race -count=1 ./...` exit 0. The clone check of the head and the push are the lead's.
+
+### 2026-12-16 — The switch takes the place of the commented line: the entries on the pattern switch line and the swapped copy are a record
+
+**Source.** [001a-the-switch](../001a-the-switch/README.md), on the owner's words of 2026-12-16 and of 2026-12-17 on which of the two modes is the default, merged as pull request #12 on 2026-12-16; its D-11 names this log among the documents of the contract. Its code was built from 2026-12-16 22:53Z to 2026-12-17 00:24Z on `phase-1a-the-switch-code`, in six commits, and what it built is in [its own §13](../001a-the-switch/06-change-log.md#13-implementation-and-review-change-log). This entry is written by the builder of its documents, on 2026-12-17 by UTC.
+
+**Changed Sections.** This entry and its line in the Contents. No other section of this specification: its parts 1 to 5 stand as Step 1's branch wrote them, and are revised on the branch that builds on what they describe.
+
+**Rationale.** The entries of 2026-12-10 and 2026-12-11 on `Swapped`, the swapped copy, the pattern switch line and the job `swapped-copy` record what Step 1 built, and are true as records. None of it stands in the tree since 001a-the-switch, and a reader who stopped at those entries would look for a copy that is no longer made.
+
+**Summary.** Since 001a-the-switch no line is commented. The key runs vulnerable by default (`VCX_LAB_MODE` unset or `vulnerable`) and safe as a whole with `VCX_LAB_MODE=safe`; each process reads the variable once, at its start. The switch line is one live line in the start of each process, `options = api.WithSafePaths(options, labconfig.Environ()) //switch`, which the publication removes whole; each row's safe path is code in a key-only file. The pattern's safe paths are the key-only files `safe_paths.go` of the four packages a start names. Every suite runs twice: the second run is `TestEverySuitePassesWithTheLabVulnerable` of `internal/labtest`, key-only, which sets the variable in its own environment, and the workflow runs it in the job `vulnerable-mode`, where `swapped-copy` stood. The build tag `swapped`, the constant `Swapped`, `SwappedCopy` and their tests are deleted, and the harness no longer reads `internal/launcher/marks`, which the publication and `tools/scenario` read.
+
+**Verification Impact.** No acceptance criterion of this specification is edited here, and none is verified by this entry: AC22 and AC26 were proved on the tree as it stood and stand as dated proofs. The command of the other mode, `cd internal/labtest && GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabVulnerable$' -v .`, ran three times with exit 0 — on 2026-12-16 on the heads of the record's phases 3 and 4, and on 2026-12-17 on the head of its phase 6 — in 487, 463 and 481 seconds, each run in the Step 1 run log. Before this entry's commit: the lead's doc-check over this file, its hygiene, links and sizes clean; `GOWORK=off go tool size check` exit 0. The clone check and the push are the lead's.
 
 ---
 
