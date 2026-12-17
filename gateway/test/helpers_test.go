@@ -15,6 +15,9 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 
+	"github.com/zazzcode/VCX-go/gateway/graph"
+	"github.com/zazzcode/VCX-go/gateway/rest"
+	"github.com/zazzcode/VCX-go/gateway/server"
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 	"github.com/zazzcode/VCX-go/internal/labtest"
 	"github.com/zazzcode/VCX-go/internal/labtls"
@@ -33,6 +36,16 @@ type running struct {
 	accounts      *accountsStub
 	trading       *tradingStub
 	notifications *notificationsStub
+}
+
+// routeDependencies assembles the value the mux is read from, with the handlers and the resolver of no run: the routes
+// are listed and no backend is called.
+func routeDependencies() server.Dependencies {
+	h := &rest.Handlers{}
+	return server.Dependencies{
+		Routes:   h,
+		Resolver: &graph.Resolver{},
+	}
 }
 
 type startOption func(labconfig.Values)

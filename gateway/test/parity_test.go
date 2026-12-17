@@ -122,7 +122,7 @@ func TestStartedGatewayMatchesSnapshotByIntrospection(t *testing.T) {
 	if err := os.WriteFile(introPath, introJSON, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	_, routes := server.NewMux(server.Dependencies{})
+	_, routes := server.NewMux(routeDependencies())
 	routesBytes, err := json.MarshalIndent(map[string]any{"routes": routes}, "", "  ")
 	if err != nil {
 		t.Fatal(err)

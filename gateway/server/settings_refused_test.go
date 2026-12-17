@@ -10,11 +10,27 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/zazzcode/VCX-go/gateway/graph"
+	"github.com/zazzcode/VCX-go/gateway/rest"
 )
 
-// TestStrictServerTimeouts proves strictServer sets the four HTTP timeouts required by service-communication §2.
+// noClients is the value with the handlers and the resolver of no run: no backend is dialed and no call is answered.
+func noClients() Dependencies {
+	h := &rest.Handlers{}
+	return Dependencies{
+		Routes:        h,
+		Resolver:      &graph.Resolver{},
+		GraphQL:       GraphQLSettings{Limits: StrictQueryLimits},
+		HTTP:          StrictTimeouts,
+		PublicHeaders: true,
+	}
+}
+
+// TestStrictServerTimeouts proves strictServer sets the four HTTP timeouts of the run's hardened value, and none
+// where none is set.
 func TestStrictServerTimeouts(t *testing.T) {
-	srv := strictServer("127.0.0.1:3000", http.NewServeMux())
+	srv := strictServer("127.0.0.1:3000", http.NewServeMux(), StrictTimeouts)
 	if srv.ReadHeaderTimeout != 5*time.Second {
 		t.Errorf("ReadHeaderTimeout = %s, want 5s", srv.ReadHeaderTimeout)
 	}
@@ -27,12 +43,23 @@ func TestStrictServerTimeouts(t *testing.T) {
 	if srv.IdleTimeout != 60*time.Second {
 		t.Errorf("IdleTimeout = %s, want 60s", srv.IdleTimeout)
 	}
+	plain := strictServer("127.0.0.1:3000", http.NewServeMux(), ServerTimeouts{})
+	for name, d := range map[string]time.Duration{
+		"ReadHeaderTimeout": plain.ReadHeaderTimeout,
+		"ReadTimeout":       plain.ReadTimeout,
+		"WriteTimeout":      plain.WriteTimeout,
+		"IdleTimeout":       plain.IdleTimeout,
+	} {
+		if d != 0 {
+			t.Errorf("%s = %s with no timeout set; none was expected", name, d)
+		}
+	}
 }
 
-// TestStrictSettingsRefusesExcessiveAliases proves strictSettings caps aliased root fields. With no clients no caller
-// is an administrator, and an administrator is not needed for the question.
+// TestStrictSettingsRefusesExcessiveAliases proves the run's query settings cap aliased root fields. With no clients no
+// caller is an administrator, and an administrator is not needed for the question.
 func TestStrictSettingsRefusesExcessiveAliases(t *testing.T) {
-	mux, _ := NewMux(Dependencies{})
+	mux, _ := NewMux(noClients())
 	var b strings.Builder
 	b.WriteString("{ ")
 	for i := range 12 {

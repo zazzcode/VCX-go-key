@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"github.com/zazzcode/VCX-go/gateway/clients"
+	"github.com/zazzcode/VCX-go/gateway/graph"
+	"github.com/zazzcode/VCX-go/gateway/rest"
 	"github.com/zazzcode/VCX-go/gateway/server"
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 	"github.com/zazzcode/VCX-go/internal/labnet"
@@ -42,10 +44,27 @@ func main() {
 }
 
 func writeRoutes() error {
-	_, routes := server.NewMux(server.Dependencies{})
+	_, routes := server.NewMux(dependencies(nil))
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")
 	return enc.Encode(map[string]any{"routes": routes})
+}
+
+// dependencies assembles the value the gateway runs with: the REST handlers and the GraphQL resolver, held through the
+// interfaces the mux registers, and each setting that has a row on its own line, as the run sets it. No client is
+// dialed where none is given, and nothing of the value is asked for a call.
+func dependencies(conns *clients.Clients) server.Dependencies {
+	h := &rest.Handlers{Clients: conns}
+	return server.Dependencies{
+		Clients:  conns,
+		Routes:   h,
+		Resolver: &graph.Resolver{Clients: conns},
+		GraphQL: server.GraphQLSettings{
+			Limits: server.StrictQueryLimits,
+		},
+		HTTP:          server.StrictTimeouts,
+		PublicHeaders: true,
+	}
 }
 
 // run is the start of the gateway: the pipe, the settings, the material, the connections to the three services, and the
@@ -92,12 +111,12 @@ func run() (err error) {
 		return err
 	}
 
-	deps := server.Dependencies{Clients: conns}
+	deps := dependencies(conns)
 	deps = server.WithSafePaths(deps, labconfig.Environ()) //switch
 	mux, _ := server.NewMux(deps)
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	serveErr := server.Run(ctx, cfg.Registry[labconfig.Gateway].Port, mux)
+	serveErr := server.Run(ctx, cfg.Registry[labconfig.Gateway].Port, mux, deps.HTTP)
 	return errors.Join(serveErr, conns.Close())
 }

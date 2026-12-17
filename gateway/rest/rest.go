@@ -18,6 +18,118 @@ type Handlers struct {
 	Clients *clients.Clients
 }
 
+// Routes is the gateway's REST surface, one method a route, in the order the mux registers them. The handlers are what
+// the start puts on the value the gateway runs with, and the mux registers what that value holds, so a method replaced
+// on the value is the one that answers.
+type Routes interface {
+	// Lab endpoints
+	Health(w http.ResponseWriter, r *http.Request)
+	Reset(w http.ResponseWriter, r *http.Request)
+
+	// Auth & redirects
+	SignIn(w http.ResponseWriter, r *http.Request)
+	PublicKey(w http.ResponseWriter, r *http.Request)
+	CreateSession(w http.ResponseWriter, r *http.Request)
+	SignOut(w http.ResponseWriter, r *http.Request)
+	Introspect(w http.ResponseWriter, r *http.Request)
+	Resume(w http.ResponseWriter, r *http.Request)
+	WhoAmI(w http.ResponseWriter, r *http.Request)
+	Login(w http.ResponseWriter, r *http.Request)
+	IssueToken(w http.ResponseWriter, r *http.Request)
+	Remember(w http.ResponseWriter, r *http.Request)
+	Refresh(w http.ResponseWriter, r *http.Request)
+	ContinueTo(w http.ResponseWriter, r *http.Request)
+	ContinueAllowlisted(w http.ResponseWriter, r *http.Request)
+	Redirect(w http.ResponseWriter, r *http.Request)
+
+	// Profile & preferences
+	ProfileMe(w http.ResponseWriter, r *http.Request)
+	MeSummary(w http.ResponseWriter, r *http.Request)
+	ReplaceProfile(w http.ResponseWriter, r *http.Request)
+	PatchProfile(w http.ResponseWriter, r *http.Request)
+	FetchAvatar(w http.ResponseWriter, r *http.Request)
+	ImportAvatar(w http.ResponseWriter, r *http.Request)
+	PreferencesCSRFPage(w http.ResponseWriter, r *http.Request)
+	UpdatePreferencesJSON(w http.ResponseWriter, r *http.Request)
+	UpdatePreferencesCSRF(w http.ResponseWriter, r *http.Request)
+	UpdatePreferencesForm(w http.ResponseWriter, r *http.Request)
+
+	// Documents
+	ListDocuments(w http.ResponseWriter, r *http.Request)
+	UploadDocument(w http.ResponseWriter, r *http.Request)
+	UploadDocumentChecked(w http.ResponseWriter, r *http.Request)
+	UploadDocumentLegacy(w http.ResponseWriter, r *http.Request)
+	GetDocument(w http.ResponseWriter, r *http.Request)
+	DocumentByName(w http.ResponseWriter, r *http.Request)
+	DocumentFile(w http.ResponseWriter, r *http.Request)
+	DocumentImage(w http.ResponseWriter, r *http.Request)
+	DocumentView(w http.ResponseWriter, r *http.Request)
+	DocumentFileView(w http.ResponseWriter, r *http.Request)
+
+	// Admin, users, OpenAPI, docs, diagnostics
+	ListUsers(w http.ResponseWriter, r *http.Request)
+	SearchUsers(w http.ResponseWriter, r *http.Request)
+	FilterUsers(w http.ResponseWriter, r *http.Request)
+	CreateUser(w http.ResponseWriter, r *http.Request)
+	AdminListUsers(w http.ResponseWriter, r *http.Request)
+	DirectoryHTML(w http.ResponseWriter, r *http.Request)
+	UsersHTML(w http.ResponseWriter, r *http.Request)
+	RevokeSessions(w http.ResponseWriter, r *http.Request)
+	AdminOpenAPI(w http.ResponseWriter, r *http.Request)
+	PublicOpenAPI(w http.ResponseWriter, r *http.Request)
+	Docs(w http.ResponseWriter, r *http.Request)
+	DocsJSON(w http.ResponseWriter, r *http.Request)
+	Diagnostics(w http.ResponseWriter, r *http.Request)
+	DebugInfo(w http.ResponseWriter, r *http.Request)
+	PprofStub(w http.ResponseWriter, r *http.Request)
+
+	// Status & markets
+	Status(w http.ResponseWriter, r *http.Request)
+	StatusJSON(w http.ResponseWriter, r *http.Request)
+	PublicStatus(w http.ResponseWriter, r *http.Request)
+	Ticker(w http.ResponseWriter, r *http.Request)
+	PartnerTicker(w http.ResponseWriter, r *http.Request)
+	PublicTicker(w http.ResponseWriter, r *http.Request)
+	PublicDiagnostics(w http.ResponseWriter, r *http.Request)
+
+	// Trading
+	AdminDeposit(w http.ResponseWriter, r *http.Request)
+	AdminTickPrices(w http.ResponseWriter, r *http.Request)
+	Withdraw(w http.ResponseWriter, r *http.Request)
+	ReplaceOrderMemo(w http.ResponseWriter, r *http.Request)
+	PatchOrder(w http.ResponseWriter, r *http.Request)
+	ListReports(w http.ResponseWriter, r *http.Request)
+	GetReport(w http.ResponseWriter, r *http.Request)
+	ReportFile(w http.ResponseWriter, r *http.Request)
+	ReportFiles(w http.ResponseWriter, r *http.Request)
+	TradesCSV(w http.ResponseWriter, r *http.Request)
+	TradesJSON(w http.ResponseWriter, r *http.Request)
+	TradesRawCSV(w http.ResponseWriter, r *http.Request)
+	ImportBundle(w http.ResponseWriter, r *http.Request)
+	ImportBundleChecked(w http.ResponseWriter, r *http.Request)
+
+	// Announcements
+	ListAnnouncements(w http.ResponseWriter, r *http.Request)
+	GetAnnouncement(w http.ResponseWriter, r *http.Request)
+	AnnouncementHTML(w http.ResponseWriter, r *http.Request)
+	AnnouncementPage(w http.ResponseWriter, r *http.Request)
+	BroadcastAnnouncement(w http.ResponseWriter, r *http.Request)
+	NotifyAnnouncement(w http.ResponseWriter, r *http.Request)
+	SendAnnouncement(w http.ResponseWriter, r *http.Request)
+
+	// Deliveries, webhooks, and alerts
+	ListDeliveries(w http.ResponseWriter, r *http.Request)
+	PreviewWebhook(w http.ResponseWriter, r *http.Request)
+	ImportAlerts(w http.ResponseWriter, r *http.Request)
+	ImportAlertsFromURL(w http.ResponseWriter, r *http.Request)
+	FetchAlerts(w http.ResponseWriter, r *http.Request)
+	ImportAlertsGzip(w http.ResponseWriter, r *http.Request)
+	ImportAlertsGzipLimited(w http.ResponseWriter, r *http.Request)
+}
+
+// The gateway's handlers are one implementation of its REST surface.
+var _ Routes = (*Handlers)(nil)
+
 // errorBody is VCX-nestjs's REST error payload.
 type errorBody struct {
 	StatusCode int    `json:"statusCode"`
