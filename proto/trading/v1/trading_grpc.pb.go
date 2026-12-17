@@ -19,8 +19,59 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Trading_ListMarkets_FullMethodName = "/vcx.trading.v1.Trading/ListMarkets"
-	Trading_UserOrders_FullMethodName  = "/vcx.trading.v1.Trading/UserOrders"
+	Trading_ListMarkets_FullMethodName         = "/vcx.trading.v1.Trading/ListMarkets"
+	Trading_UserOrders_FullMethodName          = "/vcx.trading.v1.Trading/UserOrders"
+	Trading_MarketsByAssets_FullMethodName     = "/vcx.trading.v1.Trading/MarketsByAssets"
+	Trading_SettlementPrice_FullMethodName     = "/vcx.trading.v1.Trading/SettlementPrice"
+	Trading_HighPrice_FullMethodName           = "/vcx.trading.v1.Trading/HighPrice"
+	Trading_ListTrades_FullMethodName          = "/vcx.trading.v1.Trading/ListTrades"
+	Trading_TradesNamed_FullMethodName         = "/vcx.trading.v1.Trading/TradesNamed"
+	Trading_MyWallet_FullMethodName            = "/vcx.trading.v1.Trading/MyWallet"
+	Trading_MyLedger_FullMethodName            = "/vcx.trading.v1.Trading/MyLedger"
+	Trading_Wallets_FullMethodName             = "/vcx.trading.v1.Trading/Wallets"
+	Trading_MyOrders_FullMethodName            = "/vcx.trading.v1.Trading/MyOrders"
+	Trading_GetOrder_FullMethodName            = "/vcx.trading.v1.Trading/GetOrder"
+	Trading_OrderByReference_FullMethodName    = "/vcx.trading.v1.Trading/OrderByReference"
+	Trading_OrdersAmong_FullMethodName         = "/vcx.trading.v1.Trading/OrdersAmong"
+	Trading_TickPrices_FullMethodName          = "/vcx.trading.v1.Trading/TickPrices"
+	Trading_Deposit_FullMethodName             = "/vcx.trading.v1.Trading/Deposit"
+	Trading_Withdraw_FullMethodName            = "/vcx.trading.v1.Trading/Withdraw"
+	Trading_PlaceOrder_FullMethodName          = "/vcx.trading.v1.Trading/PlaceOrder"
+	Trading_BuyAtMarket_FullMethodName         = "/vcx.trading.v1.Trading/BuyAtMarket"
+	Trading_UpdateOrder_FullMethodName         = "/vcx.trading.v1.Trading/UpdateOrder"
+	Trading_ReplaceOrderMemo_FullMethodName    = "/vcx.trading.v1.Trading/ReplaceOrderMemo"
+	Trading_PatchOrder_FullMethodName          = "/vcx.trading.v1.Trading/PatchOrder"
+	Trading_CancelOrder_FullMethodName         = "/vcx.trading.v1.Trading/CancelOrder"
+	Trading_SettleOrder_FullMethodName         = "/vcx.trading.v1.Trading/SettleOrder"
+	Trading_ConvertExact_FullMethodName        = "/vcx.trading.v1.Trading/ConvertExact"
+	Trading_ListReports_FullMethodName         = "/vcx.trading.v1.Trading/ListReports"
+	Trading_GetReport_FullMethodName           = "/vcx.trading.v1.Trading/GetReport"
+	Trading_ReportFile_FullMethodName          = "/vcx.trading.v1.Trading/ReportFile"
+	Trading_TradesCsv_FullMethodName           = "/vcx.trading.v1.Trading/TradesCsv"
+	Trading_TradesJson_FullMethodName          = "/vcx.trading.v1.Trading/TradesJson"
+	Trading_ImportBundleChecked_FullMethodName = "/vcx.trading.v1.Trading/ImportBundleChecked"
+	Trading_OrderLookup_FullMethodName         = "/vcx.trading.v1.Trading/OrderLookup"
+	Trading_TradeHistory_FullMethodName        = "/vcx.trading.v1.Trading/TradeHistory"
+	Trading_SearchMarkets_FullMethodName       = "/vcx.trading.v1.Trading/SearchMarkets"
+	Trading_TradesSorted_FullMethodName        = "/vcx.trading.v1.Trading/TradesSorted"
+	Trading_VolumeFor_FullMethodName           = "/vcx.trading.v1.Trading/VolumeFor"
+	Trading_FeesPaid_FullMethodName            = "/vcx.trading.v1.Trading/FeesPaid"
+	Trading_OrdersByIds_FullMethodName         = "/vcx.trading.v1.Trading/OrdersByIds"
+	Trading_WalletOf_FullMethodName            = "/vcx.trading.v1.Trading/WalletOf"
+	Trading_OrderDetails_FullMethodName        = "/vcx.trading.v1.Trading/OrderDetails"
+	Trading_AllTrades_FullMethodName           = "/vcx.trading.v1.Trading/AllTrades"
+	Trading_Convert_FullMethodName             = "/vcx.trading.v1.Trading/Convert"
+	Trading_SetReferencePrice_FullMethodName   = "/vcx.trading.v1.Trading/SetReferencePrice"
+	Trading_CreditWallet_FullMethodName        = "/vcx.trading.v1.Trading/CreditWallet"
+	Trading_Payout_FullMethodName              = "/vcx.trading.v1.Trading/Payout"
+	Trading_QuickBuy_FullMethodName            = "/vcx.trading.v1.Trading/QuickBuy"
+	Trading_MatchOrder_FullMethodName          = "/vcx.trading.v1.Trading/MatchOrder"
+	Trading_WithdrawFast_FullMethodName        = "/vcx.trading.v1.Trading/WithdrawFast"
+	Trading_PlaceLotOrder_FullMethodName       = "/vcx.trading.v1.Trading/PlaceLotOrder"
+	Trading_ReportFiles_FullMethodName         = "/vcx.trading.v1.Trading/ReportFiles"
+	Trading_TradesRawCsv_FullMethodName        = "/vcx.trading.v1.Trading/TradesRawCsv"
+	Trading_ImportBundle_FullMethodName        = "/vcx.trading.v1.Trading/ImportBundle"
+	Trading_WatchOrders_FullMethodName         = "/vcx.trading.v1.Trading/WatchOrders"
 )
 
 // TradingClient is the client API for Trading service.
@@ -33,6 +84,108 @@ type TradingClient interface {
 	ListMarkets(ctx context.Context, in *ListMarketsRequest, opts ...grpc.CallOption) (*ListMarketsResponse, error)
 	// UserOrders is the orders placed by the named user; called by the gateway when resolving User.orders.
 	UserOrders(ctx context.Context, in *UserOrdersRequest, opts ...grpc.CallOption) (*UserOrdersResponse, error)
+	// MarketsByAssets is the markets whose base or quote asset is one of those named.
+	MarketsByAssets(ctx context.Context, in *MarketsByAssetsRequest, opts ...grpc.CallOption) (*MarketsByAssetsResponse, error)
+	// SettlementPrice is the price the last trade of the market settled at.
+	SettlementPrice(ctx context.Context, in *SettlementPriceRequest, opts ...grpc.CallOption) (*SettlementPriceResponse, error)
+	// HighPrice is the highest price a trade of the market made.
+	HighPrice(ctx context.Context, in *HighPriceRequest, opts ...grpc.CallOption) (*HighPriceResponse, error)
+	// ListTrades is the trades of a market, in the order named, within the page asked for.
+	ListTrades(ctx context.Context, in *ListTradesRequest, opts ...grpc.CallOption) (*ListTradesResponse, error)
+	// TradesNamed is the trades of a market on one side, by named values.
+	TradesNamed(ctx context.Context, in *TradesNamedRequest, opts ...grpc.CallOption) (*TradesNamedResponse, error)
+	// MyWallet is the caller's wallets.
+	MyWallet(ctx context.Context, in *MyWalletRequest, opts ...grpc.CallOption) (*MyWalletResponse, error)
+	// MyLedger is the caller's ledger, of one asset when named.
+	MyLedger(ctx context.Context, in *MyLedgerRequest, opts ...grpc.CallOption) (*MyLedgerResponse, error)
+	// Wallets is the named user's wallets.
+	Wallets(ctx context.Context, in *WalletsRequest, opts ...grpc.CallOption) (*WalletsResponse, error)
+	// MyOrders is the caller's orders.
+	MyOrders(ctx context.Context, in *MyOrdersRequest, opts ...grpc.CallOption) (*MyOrdersResponse, error)
+	// GetOrder is the caller's order by its identifier.
+	GetOrder(ctx context.Context, in *GetOrderRequest, opts ...grpc.CallOption) (*GetOrderResponse, error)
+	// OrderByReference is the caller's order by its reference.
+	OrderByReference(ctx context.Context, in *OrderByReferenceRequest, opts ...grpc.CallOption) (*OrderByReferenceResponse, error)
+	// OrdersAmong is the caller's orders among the identifiers named.
+	OrdersAmong(ctx context.Context, in *OrdersAmongRequest, opts ...grpc.CallOption) (*OrdersAmongResponse, error)
+	// TickPrices moves every market by one tick, in one transaction.
+	TickPrices(ctx context.Context, in *TickPricesRequest, opts ...grpc.CallOption) (*TickPricesResponse, error)
+	// Deposit credits the named user's wallet.
+	Deposit(ctx context.Context, in *DepositRequest, opts ...grpc.CallOption) (*DepositResponse, error)
+	// Withdraw moves an amount of USD out of the caller's wallet, within the balance and the daily limit.
+	Withdraw(ctx context.Context, in *WithdrawRequest, opts ...grpc.CallOption) (*WithdrawResponse, error)
+	// PlaceOrder places an order for its owner: the caller, or the user the system names.
+	PlaceOrder(ctx context.Context, in *PlaceOrderRequest, opts ...grpc.CallOption) (*PlaceOrderResponse, error)
+	// BuyAtMarket places a market buy for the caller, at the market's reference price.
+	BuyAtMarket(ctx context.Context, in *BuyAtMarketRequest, opts ...grpc.CallOption) (*BuyAtMarketResponse, error)
+	// UpdateOrder sets the memo of the caller's order.
+	UpdateOrder(ctx context.Context, in *UpdateOrderRequest, opts ...grpc.CallOption) (*UpdateOrderResponse, error)
+	// ReplaceOrderMemo sets the memo of the caller's order from the fields of the body named.
+	ReplaceOrderMemo(ctx context.Context, in *ReplaceOrderMemoRequest, opts ...grpc.CallOption) (*ReplaceOrderMemoResponse, error)
+	// PatchOrder changes the caller's order by the body sent.
+	PatchOrder(ctx context.Context, in *PatchOrderRequest, opts ...grpc.CallOption) (*PatchOrderResponse, error)
+	// CancelOrder cancels the caller's open order and refunds what it held.
+	CancelOrder(ctx context.Context, in *CancelOrderRequest, opts ...grpc.CallOption) (*CancelOrderResponse, error)
+	// SettleOrder fills the named order on the named tick, once.
+	SettleOrder(ctx context.Context, in *SettleOrderRequest, opts ...grpc.CallOption) (*SettleOrderResponse, error)
+	// ConvertExact changes an amount of one asset into dollars, in decimal arithmetic.
+	ConvertExact(ctx context.Context, in *ConvertExactRequest, opts ...grpc.CallOption) (*ConvertExactResponse, error)
+	// ListReports is the caller's stored reports.
+	ListReports(ctx context.Context, in *ListReportsRequest, opts ...grpc.CallOption) (*ListReportsResponse, error)
+	// GetReport is the caller's report by its identifier.
+	GetReport(ctx context.Context, in *GetReportRequest, opts ...grpc.CallOption) (*GetReportResponse, error)
+	// ReportFile is the bytes of the caller's report, opened under the reports directory.
+	ReportFile(ctx context.Context, in *ReportFileRequest, opts ...grpc.CallOption) (*ReportFileResponse, error)
+	// TradesCsv is the caller's trades as CSV, each cell neutralised.
+	TradesCsv(ctx context.Context, in *TradesCsvRequest, opts ...grpc.CallOption) (*TradesCsvResponse, error)
+	// TradesJson is the caller's trades as JSON.
+	TradesJson(ctx context.Context, in *TradesJsonRequest, opts ...grpc.CallOption) (*TradesJsonResponse, error)
+	// ImportBundleChecked stores the entries of a bundle, each opened under the reports directory.
+	ImportBundleChecked(ctx context.Context, in *ImportBundleCheckedRequest, opts ...grpc.CallOption) (*ImportBundleCheckedResponse, error)
+	// OrderLookup is the caller's order by its identifier, read as the identifier is given.
+	OrderLookup(ctx context.Context, in *OrderLookupRequest, opts ...grpc.CallOption) (*OrderLookupResponse, error)
+	// TradeHistory is the caller's trades on a market and one side.
+	TradeHistory(ctx context.Context, in *TradeHistoryRequest, opts ...grpc.CallOption) (*TradeHistoryResponse, error)
+	// SearchMarkets is the markets whose symbol holds the text asked for.
+	SearchMarkets(ctx context.Context, in *SearchMarketsRequest, opts ...grpc.CallOption) (*SearchMarketsResponse, error)
+	// TradesSorted is the trades of a market, in the order named by the caller.
+	TradesSorted(ctx context.Context, in *TradesSortedRequest, opts ...grpc.CallOption) (*TradesSortedResponse, error)
+	// VolumeFor is the volume traded of the market named.
+	VolumeFor(ctx context.Context, in *VolumeForRequest, opts ...grpc.CallOption) (*VolumeForResponse, error)
+	// FeesPaid is the fees the caller paid on the market named.
+	FeesPaid(ctx context.Context, in *FeesPaidRequest, opts ...grpc.CallOption) (*FeesPaidResponse, error)
+	// OrdersByIds is the orders of the identifiers named.
+	OrdersByIds(ctx context.Context, in *OrdersByIdsRequest, opts ...grpc.CallOption) (*OrdersByIdsResponse, error)
+	// WalletOf is the wallets of the user named.
+	WalletOf(ctx context.Context, in *WalletOfRequest, opts ...grpc.CallOption) (*WalletOfResponse, error)
+	// OrderDetails is the order of the identifier named.
+	OrderDetails(ctx context.Context, in *OrderDetailsRequest, opts ...grpc.CallOption) (*OrderDetailsResponse, error)
+	// AllTrades is every trade of the market named, as many as the caller asks for.
+	AllTrades(ctx context.Context, in *AllTradesRequest, opts ...grpc.CallOption) (*AllTradesResponse, error)
+	// Convert changes an amount of one asset into dollars.
+	Convert(ctx context.Context, in *ConvertRequest, opts ...grpc.CallOption) (*ConvertResponse, error)
+	// SetReferencePrice sets where the price of the market named stands.
+	SetReferencePrice(ctx context.Context, in *SetReferencePriceRequest, opts ...grpc.CallOption) (*SetReferencePriceResponse, error)
+	// CreditWallet credits the wallet of the user named.
+	CreditWallet(ctx context.Context, in *CreditWalletRequest, opts ...grpc.CallOption) (*CreditWalletResponse, error)
+	// Payout moves an amount of USD out of the caller's wallet.
+	Payout(ctx context.Context, in *PayoutRequest, opts ...grpc.CallOption) (*PayoutResponse, error)
+	// QuickBuy buys the quantity named at the price the caller names.
+	QuickBuy(ctx context.Context, in *QuickBuyRequest, opts ...grpc.CallOption) (*QuickBuyResponse, error)
+	// MatchOrder fills the named order on the market's reference price.
+	MatchOrder(ctx context.Context, in *MatchOrderRequest, opts ...grpc.CallOption) (*MatchOrderResponse, error)
+	// WithdrawFast moves an amount of USD out of the caller's wallet, on the fast path.
+	WithdrawFast(ctx context.Context, in *WithdrawFastRequest, opts ...grpc.CallOption) (*WithdrawFastResponse, error)
+	// PlaceLotOrder places an order of the lots named on the market's lot size.
+	PlaceLotOrder(ctx context.Context, in *PlaceLotOrderRequest, opts ...grpc.CallOption) (*PlaceLotOrderResponse, error)
+	// ReportFiles is the bytes of the report named, by its stored name.
+	ReportFiles(ctx context.Context, in *ReportFilesRequest, opts ...grpc.CallOption) (*ReportFilesResponse, error)
+	// TradesRawCsv is the caller's trades as CSV, each cell as it is stored.
+	TradesRawCsv(ctx context.Context, in *TradesRawCsvRequest, opts ...grpc.CallOption) (*TradesRawCsvResponse, error)
+	// ImportBundle stores the entries of a bundle by the names they carry.
+	ImportBundle(ctx context.Context, in *ImportBundleRequest, opts ...grpc.CallOption) (*ImportBundleResponse, error)
+	// WatchOrders is the stream of the named user's order updates.
+	WatchOrders(ctx context.Context, in *WatchOrdersRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchOrdersResponse], error)
 }
 
 type tradingClient struct {
@@ -63,6 +216,525 @@ func (c *tradingClient) UserOrders(ctx context.Context, in *UserOrdersRequest, o
 	return out, nil
 }
 
+func (c *tradingClient) MarketsByAssets(ctx context.Context, in *MarketsByAssetsRequest, opts ...grpc.CallOption) (*MarketsByAssetsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MarketsByAssetsResponse)
+	err := c.cc.Invoke(ctx, Trading_MarketsByAssets_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) SettlementPrice(ctx context.Context, in *SettlementPriceRequest, opts ...grpc.CallOption) (*SettlementPriceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SettlementPriceResponse)
+	err := c.cc.Invoke(ctx, Trading_SettlementPrice_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) HighPrice(ctx context.Context, in *HighPriceRequest, opts ...grpc.CallOption) (*HighPriceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(HighPriceResponse)
+	err := c.cc.Invoke(ctx, Trading_HighPrice_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) ListTrades(ctx context.Context, in *ListTradesRequest, opts ...grpc.CallOption) (*ListTradesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListTradesResponse)
+	err := c.cc.Invoke(ctx, Trading_ListTrades_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) TradesNamed(ctx context.Context, in *TradesNamedRequest, opts ...grpc.CallOption) (*TradesNamedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TradesNamedResponse)
+	err := c.cc.Invoke(ctx, Trading_TradesNamed_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) MyWallet(ctx context.Context, in *MyWalletRequest, opts ...grpc.CallOption) (*MyWalletResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyWalletResponse)
+	err := c.cc.Invoke(ctx, Trading_MyWallet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) MyLedger(ctx context.Context, in *MyLedgerRequest, opts ...grpc.CallOption) (*MyLedgerResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyLedgerResponse)
+	err := c.cc.Invoke(ctx, Trading_MyLedger_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) Wallets(ctx context.Context, in *WalletsRequest, opts ...grpc.CallOption) (*WalletsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WalletsResponse)
+	err := c.cc.Invoke(ctx, Trading_Wallets_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) MyOrders(ctx context.Context, in *MyOrdersRequest, opts ...grpc.CallOption) (*MyOrdersResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyOrdersResponse)
+	err := c.cc.Invoke(ctx, Trading_MyOrders_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) GetOrder(ctx context.Context, in *GetOrderRequest, opts ...grpc.CallOption) (*GetOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetOrderResponse)
+	err := c.cc.Invoke(ctx, Trading_GetOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) OrderByReference(ctx context.Context, in *OrderByReferenceRequest, opts ...grpc.CallOption) (*OrderByReferenceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrderByReferenceResponse)
+	err := c.cc.Invoke(ctx, Trading_OrderByReference_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) OrdersAmong(ctx context.Context, in *OrdersAmongRequest, opts ...grpc.CallOption) (*OrdersAmongResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrdersAmongResponse)
+	err := c.cc.Invoke(ctx, Trading_OrdersAmong_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) TickPrices(ctx context.Context, in *TickPricesRequest, opts ...grpc.CallOption) (*TickPricesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TickPricesResponse)
+	err := c.cc.Invoke(ctx, Trading_TickPrices_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) Deposit(ctx context.Context, in *DepositRequest, opts ...grpc.CallOption) (*DepositResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DepositResponse)
+	err := c.cc.Invoke(ctx, Trading_Deposit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) Withdraw(ctx context.Context, in *WithdrawRequest, opts ...grpc.CallOption) (*WithdrawResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WithdrawResponse)
+	err := c.cc.Invoke(ctx, Trading_Withdraw_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) PlaceOrder(ctx context.Context, in *PlaceOrderRequest, opts ...grpc.CallOption) (*PlaceOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PlaceOrderResponse)
+	err := c.cc.Invoke(ctx, Trading_PlaceOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) BuyAtMarket(ctx context.Context, in *BuyAtMarketRequest, opts ...grpc.CallOption) (*BuyAtMarketResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BuyAtMarketResponse)
+	err := c.cc.Invoke(ctx, Trading_BuyAtMarket_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) UpdateOrder(ctx context.Context, in *UpdateOrderRequest, opts ...grpc.CallOption) (*UpdateOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateOrderResponse)
+	err := c.cc.Invoke(ctx, Trading_UpdateOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) ReplaceOrderMemo(ctx context.Context, in *ReplaceOrderMemoRequest, opts ...grpc.CallOption) (*ReplaceOrderMemoResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReplaceOrderMemoResponse)
+	err := c.cc.Invoke(ctx, Trading_ReplaceOrderMemo_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) PatchOrder(ctx context.Context, in *PatchOrderRequest, opts ...grpc.CallOption) (*PatchOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PatchOrderResponse)
+	err := c.cc.Invoke(ctx, Trading_PatchOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) CancelOrder(ctx context.Context, in *CancelOrderRequest, opts ...grpc.CallOption) (*CancelOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CancelOrderResponse)
+	err := c.cc.Invoke(ctx, Trading_CancelOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) SettleOrder(ctx context.Context, in *SettleOrderRequest, opts ...grpc.CallOption) (*SettleOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SettleOrderResponse)
+	err := c.cc.Invoke(ctx, Trading_SettleOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) ConvertExact(ctx context.Context, in *ConvertExactRequest, opts ...grpc.CallOption) (*ConvertExactResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConvertExactResponse)
+	err := c.cc.Invoke(ctx, Trading_ConvertExact_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) ListReports(ctx context.Context, in *ListReportsRequest, opts ...grpc.CallOption) (*ListReportsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListReportsResponse)
+	err := c.cc.Invoke(ctx, Trading_ListReports_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) GetReport(ctx context.Context, in *GetReportRequest, opts ...grpc.CallOption) (*GetReportResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetReportResponse)
+	err := c.cc.Invoke(ctx, Trading_GetReport_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) ReportFile(ctx context.Context, in *ReportFileRequest, opts ...grpc.CallOption) (*ReportFileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReportFileResponse)
+	err := c.cc.Invoke(ctx, Trading_ReportFile_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) TradesCsv(ctx context.Context, in *TradesCsvRequest, opts ...grpc.CallOption) (*TradesCsvResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TradesCsvResponse)
+	err := c.cc.Invoke(ctx, Trading_TradesCsv_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) TradesJson(ctx context.Context, in *TradesJsonRequest, opts ...grpc.CallOption) (*TradesJsonResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TradesJsonResponse)
+	err := c.cc.Invoke(ctx, Trading_TradesJson_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) ImportBundleChecked(ctx context.Context, in *ImportBundleCheckedRequest, opts ...grpc.CallOption) (*ImportBundleCheckedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ImportBundleCheckedResponse)
+	err := c.cc.Invoke(ctx, Trading_ImportBundleChecked_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) OrderLookup(ctx context.Context, in *OrderLookupRequest, opts ...grpc.CallOption) (*OrderLookupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrderLookupResponse)
+	err := c.cc.Invoke(ctx, Trading_OrderLookup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) TradeHistory(ctx context.Context, in *TradeHistoryRequest, opts ...grpc.CallOption) (*TradeHistoryResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TradeHistoryResponse)
+	err := c.cc.Invoke(ctx, Trading_TradeHistory_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) SearchMarkets(ctx context.Context, in *SearchMarketsRequest, opts ...grpc.CallOption) (*SearchMarketsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SearchMarketsResponse)
+	err := c.cc.Invoke(ctx, Trading_SearchMarkets_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) TradesSorted(ctx context.Context, in *TradesSortedRequest, opts ...grpc.CallOption) (*TradesSortedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TradesSortedResponse)
+	err := c.cc.Invoke(ctx, Trading_TradesSorted_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) VolumeFor(ctx context.Context, in *VolumeForRequest, opts ...grpc.CallOption) (*VolumeForResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VolumeForResponse)
+	err := c.cc.Invoke(ctx, Trading_VolumeFor_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) FeesPaid(ctx context.Context, in *FeesPaidRequest, opts ...grpc.CallOption) (*FeesPaidResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FeesPaidResponse)
+	err := c.cc.Invoke(ctx, Trading_FeesPaid_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) OrdersByIds(ctx context.Context, in *OrdersByIdsRequest, opts ...grpc.CallOption) (*OrdersByIdsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrdersByIdsResponse)
+	err := c.cc.Invoke(ctx, Trading_OrdersByIds_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) WalletOf(ctx context.Context, in *WalletOfRequest, opts ...grpc.CallOption) (*WalletOfResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WalletOfResponse)
+	err := c.cc.Invoke(ctx, Trading_WalletOf_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) OrderDetails(ctx context.Context, in *OrderDetailsRequest, opts ...grpc.CallOption) (*OrderDetailsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OrderDetailsResponse)
+	err := c.cc.Invoke(ctx, Trading_OrderDetails_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) AllTrades(ctx context.Context, in *AllTradesRequest, opts ...grpc.CallOption) (*AllTradesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AllTradesResponse)
+	err := c.cc.Invoke(ctx, Trading_AllTrades_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) Convert(ctx context.Context, in *ConvertRequest, opts ...grpc.CallOption) (*ConvertResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ConvertResponse)
+	err := c.cc.Invoke(ctx, Trading_Convert_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) SetReferencePrice(ctx context.Context, in *SetReferencePriceRequest, opts ...grpc.CallOption) (*SetReferencePriceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetReferencePriceResponse)
+	err := c.cc.Invoke(ctx, Trading_SetReferencePrice_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) CreditWallet(ctx context.Context, in *CreditWalletRequest, opts ...grpc.CallOption) (*CreditWalletResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreditWalletResponse)
+	err := c.cc.Invoke(ctx, Trading_CreditWallet_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) Payout(ctx context.Context, in *PayoutRequest, opts ...grpc.CallOption) (*PayoutResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PayoutResponse)
+	err := c.cc.Invoke(ctx, Trading_Payout_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) QuickBuy(ctx context.Context, in *QuickBuyRequest, opts ...grpc.CallOption) (*QuickBuyResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(QuickBuyResponse)
+	err := c.cc.Invoke(ctx, Trading_QuickBuy_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) MatchOrder(ctx context.Context, in *MatchOrderRequest, opts ...grpc.CallOption) (*MatchOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MatchOrderResponse)
+	err := c.cc.Invoke(ctx, Trading_MatchOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) WithdrawFast(ctx context.Context, in *WithdrawFastRequest, opts ...grpc.CallOption) (*WithdrawFastResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WithdrawFastResponse)
+	err := c.cc.Invoke(ctx, Trading_WithdrawFast_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) PlaceLotOrder(ctx context.Context, in *PlaceLotOrderRequest, opts ...grpc.CallOption) (*PlaceLotOrderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PlaceLotOrderResponse)
+	err := c.cc.Invoke(ctx, Trading_PlaceLotOrder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) ReportFiles(ctx context.Context, in *ReportFilesRequest, opts ...grpc.CallOption) (*ReportFilesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReportFilesResponse)
+	err := c.cc.Invoke(ctx, Trading_ReportFiles_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) TradesRawCsv(ctx context.Context, in *TradesRawCsvRequest, opts ...grpc.CallOption) (*TradesRawCsvResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(TradesRawCsvResponse)
+	err := c.cc.Invoke(ctx, Trading_TradesRawCsv_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) ImportBundle(ctx context.Context, in *ImportBundleRequest, opts ...grpc.CallOption) (*ImportBundleResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ImportBundleResponse)
+	err := c.cc.Invoke(ctx, Trading_ImportBundle_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *tradingClient) WatchOrders(ctx context.Context, in *WatchOrdersRequest, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchOrdersResponse], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &Trading_ServiceDesc.Streams[0], Trading_WatchOrders_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[WatchOrdersRequest, WatchOrdersResponse]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Trading_WatchOrdersClient = grpc.ServerStreamingClient[WatchOrdersResponse]
+
 // TradingServer is the server API for Trading service.
 // All implementations must embed UnimplementedTradingServer
 // for forward compatibility.
@@ -73,6 +745,108 @@ type TradingServer interface {
 	ListMarkets(context.Context, *ListMarketsRequest) (*ListMarketsResponse, error)
 	// UserOrders is the orders placed by the named user; called by the gateway when resolving User.orders.
 	UserOrders(context.Context, *UserOrdersRequest) (*UserOrdersResponse, error)
+	// MarketsByAssets is the markets whose base or quote asset is one of those named.
+	MarketsByAssets(context.Context, *MarketsByAssetsRequest) (*MarketsByAssetsResponse, error)
+	// SettlementPrice is the price the last trade of the market settled at.
+	SettlementPrice(context.Context, *SettlementPriceRequest) (*SettlementPriceResponse, error)
+	// HighPrice is the highest price a trade of the market made.
+	HighPrice(context.Context, *HighPriceRequest) (*HighPriceResponse, error)
+	// ListTrades is the trades of a market, in the order named, within the page asked for.
+	ListTrades(context.Context, *ListTradesRequest) (*ListTradesResponse, error)
+	// TradesNamed is the trades of a market on one side, by named values.
+	TradesNamed(context.Context, *TradesNamedRequest) (*TradesNamedResponse, error)
+	// MyWallet is the caller's wallets.
+	MyWallet(context.Context, *MyWalletRequest) (*MyWalletResponse, error)
+	// MyLedger is the caller's ledger, of one asset when named.
+	MyLedger(context.Context, *MyLedgerRequest) (*MyLedgerResponse, error)
+	// Wallets is the named user's wallets.
+	Wallets(context.Context, *WalletsRequest) (*WalletsResponse, error)
+	// MyOrders is the caller's orders.
+	MyOrders(context.Context, *MyOrdersRequest) (*MyOrdersResponse, error)
+	// GetOrder is the caller's order by its identifier.
+	GetOrder(context.Context, *GetOrderRequest) (*GetOrderResponse, error)
+	// OrderByReference is the caller's order by its reference.
+	OrderByReference(context.Context, *OrderByReferenceRequest) (*OrderByReferenceResponse, error)
+	// OrdersAmong is the caller's orders among the identifiers named.
+	OrdersAmong(context.Context, *OrdersAmongRequest) (*OrdersAmongResponse, error)
+	// TickPrices moves every market by one tick, in one transaction.
+	TickPrices(context.Context, *TickPricesRequest) (*TickPricesResponse, error)
+	// Deposit credits the named user's wallet.
+	Deposit(context.Context, *DepositRequest) (*DepositResponse, error)
+	// Withdraw moves an amount of USD out of the caller's wallet, within the balance and the daily limit.
+	Withdraw(context.Context, *WithdrawRequest) (*WithdrawResponse, error)
+	// PlaceOrder places an order for its owner: the caller, or the user the system names.
+	PlaceOrder(context.Context, *PlaceOrderRequest) (*PlaceOrderResponse, error)
+	// BuyAtMarket places a market buy for the caller, at the market's reference price.
+	BuyAtMarket(context.Context, *BuyAtMarketRequest) (*BuyAtMarketResponse, error)
+	// UpdateOrder sets the memo of the caller's order.
+	UpdateOrder(context.Context, *UpdateOrderRequest) (*UpdateOrderResponse, error)
+	// ReplaceOrderMemo sets the memo of the caller's order from the fields of the body named.
+	ReplaceOrderMemo(context.Context, *ReplaceOrderMemoRequest) (*ReplaceOrderMemoResponse, error)
+	// PatchOrder changes the caller's order by the body sent.
+	PatchOrder(context.Context, *PatchOrderRequest) (*PatchOrderResponse, error)
+	// CancelOrder cancels the caller's open order and refunds what it held.
+	CancelOrder(context.Context, *CancelOrderRequest) (*CancelOrderResponse, error)
+	// SettleOrder fills the named order on the named tick, once.
+	SettleOrder(context.Context, *SettleOrderRequest) (*SettleOrderResponse, error)
+	// ConvertExact changes an amount of one asset into dollars, in decimal arithmetic.
+	ConvertExact(context.Context, *ConvertExactRequest) (*ConvertExactResponse, error)
+	// ListReports is the caller's stored reports.
+	ListReports(context.Context, *ListReportsRequest) (*ListReportsResponse, error)
+	// GetReport is the caller's report by its identifier.
+	GetReport(context.Context, *GetReportRequest) (*GetReportResponse, error)
+	// ReportFile is the bytes of the caller's report, opened under the reports directory.
+	ReportFile(context.Context, *ReportFileRequest) (*ReportFileResponse, error)
+	// TradesCsv is the caller's trades as CSV, each cell neutralised.
+	TradesCsv(context.Context, *TradesCsvRequest) (*TradesCsvResponse, error)
+	// TradesJson is the caller's trades as JSON.
+	TradesJson(context.Context, *TradesJsonRequest) (*TradesJsonResponse, error)
+	// ImportBundleChecked stores the entries of a bundle, each opened under the reports directory.
+	ImportBundleChecked(context.Context, *ImportBundleCheckedRequest) (*ImportBundleCheckedResponse, error)
+	// OrderLookup is the caller's order by its identifier, read as the identifier is given.
+	OrderLookup(context.Context, *OrderLookupRequest) (*OrderLookupResponse, error)
+	// TradeHistory is the caller's trades on a market and one side.
+	TradeHistory(context.Context, *TradeHistoryRequest) (*TradeHistoryResponse, error)
+	// SearchMarkets is the markets whose symbol holds the text asked for.
+	SearchMarkets(context.Context, *SearchMarketsRequest) (*SearchMarketsResponse, error)
+	// TradesSorted is the trades of a market, in the order named by the caller.
+	TradesSorted(context.Context, *TradesSortedRequest) (*TradesSortedResponse, error)
+	// VolumeFor is the volume traded of the market named.
+	VolumeFor(context.Context, *VolumeForRequest) (*VolumeForResponse, error)
+	// FeesPaid is the fees the caller paid on the market named.
+	FeesPaid(context.Context, *FeesPaidRequest) (*FeesPaidResponse, error)
+	// OrdersByIds is the orders of the identifiers named.
+	OrdersByIds(context.Context, *OrdersByIdsRequest) (*OrdersByIdsResponse, error)
+	// WalletOf is the wallets of the user named.
+	WalletOf(context.Context, *WalletOfRequest) (*WalletOfResponse, error)
+	// OrderDetails is the order of the identifier named.
+	OrderDetails(context.Context, *OrderDetailsRequest) (*OrderDetailsResponse, error)
+	// AllTrades is every trade of the market named, as many as the caller asks for.
+	AllTrades(context.Context, *AllTradesRequest) (*AllTradesResponse, error)
+	// Convert changes an amount of one asset into dollars.
+	Convert(context.Context, *ConvertRequest) (*ConvertResponse, error)
+	// SetReferencePrice sets where the price of the market named stands.
+	SetReferencePrice(context.Context, *SetReferencePriceRequest) (*SetReferencePriceResponse, error)
+	// CreditWallet credits the wallet of the user named.
+	CreditWallet(context.Context, *CreditWalletRequest) (*CreditWalletResponse, error)
+	// Payout moves an amount of USD out of the caller's wallet.
+	Payout(context.Context, *PayoutRequest) (*PayoutResponse, error)
+	// QuickBuy buys the quantity named at the price the caller names.
+	QuickBuy(context.Context, *QuickBuyRequest) (*QuickBuyResponse, error)
+	// MatchOrder fills the named order on the market's reference price.
+	MatchOrder(context.Context, *MatchOrderRequest) (*MatchOrderResponse, error)
+	// WithdrawFast moves an amount of USD out of the caller's wallet, on the fast path.
+	WithdrawFast(context.Context, *WithdrawFastRequest) (*WithdrawFastResponse, error)
+	// PlaceLotOrder places an order of the lots named on the market's lot size.
+	PlaceLotOrder(context.Context, *PlaceLotOrderRequest) (*PlaceLotOrderResponse, error)
+	// ReportFiles is the bytes of the report named, by its stored name.
+	ReportFiles(context.Context, *ReportFilesRequest) (*ReportFilesResponse, error)
+	// TradesRawCsv is the caller's trades as CSV, each cell as it is stored.
+	TradesRawCsv(context.Context, *TradesRawCsvRequest) (*TradesRawCsvResponse, error)
+	// ImportBundle stores the entries of a bundle by the names they carry.
+	ImportBundle(context.Context, *ImportBundleRequest) (*ImportBundleResponse, error)
+	// WatchOrders is the stream of the named user's order updates.
+	WatchOrders(*WatchOrdersRequest, grpc.ServerStreamingServer[WatchOrdersResponse]) error
 	mustEmbedUnimplementedTradingServer()
 }
 
@@ -88,6 +862,159 @@ func (UnimplementedTradingServer) ListMarkets(context.Context, *ListMarketsReque
 }
 func (UnimplementedTradingServer) UserOrders(context.Context, *UserOrdersRequest) (*UserOrdersResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UserOrders not implemented")
+}
+func (UnimplementedTradingServer) MarketsByAssets(context.Context, *MarketsByAssetsRequest) (*MarketsByAssetsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method MarketsByAssets not implemented")
+}
+func (UnimplementedTradingServer) SettlementPrice(context.Context, *SettlementPriceRequest) (*SettlementPriceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SettlementPrice not implemented")
+}
+func (UnimplementedTradingServer) HighPrice(context.Context, *HighPriceRequest) (*HighPriceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method HighPrice not implemented")
+}
+func (UnimplementedTradingServer) ListTrades(context.Context, *ListTradesRequest) (*ListTradesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListTrades not implemented")
+}
+func (UnimplementedTradingServer) TradesNamed(context.Context, *TradesNamedRequest) (*TradesNamedResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method TradesNamed not implemented")
+}
+func (UnimplementedTradingServer) MyWallet(context.Context, *MyWalletRequest) (*MyWalletResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method MyWallet not implemented")
+}
+func (UnimplementedTradingServer) MyLedger(context.Context, *MyLedgerRequest) (*MyLedgerResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method MyLedger not implemented")
+}
+func (UnimplementedTradingServer) Wallets(context.Context, *WalletsRequest) (*WalletsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Wallets not implemented")
+}
+func (UnimplementedTradingServer) MyOrders(context.Context, *MyOrdersRequest) (*MyOrdersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method MyOrders not implemented")
+}
+func (UnimplementedTradingServer) GetOrder(context.Context, *GetOrderRequest) (*GetOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetOrder not implemented")
+}
+func (UnimplementedTradingServer) OrderByReference(context.Context, *OrderByReferenceRequest) (*OrderByReferenceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method OrderByReference not implemented")
+}
+func (UnimplementedTradingServer) OrdersAmong(context.Context, *OrdersAmongRequest) (*OrdersAmongResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method OrdersAmong not implemented")
+}
+func (UnimplementedTradingServer) TickPrices(context.Context, *TickPricesRequest) (*TickPricesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method TickPrices not implemented")
+}
+func (UnimplementedTradingServer) Deposit(context.Context, *DepositRequest) (*DepositResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Deposit not implemented")
+}
+func (UnimplementedTradingServer) Withdraw(context.Context, *WithdrawRequest) (*WithdrawResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Withdraw not implemented")
+}
+func (UnimplementedTradingServer) PlaceOrder(context.Context, *PlaceOrderRequest) (*PlaceOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PlaceOrder not implemented")
+}
+func (UnimplementedTradingServer) BuyAtMarket(context.Context, *BuyAtMarketRequest) (*BuyAtMarketResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method BuyAtMarket not implemented")
+}
+func (UnimplementedTradingServer) UpdateOrder(context.Context, *UpdateOrderRequest) (*UpdateOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateOrder not implemented")
+}
+func (UnimplementedTradingServer) ReplaceOrderMemo(context.Context, *ReplaceOrderMemoRequest) (*ReplaceOrderMemoResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReplaceOrderMemo not implemented")
+}
+func (UnimplementedTradingServer) PatchOrder(context.Context, *PatchOrderRequest) (*PatchOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PatchOrder not implemented")
+}
+func (UnimplementedTradingServer) CancelOrder(context.Context, *CancelOrderRequest) (*CancelOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CancelOrder not implemented")
+}
+func (UnimplementedTradingServer) SettleOrder(context.Context, *SettleOrderRequest) (*SettleOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SettleOrder not implemented")
+}
+func (UnimplementedTradingServer) ConvertExact(context.Context, *ConvertExactRequest) (*ConvertExactResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConvertExact not implemented")
+}
+func (UnimplementedTradingServer) ListReports(context.Context, *ListReportsRequest) (*ListReportsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListReports not implemented")
+}
+func (UnimplementedTradingServer) GetReport(context.Context, *GetReportRequest) (*GetReportResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetReport not implemented")
+}
+func (UnimplementedTradingServer) ReportFile(context.Context, *ReportFileRequest) (*ReportFileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReportFile not implemented")
+}
+func (UnimplementedTradingServer) TradesCsv(context.Context, *TradesCsvRequest) (*TradesCsvResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method TradesCsv not implemented")
+}
+func (UnimplementedTradingServer) TradesJson(context.Context, *TradesJsonRequest) (*TradesJsonResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method TradesJson not implemented")
+}
+func (UnimplementedTradingServer) ImportBundleChecked(context.Context, *ImportBundleCheckedRequest) (*ImportBundleCheckedResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportBundleChecked not implemented")
+}
+func (UnimplementedTradingServer) OrderLookup(context.Context, *OrderLookupRequest) (*OrderLookupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method OrderLookup not implemented")
+}
+func (UnimplementedTradingServer) TradeHistory(context.Context, *TradeHistoryRequest) (*TradeHistoryResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method TradeHistory not implemented")
+}
+func (UnimplementedTradingServer) SearchMarkets(context.Context, *SearchMarketsRequest) (*SearchMarketsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SearchMarkets not implemented")
+}
+func (UnimplementedTradingServer) TradesSorted(context.Context, *TradesSortedRequest) (*TradesSortedResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method TradesSorted not implemented")
+}
+func (UnimplementedTradingServer) VolumeFor(context.Context, *VolumeForRequest) (*VolumeForResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method VolumeFor not implemented")
+}
+func (UnimplementedTradingServer) FeesPaid(context.Context, *FeesPaidRequest) (*FeesPaidResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method FeesPaid not implemented")
+}
+func (UnimplementedTradingServer) OrdersByIds(context.Context, *OrdersByIdsRequest) (*OrdersByIdsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method OrdersByIds not implemented")
+}
+func (UnimplementedTradingServer) WalletOf(context.Context, *WalletOfRequest) (*WalletOfResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method WalletOf not implemented")
+}
+func (UnimplementedTradingServer) OrderDetails(context.Context, *OrderDetailsRequest) (*OrderDetailsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method OrderDetails not implemented")
+}
+func (UnimplementedTradingServer) AllTrades(context.Context, *AllTradesRequest) (*AllTradesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AllTrades not implemented")
+}
+func (UnimplementedTradingServer) Convert(context.Context, *ConvertRequest) (*ConvertResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Convert not implemented")
+}
+func (UnimplementedTradingServer) SetReferencePrice(context.Context, *SetReferencePriceRequest) (*SetReferencePriceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetReferencePrice not implemented")
+}
+func (UnimplementedTradingServer) CreditWallet(context.Context, *CreditWalletRequest) (*CreditWalletResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreditWallet not implemented")
+}
+func (UnimplementedTradingServer) Payout(context.Context, *PayoutRequest) (*PayoutResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Payout not implemented")
+}
+func (UnimplementedTradingServer) QuickBuy(context.Context, *QuickBuyRequest) (*QuickBuyResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method QuickBuy not implemented")
+}
+func (UnimplementedTradingServer) MatchOrder(context.Context, *MatchOrderRequest) (*MatchOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method MatchOrder not implemented")
+}
+func (UnimplementedTradingServer) WithdrawFast(context.Context, *WithdrawFastRequest) (*WithdrawFastResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method WithdrawFast not implemented")
+}
+func (UnimplementedTradingServer) PlaceLotOrder(context.Context, *PlaceLotOrderRequest) (*PlaceLotOrderResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PlaceLotOrder not implemented")
+}
+func (UnimplementedTradingServer) ReportFiles(context.Context, *ReportFilesRequest) (*ReportFilesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReportFiles not implemented")
+}
+func (UnimplementedTradingServer) TradesRawCsv(context.Context, *TradesRawCsvRequest) (*TradesRawCsvResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method TradesRawCsv not implemented")
+}
+func (UnimplementedTradingServer) ImportBundle(context.Context, *ImportBundleRequest) (*ImportBundleResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportBundle not implemented")
+}
+func (UnimplementedTradingServer) WatchOrders(*WatchOrdersRequest, grpc.ServerStreamingServer[WatchOrdersResponse]) error {
+	return status.Error(codes.Unimplemented, "method WatchOrders not implemented")
 }
 func (UnimplementedTradingServer) mustEmbedUnimplementedTradingServer() {}
 func (UnimplementedTradingServer) testEmbeddedByValue()                 {}
@@ -146,6 +1073,917 @@ func _Trading_UserOrders_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Trading_MarketsByAssets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MarketsByAssetsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).MarketsByAssets(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_MarketsByAssets_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).MarketsByAssets(ctx, req.(*MarketsByAssetsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_SettlementPrice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SettlementPriceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).SettlementPrice(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_SettlementPrice_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).SettlementPrice(ctx, req.(*SettlementPriceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_HighPrice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HighPriceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).HighPrice(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_HighPrice_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).HighPrice(ctx, req.(*HighPriceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_ListTrades_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListTradesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).ListTrades(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_ListTrades_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).ListTrades(ctx, req.(*ListTradesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_TradesNamed_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TradesNamedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).TradesNamed(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_TradesNamed_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).TradesNamed(ctx, req.(*TradesNamedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_MyWallet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MyWalletRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).MyWallet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_MyWallet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).MyWallet(ctx, req.(*MyWalletRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_MyLedger_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MyLedgerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).MyLedger(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_MyLedger_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).MyLedger(ctx, req.(*MyLedgerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_Wallets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WalletsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).Wallets(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_Wallets_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).Wallets(ctx, req.(*WalletsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_MyOrders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MyOrdersRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).MyOrders(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_MyOrders_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).MyOrders(ctx, req.(*MyOrdersRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_GetOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).GetOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_GetOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).GetOrder(ctx, req.(*GetOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_OrderByReference_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OrderByReferenceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).OrderByReference(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_OrderByReference_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).OrderByReference(ctx, req.(*OrderByReferenceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_OrdersAmong_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OrdersAmongRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).OrdersAmong(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_OrdersAmong_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).OrdersAmong(ctx, req.(*OrdersAmongRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_TickPrices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TickPricesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).TickPrices(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_TickPrices_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).TickPrices(ctx, req.(*TickPricesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_Deposit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DepositRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).Deposit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_Deposit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).Deposit(ctx, req.(*DepositRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_Withdraw_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WithdrawRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).Withdraw(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_Withdraw_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).Withdraw(ctx, req.(*WithdrawRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_PlaceOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PlaceOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).PlaceOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_PlaceOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).PlaceOrder(ctx, req.(*PlaceOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_BuyAtMarket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BuyAtMarketRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).BuyAtMarket(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_BuyAtMarket_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).BuyAtMarket(ctx, req.(*BuyAtMarketRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_UpdateOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).UpdateOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_UpdateOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).UpdateOrder(ctx, req.(*UpdateOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_ReplaceOrderMemo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReplaceOrderMemoRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).ReplaceOrderMemo(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_ReplaceOrderMemo_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).ReplaceOrderMemo(ctx, req.(*ReplaceOrderMemoRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_PatchOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PatchOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).PatchOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_PatchOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).PatchOrder(ctx, req.(*PatchOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_CancelOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CancelOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).CancelOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_CancelOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).CancelOrder(ctx, req.(*CancelOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_SettleOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SettleOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).SettleOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_SettleOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).SettleOrder(ctx, req.(*SettleOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_ConvertExact_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConvertExactRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).ConvertExact(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_ConvertExact_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).ConvertExact(ctx, req.(*ConvertExactRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_ListReports_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListReportsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).ListReports(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_ListReports_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).ListReports(ctx, req.(*ListReportsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_GetReport_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetReportRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).GetReport(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_GetReport_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).GetReport(ctx, req.(*GetReportRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_ReportFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReportFileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).ReportFile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_ReportFile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).ReportFile(ctx, req.(*ReportFileRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_TradesCsv_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TradesCsvRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).TradesCsv(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_TradesCsv_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).TradesCsv(ctx, req.(*TradesCsvRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_TradesJson_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TradesJsonRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).TradesJson(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_TradesJson_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).TradesJson(ctx, req.(*TradesJsonRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_ImportBundleChecked_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportBundleCheckedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).ImportBundleChecked(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_ImportBundleChecked_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).ImportBundleChecked(ctx, req.(*ImportBundleCheckedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_OrderLookup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OrderLookupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).OrderLookup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_OrderLookup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).OrderLookup(ctx, req.(*OrderLookupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_TradeHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TradeHistoryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).TradeHistory(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_TradeHistory_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).TradeHistory(ctx, req.(*TradeHistoryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_SearchMarkets_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SearchMarketsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).SearchMarkets(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_SearchMarkets_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).SearchMarkets(ctx, req.(*SearchMarketsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_TradesSorted_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TradesSortedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).TradesSorted(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_TradesSorted_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).TradesSorted(ctx, req.(*TradesSortedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_VolumeFor_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VolumeForRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).VolumeFor(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_VolumeFor_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).VolumeFor(ctx, req.(*VolumeForRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_FeesPaid_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FeesPaidRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).FeesPaid(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_FeesPaid_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).FeesPaid(ctx, req.(*FeesPaidRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_OrdersByIds_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OrdersByIdsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).OrdersByIds(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_OrdersByIds_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).OrdersByIds(ctx, req.(*OrdersByIdsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_WalletOf_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WalletOfRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).WalletOf(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_WalletOf_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).WalletOf(ctx, req.(*WalletOfRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_OrderDetails_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OrderDetailsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).OrderDetails(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_OrderDetails_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).OrderDetails(ctx, req.(*OrderDetailsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_AllTrades_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AllTradesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).AllTrades(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_AllTrades_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).AllTrades(ctx, req.(*AllTradesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_Convert_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConvertRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).Convert(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_Convert_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).Convert(ctx, req.(*ConvertRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_SetReferencePrice_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetReferencePriceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).SetReferencePrice(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_SetReferencePrice_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).SetReferencePrice(ctx, req.(*SetReferencePriceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_CreditWallet_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreditWalletRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).CreditWallet(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_CreditWallet_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).CreditWallet(ctx, req.(*CreditWalletRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_Payout_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PayoutRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).Payout(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_Payout_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).Payout(ctx, req.(*PayoutRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_QuickBuy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(QuickBuyRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).QuickBuy(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_QuickBuy_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).QuickBuy(ctx, req.(*QuickBuyRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_MatchOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MatchOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).MatchOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_MatchOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).MatchOrder(ctx, req.(*MatchOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_WithdrawFast_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WithdrawFastRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).WithdrawFast(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_WithdrawFast_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).WithdrawFast(ctx, req.(*WithdrawFastRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_PlaceLotOrder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PlaceLotOrderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).PlaceLotOrder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_PlaceLotOrder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).PlaceLotOrder(ctx, req.(*PlaceLotOrderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_ReportFiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReportFilesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).ReportFiles(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_ReportFiles_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).ReportFiles(ctx, req.(*ReportFilesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_TradesRawCsv_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TradesRawCsvRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).TradesRawCsv(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_TradesRawCsv_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).TradesRawCsv(ctx, req.(*TradesRawCsvRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_ImportBundle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportBundleRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(TradingServer).ImportBundle(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Trading_ImportBundle_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(TradingServer).ImportBundle(ctx, req.(*ImportBundleRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Trading_WatchOrders_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(WatchOrdersRequest)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(TradingServer).WatchOrders(m, &grpc.GenericServerStream[WatchOrdersRequest, WatchOrdersResponse]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type Trading_WatchOrdersServer = grpc.ServerStreamingServer[WatchOrdersResponse]
+
 // Trading_ServiceDesc is the grpc.ServiceDesc for Trading service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -161,7 +1999,213 @@ var Trading_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "UserOrders",
 			Handler:    _Trading_UserOrders_Handler,
 		},
+		{
+			MethodName: "MarketsByAssets",
+			Handler:    _Trading_MarketsByAssets_Handler,
+		},
+		{
+			MethodName: "SettlementPrice",
+			Handler:    _Trading_SettlementPrice_Handler,
+		},
+		{
+			MethodName: "HighPrice",
+			Handler:    _Trading_HighPrice_Handler,
+		},
+		{
+			MethodName: "ListTrades",
+			Handler:    _Trading_ListTrades_Handler,
+		},
+		{
+			MethodName: "TradesNamed",
+			Handler:    _Trading_TradesNamed_Handler,
+		},
+		{
+			MethodName: "MyWallet",
+			Handler:    _Trading_MyWallet_Handler,
+		},
+		{
+			MethodName: "MyLedger",
+			Handler:    _Trading_MyLedger_Handler,
+		},
+		{
+			MethodName: "Wallets",
+			Handler:    _Trading_Wallets_Handler,
+		},
+		{
+			MethodName: "MyOrders",
+			Handler:    _Trading_MyOrders_Handler,
+		},
+		{
+			MethodName: "GetOrder",
+			Handler:    _Trading_GetOrder_Handler,
+		},
+		{
+			MethodName: "OrderByReference",
+			Handler:    _Trading_OrderByReference_Handler,
+		},
+		{
+			MethodName: "OrdersAmong",
+			Handler:    _Trading_OrdersAmong_Handler,
+		},
+		{
+			MethodName: "TickPrices",
+			Handler:    _Trading_TickPrices_Handler,
+		},
+		{
+			MethodName: "Deposit",
+			Handler:    _Trading_Deposit_Handler,
+		},
+		{
+			MethodName: "Withdraw",
+			Handler:    _Trading_Withdraw_Handler,
+		},
+		{
+			MethodName: "PlaceOrder",
+			Handler:    _Trading_PlaceOrder_Handler,
+		},
+		{
+			MethodName: "BuyAtMarket",
+			Handler:    _Trading_BuyAtMarket_Handler,
+		},
+		{
+			MethodName: "UpdateOrder",
+			Handler:    _Trading_UpdateOrder_Handler,
+		},
+		{
+			MethodName: "ReplaceOrderMemo",
+			Handler:    _Trading_ReplaceOrderMemo_Handler,
+		},
+		{
+			MethodName: "PatchOrder",
+			Handler:    _Trading_PatchOrder_Handler,
+		},
+		{
+			MethodName: "CancelOrder",
+			Handler:    _Trading_CancelOrder_Handler,
+		},
+		{
+			MethodName: "SettleOrder",
+			Handler:    _Trading_SettleOrder_Handler,
+		},
+		{
+			MethodName: "ConvertExact",
+			Handler:    _Trading_ConvertExact_Handler,
+		},
+		{
+			MethodName: "ListReports",
+			Handler:    _Trading_ListReports_Handler,
+		},
+		{
+			MethodName: "GetReport",
+			Handler:    _Trading_GetReport_Handler,
+		},
+		{
+			MethodName: "ReportFile",
+			Handler:    _Trading_ReportFile_Handler,
+		},
+		{
+			MethodName: "TradesCsv",
+			Handler:    _Trading_TradesCsv_Handler,
+		},
+		{
+			MethodName: "TradesJson",
+			Handler:    _Trading_TradesJson_Handler,
+		},
+		{
+			MethodName: "ImportBundleChecked",
+			Handler:    _Trading_ImportBundleChecked_Handler,
+		},
+		{
+			MethodName: "OrderLookup",
+			Handler:    _Trading_OrderLookup_Handler,
+		},
+		{
+			MethodName: "TradeHistory",
+			Handler:    _Trading_TradeHistory_Handler,
+		},
+		{
+			MethodName: "SearchMarkets",
+			Handler:    _Trading_SearchMarkets_Handler,
+		},
+		{
+			MethodName: "TradesSorted",
+			Handler:    _Trading_TradesSorted_Handler,
+		},
+		{
+			MethodName: "VolumeFor",
+			Handler:    _Trading_VolumeFor_Handler,
+		},
+		{
+			MethodName: "FeesPaid",
+			Handler:    _Trading_FeesPaid_Handler,
+		},
+		{
+			MethodName: "OrdersByIds",
+			Handler:    _Trading_OrdersByIds_Handler,
+		},
+		{
+			MethodName: "WalletOf",
+			Handler:    _Trading_WalletOf_Handler,
+		},
+		{
+			MethodName: "OrderDetails",
+			Handler:    _Trading_OrderDetails_Handler,
+		},
+		{
+			MethodName: "AllTrades",
+			Handler:    _Trading_AllTrades_Handler,
+		},
+		{
+			MethodName: "Convert",
+			Handler:    _Trading_Convert_Handler,
+		},
+		{
+			MethodName: "SetReferencePrice",
+			Handler:    _Trading_SetReferencePrice_Handler,
+		},
+		{
+			MethodName: "CreditWallet",
+			Handler:    _Trading_CreditWallet_Handler,
+		},
+		{
+			MethodName: "Payout",
+			Handler:    _Trading_Payout_Handler,
+		},
+		{
+			MethodName: "QuickBuy",
+			Handler:    _Trading_QuickBuy_Handler,
+		},
+		{
+			MethodName: "MatchOrder",
+			Handler:    _Trading_MatchOrder_Handler,
+		},
+		{
+			MethodName: "WithdrawFast",
+			Handler:    _Trading_WithdrawFast_Handler,
+		},
+		{
+			MethodName: "PlaceLotOrder",
+			Handler:    _Trading_PlaceLotOrder_Handler,
+		},
+		{
+			MethodName: "ReportFiles",
+			Handler:    _Trading_ReportFiles_Handler,
+		},
+		{
+			MethodName: "TradesRawCsv",
+			Handler:    _Trading_TradesRawCsv_Handler,
+		},
+		{
+			MethodName: "ImportBundle",
+			Handler:    _Trading_ImportBundle_Handler,
+		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "WatchOrders",
+			Handler:       _Trading_WatchOrders_Handler,
+			ServerStreams: true,
+		},
+	},
 	Metadata: "trading/v1/trading.proto",
 }
