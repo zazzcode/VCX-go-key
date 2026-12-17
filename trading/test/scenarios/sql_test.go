@@ -71,6 +71,50 @@ func TestSQL002(t *testing.T) {
 	})
 }
 
+// TestSQL003 sends the payload of SQL-003 to searchMarkets: with the lab vulnerable, a text that closes its quote
+// lists every market; with the lab safe the same request answers none, and the honest search still answers. The
+// counterpart reading is asked with the identical payload in both modes and is inert.
+func TestSQL003(t *testing.T) {
+	const payload = `zzz' OR 1=1 -- `
+
+	t.Run("vulnerable", func(t *testing.T) {
+		h := start(t, labmode.Vulnerable)
+		client := tradingv1.NewTradingClient(h.Gateway())
+		answer, err := client.SearchMarkets(t.Context(), &tradingv1.SearchMarketsRequest{Q: payload})
+		if err != nil {
+			t.Fatalf("searchMarkets of the payload: %v", err)
+		}
+		if len(answer.GetMarkets()) != 5 {
+			t.Fatalf("the payload listed %d markets, and not all five: %v", len(answer.GetMarkets()), answer.GetMarkets())
+		}
+		if listed, err := client.ListMarkets(t.Context(), &tradingv1.ListMarketsRequest{Symbol: payload}); err != nil || len(listed.GetMarkets()) != 0 {
+			t.Fatalf("markets of the payload answered %d markets, %v, and not none", len(listed.GetMarkets()), err)
+		}
+		h.closed(t)
+	})
+
+	t.Run("safe", func(t *testing.T) {
+		h := start(t, labmode.Safe)
+		client := tradingv1.NewTradingClient(h.Gateway())
+		answer, err := client.SearchMarkets(t.Context(), &tradingv1.SearchMarketsRequest{Q: payload})
+		if err != nil {
+			t.Fatalf("searchMarkets of the payload: %v", err)
+		}
+		if len(answer.GetMarkets()) != 0 {
+			t.Fatalf("the payload listed %d markets, and not none", len(answer.GetMarkets()))
+		}
+		// The honest use: a symbol's fragment names the market whose symbol holds it.
+		honest, err := client.SearchMarkets(t.Context(), &tradingv1.SearchMarketsRequest{Q: "BTC"})
+		if err != nil || len(honest.GetMarkets()) != 1 || honest.GetMarkets()[0].GetSymbol() != "BTC-USD" {
+			t.Fatalf("searchMarkets of BTC answered %v, %v", honest, err)
+		}
+		if listed, err := client.ListMarkets(t.Context(), &tradingv1.ListMarketsRequest{Symbol: payload}); err != nil || len(listed.GetMarkets()) != 0 {
+			t.Fatalf("markets of the payload answered %d markets, %v, and not none", len(listed.GetMarkets()), err)
+		}
+		h.closed(t)
+	})
+}
+
 // TestSQL001 sends the payload of SQL-001 to orderLookup: with the lab vulnerable, an identifier that closes its
 // quote reads another user's order; with the lab safe the same request is answered as no order of the identifier, and
 // the honest lookup still answers. The counterpart order is asked with the identical payload in both modes and is

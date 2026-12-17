@@ -136,6 +136,21 @@ func TestTradeHistoryAnswersTheMarketOnTheSide(t *testing.T) {
 	h.closed(t)
 }
 
+// TestSearchMarketsAnswersTheMarketsWhoseSymbolHoldsTheText: a fragment names the market whose symbol holds it, as
+// it is.
+func TestSearchMarketsAnswersTheMarketsWhoseSymbolHoldsTheText(t *testing.T) {
+	h := start(t)
+	client := tradingv1.NewTradingClient(h.Gateway())
+	answer, err := client.SearchMarkets(t.Context(), &tradingv1.SearchMarketsRequest{Q: "DOGE"})
+	if err != nil || len(answer.GetMarkets()) != 1 || answer.GetMarkets()[0].GetSymbol() != "DOGE-USD" {
+		t.Fatalf("searchMarkets of DOGE answered %v, %v", answer, err)
+	}
+	if every, err := client.SearchMarkets(t.Context(), &tradingv1.SearchMarketsRequest{Q: "-USD"}); err != nil || len(every.GetMarkets()) != 5 {
+		t.Fatalf("searchMarkets of -USD answered %d markets, %v", len(every.GetMarkets()), err)
+	}
+	h.closed(t)
+}
+
 // TestUserOrdersAnswersTheRestingOrdersOfTheUserNamed: called by the gateway, the five markets' resting orders of
 // the user named.
 func TestUserOrdersAnswersTheRestingOrdersOfTheUserNamed(t *testing.T) {

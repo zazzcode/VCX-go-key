@@ -32,6 +32,7 @@ var table = rpcauth.Table{
 	"/vcx.trading.v1.Trading/ListTrades":       {Callers: []labtls.Name{labtls.Gateway}, Public: true},
 	"/vcx.trading.v1.Trading/TradesNamed":      {Callers: []labtls.Name{labtls.Gateway}, Public: true},
 	"/vcx.trading.v1.Trading/TradeHistory":     {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.trading.v1.Trading/SearchMarkets":    {Callers: []labtls.Name{labtls.Gateway}, Public: true},
 }
 
 // Options are what the server is built with.

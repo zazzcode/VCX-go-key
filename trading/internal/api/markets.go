@@ -20,11 +20,7 @@ func (s *Server) ListMarkets(ctx context.Context, req *tradingv1.ListMarketsRequ
 	if err != nil {
 		return nil, mappedError(ctx, err)
 	}
-	response := &tradingv1.ListMarketsResponse{Markets: make([]*tradingv1.Market, len(markets))}
-	for i, market := range markets {
-		response.Markets[i] = marketMessage(market)
-	}
-	return response, nil
+	return &tradingv1.ListMarketsResponse{Markets: marketsMessage(markets)}, nil
 }
 
 // marketMessage is a row of the markets table as the API carries a market: the price as a decimal string of dollars,

@@ -77,6 +77,18 @@ func (s *safeServer) TradeHistory(ctx context.Context, req *tradingv1.TradeHisto
 	return &tradingv1.TradeHistoryResponse{Trades: answer.GetTrades()}, nil
 }
 
+// SearchMarkets is the safe path of SQL-003: the counterpart's technique, the text bound and its wildcards escaped.
+func (s *safeServer) SearchMarkets(ctx context.Context, req *tradingv1.SearchMarketsRequest) (*tradingv1.SearchMarketsResponse, error) {
+	if err := s.validate(ctx, req); err != nil {
+		return nil, err
+	}
+	markets, err := s.store.List(ctx, req.GetQ())
+	if err != nil {
+		return nil, mappedError(ctx, err)
+	}
+	return &tradingv1.SearchMarketsResponse{Markets: marketsMessage(markets)}, nil
+}
+
 // WithSafePaths answers the options as the process is to run them, by its environment: as they came when the process runs
 // vulnerable, and with the safe paths in place otherwise, every other field as it came. It is what the start names on its
 // switch line, so it asks for nothing the start does not already hold. A value of the variable that is neither ends the
