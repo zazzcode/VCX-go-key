@@ -19,8 +19,40 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Notifications_ListAnnouncements_FullMethodName = "/vcx.notifications.v1.Notifications/ListAnnouncements"
-	Notifications_UserAlerts_FullMethodName        = "/vcx.notifications.v1.Notifications/UserAlerts"
+	Notifications_ListAnnouncements_FullMethodName       = "/vcx.notifications.v1.Notifications/ListAnnouncements"
+	Notifications_GetAnnouncement_FullMethodName         = "/vcx.notifications.v1.Notifications/GetAnnouncement"
+	Notifications_AnnouncementPage_FullMethodName        = "/vcx.notifications.v1.Notifications/AnnouncementPage"
+	Notifications_AnnouncementHtml_FullMethodName        = "/vcx.notifications.v1.Notifications/AnnouncementHtml"
+	Notifications_BroadcastAnnouncement_FullMethodName   = "/vcx.notifications.v1.Notifications/BroadcastAnnouncement"
+	Notifications_NotifyAnnouncement_FullMethodName      = "/vcx.notifications.v1.Notifications/NotifyAnnouncement"
+	Notifications_SendAnnouncement_FullMethodName        = "/vcx.notifications.v1.Notifications/SendAnnouncement"
+	Notifications_MyAlerts_FullMethodName                = "/vcx.notifications.v1.Notifications/MyAlerts"
+	Notifications_UserAlerts_FullMethodName              = "/vcx.notifications.v1.Notifications/UserAlerts"
+	Notifications_AlertsOf_FullMethodName                = "/vcx.notifications.v1.Notifications/AlertsOf"
+	Notifications_CreateAlert_FullMethodName             = "/vcx.notifications.v1.Notifications/CreateAlert"
+	Notifications_CreateRuleAlert_FullMethodName         = "/vcx.notifications.v1.Notifications/CreateRuleAlert"
+	Notifications_CreateSmartAlert_FullMethodName        = "/vcx.notifications.v1.Notifications/CreateSmartAlert"
+	Notifications_CreateLabeledAlert_FullMethodName      = "/vcx.notifications.v1.Notifications/CreateLabeledAlert"
+	Notifications_DeleteAlert_FullMethodName             = "/vcx.notifications.v1.Notifications/DeleteAlert"
+	Notifications_EvaluateAlerts_FullMethodName          = "/vcx.notifications.v1.Notifications/EvaluateAlerts"
+	Notifications_MyDeliveries_FullMethodName            = "/vcx.notifications.v1.Notifications/MyDeliveries"
+	Notifications_UserSettings_FullMethodName            = "/vcx.notifications.v1.Notifications/UserSettings"
+	Notifications_SetWebhookUrl_FullMethodName           = "/vcx.notifications.v1.Notifications/SetWebhookUrl"
+	Notifications_RegisterWebhook_FullMethodName         = "/vcx.notifications.v1.Notifications/RegisterWebhook"
+	Notifications_SetWebhookSecret_FullMethodName        = "/vcx.notifications.v1.Notifications/SetWebhookSecret"
+	Notifications_RotateWebhookSecret_FullMethodName     = "/vcx.notifications.v1.Notifications/RotateWebhookSecret"
+	Notifications_SetChannel_FullMethodName              = "/vcx.notifications.v1.Notifications/SetChannel"
+	Notifications_SetChannelByPath_FullMethodName        = "/vcx.notifications.v1.Notifications/SetChannelByPath"
+	Notifications_SetChannels_FullMethodName             = "/vcx.notifications.v1.Notifications/SetChannels"
+	Notifications_PreviewWebhook_FullMethodName          = "/vcx.notifications.v1.Notifications/PreviewWebhook"
+	Notifications_TestWebhook_FullMethodName             = "/vcx.notifications.v1.Notifications/TestWebhook"
+	Notifications_PingWebhook_FullMethodName             = "/vcx.notifications.v1.Notifications/PingWebhook"
+	Notifications_ImportAlerts_FullMethodName            = "/vcx.notifications.v1.Notifications/ImportAlerts"
+	Notifications_ImportAlertsFromUrl_FullMethodName     = "/vcx.notifications.v1.Notifications/ImportAlertsFromUrl"
+	Notifications_ImportAlertsGzip_FullMethodName        = "/vcx.notifications.v1.Notifications/ImportAlertsGzip"
+	Notifications_ImportAlertsGzipLimited_FullMethodName = "/vcx.notifications.v1.Notifications/ImportAlertsGzipLimited"
+	Notifications_FetchAlerts_FullMethodName             = "/vcx.notifications.v1.Notifications/FetchAlerts"
+	Notifications_FetchAlertFeed_FullMethodName          = "/vcx.notifications.v1.Notifications/FetchAlertFeed"
 )
 
 // NotificationsClient is the client API for Notifications service.
@@ -31,8 +63,73 @@ const (
 type NotificationsClient interface {
 	// ListAnnouncements is the announcements, a page of them.
 	ListAnnouncements(ctx context.Context, in *ListAnnouncementsRequest, opts ...grpc.CallOption) (*ListAnnouncementsResponse, error)
+	// GetAnnouncement is one announcement by its identifier.
+	GetAnnouncement(ctx context.Context, in *GetAnnouncementRequest, opts ...grpc.CallOption) (*Announcement, error)
+	// AnnouncementPage is an announcement as the page the safe route serves: escaped, with the headers that page carries.
+	AnnouncementPage(ctx context.Context, in *AnnouncementPageRequest, opts ...grpc.CallOption) (*AnnouncementPageResponse, error)
+	// AnnouncementHtml is an announcement as the page the html route serves.
+	AnnouncementHtml(ctx context.Context, in *AnnouncementHtmlRequest, opts ...grpc.CallOption) (*AnnouncementHtmlResponse, error)
+	// BroadcastAnnouncement writes an announcement and sends it as the fixed text it is.
+	BroadcastAnnouncement(ctx context.Context, in *BroadcastAnnouncementRequest, opts ...grpc.CallOption) (*Announcement, error)
+	// NotifyAnnouncement sends an announcement in the process, as plain text, and writes it.
+	NotifyAnnouncement(ctx context.Context, in *NotifyAnnouncementRequest, opts ...grpc.CallOption) (*Announcement, error)
+	// SendAnnouncement sends an announcement to the users.
+	SendAnnouncement(ctx context.Context, in *SendAnnouncementRequest, opts ...grpc.CallOption) (*Announcement, error)
+	// MyAlerts is the caller's alerts, a page of them.
+	MyAlerts(ctx context.Context, in *MyAlertsRequest, opts ...grpc.CallOption) (*MyAlertsResponse, error)
 	// UserAlerts is the alerts owned by the named user; called by the gateway when resolving User.alerts.
 	UserAlerts(ctx context.Context, in *UserAlertsRequest, opts ...grpc.CallOption) (*UserAlertsResponse, error)
+	// AlertsOf is the alerts of the user named, with that user's webhook URL.
+	AlertsOf(ctx context.Context, in *AlertsOfRequest, opts ...grpc.CallOption) (*AlertsOfResponse, error)
+	// CreateAlert is the caller's new alert on a market.
+	CreateAlert(ctx context.Context, in *CreateAlertRequest, opts ...grpc.CallOption) (*Alert, error)
+	// CreateRuleAlert is the caller's new alert from a structured rule.
+	CreateRuleAlert(ctx context.Context, in *CreateRuleAlertRequest, opts ...grpc.CallOption) (*Alert, error)
+	// CreateSmartAlert is the caller's new alert from an expression it writes.
+	CreateSmartAlert(ctx context.Context, in *CreateSmartAlertRequest, opts ...grpc.CallOption) (*Alert, error)
+	// CreateLabeledAlert is the caller's new alert with a label on it.
+	CreateLabeledAlert(ctx context.Context, in *CreateLabeledAlertRequest, opts ...grpc.CallOption) (*Alert, error)
+	// DeleteAlert removes the caller's alert and answers it.
+	DeleteAlert(ctx context.Context, in *DeleteAlertRequest, opts ...grpc.CallOption) (*Alert, error)
+	// EvaluateAlerts crosses the alerts by the prices given and delivers what crossed.
+	EvaluateAlerts(ctx context.Context, in *EvaluateAlertsRequest, opts ...grpc.CallOption) (*EvaluateAlertsResponse, error)
+	// MyDeliveries is the caller's deliveries, a page of them.
+	MyDeliveries(ctx context.Context, in *MyDeliveriesRequest, opts ...grpc.CallOption) (*MyDeliveriesResponse, error)
+	// UserSettings is the named user's settings; called by the gateway when resolving User.webhookUrl and
+	// User.notificationSettings.
+	UserSettings(ctx context.Context, in *UserSettingsRequest, opts ...grpc.CallOption) (*UserSettingsResponse, error)
+	// SetWebhookUrl is the caller's webhook URL, saved as it is given.
+	SetWebhookUrl(ctx context.Context, in *SetWebhookUrlRequest, opts ...grpc.CallOption) (*Settings, error)
+	// RegisterWebhook is the caller's webhook URL, kept and used when a delivery is made to it.
+	RegisterWebhook(ctx context.Context, in *RegisterWebhookRequest, opts ...grpc.CallOption) (*Settings, error)
+	// SetWebhookSecret is the caller's webhook secret, sealed as the store keeps it.
+	SetWebhookSecret(ctx context.Context, in *SetWebhookSecretRequest, opts ...grpc.CallOption) (*Settings, error)
+	// RotateWebhookSecret is the caller's webhook secret, sealed under a nonce of its own.
+	RotateWebhookSecret(ctx context.Context, in *RotateWebhookSecretRequest, opts ...grpc.CallOption) (*Settings, error)
+	// SetChannel turns one named channel of the caller's settings on or off.
+	SetChannel(ctx context.Context, in *SetChannelRequest, opts ...grpc.CallOption) (*Settings, error)
+	// SetChannelByPath turns one channel of the caller's settings on or off, the channel named by a path.
+	SetChannelByPath(ctx context.Context, in *SetChannelByPathRequest, opts ...grpc.CallOption) (*Settings, error)
+	// SetChannels turns the channels of the caller's settings on or off together.
+	SetChannels(ctx context.Context, in *SetChannelsRequest, opts ...grpc.CallOption) (*Settings, error)
+	// PreviewWebhook sends one delivery of a sample alert to a URL the caller names.
+	PreviewWebhook(ctx context.Context, in *PreviewWebhookRequest, opts ...grpc.CallOption) (*Delivery, error)
+	// TestWebhook sends a delivery of a sample alert to a URL the caller names.
+	TestWebhook(ctx context.Context, in *TestWebhookRequest, opts ...grpc.CallOption) (*Delivery, error)
+	// PingWebhook reaches a URL the caller names and answers what came of it.
+	PingWebhook(ctx context.Context, in *PingWebhookRequest, opts ...grpc.CallOption) (*Delivery, error)
+	// ImportAlerts imports the alerts given as their content.
+	ImportAlerts(ctx context.Context, in *ImportAlertsRequest, opts ...grpc.CallOption) (*ImportAlertsResponse, error)
+	// ImportAlertsFromUrl imports the alerts at a URL the lab may reach.
+	ImportAlertsFromUrl(ctx context.Context, in *ImportAlertsFromUrlRequest, opts ...grpc.CallOption) (*ImportAlertsResponse, error)
+	// ImportAlertsGzip imports the alerts given as a gzip archive.
+	ImportAlertsGzip(ctx context.Context, in *ImportAlertsGzipRequest, opts ...grpc.CallOption) (*ImportAlertsResponse, error)
+	// ImportAlertsGzipLimited imports the alerts given as a gzip archive, read no further than the limit.
+	ImportAlertsGzipLimited(ctx context.Context, in *ImportAlertsGzipLimitedRequest, opts ...grpc.CallOption) (*ImportAlertsResponse, error)
+	// FetchAlerts reads what is at a URL the caller names and answers it.
+	FetchAlerts(ctx context.Context, in *FetchAlertsRequest, opts ...grpc.CallOption) (*FetchAlertsResponse, error)
+	// FetchAlertFeed reads the alert feed at a URL the caller names.
+	FetchAlertFeed(ctx context.Context, in *FetchAlertFeedRequest, opts ...grpc.CallOption) (*FetchAlertFeedResponse, error)
 }
 
 type notificationsClient struct {
@@ -53,10 +150,330 @@ func (c *notificationsClient) ListAnnouncements(ctx context.Context, in *ListAnn
 	return out, nil
 }
 
+func (c *notificationsClient) GetAnnouncement(ctx context.Context, in *GetAnnouncementRequest, opts ...grpc.CallOption) (*Announcement, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Announcement)
+	err := c.cc.Invoke(ctx, Notifications_GetAnnouncement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) AnnouncementPage(ctx context.Context, in *AnnouncementPageRequest, opts ...grpc.CallOption) (*AnnouncementPageResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AnnouncementPageResponse)
+	err := c.cc.Invoke(ctx, Notifications_AnnouncementPage_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) AnnouncementHtml(ctx context.Context, in *AnnouncementHtmlRequest, opts ...grpc.CallOption) (*AnnouncementHtmlResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AnnouncementHtmlResponse)
+	err := c.cc.Invoke(ctx, Notifications_AnnouncementHtml_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) BroadcastAnnouncement(ctx context.Context, in *BroadcastAnnouncementRequest, opts ...grpc.CallOption) (*Announcement, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Announcement)
+	err := c.cc.Invoke(ctx, Notifications_BroadcastAnnouncement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) NotifyAnnouncement(ctx context.Context, in *NotifyAnnouncementRequest, opts ...grpc.CallOption) (*Announcement, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Announcement)
+	err := c.cc.Invoke(ctx, Notifications_NotifyAnnouncement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) SendAnnouncement(ctx context.Context, in *SendAnnouncementRequest, opts ...grpc.CallOption) (*Announcement, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Announcement)
+	err := c.cc.Invoke(ctx, Notifications_SendAnnouncement_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) MyAlerts(ctx context.Context, in *MyAlertsRequest, opts ...grpc.CallOption) (*MyAlertsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyAlertsResponse)
+	err := c.cc.Invoke(ctx, Notifications_MyAlerts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *notificationsClient) UserAlerts(ctx context.Context, in *UserAlertsRequest, opts ...grpc.CallOption) (*UserAlertsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UserAlertsResponse)
 	err := c.cc.Invoke(ctx, Notifications_UserAlerts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) AlertsOf(ctx context.Context, in *AlertsOfRequest, opts ...grpc.CallOption) (*AlertsOfResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AlertsOfResponse)
+	err := c.cc.Invoke(ctx, Notifications_AlertsOf_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) CreateAlert(ctx context.Context, in *CreateAlertRequest, opts ...grpc.CallOption) (*Alert, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Alert)
+	err := c.cc.Invoke(ctx, Notifications_CreateAlert_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) CreateRuleAlert(ctx context.Context, in *CreateRuleAlertRequest, opts ...grpc.CallOption) (*Alert, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Alert)
+	err := c.cc.Invoke(ctx, Notifications_CreateRuleAlert_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) CreateSmartAlert(ctx context.Context, in *CreateSmartAlertRequest, opts ...grpc.CallOption) (*Alert, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Alert)
+	err := c.cc.Invoke(ctx, Notifications_CreateSmartAlert_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) CreateLabeledAlert(ctx context.Context, in *CreateLabeledAlertRequest, opts ...grpc.CallOption) (*Alert, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Alert)
+	err := c.cc.Invoke(ctx, Notifications_CreateLabeledAlert_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) DeleteAlert(ctx context.Context, in *DeleteAlertRequest, opts ...grpc.CallOption) (*Alert, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Alert)
+	err := c.cc.Invoke(ctx, Notifications_DeleteAlert_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) EvaluateAlerts(ctx context.Context, in *EvaluateAlertsRequest, opts ...grpc.CallOption) (*EvaluateAlertsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EvaluateAlertsResponse)
+	err := c.cc.Invoke(ctx, Notifications_EvaluateAlerts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) MyDeliveries(ctx context.Context, in *MyDeliveriesRequest, opts ...grpc.CallOption) (*MyDeliveriesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(MyDeliveriesResponse)
+	err := c.cc.Invoke(ctx, Notifications_MyDeliveries_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) UserSettings(ctx context.Context, in *UserSettingsRequest, opts ...grpc.CallOption) (*UserSettingsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UserSettingsResponse)
+	err := c.cc.Invoke(ctx, Notifications_UserSettings_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) SetWebhookUrl(ctx context.Context, in *SetWebhookUrlRequest, opts ...grpc.CallOption) (*Settings, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Settings)
+	err := c.cc.Invoke(ctx, Notifications_SetWebhookUrl_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) RegisterWebhook(ctx context.Context, in *RegisterWebhookRequest, opts ...grpc.CallOption) (*Settings, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Settings)
+	err := c.cc.Invoke(ctx, Notifications_RegisterWebhook_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) SetWebhookSecret(ctx context.Context, in *SetWebhookSecretRequest, opts ...grpc.CallOption) (*Settings, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Settings)
+	err := c.cc.Invoke(ctx, Notifications_SetWebhookSecret_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) RotateWebhookSecret(ctx context.Context, in *RotateWebhookSecretRequest, opts ...grpc.CallOption) (*Settings, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Settings)
+	err := c.cc.Invoke(ctx, Notifications_RotateWebhookSecret_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) SetChannel(ctx context.Context, in *SetChannelRequest, opts ...grpc.CallOption) (*Settings, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Settings)
+	err := c.cc.Invoke(ctx, Notifications_SetChannel_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) SetChannelByPath(ctx context.Context, in *SetChannelByPathRequest, opts ...grpc.CallOption) (*Settings, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Settings)
+	err := c.cc.Invoke(ctx, Notifications_SetChannelByPath_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) SetChannels(ctx context.Context, in *SetChannelsRequest, opts ...grpc.CallOption) (*Settings, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Settings)
+	err := c.cc.Invoke(ctx, Notifications_SetChannels_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) PreviewWebhook(ctx context.Context, in *PreviewWebhookRequest, opts ...grpc.CallOption) (*Delivery, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Delivery)
+	err := c.cc.Invoke(ctx, Notifications_PreviewWebhook_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) TestWebhook(ctx context.Context, in *TestWebhookRequest, opts ...grpc.CallOption) (*Delivery, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Delivery)
+	err := c.cc.Invoke(ctx, Notifications_TestWebhook_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) PingWebhook(ctx context.Context, in *PingWebhookRequest, opts ...grpc.CallOption) (*Delivery, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Delivery)
+	err := c.cc.Invoke(ctx, Notifications_PingWebhook_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) ImportAlerts(ctx context.Context, in *ImportAlertsRequest, opts ...grpc.CallOption) (*ImportAlertsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ImportAlertsResponse)
+	err := c.cc.Invoke(ctx, Notifications_ImportAlerts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) ImportAlertsFromUrl(ctx context.Context, in *ImportAlertsFromUrlRequest, opts ...grpc.CallOption) (*ImportAlertsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ImportAlertsResponse)
+	err := c.cc.Invoke(ctx, Notifications_ImportAlertsFromUrl_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) ImportAlertsGzip(ctx context.Context, in *ImportAlertsGzipRequest, opts ...grpc.CallOption) (*ImportAlertsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ImportAlertsResponse)
+	err := c.cc.Invoke(ctx, Notifications_ImportAlertsGzip_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) ImportAlertsGzipLimited(ctx context.Context, in *ImportAlertsGzipLimitedRequest, opts ...grpc.CallOption) (*ImportAlertsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ImportAlertsResponse)
+	err := c.cc.Invoke(ctx, Notifications_ImportAlertsGzipLimited_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) FetchAlerts(ctx context.Context, in *FetchAlertsRequest, opts ...grpc.CallOption) (*FetchAlertsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FetchAlertsResponse)
+	err := c.cc.Invoke(ctx, Notifications_FetchAlerts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *notificationsClient) FetchAlertFeed(ctx context.Context, in *FetchAlertFeedRequest, opts ...grpc.CallOption) (*FetchAlertFeedResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(FetchAlertFeedResponse)
+	err := c.cc.Invoke(ctx, Notifications_FetchAlertFeed_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -71,8 +488,73 @@ func (c *notificationsClient) UserAlerts(ctx context.Context, in *UserAlertsRequ
 type NotificationsServer interface {
 	// ListAnnouncements is the announcements, a page of them.
 	ListAnnouncements(context.Context, *ListAnnouncementsRequest) (*ListAnnouncementsResponse, error)
+	// GetAnnouncement is one announcement by its identifier.
+	GetAnnouncement(context.Context, *GetAnnouncementRequest) (*Announcement, error)
+	// AnnouncementPage is an announcement as the page the safe route serves: escaped, with the headers that page carries.
+	AnnouncementPage(context.Context, *AnnouncementPageRequest) (*AnnouncementPageResponse, error)
+	// AnnouncementHtml is an announcement as the page the html route serves.
+	AnnouncementHtml(context.Context, *AnnouncementHtmlRequest) (*AnnouncementHtmlResponse, error)
+	// BroadcastAnnouncement writes an announcement and sends it as the fixed text it is.
+	BroadcastAnnouncement(context.Context, *BroadcastAnnouncementRequest) (*Announcement, error)
+	// NotifyAnnouncement sends an announcement in the process, as plain text, and writes it.
+	NotifyAnnouncement(context.Context, *NotifyAnnouncementRequest) (*Announcement, error)
+	// SendAnnouncement sends an announcement to the users.
+	SendAnnouncement(context.Context, *SendAnnouncementRequest) (*Announcement, error)
+	// MyAlerts is the caller's alerts, a page of them.
+	MyAlerts(context.Context, *MyAlertsRequest) (*MyAlertsResponse, error)
 	// UserAlerts is the alerts owned by the named user; called by the gateway when resolving User.alerts.
 	UserAlerts(context.Context, *UserAlertsRequest) (*UserAlertsResponse, error)
+	// AlertsOf is the alerts of the user named, with that user's webhook URL.
+	AlertsOf(context.Context, *AlertsOfRequest) (*AlertsOfResponse, error)
+	// CreateAlert is the caller's new alert on a market.
+	CreateAlert(context.Context, *CreateAlertRequest) (*Alert, error)
+	// CreateRuleAlert is the caller's new alert from a structured rule.
+	CreateRuleAlert(context.Context, *CreateRuleAlertRequest) (*Alert, error)
+	// CreateSmartAlert is the caller's new alert from an expression it writes.
+	CreateSmartAlert(context.Context, *CreateSmartAlertRequest) (*Alert, error)
+	// CreateLabeledAlert is the caller's new alert with a label on it.
+	CreateLabeledAlert(context.Context, *CreateLabeledAlertRequest) (*Alert, error)
+	// DeleteAlert removes the caller's alert and answers it.
+	DeleteAlert(context.Context, *DeleteAlertRequest) (*Alert, error)
+	// EvaluateAlerts crosses the alerts by the prices given and delivers what crossed.
+	EvaluateAlerts(context.Context, *EvaluateAlertsRequest) (*EvaluateAlertsResponse, error)
+	// MyDeliveries is the caller's deliveries, a page of them.
+	MyDeliveries(context.Context, *MyDeliveriesRequest) (*MyDeliveriesResponse, error)
+	// UserSettings is the named user's settings; called by the gateway when resolving User.webhookUrl and
+	// User.notificationSettings.
+	UserSettings(context.Context, *UserSettingsRequest) (*UserSettingsResponse, error)
+	// SetWebhookUrl is the caller's webhook URL, saved as it is given.
+	SetWebhookUrl(context.Context, *SetWebhookUrlRequest) (*Settings, error)
+	// RegisterWebhook is the caller's webhook URL, kept and used when a delivery is made to it.
+	RegisterWebhook(context.Context, *RegisterWebhookRequest) (*Settings, error)
+	// SetWebhookSecret is the caller's webhook secret, sealed as the store keeps it.
+	SetWebhookSecret(context.Context, *SetWebhookSecretRequest) (*Settings, error)
+	// RotateWebhookSecret is the caller's webhook secret, sealed under a nonce of its own.
+	RotateWebhookSecret(context.Context, *RotateWebhookSecretRequest) (*Settings, error)
+	// SetChannel turns one named channel of the caller's settings on or off.
+	SetChannel(context.Context, *SetChannelRequest) (*Settings, error)
+	// SetChannelByPath turns one channel of the caller's settings on or off, the channel named by a path.
+	SetChannelByPath(context.Context, *SetChannelByPathRequest) (*Settings, error)
+	// SetChannels turns the channels of the caller's settings on or off together.
+	SetChannels(context.Context, *SetChannelsRequest) (*Settings, error)
+	// PreviewWebhook sends one delivery of a sample alert to a URL the caller names.
+	PreviewWebhook(context.Context, *PreviewWebhookRequest) (*Delivery, error)
+	// TestWebhook sends a delivery of a sample alert to a URL the caller names.
+	TestWebhook(context.Context, *TestWebhookRequest) (*Delivery, error)
+	// PingWebhook reaches a URL the caller names and answers what came of it.
+	PingWebhook(context.Context, *PingWebhookRequest) (*Delivery, error)
+	// ImportAlerts imports the alerts given as their content.
+	ImportAlerts(context.Context, *ImportAlertsRequest) (*ImportAlertsResponse, error)
+	// ImportAlertsFromUrl imports the alerts at a URL the lab may reach.
+	ImportAlertsFromUrl(context.Context, *ImportAlertsFromUrlRequest) (*ImportAlertsResponse, error)
+	// ImportAlertsGzip imports the alerts given as a gzip archive.
+	ImportAlertsGzip(context.Context, *ImportAlertsGzipRequest) (*ImportAlertsResponse, error)
+	// ImportAlertsGzipLimited imports the alerts given as a gzip archive, read no further than the limit.
+	ImportAlertsGzipLimited(context.Context, *ImportAlertsGzipLimitedRequest) (*ImportAlertsResponse, error)
+	// FetchAlerts reads what is at a URL the caller names and answers it.
+	FetchAlerts(context.Context, *FetchAlertsRequest) (*FetchAlertsResponse, error)
+	// FetchAlertFeed reads the alert feed at a URL the caller names.
+	FetchAlertFeed(context.Context, *FetchAlertFeedRequest) (*FetchAlertFeedResponse, error)
 	mustEmbedUnimplementedNotificationsServer()
 }
 
@@ -86,8 +568,104 @@ type UnimplementedNotificationsServer struct{}
 func (UnimplementedNotificationsServer) ListAnnouncements(context.Context, *ListAnnouncementsRequest) (*ListAnnouncementsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListAnnouncements not implemented")
 }
+func (UnimplementedNotificationsServer) GetAnnouncement(context.Context, *GetAnnouncementRequest) (*Announcement, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAnnouncement not implemented")
+}
+func (UnimplementedNotificationsServer) AnnouncementPage(context.Context, *AnnouncementPageRequest) (*AnnouncementPageResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AnnouncementPage not implemented")
+}
+func (UnimplementedNotificationsServer) AnnouncementHtml(context.Context, *AnnouncementHtmlRequest) (*AnnouncementHtmlResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AnnouncementHtml not implemented")
+}
+func (UnimplementedNotificationsServer) BroadcastAnnouncement(context.Context, *BroadcastAnnouncementRequest) (*Announcement, error) {
+	return nil, status.Error(codes.Unimplemented, "method BroadcastAnnouncement not implemented")
+}
+func (UnimplementedNotificationsServer) NotifyAnnouncement(context.Context, *NotifyAnnouncementRequest) (*Announcement, error) {
+	return nil, status.Error(codes.Unimplemented, "method NotifyAnnouncement not implemented")
+}
+func (UnimplementedNotificationsServer) SendAnnouncement(context.Context, *SendAnnouncementRequest) (*Announcement, error) {
+	return nil, status.Error(codes.Unimplemented, "method SendAnnouncement not implemented")
+}
+func (UnimplementedNotificationsServer) MyAlerts(context.Context, *MyAlertsRequest) (*MyAlertsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method MyAlerts not implemented")
+}
 func (UnimplementedNotificationsServer) UserAlerts(context.Context, *UserAlertsRequest) (*UserAlertsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UserAlerts not implemented")
+}
+func (UnimplementedNotificationsServer) AlertsOf(context.Context, *AlertsOfRequest) (*AlertsOfResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method AlertsOf not implemented")
+}
+func (UnimplementedNotificationsServer) CreateAlert(context.Context, *CreateAlertRequest) (*Alert, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateAlert not implemented")
+}
+func (UnimplementedNotificationsServer) CreateRuleAlert(context.Context, *CreateRuleAlertRequest) (*Alert, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateRuleAlert not implemented")
+}
+func (UnimplementedNotificationsServer) CreateSmartAlert(context.Context, *CreateSmartAlertRequest) (*Alert, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateSmartAlert not implemented")
+}
+func (UnimplementedNotificationsServer) CreateLabeledAlert(context.Context, *CreateLabeledAlertRequest) (*Alert, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateLabeledAlert not implemented")
+}
+func (UnimplementedNotificationsServer) DeleteAlert(context.Context, *DeleteAlertRequest) (*Alert, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteAlert not implemented")
+}
+func (UnimplementedNotificationsServer) EvaluateAlerts(context.Context, *EvaluateAlertsRequest) (*EvaluateAlertsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method EvaluateAlerts not implemented")
+}
+func (UnimplementedNotificationsServer) MyDeliveries(context.Context, *MyDeliveriesRequest) (*MyDeliveriesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method MyDeliveries not implemented")
+}
+func (UnimplementedNotificationsServer) UserSettings(context.Context, *UserSettingsRequest) (*UserSettingsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method UserSettings not implemented")
+}
+func (UnimplementedNotificationsServer) SetWebhookUrl(context.Context, *SetWebhookUrlRequest) (*Settings, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetWebhookUrl not implemented")
+}
+func (UnimplementedNotificationsServer) RegisterWebhook(context.Context, *RegisterWebhookRequest) (*Settings, error) {
+	return nil, status.Error(codes.Unimplemented, "method RegisterWebhook not implemented")
+}
+func (UnimplementedNotificationsServer) SetWebhookSecret(context.Context, *SetWebhookSecretRequest) (*Settings, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetWebhookSecret not implemented")
+}
+func (UnimplementedNotificationsServer) RotateWebhookSecret(context.Context, *RotateWebhookSecretRequest) (*Settings, error) {
+	return nil, status.Error(codes.Unimplemented, "method RotateWebhookSecret not implemented")
+}
+func (UnimplementedNotificationsServer) SetChannel(context.Context, *SetChannelRequest) (*Settings, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetChannel not implemented")
+}
+func (UnimplementedNotificationsServer) SetChannelByPath(context.Context, *SetChannelByPathRequest) (*Settings, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetChannelByPath not implemented")
+}
+func (UnimplementedNotificationsServer) SetChannels(context.Context, *SetChannelsRequest) (*Settings, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetChannels not implemented")
+}
+func (UnimplementedNotificationsServer) PreviewWebhook(context.Context, *PreviewWebhookRequest) (*Delivery, error) {
+	return nil, status.Error(codes.Unimplemented, "method PreviewWebhook not implemented")
+}
+func (UnimplementedNotificationsServer) TestWebhook(context.Context, *TestWebhookRequest) (*Delivery, error) {
+	return nil, status.Error(codes.Unimplemented, "method TestWebhook not implemented")
+}
+func (UnimplementedNotificationsServer) PingWebhook(context.Context, *PingWebhookRequest) (*Delivery, error) {
+	return nil, status.Error(codes.Unimplemented, "method PingWebhook not implemented")
+}
+func (UnimplementedNotificationsServer) ImportAlerts(context.Context, *ImportAlertsRequest) (*ImportAlertsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportAlerts not implemented")
+}
+func (UnimplementedNotificationsServer) ImportAlertsFromUrl(context.Context, *ImportAlertsFromUrlRequest) (*ImportAlertsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportAlertsFromUrl not implemented")
+}
+func (UnimplementedNotificationsServer) ImportAlertsGzip(context.Context, *ImportAlertsGzipRequest) (*ImportAlertsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportAlertsGzip not implemented")
+}
+func (UnimplementedNotificationsServer) ImportAlertsGzipLimited(context.Context, *ImportAlertsGzipLimitedRequest) (*ImportAlertsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportAlertsGzipLimited not implemented")
+}
+func (UnimplementedNotificationsServer) FetchAlerts(context.Context, *FetchAlertsRequest) (*FetchAlertsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method FetchAlerts not implemented")
+}
+func (UnimplementedNotificationsServer) FetchAlertFeed(context.Context, *FetchAlertFeedRequest) (*FetchAlertFeedResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method FetchAlertFeed not implemented")
 }
 func (UnimplementedNotificationsServer) mustEmbedUnimplementedNotificationsServer() {}
 func (UnimplementedNotificationsServer) testEmbeddedByValue()                       {}
@@ -128,6 +706,132 @@ func _Notifications_ListAnnouncements_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Notifications_GetAnnouncement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAnnouncementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).GetAnnouncement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_GetAnnouncement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).GetAnnouncement(ctx, req.(*GetAnnouncementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_AnnouncementPage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AnnouncementPageRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).AnnouncementPage(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_AnnouncementPage_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).AnnouncementPage(ctx, req.(*AnnouncementPageRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_AnnouncementHtml_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AnnouncementHtmlRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).AnnouncementHtml(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_AnnouncementHtml_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).AnnouncementHtml(ctx, req.(*AnnouncementHtmlRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_BroadcastAnnouncement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BroadcastAnnouncementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).BroadcastAnnouncement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_BroadcastAnnouncement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).BroadcastAnnouncement(ctx, req.(*BroadcastAnnouncementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_NotifyAnnouncement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(NotifyAnnouncementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).NotifyAnnouncement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_NotifyAnnouncement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).NotifyAnnouncement(ctx, req.(*NotifyAnnouncementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_SendAnnouncement_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SendAnnouncementRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).SendAnnouncement(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_SendAnnouncement_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).SendAnnouncement(ctx, req.(*SendAnnouncementRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_MyAlerts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MyAlertsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).MyAlerts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_MyAlerts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).MyAlerts(ctx, req.(*MyAlertsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Notifications_UserAlerts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(UserAlertsRequest)
 	if err := dec(in); err != nil {
@@ -146,6 +850,456 @@ func _Notifications_UserAlerts_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Notifications_AlertsOf_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AlertsOfRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).AlertsOf(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_AlertsOf_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).AlertsOf(ctx, req.(*AlertsOfRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_CreateAlert_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateAlertRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).CreateAlert(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_CreateAlert_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).CreateAlert(ctx, req.(*CreateAlertRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_CreateRuleAlert_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateRuleAlertRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).CreateRuleAlert(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_CreateRuleAlert_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).CreateRuleAlert(ctx, req.(*CreateRuleAlertRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_CreateSmartAlert_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateSmartAlertRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).CreateSmartAlert(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_CreateSmartAlert_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).CreateSmartAlert(ctx, req.(*CreateSmartAlertRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_CreateLabeledAlert_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateLabeledAlertRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).CreateLabeledAlert(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_CreateLabeledAlert_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).CreateLabeledAlert(ctx, req.(*CreateLabeledAlertRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_DeleteAlert_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteAlertRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).DeleteAlert(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_DeleteAlert_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).DeleteAlert(ctx, req.(*DeleteAlertRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_EvaluateAlerts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EvaluateAlertsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).EvaluateAlerts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_EvaluateAlerts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).EvaluateAlerts(ctx, req.(*EvaluateAlertsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_MyDeliveries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MyDeliveriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).MyDeliveries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_MyDeliveries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).MyDeliveries(ctx, req.(*MyDeliveriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_UserSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UserSettingsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).UserSettings(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_UserSettings_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).UserSettings(ctx, req.(*UserSettingsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_SetWebhookUrl_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetWebhookUrlRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).SetWebhookUrl(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_SetWebhookUrl_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).SetWebhookUrl(ctx, req.(*SetWebhookUrlRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_RegisterWebhook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RegisterWebhookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).RegisterWebhook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_RegisterWebhook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).RegisterWebhook(ctx, req.(*RegisterWebhookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_SetWebhookSecret_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetWebhookSecretRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).SetWebhookSecret(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_SetWebhookSecret_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).SetWebhookSecret(ctx, req.(*SetWebhookSecretRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_RotateWebhookSecret_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RotateWebhookSecretRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).RotateWebhookSecret(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_RotateWebhookSecret_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).RotateWebhookSecret(ctx, req.(*RotateWebhookSecretRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_SetChannel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetChannelRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).SetChannel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_SetChannel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).SetChannel(ctx, req.(*SetChannelRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_SetChannelByPath_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetChannelByPathRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).SetChannelByPath(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_SetChannelByPath_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).SetChannelByPath(ctx, req.(*SetChannelByPathRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_SetChannels_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetChannelsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).SetChannels(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_SetChannels_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).SetChannels(ctx, req.(*SetChannelsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_PreviewWebhook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewWebhookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).PreviewWebhook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_PreviewWebhook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).PreviewWebhook(ctx, req.(*PreviewWebhookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_TestWebhook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(TestWebhookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).TestWebhook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_TestWebhook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).TestWebhook(ctx, req.(*TestWebhookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_PingWebhook_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PingWebhookRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).PingWebhook(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_PingWebhook_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).PingWebhook(ctx, req.(*PingWebhookRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_ImportAlerts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportAlertsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).ImportAlerts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_ImportAlerts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).ImportAlerts(ctx, req.(*ImportAlertsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_ImportAlertsFromUrl_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportAlertsFromUrlRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).ImportAlertsFromUrl(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_ImportAlertsFromUrl_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).ImportAlertsFromUrl(ctx, req.(*ImportAlertsFromUrlRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_ImportAlertsGzip_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportAlertsGzipRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).ImportAlertsGzip(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_ImportAlertsGzip_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).ImportAlertsGzip(ctx, req.(*ImportAlertsGzipRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_ImportAlertsGzipLimited_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportAlertsGzipLimitedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).ImportAlertsGzipLimited(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_ImportAlertsGzipLimited_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).ImportAlertsGzipLimited(ctx, req.(*ImportAlertsGzipLimitedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_FetchAlerts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FetchAlertsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).FetchAlerts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_FetchAlerts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).FetchAlerts(ctx, req.(*FetchAlertsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Notifications_FetchAlertFeed_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(FetchAlertFeedRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NotificationsServer).FetchAlertFeed(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Notifications_FetchAlertFeed_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NotificationsServer).FetchAlertFeed(ctx, req.(*FetchAlertFeedRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Notifications_ServiceDesc is the grpc.ServiceDesc for Notifications service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -158,8 +1312,136 @@ var Notifications_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Notifications_ListAnnouncements_Handler,
 		},
 		{
+			MethodName: "GetAnnouncement",
+			Handler:    _Notifications_GetAnnouncement_Handler,
+		},
+		{
+			MethodName: "AnnouncementPage",
+			Handler:    _Notifications_AnnouncementPage_Handler,
+		},
+		{
+			MethodName: "AnnouncementHtml",
+			Handler:    _Notifications_AnnouncementHtml_Handler,
+		},
+		{
+			MethodName: "BroadcastAnnouncement",
+			Handler:    _Notifications_BroadcastAnnouncement_Handler,
+		},
+		{
+			MethodName: "NotifyAnnouncement",
+			Handler:    _Notifications_NotifyAnnouncement_Handler,
+		},
+		{
+			MethodName: "SendAnnouncement",
+			Handler:    _Notifications_SendAnnouncement_Handler,
+		},
+		{
+			MethodName: "MyAlerts",
+			Handler:    _Notifications_MyAlerts_Handler,
+		},
+		{
 			MethodName: "UserAlerts",
 			Handler:    _Notifications_UserAlerts_Handler,
+		},
+		{
+			MethodName: "AlertsOf",
+			Handler:    _Notifications_AlertsOf_Handler,
+		},
+		{
+			MethodName: "CreateAlert",
+			Handler:    _Notifications_CreateAlert_Handler,
+		},
+		{
+			MethodName: "CreateRuleAlert",
+			Handler:    _Notifications_CreateRuleAlert_Handler,
+		},
+		{
+			MethodName: "CreateSmartAlert",
+			Handler:    _Notifications_CreateSmartAlert_Handler,
+		},
+		{
+			MethodName: "CreateLabeledAlert",
+			Handler:    _Notifications_CreateLabeledAlert_Handler,
+		},
+		{
+			MethodName: "DeleteAlert",
+			Handler:    _Notifications_DeleteAlert_Handler,
+		},
+		{
+			MethodName: "EvaluateAlerts",
+			Handler:    _Notifications_EvaluateAlerts_Handler,
+		},
+		{
+			MethodName: "MyDeliveries",
+			Handler:    _Notifications_MyDeliveries_Handler,
+		},
+		{
+			MethodName: "UserSettings",
+			Handler:    _Notifications_UserSettings_Handler,
+		},
+		{
+			MethodName: "SetWebhookUrl",
+			Handler:    _Notifications_SetWebhookUrl_Handler,
+		},
+		{
+			MethodName: "RegisterWebhook",
+			Handler:    _Notifications_RegisterWebhook_Handler,
+		},
+		{
+			MethodName: "SetWebhookSecret",
+			Handler:    _Notifications_SetWebhookSecret_Handler,
+		},
+		{
+			MethodName: "RotateWebhookSecret",
+			Handler:    _Notifications_RotateWebhookSecret_Handler,
+		},
+		{
+			MethodName: "SetChannel",
+			Handler:    _Notifications_SetChannel_Handler,
+		},
+		{
+			MethodName: "SetChannelByPath",
+			Handler:    _Notifications_SetChannelByPath_Handler,
+		},
+		{
+			MethodName: "SetChannels",
+			Handler:    _Notifications_SetChannels_Handler,
+		},
+		{
+			MethodName: "PreviewWebhook",
+			Handler:    _Notifications_PreviewWebhook_Handler,
+		},
+		{
+			MethodName: "TestWebhook",
+			Handler:    _Notifications_TestWebhook_Handler,
+		},
+		{
+			MethodName: "PingWebhook",
+			Handler:    _Notifications_PingWebhook_Handler,
+		},
+		{
+			MethodName: "ImportAlerts",
+			Handler:    _Notifications_ImportAlerts_Handler,
+		},
+		{
+			MethodName: "ImportAlertsFromUrl",
+			Handler:    _Notifications_ImportAlertsFromUrl_Handler,
+		},
+		{
+			MethodName: "ImportAlertsGzip",
+			Handler:    _Notifications_ImportAlertsGzip_Handler,
+		},
+		{
+			MethodName: "ImportAlertsGzipLimited",
+			Handler:    _Notifications_ImportAlertsGzipLimited_Handler,
+		},
+		{
+			MethodName: "FetchAlerts",
+			Handler:    _Notifications_FetchAlerts_Handler,
+		},
+		{
+			MethodName: "FetchAlertFeed",
+			Handler:    _Notifications_FetchAlertFeed_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

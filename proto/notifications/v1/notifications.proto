@@ -16,6 +16,14 @@ enum AlertDirection {
   ALERT_DIRECTION_BELOW = 2;
 }
 
+// DeliveryStatus is where a webhook delivery stands.
+enum DeliveryStatus {
+  DELIVERY_STATUS_UNSPECIFIED = 0;
+  DELIVERY_STATUS_PENDING = 1;
+  DELIVERY_STATUS_DELIVERED = 2;
+  DELIVERY_STATUS_FAILED = 3;
+}
+
 // Announcement is a notice sent to the users of the lab.
 message Announcement {
   string id = 1;
@@ -43,12 +51,119 @@ message Alert {
   google.protobuf.Timestamp created_at = 9;
 }
 
+// Delivery is one attempt to tell a user's webhook that an alert crossed.
+message Delivery {
+  string id = 1;
+  string alert_id = 2;
+  string user_id = 3;
+  string url = 4;
+  DeliveryStatus status = 5;
+  // How many times the webhook has been asked, this attempt included.
+  int32 attempts = 6;
+  // What went wrong at the last attempt, when something did.
+  string last_error = 7;
+  // What the webhook answered, when it answered.
+  string response_body = 8;
+  google.protobuf.Timestamp created_at = 9;
+  // When the webhook took the delivery; absent while it has not.
+  google.protobuf.Timestamp delivered_at = 10;
+}
+
+// Settings is a user's channels and webhook: where a crossed alert goes.
+message Settings {
+  string user_id = 1;
+  string webhook_url = 2;
+  bool email = 3;
+  bool sms = 4;
+  bool webhook = 5;
+  // The secret that signs a webhook delivery, sealed as the store keeps it.
+  string webhook_secret = 6;
+}
+
+// Price is one market's price at a tick.
+message Price {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 32 }];
+  vcx.common.v1.Decimal price = 2 [(buf.validate.field).required = true];
+}
+
+// Rule is an alert's condition as the API structures it: a market, a side and a level.
+message Rule {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 32 }];
+  AlertDirection direction = 2 [(buf.validate.field).enum = { defined_only: true, not_in: [0] }];
+  vcx.common.v1.Decimal threshold = 3 [(buf.validate.field).required = true];
+}
+
 // Notifications is the service of the alerts, their deliveries and the announcements.
 service Notifications {
   // ListAnnouncements is the announcements, a page of them.
   rpc ListAnnouncements(ListAnnouncementsRequest) returns (ListAnnouncementsResponse);
+  // GetAnnouncement is one announcement by its identifier.
+  rpc GetAnnouncement(GetAnnouncementRequest) returns (Announcement);
+  // AnnouncementPage is an announcement as the page the safe route serves: escaped, with the headers that page carries.
+  rpc AnnouncementPage(AnnouncementPageRequest) returns (AnnouncementPageResponse);
+  // AnnouncementHtml is an announcement as the page the html route serves.
+  rpc AnnouncementHtml(AnnouncementHtmlRequest) returns (AnnouncementHtmlResponse);
+  // BroadcastAnnouncement writes an announcement and sends it as the fixed text it is.
+  rpc BroadcastAnnouncement(BroadcastAnnouncementRequest) returns (Announcement);
+  // NotifyAnnouncement sends an announcement in the process, as plain text, and writes it.
+  rpc NotifyAnnouncement(NotifyAnnouncementRequest) returns (Announcement);
+  // SendAnnouncement sends an announcement to the users.
+  rpc SendAnnouncement(SendAnnouncementRequest) returns (Announcement);
+  // MyAlerts is the caller's alerts, a page of them.
+  rpc MyAlerts(MyAlertsRequest) returns (MyAlertsResponse);
   // UserAlerts is the alerts owned by the named user; called by the gateway when resolving User.alerts.
   rpc UserAlerts(UserAlertsRequest) returns (UserAlertsResponse);
+  // AlertsOf is the alerts of the user named, with that user's webhook URL.
+  rpc AlertsOf(AlertsOfRequest) returns (AlertsOfResponse);
+  // CreateAlert is the caller's new alert on a market.
+  rpc CreateAlert(CreateAlertRequest) returns (Alert);
+  // CreateRuleAlert is the caller's new alert from a structured rule.
+  rpc CreateRuleAlert(CreateRuleAlertRequest) returns (Alert);
+  // CreateSmartAlert is the caller's new alert from an expression it writes.
+  rpc CreateSmartAlert(CreateSmartAlertRequest) returns (Alert);
+  // CreateLabeledAlert is the caller's new alert with a label on it.
+  rpc CreateLabeledAlert(CreateLabeledAlertRequest) returns (Alert);
+  // DeleteAlert removes the caller's alert and answers it.
+  rpc DeleteAlert(DeleteAlertRequest) returns (Alert);
+  // EvaluateAlerts crosses the alerts by the prices given and delivers what crossed.
+  rpc EvaluateAlerts(EvaluateAlertsRequest) returns (EvaluateAlertsResponse);
+  // MyDeliveries is the caller's deliveries, a page of them.
+  rpc MyDeliveries(MyDeliveriesRequest) returns (MyDeliveriesResponse);
+  // UserSettings is the named user's settings; called by the gateway when resolving User.webhookUrl and
+  // User.notificationSettings.
+  rpc UserSettings(UserSettingsRequest) returns (UserSettingsResponse);
+  // SetWebhookUrl is the caller's webhook URL, saved as it is given.
+  rpc SetWebhookUrl(SetWebhookUrlRequest) returns (Settings);
+  // RegisterWebhook is the caller's webhook URL, kept and used when a delivery is made to it.
+  rpc RegisterWebhook(RegisterWebhookRequest) returns (Settings);
+  // SetWebhookSecret is the caller's webhook secret, sealed as the store keeps it.
+  rpc SetWebhookSecret(SetWebhookSecretRequest) returns (Settings);
+  // RotateWebhookSecret is the caller's webhook secret, sealed under a nonce of its own.
+  rpc RotateWebhookSecret(RotateWebhookSecretRequest) returns (Settings);
+  // SetChannel turns one named channel of the caller's settings on or off.
+  rpc SetChannel(SetChannelRequest) returns (Settings);
+  // SetChannelByPath turns one channel of the caller's settings on or off, the channel named by a path.
+  rpc SetChannelByPath(SetChannelByPathRequest) returns (Settings);
+  // SetChannels turns the channels of the caller's settings on or off together.
+  rpc SetChannels(SetChannelsRequest) returns (Settings);
+  // PreviewWebhook sends one delivery of a sample alert to a URL the caller names.
+  rpc PreviewWebhook(PreviewWebhookRequest) returns (Delivery);
+  // TestWebhook sends a delivery of a sample alert to a URL the caller names.
+  rpc TestWebhook(TestWebhookRequest) returns (Delivery);
+  // PingWebhook reaches a URL the caller names and answers what came of it.
+  rpc PingWebhook(PingWebhookRequest) returns (Delivery);
+  // ImportAlerts imports the alerts given as their content.
+  rpc ImportAlerts(ImportAlertsRequest) returns (ImportAlertsResponse);
+  // ImportAlertsFromUrl imports the alerts at a URL the lab may reach.
+  rpc ImportAlertsFromUrl(ImportAlertsFromUrlRequest) returns (ImportAlertsResponse);
+  // ImportAlertsGzip imports the alerts given as a gzip archive.
+  rpc ImportAlertsGzip(ImportAlertsGzipRequest) returns (ImportAlertsResponse);
+  // ImportAlertsGzipLimited imports the alerts given as a gzip archive, read no further than the limit.
+  rpc ImportAlertsGzipLimited(ImportAlertsGzipLimitedRequest) returns (ImportAlertsResponse);
+  // FetchAlerts reads what is at a URL the caller names and answers it.
+  rpc FetchAlerts(FetchAlertsRequest) returns (FetchAlertsResponse);
+  // FetchAlertFeed reads the alert feed at a URL the caller names.
+  rpc FetchAlertFeed(FetchAlertFeedRequest) returns (FetchAlertFeedResponse);
 }
 
 message ListAnnouncementsRequest {
@@ -60,10 +175,205 @@ message ListAnnouncementsResponse {
   repeated Announcement announcements = 1;
 }
 
+message GetAnnouncementRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 20 }];
+}
+
+message AnnouncementPageRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 20 }];
+}
+
+message AnnouncementPageResponse {
+  // The page, as the route serves it.
+  bytes page = 1;
+}
+
+message AnnouncementHtmlRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 20 }];
+}
+
+message AnnouncementHtmlResponse {
+  // The page, as the route serves it.
+  bytes html = 1;
+}
+
+message BroadcastAnnouncementRequest {
+  string title = 1 [(buf.validate.field).string = { min_len: 1, max_len: 200 }];
+  string body = 2 [(buf.validate.field).string = { min_len: 1, max_len: 5000 }];
+}
+
+message NotifyAnnouncementRequest {
+  string title = 1 [(buf.validate.field).string = { min_len: 1, max_len: 200 }];
+  string body = 2 [(buf.validate.field).string = { min_len: 1, max_len: 5000 }];
+}
+
+message SendAnnouncementRequest {
+  string title = 1 [(buf.validate.field).string = { min_len: 1, max_len: 200 }];
+  string body = 2 [(buf.validate.field).string = { min_len: 1, max_len: 5000 }];
+}
+
+message MyAlertsRequest {
+  // Which page; the first fifty when absent.
+  vcx.common.v1.Page page = 1;
+}
+
+message MyAlertsResponse {
+  repeated Alert alerts = 1;
+}
+
 message UserAlertsRequest {
   string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
 }
 
 message UserAlertsResponse {
+  repeated Alert alerts = 1;
+}
+
+message AlertsOfRequest {
+  string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message AlertsOfResponse {
+  repeated Alert alerts = 1;
+  string webhook_url = 2;
+}
+
+message CreateAlertRequest {
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 32 }];
+  AlertDirection direction = 2 [(buf.validate.field).enum = { defined_only: true, not_in: [0] }];
+  vcx.common.v1.Decimal threshold = 3 [(buf.validate.field).required = true];
+  string label = 4 [(buf.validate.field).string.max_len = 200];
+}
+
+message CreateRuleAlertRequest {
+  Rule rule = 1 [(buf.validate.field).required = true];
+}
+
+message CreateSmartAlertRequest {
+  string expression = 1 [(buf.validate.field).string = { min_len: 1, max_len: 500 }];
+}
+
+message CreateLabeledAlertRequest {
+  string label = 1 [(buf.validate.field).string = { min_len: 1, max_len: 200 }];
+  string symbol = 2 [(buf.validate.field).string = { min_len: 1, max_len: 32 }];
+  AlertDirection direction = 3 [(buf.validate.field).enum = { defined_only: true, not_in: [0] }];
+  vcx.common.v1.Decimal threshold = 4 [(buf.validate.field).required = true];
+}
+
+message DeleteAlertRequest {
+  string id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 20 }];
+}
+
+message EvaluateAlertsRequest {
+  repeated Price prices = 1 [(buf.validate.field).repeated = { min_items: 1, max_items: 100 }];
+}
+
+message EvaluateAlertsResponse {
+  repeated Delivery deliveries = 1;
+}
+
+message MyDeliveriesRequest {
+  // Which page; the first fifty when absent.
+  vcx.common.v1.Page page = 1;
+}
+
+message MyDeliveriesResponse {
+  repeated Delivery deliveries = 1;
+}
+
+message UserSettingsRequest {
+  string user_id = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
+}
+
+message UserSettingsResponse {
+  Settings settings = 1;
+}
+
+message SetWebhookUrlRequest {
+  string url = 1 [(buf.validate.field).string = { min_len: 1, max_len: 2048 }];
+}
+
+message RegisterWebhookRequest {
+  string url = 1 [(buf.validate.field).string = { min_len: 1, max_len: 2048 }];
+}
+
+message SetWebhookSecretRequest {
+  string secret = 1 [(buf.validate.field).string = { min_len: 1, max_len: 128 }];
+}
+
+message RotateWebhookSecretRequest {
+  string secret = 1 [(buf.validate.field).string = { min_len: 1, max_len: 128 }];
+}
+
+message SetChannelRequest {
+  string name = 1 [(buf.validate.field).string = { min_len: 1, max_len: 32 }];
+  bool enabled = 2;
+}
+
+message SetChannelByPathRequest {
+  string path = 1 [(buf.validate.field).string = { min_len: 1, max_len: 128 }];
+  bool enabled = 2;
+}
+
+message SetChannelsRequest {
+  map<string, bool> channels = 1 [(buf.validate.field).map = {
+    min_pairs: 1
+    max_pairs: 8
+    keys: { string: { min_len: 1, max_len: 32 } }
+    values: {}
+  }];
+}
+
+message PreviewWebhookRequest {
+  string url = 1 [(buf.validate.field).string = { min_len: 1, max_len: 2048 }];
+}
+
+message TestWebhookRequest {
+  string url = 1 [(buf.validate.field).string = { min_len: 1, max_len: 2048 }];
+}
+
+message PingWebhookRequest {
+  string url = 1 [(buf.validate.field).string = { min_len: 1, max_len: 2048 }];
+}
+
+message ImportAlertsRequest {
+  // The alerts, as the feed writes them.
+  bytes content = 1 [(buf.validate.field).bytes = { min_len: 1, max_len: 1048576 }];
+}
+
+message ImportAlertsFromUrlRequest {
+  string url = 1 [(buf.validate.field).string = { min_len: 1, max_len: 2048 }];
+}
+
+message ImportAlertsGzipRequest {
+  // The alerts, as a gzip archive holds them.
+  bytes content = 1 [(buf.validate.field).bytes = { min_len: 1, max_len: 1048576 }];
+}
+
+message ImportAlertsGzipLimitedRequest {
+  // The alerts, as a gzip archive holds them.
+  bytes content = 1 [(buf.validate.field).bytes = { min_len: 1, max_len: 1048576 }];
+}
+
+message ImportAlertsResponse {
+  // What the import wrote, as it read it.
+  repeated Alert alerts = 1;
+}
+
+message FetchAlertsRequest {
+  string url = 1 [(buf.validate.field).string = { min_len: 1, max_len: 2048 }];
+}
+
+message FetchAlertsResponse {
+  // What was at the URL, as it came.
+  string body = 1;
+}
+
+message FetchAlertFeedRequest {
+  string url = 1 [(buf.validate.field).string = { min_len: 1, max_len: 2048 }];
+}
+
+message FetchAlertFeedResponse {
+  // The feed's alerts, as they were read.
   repeated Alert alerts = 1;
 }
