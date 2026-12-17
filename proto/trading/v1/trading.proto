@@ -282,7 +282,7 @@ message ListTradesResponse {
 }
 
 message TradesNamedRequest {
-  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 16 }];
+  string symbol = 1 [(buf.validate.field).string = { min_len: 1, max_len: 64 }];
   Side side = 2 [(buf.validate.field).enum = { defined_only: true, in: [1, 2] }];
   int32 limit = 3 [(buf.validate.field).int32 = { gte: 0, lte: 100000 }];
   int32 offset = 4 [(buf.validate.field).int32 = { gte: 0, lte: 100000 }];

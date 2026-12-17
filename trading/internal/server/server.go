@@ -29,6 +29,9 @@ var table = rpcauth.Table{
 	"/vcx.trading.v1.Trading/GetOrder":         {Callers: []labtls.Name{labtls.Gateway}},
 	"/vcx.trading.v1.Trading/OrderByReference": {Callers: []labtls.Name{labtls.Gateway}},
 	"/vcx.trading.v1.Trading/OrderLookup":      {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.trading.v1.Trading/ListTrades":       {Callers: []labtls.Name{labtls.Gateway}, Public: true},
+	"/vcx.trading.v1.Trading/TradesNamed":      {Callers: []labtls.Name{labtls.Gateway}, Public: true},
+	"/vcx.trading.v1.Trading/TradeHistory":     {Callers: []labtls.Name{labtls.Gateway}},
 }
 
 // Options are what the server is built with.

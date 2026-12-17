@@ -14,6 +14,63 @@ import (
 	tradingv1 "github.com/zazzcode/VCX-go/proto/trading/v1"
 )
 
+// TestSQL002 sends the payload of SQL-002 to tradeHistory: with the lab vulnerable, a symbol that closes its quote
+// reads other symbols' trades; with the lab safe the same request answers no trade, the whole text being one symbol,
+// and the honest history still answers. The counterpart reading is asked with the identical payload in both modes and
+// is inert.
+func TestSQL002(t *testing.T) {
+	const payload = `BTC-USD' OR '1'='1`
+
+	t.Run("vulnerable", func(t *testing.T) {
+		h := start(t, labmode.Vulnerable)
+		client := tradingv1.NewTradingClient(h.Gateway())
+		answer, err := client.TradeHistory(asUser(t, h, "u-alice"), &tradingv1.TradeHistoryRequest{Symbol: payload, Side: tradingv1.Side_SIDE_BUY})
+		if err != nil {
+			t.Fatalf("tradeHistory of the payload: %v", err)
+		}
+		others := 0
+		for _, trade := range answer.GetTrades() {
+			if trade.GetSymbol() != "BTC-USD" {
+				others++
+			}
+		}
+		if len(answer.GetTrades()) < 8 || others == 0 {
+			t.Fatalf("the payload read %d trades of BTC-USD alone (%d other), and not other symbols' trades", len(answer.GetTrades()), others)
+		}
+		// The counterpart's own route, asked with the identical payload, is inert in this mode too.
+		if named, err := client.TradesNamed(t.Context(), &tradingv1.TradesNamedRequest{Symbol: payload, Side: tradingv1.Side_SIDE_BUY}); err != nil || len(named.GetTrades()) != 0 {
+			t.Fatalf("tradesNamed of the payload answered %d trades, %v", len(named.GetTrades()), err)
+		}
+		h.closed(t)
+	})
+
+	t.Run("safe", func(t *testing.T) {
+		h := start(t, labmode.Safe)
+		client := tradingv1.NewTradingClient(h.Gateway())
+		answer, err := client.TradeHistory(asUser(t, h, "u-alice"), &tradingv1.TradeHistoryRequest{Symbol: payload, Side: tradingv1.Side_SIDE_BUY})
+		if err != nil {
+			t.Fatalf("tradeHistory of the payload: %v", err)
+		}
+		if len(answer.GetTrades()) != 0 {
+			t.Fatalf("the payload answered %d trades, and not none", len(answer.GetTrades()))
+		}
+		// The honest use: a market and a side give that market's buys.
+		honest, err := client.TradeHistory(asUser(t, h, "u-alice"), &tradingv1.TradeHistoryRequest{Symbol: "BTC-USD", Side: tradingv1.Side_SIDE_BUY})
+		if err != nil || len(honest.GetTrades()) != 3 {
+			t.Fatalf("tradeHistory of BTC-USD buys answered %v, %v", honest, err)
+		}
+		for _, trade := range honest.GetTrades() {
+			if trade.GetSymbol() != "BTC-USD" {
+				t.Fatalf("the history holds another symbol's trade %v", trade)
+			}
+		}
+		if named, err := client.TradesNamed(t.Context(), &tradingv1.TradesNamedRequest{Symbol: payload, Side: tradingv1.Side_SIDE_BUY}); err != nil || len(named.GetTrades()) != 0 {
+			t.Fatalf("tradesNamed of the payload answered %v, %v", named, err)
+		}
+		h.closed(t)
+	})
+}
+
 // TestSQL001 sends the payload of SQL-001 to orderLookup: with the lab vulnerable, an identifier that closes its
 // quote reads another user's order; with the lab safe the same request is answered as no order of the identifier, and
 // the honest lookup still answers. The counterpart order is asked with the identical payload in both modes and is

@@ -84,6 +84,58 @@ func TestOrderLookupAnswersTheCallersOrder(t *testing.T) {
 	h.closed(t)
 }
 
+// TestListTradesAnswersTheMarketInTheOrderNamed: BTC-USD by price, the highest first, within the page asked for.
+func TestListTradesAnswersTheMarketInTheOrderNamed(t *testing.T) {
+	h := start(t)
+	client := tradingv1.NewTradingClient(h.Gateway())
+	answer, err := client.ListTrades(t.Context(), &tradingv1.ListTradesRequest{
+		Symbol: "BTC-USD", OrderBy: tradingv1.TradeOrderBy_TRADE_ORDER_BY_PRICE,
+		SortDir: tradingv1.SortDirection_SORT_DIRECTION_DESC, Limit: 2,
+	})
+	if err != nil {
+		t.Fatalf("ListTrades: %v", err)
+	}
+	if len(answer.GetTrades()) != 2 ||
+		answer.GetTrades()[0].GetPrice().GetValue() != "66300.00" ||
+		answer.GetTrades()[1].GetPrice().GetValue() != "65000.00" {
+		t.Fatalf("the market by price, highest first, answered %v", answer.GetTrades())
+	}
+	h.closed(t)
+}
+
+// TestTradesNamedAnswersTheMarketOnTheSide: BTC-USD's three buys, oldest first.
+func TestTradesNamedAnswersTheMarketOnTheSide(t *testing.T) {
+	h := start(t)
+	answer, err := tradingv1.NewTradingClient(h.Gateway()).TradesNamed(t.Context(),
+		&tradingv1.TradesNamedRequest{Symbol: "BTC-USD", Side: tradingv1.Side_SIDE_BUY})
+	if err != nil {
+		t.Fatalf("TradesNamed: %v", err)
+	}
+	if len(answer.GetTrades()) != 3 {
+		t.Fatalf("BTC-USD's buys are %d trades, and not three: %v", len(answer.GetTrades()), answer.GetTrades())
+	}
+	for i, trade := range answer.GetTrades() {
+		if trade.GetSymbol() != "BTC-USD" || trade.GetSide() != tradingv1.Side_SIDE_BUY || trade.GetFee().GetValue() == "" {
+			t.Fatalf("trade %d reads %v", i, trade)
+		}
+	}
+	h.closed(t)
+}
+
+// TestTradeHistoryAnswersTheMarketOnTheSide: the caller's BTC-USD buys, three trades.
+func TestTradeHistoryAnswersTheMarketOnTheSide(t *testing.T) {
+	h := start(t)
+	answer, err := tradingv1.NewTradingClient(h.Gateway()).TradeHistory(asUser(t, h, "u-bob"),
+		&tradingv1.TradeHistoryRequest{Symbol: "ETH-USD", Side: tradingv1.Side_SIDE_BUY})
+	if err != nil {
+		t.Fatalf("TradeHistory: %v", err)
+	}
+	if len(answer.GetTrades()) != 3 {
+		t.Fatalf("ETH-USD's buys are %d trades, and not three: %v", len(answer.GetTrades()), answer.GetTrades())
+	}
+	h.closed(t)
+}
+
 // TestUserOrdersAnswersTheRestingOrdersOfTheUserNamed: called by the gateway, the five markets' resting orders of
 // the user named.
 func TestUserOrdersAnswersTheRestingOrdersOfTheUserNamed(t *testing.T) {

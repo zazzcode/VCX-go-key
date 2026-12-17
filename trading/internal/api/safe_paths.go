@@ -62,6 +62,21 @@ func (s *safeServer) ListMarkets(ctx context.Context, req *tradingv1.ListMarkets
 	return response, nil
 }
 
+// TradeHistory is the safe path of SQL-002: the counterpart's technique, the symbol and the side named values.
+func (s *safeServer) TradeHistory(ctx context.Context, req *tradingv1.TradeHistoryRequest) (*tradingv1.TradeHistoryResponse, error) {
+	if err := s.validate(ctx, req); err != nil {
+		return nil, err
+	}
+	if _, err := caller(ctx); err != nil {
+		return nil, err
+	}
+	answer, err := s.TradesNamed(ctx, &tradingv1.TradesNamedRequest{Symbol: req.GetSymbol(), Side: req.GetSide()})
+	if err != nil {
+		return nil, err
+	}
+	return &tradingv1.TradeHistoryResponse{Trades: answer.GetTrades()}, nil
+}
+
 // WithSafePaths answers the options as the process is to run them, by its environment: as they came when the process runs
 // vulnerable, and with the safe paths in place otherwise, every other field as it came. It is what the start names on its
 // switch line, so it asks for nothing the start does not already hold. A value of the variable that is neither ends the

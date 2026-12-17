@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"time"
 )
 
 // A Trade is a row of the trades table: one fill of an order on a tick. The price and the fee are in cents and the
@@ -19,6 +20,49 @@ type Trade struct {
 	Quantity   int64
 	Fee        int64
 	ExecutedAt sql.NullTime
+}
+
+// A TradeRow is the trades table as the ORM reads it, a column a field.
+type TradeRow struct {
+	ID         string    `gorm:"column:id;primaryKey"`
+	OrderID    string    `gorm:"column:orderId"`
+	TickID     string    `gorm:"column:tickId"`
+	UserID     string    `gorm:"column:userId"`
+	Symbol     string    `gorm:"column:symbol"`
+	Side       string    `gorm:"column:side"`
+	Price      int64     `gorm:"column:price"`
+	Quantity   int64     `gorm:"column:quantity"`
+	Fee        int64     `gorm:"column:fee"`
+	ExecutedAt time.Time `gorm:"column:executedAt"`
+}
+
+// TableName is the table the rows live in.
+func (TradeRow) TableName() string { return "trades" }
+
+// TradesOf is rows of the ORM's reading as the store holds them.
+func TradesOf(rows []TradeRow) []Trade {
+	trades := make([]Trade, len(rows))
+	for i, row := range rows {
+		trades[i] = Trade{
+			ID: row.ID, OrderID: row.OrderID, TickID: row.TickID, UserID: row.UserID, Symbol: row.Symbol,
+			Side: row.Side, Price: row.Price, Quantity: row.Quantity, Fee: row.Fee,
+			ExecutedAt: sql.NullTime{Time: row.ExecutedAt, Valid: !row.ExecutedAt.IsZero()},
+		}
+	}
+	return trades
+}
+
+// RowsOf is the store's trades as the ORM reads them.
+func RowsOf(trades []Trade) []TradeRow {
+	rows := make([]TradeRow, len(trades))
+	for i, trade := range trades {
+		rows[i] = TradeRow{
+			ID: trade.ID, OrderID: trade.OrderID, TickID: trade.TickID, UserID: trade.UserID, Symbol: trade.Symbol,
+			Side: trade.Side, Price: trade.Price, Quantity: trade.Quantity, Fee: trade.Fee,
+			ExecutedAt: trade.ExecutedAt.Time,
+		}
+	}
+	return rows
 }
 
 // makeTrades makes the trades table when it is not there.
