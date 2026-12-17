@@ -28,10 +28,21 @@ type Announcement struct {
 	SentAt    sql.NullTime
 }
 
-// makeTables makes the tables the store reads and writes when they are not there.
-func (s *Store) makeTables(ctx context.Context) error {
+// makeAnnouncements makes the announcements table when it is not there.
+func (s *Store) makeAnnouncements(ctx context.Context) error {
 	_, err := s.db.ExecContext(ctx, createAnnouncements)
 	return err
+}
+
+// makeTables makes the four tables the store reads and writes when they are not there, with their indexes: the
+// announcements, the alerts, the deliveries and the settings.
+func (s *Store) makeTables(ctx context.Context) error {
+	for _, make := range []func(context.Context) error{s.makeAnnouncements, s.makeAlerts, s.makeDeliveries, s.makeUserSettings} {
+		if err := make(ctx); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // List is a page of the announcements by identifier: at most limit of them from the offset-th, and the first fifty
