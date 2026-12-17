@@ -152,3 +152,57 @@ func TestFetchAlertsAnswersWhatIsAtTheFeed(t *testing.T) {
 		t.Errorf("the fetch answered %q", answer.GetBody())
 	}
 }
+
+// TestBroadcastAnnouncementSendsAndStores: the administrators' broadcast renders the body through the fixed form, hands
+// the title to the notify command once, and answers the announcement it wrote.
+func TestBroadcastAnnouncementSendsAndStores(t *testing.T) {
+	calls := notifyOf(t, "broadcast")
+	h := start(t)
+	defer h.closed(t)
+	asAdmin, err := h.AsUser(t.Context(), "u-admin", string(labdata.RoleAdmin))
+	if err != nil {
+		t.Fatal(err)
+	}
+	answer, err := notificationsv1.NewNotificationsClient(h.Gateway()).BroadcastAnnouncement(asAdmin, &notificationsv1.BroadcastAnnouncementRequest{
+		Title: "Maintenance", Body: "The lab is down for an hour.",
+	})
+	if err != nil {
+		t.Fatalf("BroadcastAnnouncement: %v", err)
+	}
+	if answer.GetId() == "" || answer.GetTitle() != "Maintenance" || answer.GetAuthorId() != "u-admin" || answer.GetSentAt() == nil {
+		t.Errorf("the announcement answered is %v", answer)
+	}
+	if answer.GetBody() != "Maintenance\n\nThe lab is down for an hour.\n" {
+		t.Errorf("the body stored is %q", answer.GetBody())
+	}
+	if made := calls.calls(t); len(made) != 1 || made[0] != "--title Maintenance" {
+		t.Errorf("the notify command was called with %q", made)
+	}
+}
+
+// TestSendAnnouncementSendsAndStores: the send renders the body through the form of the lab, hands the title to the
+// notify command once, and answers the announcement it wrote.
+func TestSendAnnouncementSendsAndStores(t *testing.T) {
+	calls := notifyOf(t, "send")
+	h := start(t)
+	defer h.closed(t)
+	asAdmin, err := h.AsUser(t.Context(), "u-admin", string(labdata.RoleAdmin))
+	if err != nil {
+		t.Fatal(err)
+	}
+	answer, err := notificationsv1.NewNotificationsClient(h.Gateway()).SendAnnouncement(asAdmin, &notificationsv1.SendAnnouncementRequest{
+		Title: "Maintenance", Body: "The lab is down for an hour.",
+	})
+	if err != nil {
+		t.Fatalf("SendAnnouncement: %v", err)
+	}
+	if answer.GetId() == "" || answer.GetTitle() != "Maintenance" || answer.GetSentAt() == nil {
+		t.Errorf("the announcement answered is %v", answer)
+	}
+	if answer.GetBody() != "Maintenance\n\nThe lab is down for an hour.\n" {
+		t.Errorf("the body stored is %q", answer.GetBody())
+	}
+	if made := calls.calls(t); len(made) != 1 || made[0] != "--title Maintenance" {
+		t.Errorf("the notify command was called with %q", made)
+	}
+}

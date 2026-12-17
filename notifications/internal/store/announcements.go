@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 )
@@ -16,6 +17,9 @@ const createAnnouncements = "" +
 	"authorId varchar(26) NOT NULL," +
 	"createdAt datetime NOT NULL," +
 	"sentAt datetime NULL)"
+
+// ErrNoAnnouncement says an announcement the caller named is not there.
+var ErrNoAnnouncement = errors.New("store: no such announcement")
 
 // An Announcement is a row of the announcements table: the notice, who wrote it, when, and when it was sent, which is
 // absent until it is.
@@ -91,6 +95,39 @@ func scanAnnouncement(rows *sql.Rows) (Announcement, error) {
 		announcement.SentAt = sql.NullTime{Time: moment, Valid: true}
 	}
 	return announcement, nil
+}
+
+// CreateAnnouncement writes one announcement, sent as the caller says, and answers it with its identifier.
+func (s *Store) CreateAnnouncement(ctx context.Context, announcement Announcement) (Announcement, error) {
+	result, err := s.db.ExecContext(ctx,
+		"INSERT INTO announcements (title, body, authorId, createdAt, sentAt) VALUES (?, ?, ?, ?, ?)",
+		announcement.Title, announcement.Body, announcement.AuthorID, moment(announcement.CreatedAt), nullMoment(announcement.SentAt))
+	if err != nil {
+		return Announcement{}, fmt.Errorf("store: writing an announcement: %w", err)
+	}
+	announcement.ID, err = result.LastInsertId()
+	if err != nil {
+		return Announcement{}, fmt.Errorf("store: an announcement's identifier: %w", err)
+	}
+	return announcement, nil
+}
+
+// AnnouncementByID is one announcement by its identifier.
+func (s *Store) AnnouncementByID(ctx context.Context, id int64) (Announcement, error) {
+	rows, err := s.db.QueryContext(ctx,
+		"SELECT id, title, body, authorId, createdAt, sentAt FROM announcements WHERE id = ?", id)
+	if err != nil {
+		return Announcement{}, fmt.Errorf("store: reading an announcement: %w", err)
+	}
+	defer rows.Close()
+	if !rows.Next() {
+		return Announcement{}, fmt.Errorf("%w: %d", ErrNoAnnouncement, id)
+	}
+	announcement, err := scanAnnouncement(rows)
+	if err != nil {
+		return Announcement{}, err
+	}
+	return announcement, rows.Err()
 }
 
 // LoadAnnouncements empties the announcements table and writes the announcements given, with the identifiers they

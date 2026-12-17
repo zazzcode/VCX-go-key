@@ -7,6 +7,9 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -110,4 +113,47 @@ func startAt(t *testing.T, receiver string) *running {
 		}
 	})
 	return r
+}
+
+// notifyOf puts a notify command of the test's own first on the path of every process the test starts: it takes the
+// same arguments the lab's own takes and writes each call to the log named. It answers how many calls were made.
+func notifyOf(t *testing.T, name string) *notifyLog {
+	t.Helper()
+	dir := t.TempDir()
+	log := filepath.Join(dir, name+".log")
+	script := filepath.Join(dir, "notify")
+	if err := os.WriteFile(script, []byte("#!/bin/sh\nprintf '%s\\n' \"$*\" >> "+shellQuote(log)+"\n"), 0o755); err != nil {
+		t.Fatalf("writing the notify command: %v", err)
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	return &notifyLog{path: log}
+}
+
+// A notifyLog is what the test's own notify command wrote.
+type notifyLog struct {
+	path string
+}
+
+// calls is what the command was called with, once a call.
+func (n *notifyLog) calls(t *testing.T) []string {
+	t.Helper()
+	data, err := os.ReadFile(n.path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		t.Fatalf("reading the notify log: %v", err)
+	}
+	var calls []string
+	for _, line := range strings.Split(strings.TrimRight(string(data), "\n"), "\n") {
+		if line != "" {
+			calls = append(calls, line)
+		}
+	}
+	return calls
+}
+
+// shellQuote is a word as the shell reads it.
+func shellQuote(word string) string {
+	return "'" + strings.ReplaceAll(word, "'", `''`) + "'"
 }

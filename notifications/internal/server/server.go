@@ -19,22 +19,22 @@ import (
 // token. The service's own RPC is the gateway's, and asks for no token: the announcements are public, as in the first
 // lab. A method with no row, and a name a row does not list, are refused.
 var table = rpcauth.Table{
-	"/grpc.health.v1.Health/Check":                          {Callers: []labtls.Name{labtls.Launcher}, Public: true},
-	"/grpc.health.v1.Health/Watch":                          {Callers: []labtls.Name{labtls.Launcher}, Public: true},
-	"/vcx.common.v1.Lab/Health":                             {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
-	"/vcx.common.v1.Lab/Reset":                              {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
-	"/vcx.notifications.v1.Notifications/ListAnnouncements": {Callers: []labtls.Name{labtls.Gateway}, Public: true},
-	"/vcx.notifications.v1.Notifications/UserAlerts":        {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
-	"/vcx.notifications.v1.Notifications/DeleteAlert":       {Callers: []labtls.Name{labtls.Gateway}},
-	"/vcx.notifications.v1.Notifications/PreviewWebhook":    {Callers: []labtls.Name{labtls.Gateway}},
-	"/vcx.notifications.v1.Notifications/TestWebhook":       {Callers: []labtls.Name{labtls.Gateway}},
-	"/vcx.notifications.v1.Notifications/SetWebhookUrl":     {Callers: []labtls.Name{labtls.Gateway}},
-	"/vcx.notifications.v1.Notifications/RegisterWebhook":   {Callers: []labtls.Name{labtls.Gateway}},
-	"/vcx.notifications.v1.Notifications/ImportAlerts":      {Callers: []labtls.Name{labtls.Gateway}},
-	"/vcx.notifications.v1.Notifications/ImportAlertsFromUrl": {
-		Callers: []labtls.Name{labtls.Gateway},
-	},
-	"/vcx.notifications.v1.Notifications/FetchAlerts": {Callers: []labtls.Name{labtls.Gateway}},
+	"/grpc.health.v1.Health/Check":                              {Callers: []labtls.Name{labtls.Launcher}, Public: true},
+	"/grpc.health.v1.Health/Watch":                              {Callers: []labtls.Name{labtls.Launcher}, Public: true},
+	"/vcx.common.v1.Lab/Health":                                 {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
+	"/vcx.common.v1.Lab/Reset":                                  {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
+	"/vcx.notifications.v1.Notifications/ListAnnouncements":     {Callers: []labtls.Name{labtls.Gateway}, Public: true},
+	"/vcx.notifications.v1.Notifications/UserAlerts":            {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
+	"/vcx.notifications.v1.Notifications/DeleteAlert":           {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/PreviewWebhook":        {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/TestWebhook":           {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/SetWebhookUrl":         {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/RegisterWebhook":       {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/ImportAlerts":          {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/ImportAlertsFromUrl":   {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/FetchAlerts":           {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/BroadcastAnnouncement": {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/SendAnnouncement":      {Callers: []labtls.Name{labtls.Gateway}},
 }
 
 // Options are what the server is built with.

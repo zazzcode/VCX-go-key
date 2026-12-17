@@ -84,6 +84,15 @@ func (s *safeServer) FetchAlerts(ctx context.Context, req *notificationsv1.Fetch
 	return &notificationsv1.FetchAlertsResponse{Body: body}, nil
 }
 
+// SendAnnouncement is the safe path of SendAnnouncement: OS-001's counterpart, the announcement sent as
+// BroadcastAnnouncement sends it, the title one argument of the notify command.
+func (s *safeServer) SendAnnouncement(ctx context.Context, req *notificationsv1.SendAnnouncementRequest) (*notificationsv1.Announcement, error) {
+	if err := s.validate(ctx, req); err != nil {
+		return nil, err
+	}
+	return s.Server.BroadcastAnnouncement(ctx, &notificationsv1.BroadcastAnnouncementRequest{Title: req.GetTitle(), Body: req.GetBody()})
+}
+
 // WithSafePaths answers the options as the process is to run them, by its environment: as they came when the process runs
 // vulnerable, and with the safe paths in place otherwise, every other field as it came. It is what the start names on its
 // switch line, so it asks for nothing the start does not already hold. A value of the variable that is neither ends the

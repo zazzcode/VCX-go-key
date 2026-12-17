@@ -12,6 +12,8 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
 	"sync"
 	"syscall"
 	"testing"
@@ -144,4 +146,16 @@ func (r *running) closed(t *testing.T) {
 // alive says whether a process is running.
 func alive(pid int) bool {
 	return syscall.Kill(pid, 0) == nil
+}
+
+// notifyOf puts a notify command of the test's own first on the path of every process the test starts: it writes each
+// call to the log named and touches nothing else. The directory is the test's own, and the markers of the run are
+// files the payload writes into it.
+func notifyOf(t *testing.T, dir string) {
+	t.Helper()
+	script := filepath.Join(dir, "notify")
+	if err := os.WriteFile(script, []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+		t.Fatalf("writing the notify command: %v", err)
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 }
