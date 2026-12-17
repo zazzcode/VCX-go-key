@@ -14,6 +14,7 @@ import (
 	"github.com/zazzcode/VCX-go/internal/rpcauth"
 	commonv1 "github.com/zazzcode/VCX-go/proto/common/v1"
 	tradingv1 "github.com/zazzcode/VCX-go/proto/trading/v1"
+	"github.com/zazzcode/VCX-go/trading/internal/reports"
 	"github.com/zazzcode/VCX-go/trading/internal/store"
 )
 
@@ -21,22 +22,23 @@ import (
 const storeName = "mysql"
 
 // A Server is what every handler of the service is a method of. It holds what a handler needs and nothing of a request:
-// two calls share nothing on it but the store.
+// two calls share nothing on it but the store and the reports.
 type Server struct {
 	tradingv1.UnimplementedTradingServer
 	commonv1.UnimplementedLabServer
 
 	store     *store.Store
+	files     *reports.Files
 	validator protovalidate.Validator
 }
 
-// New makes the service's handlers over the store.
-func New(s *store.Store) (*Server, error) {
+// New makes the service's handlers over the store and the reports directory.
+func New(s *store.Store, files *reports.Files) (*Server, error) {
 	validator, err := protovalidate.New()
 	if err != nil {
 		return nil, fmt.Errorf("trading: the validator of requests: %w", err)
 	}
-	return &Server{store: s, validator: validator}, nil
+	return &Server{store: s, files: files, validator: validator}, nil
 }
 
 // validate is what a handler answers first of a request its rules refuse: InvalidArgument, with each rule it broke. A

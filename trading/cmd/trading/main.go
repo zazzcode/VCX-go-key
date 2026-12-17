@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -18,14 +19,18 @@ import (
 	"github.com/zazzcode/VCX-go/internal/labtls"
 	"github.com/zazzcode/VCX-go/internal/rpcauth"
 	"github.com/zazzcode/VCX-go/trading/internal/api"
+	"github.com/zazzcode/VCX-go/trading/internal/reports"
 	"github.com/zazzcode/VCX-go/trading/internal/seed"
 	"github.com/zazzcode/VCX-go/trading/internal/server"
 	"github.com/zazzcode/VCX-go/trading/internal/store"
 )
 
-// The service's one setting of its own, beside what the launcher gives every process and the port the registry reads:
-// where its engine listens.
-const engineVar = "MYSQL_ADDRESS"
+// The service's settings of its own, beside what the launcher gives every process and the port the registry reads:
+// where its engine listens and where its reports are stored.
+const (
+	engineVar  = "MYSQL_ADDRESS"
+	reportsVar = "REPORTS_DIR"
+)
 
 func main() {
 	if err := run(); err != nil {
@@ -64,19 +69,28 @@ func run() (err error) {
 	if err != nil {
 		return err
 	}
-	err = serve(ctx, cfg, material, markets)
+	err = serve(ctx, cfg, material, markets, values[reportsVar])
 	end, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return errors.Join(err, markets.Close(end))
 }
 
 // serve loads the fake data, builds the server and the handlers, opens the listener and serves on it until the context
-// ends. An error before the listener opens ends the service.
-func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material, markets *store.Store) error {
-	if _, err := seed.Put(ctx, markets); err != nil {
+// ends. An error before the listener opens ends the service. The reports are stored under the directory named, or a
+// folder of the service's own under the temporary folder of the run, gone when the service ends.
+func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material, markets *store.Store, named string) error {
+	dir := named
+	if dir == "" {
+		dir = filepath.Join(os.TempDir(), "vcx-trading-reports")
+	}
+	files, err := reports.Open(dir)
+	if err != nil {
 		return err
 	}
-	handlers, err := api.New(markets)
+	if _, err := seed.Put(ctx, markets, files); err != nil {
+		return errors.Join(err, os.RemoveAll(dir))
+	}
+	handlers, err := api.New(markets, files)
 	if err != nil {
 		return err
 	}
@@ -104,7 +118,7 @@ func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material
 		srv.Stop()
 		<-served
 	}
-	return nil
+	return errors.Join(os.RemoveAll(dir))
 }
 
 // engine is where the service's engine listens, from its settings: an address on the loopback, the one the service may

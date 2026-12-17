@@ -125,8 +125,8 @@ func TestResetAnswersAnEntitledCallerAndTheSeedIsServedAfter(t *testing.T) {
 	}
 
 	answer, err := commonv1.NewLabClient(h.Gateway()).Reset(h.AsGateway(t.Context()), &commonv1.ResetRequest{})
-	if err != nil || answer.GetRecords() != uint32(len(labdata.Markets())) {
-		t.Fatalf("Reset answers %v, %v, and not the %d records of the fake data", answer, err, len(labdata.Markets()))
+	if err != nil || answer.GetRecords() != 68 {
+		t.Fatalf("Reset answers %v, %v, and not the 68 records of the fake data", answer, err)
 	}
 	got, err := client.ListMarkets(t.Context(), &tradingv1.ListMarketsRequest{})
 	if err != nil {

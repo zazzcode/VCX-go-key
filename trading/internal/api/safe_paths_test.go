@@ -45,7 +45,7 @@ type call struct {
 // over the very handlers given, and they answer, through an interface of this test's own, what the handlers answer to the
 // same call: the pattern's operation and one reached through the embedding. Every other field is as it came (001a AC4).
 func TestWithSafePaths(t *testing.T) {
-	handlers, err := New(nil)
+	handlers, err := New(nil, nil)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
