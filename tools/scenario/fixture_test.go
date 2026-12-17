@@ -8,18 +8,22 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
+
+	"github.com/zazzcode/VCX-go/internal/launcher/marks"
 )
 
 // A fixture is a repository of the test's own, in its temporary directory and tracked by git: the schema as it is
-// committed, a catalogue of one active entry and one retired, the files the entry names, a request named after it, and
-// the two snapshots that Update writes from it. A test changes one thing and reads what Check names.
+// committed, a catalogue of one active entry and one retired, the files the entry names, a request named after it, each
+// start of the lab with its switch line, and the two snapshots that Update writes from it. A test changes one thing and
+// reads what Check names.
 type fixture struct {
 	t    *testing.T
 	dir  string
 	want map[string]any // the active entry as the fixture stands
 }
 
-// The files of the fixture. The sink of the entry is a line of redirect, and its switch line stands under a live line.
+// The files of the fixture. The sink of the entry is a line of redirect, in a file the publication keeps; the entry's safe
+// path stands in a file only the key keeps, which is the entry's site; and a start of the lab holds its one switch line.
 const (
 	redirectGo = `package rest
 
@@ -28,13 +32,34 @@ import "net/http"
 // redirect sends the caller to the address it is given.
 func redirect(w http.ResponseWriter, to string) {
 	x := 42 // REDIR-001 / CWE-601: the address is placed in the header
-	//switch REDIR-001: x = 42
 	_ = x
 	_ = w
 	_ = to
 }
 
 func other() int { return 1 }
+`
+	safePathGo = `// key-only: gateway/rest/redirect_safe.go
+
+package rest
+
+import "net/http"
+
+// redirect is the safe path of REDIR-001: the address is checked before it is placed in the header.
+func redirect(w http.ResponseWriter, to string) {
+	x := 42
+	_ = x
+	_ = w
+	_ = to
+}
+`
+	startGo = `package main
+
+func serve() {
+	options := 1
+	options = withPaths(options) //switch
+	_ = options
+}
 `
 	continueGo = `package rest
 
@@ -59,7 +84,11 @@ func newFixture(t *testing.T) *fixture {
 	f.write("go.mod", "module fixture\n\ngo 1.27\n")
 	f.write(schemaFile, committedSchema(t))
 	f.write("gateway/rest/redirect.go", redirectGo)
+	f.write("gateway/rest/redirect_safe.go", safePathGo)
 	f.write("gateway/rest/continue.go", continueGo)
+	for _, start := range marks.Roots {
+		f.write(start, startGo)
+	}
 	f.write("gateway/test/scenarios/redirect_test.go", "package scenarios\n")
 	f.write("tests/e2e/redirect_test.go", "package e2e\n")
 	f.write("docs/vulnerabilities/redir/REDIR-001.md", "# REDIR-001\n")
@@ -84,7 +113,7 @@ func activeEntry() map[string]any {
 		"span": []string{"fn"}, "labs": []string{"vcx-go"},
 		"service": "gateway", "surface": "rest", "operation": "GET /go?to=",
 		"source":        "gateway/rest/redirect.go · redirect",
-		"sites":         []string{"gateway/rest/redirect.go"},
+		"sites":         []string{"gateway/rest/redirect_safe.go"},
 		"flow":          "the query to the Location header",
 		"safeControl":   "gateway/rest/continue.go",
 		"documentation": "docs/vulnerabilities/redir/REDIR-001.md",

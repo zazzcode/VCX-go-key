@@ -110,18 +110,13 @@ func TestTheTreePassesAndUpdateWritesTheSameBytesTwice(t *testing.T) {
 }
 
 // TestEachFaultIsNamedOnce: on the fixture, each fault the check is asked to fail on, once, naming the entry, the file
-// and the line; and what passes that might be taken for a fault.
+// and the line; and what passes that might be taken for a fault. The faults of the switch lines and of the sites are in
+// switches_test.go.
 func TestEachFaultIsNamedOnce(t *testing.T) {
 	retiredWith := func(extra map[string]any) map[string]any {
 		one := retiredEntry()
 		maps.Copy(one, extra)
 		return one
-	}
-	with := func(fields map[string]any) change {
-		return func(f *fixture) {
-			maps.Copy(f.want, fields)
-			f.catalogue(f.want, retiredEntry())
-		}
 	}
 	without := func(fields ...string) change {
 		return func(f *fixture) {
@@ -199,26 +194,6 @@ func TestEachFaultIsNamedOnce(t *testing.T) {
 			[]string{"tests/expected-scanner-findings.json: is not what the catalogue gives; write it with go tool scenario update"}},
 		{"the findings are not there", func(f *fixture) { f.write(findingsFile, "") },
 			[]string{"tests/expected-scanner-findings.json: is not there; write it with go tool scenario update"}},
-		{"a site holds no switch line", func(f *fixture) { f.replace("gateway/rest/redirect.go", "\t//switch REDIR-001: x = 42\n", "") },
-			[]string{"REDIR-001: gateway/rest/redirect.go: is a site of the entry and holds no switch line for it"}},
-		{"a site holds two", func(f *fixture) {
-			f.replace("gateway/rest/redirect.go", "\t_ = x\n", "\ty := 1\n\t//switch REDIR-001: y = 2\n\t_ = y\n")
-		}, []string{"REDIR-001: gateway/rest/redirect.go: is named 1 time(s) by the sites of the entry and holds 2 switch line(s) for it"}},
-		{"a line in a file that is not a site", func(f *fixture) {
-			f.replace("gateway/rest/continue.go", "{ return 1 }", "{\n\t\tx := 1\n\t\t//switch REDIR-001: x = 2\n\t\t_ = x\n\t\treturn 1\n\t}")
-		}, []string{"REDIR-001: gateway/rest/continue.go:6: holds a switch line for the entry and is not one of its sites"}},
-		{"a line under a blank line", func(f *fixture) {
-			f.replace("gateway/rest/redirect.go", "\t//switch REDIR-001", "\n\t//switch REDIR-001")
-		},
-			[]string{"REDIR-001: gateway/rest/redirect.go:9: the switch line does not stand directly under a live line: the line above is blank"}},
-		{"a line under a comment", func(f *fixture) {
-			f.replace("gateway/rest/redirect.go", "\t//switch REDIR-001", "\t// the answer placed\n\t//switch REDIR-001")
-		},
-			[]string{"REDIR-001: gateway/rest/redirect.go:9: the switch line does not stand directly under a live line: the line above is a comment"}},
-		{"a switch line that is not well formed", func(f *fixture) {
-			f.replace("gateway/rest/redirect.go", "\t//switch REDIR-001: x = 42", "\t//switch REDIR-001 x = 42")
-		},
-			[]string{"gateway/rest/redirect.go:8: a switch line that is neither"}},
 		{"the ID in another comment of a kept file", func(f *fixture) {
 			f.replace("gateway/rest/continue.go", "// continueTo sends", "// REDIR-001 is answered by continueTo, which sends")
 		},
@@ -256,14 +231,6 @@ func TestWhatPasses(t *testing.T) {
 			delete(f.want, "safeControl")
 			f.catalogue(f.want, retiredEntry())
 		}},
-		{"two sites, a line in each", func(f *fixture) {
-			f.want["sites"] = []string{"gateway/rest/redirect.go", "gateway/rest/second.go"}
-			f.write("gateway/rest/second.go", "package rest\n\nfunc second() int {\n\tx := 1\n\t//switch REDIR-001: x = 2\n\t_ = x\n\treturn 1\n}\n")
-			f.catalogue(f.want, retiredEntry())
-		}},
-		{"a switch line inside a string is not one", func(f *fixture) {
-			f.write("gateway/rest/text.go", "package rest\n\nconst text = `\n\t//switch REDIR-001: not a comment\n`\n")
-		}},
 		{"the ID in a file that is key-only", func(f *fixture) {
 			f.write("gateway/rest/notes_test.go", "// key-only: gateway/rest/notes_test.go\n\npackage rest\n\n// REDIR-001 is answered by continueTo.\n")
 		}},
@@ -274,10 +241,7 @@ func TestWhatPasses(t *testing.T) {
 			f.want["safeControl"] = "gateway/rest/continue.go · continueTo"
 			f.catalogue(f.want, retiredEntry())
 		}},
-		{"no active entry at all, and the pattern's switch line", func(f *fixture) {
-			f.catalogue(retiredEntry())
-			f.replace("gateway/rest/redirect.go", "\t//switch REDIR-001: x = 42", "\t//switch: x = 42")
-		}},
+		{"no active entry at all", func(f *fixture) { f.catalogue(retiredEntry()) }},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			f := newFixture(t)
@@ -288,25 +252,6 @@ func TestWhatPasses(t *testing.T) {
 			}
 			wantNone(t, f.check())
 		})
-	}
-}
-
-// TestTheCountOnAnEntryOfTwoSites: one site without its line is named by its file, and the other is not.
-func TestTheCountOnAnEntryOfTwoSites(t *testing.T) {
-	f := newFixture(t)
-	f.want["sites"] = []string{"gateway/rest/redirect.go", "gateway/rest/second.go"}
-	f.write("gateway/rest/second.go", "package rest\n\nfunc second() int {\n\tx := 1\n\t//switch REDIR-001: x = 2\n\t_ = x\n\treturn 1\n}\n")
-	f.catalogue(f.want, retiredEntry())
-	f.track()
-	if !f.update() {
-		t.Fatal("Update refused the entry of two sites")
-	}
-	wantNone(t, f.check())
-	f.replace("gateway/rest/second.go", "\t//switch REDIR-001: x = 2\n", "")
-	findings := f.check()
-	wantEach(t, findings, "REDIR-001: gateway/rest/second.go: is a site of the entry and holds no switch line for it")
-	if len(findings) != 1 {
-		t.Errorf("the other site is named too:%s", lines(findings))
 	}
 }
 

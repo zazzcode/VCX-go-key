@@ -101,7 +101,7 @@
           "$ref": "#/$defs/file"
         },
         "sites": {
-          "description": "The files that hold the entry's pairs, a live line and the switch line under it: the path of each site the row's Sink cell names, once for each. Empty where the row has no pair.",
+          "description": "The files that hold the entry's safe paths, in the key alone: the path of the key-only file that holds the safe path of each site the row's Sink cell names, once for each. Empty where the row has none.",
           "type": "array",
           "items": { "$ref": "#/$defs/file" }
         },

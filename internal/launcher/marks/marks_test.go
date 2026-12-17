@@ -51,49 +51,6 @@ func TestRootsNameTheFourStarts(t *testing.T) {
 	}
 }
 
-// TestTheCommentedLineOfThePatternIsRead: the commented line of Step 1's pattern is read by IsCommentedSwitch wherever it
-// is indented and with or without an ID, and by Switch into its ID and its statement, while a tool still reads it: the
-// line of the pattern names no row, and the statement is empty alone on an import line. A line without the colon after its
-// prefix, and a switch line, are not read by either.
-func TestTheCommentedLineOfThePatternIsRead(t *testing.T) {
-	for _, line := range []string{
-		"//switch SQL-003: rows, err := s.listMarkets(ctx)",
-		"\t//switch: s.serveTLS()",
-		"  //switch AUTH-003:",
-		"//switch",
-	} {
-		if !IsCommentedSwitch(line) {
-			t.Errorf("%q is not read as the commented line of the pattern", line)
-		}
-	}
-	for _, line := range []string{
-		"// switch SQL-003: x",
-		"x = f(y) //switch",
-		"//Switch: x",
-		"//switched: x",
-	} {
-		if IsCommentedSwitch(line) {
-			t.Errorf("%q is read as the commented line of the pattern", line)
-		}
-	}
-	for _, c := range []struct{ line, id, statement string }{
-		{"\t//switch SQL-003: rows, err := s.listMarkets(ctx)", "SQL-003", "rows, err := s.listMarkets(ctx)"},
-		{"//switch: s.serveTLS()", "", "s.serveTLS()"},
-		{"//switch GRPC-001: _ = reflection.Register", "GRPC-001", "_ = reflection.Register"},
-		{"//switch CONFIG-004:", "CONFIG-004", ""},
-	} {
-		id, statement, ok := Switch(c.line)
-		if !ok || id != c.id || statement != c.statement {
-			t.Errorf("Switch(%q) answered %q, %q, %v; wanted %q, %q, true", c.line, id, statement, ok, c.id, c.statement)
-		}
-	}
-	for _, line := range []string{"//switch SQL-003 rows", "// switch SQL-003: x", "x := 1 //switch", "//switching: x"} {
-		if _, _, ok := Switch(line); ok {
-			t.Errorf("Switch(%q) read a commented switch line where there is none", line)
-		}
-	}
-}
-
 // TestASinkMarkerAndASilencedLinterAreRead: the marker is an ID, a slash, a CWE number and a colon, after a comment's
 // slashes; the linter is silenced by its prefix with no space after the slashes.
 func TestASinkMarkerAndASilencedLinterAreRead(t *testing.T) {

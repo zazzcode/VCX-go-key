@@ -28,12 +28,8 @@ var (
 	// reSwitchLine reads a switch line, one physical line of live code whose line comment is exactly `//switch`: the comment
 	// ends the line, over a blank after the code, or is the line's alone (001a D-3).
 	reSwitchLine = regexp.MustCompile(`^\s*(?:.*[ \t])?//switch[ \t\r]*$`)
-	// reCommentedSwitch and reSwitch read the commented line of Step 1's pattern, the form 001a replaces: a comment that
-	// begins with `//switch`. They are read while a tool still reads that line, and go with Switch when nothing does.
-	reCommentedSwitch = regexp.MustCompile(`^\s*//switch(?:\b|:)`)
-	reSwitch          = regexp.MustCompile(`^\s*//switch(?:[ \t]+([A-Z]+-[0-9]{3}))?[ \t]*:(.*)$`)
-	reLintIgnore      = regexp.MustCompile(`^\s*//lint:ignore\b`)
-	reSinkMarker      = regexp.MustCompile(`//\s*([A-Za-z]{2,10}-[0-9]{3})\s*/\s*CWE-[0-9]+:.*$`)
+	reLintIgnore = regexp.MustCompile(`^\s*//lint:ignore\b`)
+	reSinkMarker = regexp.MustCompile(`//\s*([A-Za-z]{2,10}-[0-9]{3})\s*/\s*CWE-[0-9]+:.*$`)
 	// reIDShape and reFamilyID match the ID alone. The character beside it is read by IDTokens and never consumed with
 	// the match: an allowed token then hides no ID written over one separator from it (000a D-13, rule 5).
 	reIDShape  = regexp.MustCompile(`[A-Z]{2,10}-[0-9]{3}`)
@@ -67,25 +63,6 @@ var Roots = []string{
 // one: nothing of it is code.
 func IsSwitch(line string) bool {
 	return reSwitchLine.MatchString(line)
-}
-
-// IsCommentedSwitch says whether line begins with the prefix of the commented line of Step 1's pattern, with no space
-// after the slashes: the form 001a replaces, in which no switch line is written any more. It is read by a tool that still
-// reads the old line, and goes with Switch.
-func IsCommentedSwitch(line string) bool {
-	return reCommentedSwitch.MatchString(line)
-}
-
-// Switch reads the commented line of Step 1's pattern into the ID of its row and its statement, what the line swaps in
-// for the one above it. A line of the pattern has no row, so its ID is empty. The statement is empty only on an import
-// line, where nothing can take the import's place. A line that is not a commented switch line, or one that names no colon
-// after its prefix, is not one here.
-func Switch(line string) (id, statement string, ok bool) {
-	found := reSwitch.FindStringSubmatch(line)
-	if found == nil {
-		return "", "", false
-	}
-	return found[1], strings.TrimSpace(found[2]), true
 }
 
 // IsLintIgnore says whether line is a silenced linter: it begins with `//lint:ignore`, with no space after the slashes.

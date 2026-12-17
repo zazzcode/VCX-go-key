@@ -98,7 +98,6 @@ type state struct {
 	report    Report
 	hashes    map[string]string
 	registers map[string][]string // for each registered file, the active entries that register it, in the catalogue's order
-	switches  int
 }
 
 // examine reads the catalogue against the schema and the tree: all that is asked of it, and nothing of the snapshots.

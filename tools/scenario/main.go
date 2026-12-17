@@ -35,9 +35,11 @@ Commands:
           every entry names files that exist and a marker on a line of its source, when every
           active entry has a counterpart or a hardened value, a span, its sites, an end-to-end
           test and a request under postman/, when each registered file hashes to what
-          tests/expected-hashes.json holds, when the count of a row's switch lines is what its
-          sites name and its ID is written nowhere else in a file the publication keeps, and
-          when tests/expected-scanner-findings.json is what the catalogue gives. Else 1.
+          tests/expected-hashes.json holds, when each start of the lab holds exactly one switch
+          line and no other file the publication keeps holds one, when each site of an active
+          entry is a file only the key keeps that holds its ID, when an active entry's ID is
+          written nowhere else in a file the publication keeps, and when
+          tests/expected-scanner-findings.json is what the catalogue gives. Else 1.
   update Write tests/expected-hashes.json and tests/expected-scanner-findings.json from the
           catalogue; write nothing, and exit 1, when anything is wrong with the catalogue.
 
@@ -95,7 +97,7 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			return 1
 		}
 		fmt.Fprintf(stdout, "scenario check: OK (%d entries: %d active, %d not ported; %d registered file(s) match tests/expected-hashes.json; "+
-			"tests/expected-scanner-findings.json matches the catalogue, %d row(s); %d switch line(s) counted; %d of the active entries have a request under postman/)\n",
+			"tests/expected-scanner-findings.json matches the catalogue, %d row(s); %d switch line(s) counted, one to a file; %d of the active entries have a request under postman/)\n",
 			report.Entries, report.Active, report.NotPorted, report.Registered, report.Rows, report.Switches, report.Requested)
 		return 0
 	}
