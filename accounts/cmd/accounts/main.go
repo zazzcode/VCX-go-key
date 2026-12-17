@@ -25,9 +25,13 @@ import (
 	"github.com/zazzcode/VCX-go/internal/rpcauth"
 )
 
-// The service's one setting of its own, beside what the launcher gives every process and the port the registry reads:
-// where its engine listens.
-const engineVar = "MONGODB_ADDRESS"
+// The service's own settings, beside what the launcher gives every process and the port the registry reads: where its
+// engine listens, and where the users' documents live. The documents' directory, when the setting is empty, is one the
+// service makes for itself under the run's temporary directory and removes when it ends.
+const (
+	engineVar    = "MONGODB_ADDRESS"
+	documentsVar = "DOCUMENTS_DIR"
+)
 
 func main() {
 	if err := run(); err != nil {
@@ -57,6 +61,15 @@ func run() (err error) {
 	if err != nil {
 		return err
 	}
+	documents := values[documentsVar]
+	if documents == "" {
+		made, err := os.MkdirTemp("", "accounts-documents-")
+		if err != nil {
+			return fmt.Errorf("the documents' directory: %w", err)
+		}
+		documents = made
+		defer os.RemoveAll(documents)
+	}
 	record := labnet.NewRecorder()
 	defer func() { err = errors.Join(err, labconfig.HandBack(record.Dialed(), record.LookedUp())) }()
 	// Told to end by a signal, the service stops: the context ends and the stop below follows.
@@ -66,7 +79,7 @@ func run() (err error) {
 	if err != nil {
 		return err
 	}
-	err = serve(ctx, cfg, material, users)
+	err = serve(ctx, cfg, material, users, documents)
 	end, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return errors.Join(err, users.Close(end))
@@ -74,11 +87,11 @@ func run() (err error) {
 
 // serve loads the fake data, builds the server and the handlers, and serves on the service's address until the context
 // ends. An error before the listener opens ends the service.
-func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material, users *store.Store) error {
-	if _, err := seed.Put(ctx, users); err != nil {
+func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material, users *store.Store, documents string) error {
+	if _, err := seed.Put(ctx, users, documents); err != nil {
 		return err
 	}
-	handlers, err := api.New(users)
+	handlers, err := api.New(api.Options{Store: users, Secret: cfg.JWTSecret, Documents: documents})
 	if err != nil {
 		return err
 	}

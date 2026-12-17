@@ -4,9 +4,12 @@ package api
 
 import (
 	"context"
+	"crypto/rsa"
 	"errors"
 	"fmt"
+	"net/http"
 	"strings"
+	"sync"
 
 	"buf.build/go/protovalidate"
 	"google.golang.org/protobuf/proto"
@@ -20,6 +23,18 @@ import (
 // storeName is how an entry of health names the store: by its engine's name.
 const storeName = "mongodb"
 
+// Options are what the service's handlers are made with.
+type Options struct {
+	// Store is the service's store.
+	Store *store.Store
+	// Secret is the run's secret, with which the service's own tokens are read.
+	Secret []byte
+	// Documents is the directory the users' documents live under.
+	Documents string
+	// HTTP is the client the service's own reads of the outside make: the guarded one.
+	HTTP *http.Client
+}
+
 // A Server is what every handler of the service is a method of. It holds what a handler needs and nothing of a request:
 // two calls share nothing on it but the store.
 type Server struct {
@@ -28,15 +43,26 @@ type Server struct {
 
 	store     *store.Store
 	validator protovalidate.Validator
+	options   Options
+
+	keysOnce sync.Once
+	keys     *keyMaterial
+	keysErr  error
 }
 
-// New makes the service's handlers over the store.
-func New(s *store.Store) (*Server, error) {
+// keyMaterial is this run's key pair: the private half the service keeps, and the public half it publishes.
+type keyMaterial struct {
+	private *rsa.PrivateKey
+	public  []byte
+}
+
+// New makes the service's handlers over the store and what else the start gives them.
+func New(o Options) (*Server, error) {
 	validator, err := protovalidate.New()
 	if err != nil {
 		return nil, fmt.Errorf("accounts: the validator of requests: %w", err)
 	}
-	return &Server{store: s, validator: validator}, nil
+	return &Server{store: o.Store, validator: validator, options: o}, nil
 }
 
 // validate is what a handler answers first of a request its rules refuse: InvalidArgument, with each rule it broke. A

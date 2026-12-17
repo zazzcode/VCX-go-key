@@ -71,3 +71,11 @@ func (s *Store) ClearFailures(ctx context.Context, userID string) error {
 func Locked(record SignInFailure) bool {
 	return record.Count >= failuresAllowed && record.LockedUntil.After(time.Now().UTC())
 }
+
+// EmptyFailures starts every count again: what every start and every reset does.
+func (s *Store) EmptyFailures(ctx context.Context) error {
+	if _, err := s.failures.DeleteMany(ctx, bson.D{}); err != nil {
+		return fmt.Errorf("store: emptying the sign-in failures: %w", err)
+	}
+	return nil
+}

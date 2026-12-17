@@ -19,12 +19,15 @@ import (
 // token. The service's own RPCs are the gateway's, and each asks for the caller's token. A method with no row, and a name
 // a row does not list, are refused.
 var table = rpcauth.Table{
-	"/grpc.health.v1.Health/Check":          {Callers: []labtls.Name{labtls.Launcher}, Public: true},
-	"/grpc.health.v1.Health/Watch":          {Callers: []labtls.Name{labtls.Launcher}, Public: true},
-	"/vcx.common.v1.Lab/Health":             {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
-	"/vcx.common.v1.Lab/Reset":              {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
-	"/vcx.accounts.v1.Accounts/CurrentUser": {Callers: []labtls.Name{labtls.Gateway}},
-	"/vcx.accounts.v1.Accounts/GetUser":     {Callers: []labtls.Name{labtls.Gateway}},
+	"/grpc.health.v1.Health/Check":            {Callers: []labtls.Name{labtls.Launcher}, Public: true},
+	"/grpc.health.v1.Health/Watch":            {Callers: []labtls.Name{labtls.Launcher}, Public: true},
+	"/vcx.common.v1.Lab/Health":               {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
+	"/vcx.common.v1.Lab/Reset":                {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
+	"/vcx.accounts.v1.Accounts/CurrentUser":   {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.accounts.v1.Accounts/GetUser":       {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.accounts.v1.Accounts/PublicKey":     {Callers: []labtls.Name{labtls.Gateway}, Public: true},
+	"/vcx.accounts.v1.Accounts/ListDocuments": {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.accounts.v1.Accounts/GetDocument":   {Callers: []labtls.Name{labtls.Gateway}},
 }
 
 // Options are what the server is built with.

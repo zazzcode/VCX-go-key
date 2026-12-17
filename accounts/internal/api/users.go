@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"google.golang.org/protobuf/types/known/structpb"
@@ -87,6 +88,11 @@ func preferencesOf(of bson.M) (*structpb.Value, error) {
 		return nil, fmt.Errorf("a preference the API does not carry: %w", err)
 	}
 	return structpb.NewStructValue(object), nil
+}
+
+// stampOf is a moment of a record as the API carries it: always UTC.
+func stampOf(when time.Time) *timestamppb.Timestamp {
+	return timestamppb.New(when.UTC())
 }
 
 // roleOf is a role of the fake data as the API names it.

@@ -106,3 +106,11 @@ func (s *Store) SessionLive(ctx context.Context, id string) (bool, error) {
 	}
 	return true, nil
 }
+
+// EmptySessions ends the store's holding of sessions: what every start and every reset does.
+func (s *Store) EmptySessions(ctx context.Context) error {
+	if _, err := s.sessions.DeleteMany(ctx, bson.D{}); err != nil {
+		return fmt.Errorf("store: emptying the sessions: %w", err)
+	}
+	return nil
+}
