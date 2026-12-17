@@ -91,7 +91,7 @@ func (s *Store) Ping(ctx context.Context) error {
 // openPools makes the store's database when it is not there, through a connection that names no database, and opens
 // the two pools on it.
 func openPools(ctx context.Context, address string, dialer *labnet.Dialer) (*Pools, error) {
-	first, err := pool(address, "", dialer)
+	first, err := pool(address, "", false, dialer)
 	if err != nil {
 		return nil, err
 	}
@@ -99,11 +99,11 @@ func openPools(ctx context.Context, address string, dialer *labnet.Dialer) (*Poo
 	if joined := errors.Join(err, first.Close()); joined != nil {
 		return nil, fmt.Errorf("store: making the database %s: %w", database, joined)
 	}
-	main, err := pool(address, database, dialer)
+	main, err := pool(address, database, false, dialer)
 	if err != nil {
 		return nil, err
 	}
-	legacy, err := pool(address, database, dialer)
+	legacy, err := pool(address, database, true, dialer)
 	if err != nil {
 		return nil, errors.Join(err, main.Close())
 	}
@@ -116,7 +116,9 @@ func openPools(ctx context.Context, address string, dialer *labnet.Dialer) (*Poo
 // pool is one pool to the engine at address: the root account the launcher starts the engine with, which has no
 // password; the database named, or none; times read as UTC; and the dialer given, for every connection of it. The
 // driver's other settings are its own: a statement is prepared for the values it takes, and a call is one statement.
-func pool(address, name string, dialer *labnet.Dialer) (*sql.DB, error) {
+// The legacy pool asks for more: a call of it may hold several statements, as the base the service moved from sent
+// them, which is why nothing safe runs on it.
+func pool(address, name string, multiStatements bool, dialer *labnet.Dialer) (*sql.DB, error) {
 	cfg := mysql.NewConfig()
 	cfg.User = "root"
 	cfg.Net = "tcp"
@@ -127,6 +129,7 @@ func pool(address, name string, dialer *labnet.Dialer) (*sql.DB, error) {
 	cfg.Timeout = callTimeout
 	cfg.ReadTimeout = callTimeout
 	cfg.WriteTimeout = callTimeout
+	cfg.MultiStatements = multiStatements
 	cfg.DialFunc = dialer.DialContext
 	connector, err := mysql.NewConnector(cfg)
 	if err != nil {
