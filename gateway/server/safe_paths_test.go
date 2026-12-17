@@ -23,7 +23,7 @@ func TestWithSafePaths(t *testing.T) {
 		values labconfig.Values
 		mode   string
 	}{
-		{"nothing in the variable", labconfig.Values{}, labmode.Safe},
+		{"nothing in the variable", labconfig.Values{}, labmode.Vulnerable},
 		{"safe", labconfig.Values{labmode.Var: labmode.Safe}, labmode.Safe},
 		{"vulnerable", labconfig.Values{labmode.Var: labmode.Vulnerable}, labmode.Vulnerable},
 	} {

@@ -41,10 +41,11 @@ type call struct {
 	ask  func(ctx context.Context, h paths) (proto.Message, error)
 }
 
-// TestWithSafePaths: in each mode the function writes one line naming it. Told vulnerable, it answers the options it was
-// given, the very handlers in them. Told safe or told nothing, it answers options whose handlers are of the key-only type,
-// over the very handlers given, and they answer, through an interface of this test's own, what the handlers answer to the
-// same call: the pattern's operation and one reached through the embedding. Every other field is as it came (001a AC4).
+// TestWithSafePaths: in each mode the function writes one line naming it. Told vulnerable, or told nothing, it answers
+// the options it was given, the very handlers in them. Told safe, it answers options whose handlers are of the key-only
+// type over the very handlers given, and they answer, through an interface of this test's own, what the handlers answer
+// to the same call: the pattern's operation and one reached through the embedding. Every other field is as it came (001a
+// AC4).
 func TestWithSafePaths(t *testing.T) {
 	handlers, err := New(nil)
 	if err != nil {
@@ -69,7 +70,7 @@ func TestWithSafePaths(t *testing.T) {
 		values     labconfig.Values
 		vulnerable bool
 	}{
-		{"nothing in the variable", labconfig.Values{}, false},
+		{"nothing in the variable", labconfig.Values{}, true},
 		{"safe", labconfig.Values{labmode.Var: labmode.Safe}, false},
 		{"vulnerable", labconfig.Values{labmode.Var: labmode.Vulnerable}, true},
 	} {
@@ -135,7 +136,7 @@ func TestWithSafePathsEndsTheProcessWhenTheHandlersAreNotItsOwn(t *testing.T) {
 	if os.Getenv(endsNow) != "" {
 		// The process to be ended, with a logger whose line holds no moment.
 		slog.SetDefault(slog.New(slog.NewTextHandler(os.Stderr, nil)))
-		_ = WithSafePaths(server.Options{Notifications: notOurs{}}, labconfig.Values{})
+		_ = WithSafePaths(server.Options{Notifications: notOurs{}}, labconfig.Values{labmode.Var: labmode.Safe})
 		os.Exit(0) // the function answered: the test that started this run reads a status that is not 1
 	}
 	goBin, err := exec.LookPath("go")

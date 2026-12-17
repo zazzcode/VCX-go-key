@@ -34,7 +34,7 @@ func TestTheLabNamesItsModeAtStart(t *testing.T) {
 		value string // what the variable is to hold; nothing, when empty
 		mode  string
 	}{
-		{"nothing in the variable", "", labmode.Safe},
+		{"nothing in the variable", "", labmode.Vulnerable},
 		{"safe", labmode.Safe, labmode.Safe},
 		{"vulnerable", labmode.Vulnerable, labmode.Vulnerable},
 	} {

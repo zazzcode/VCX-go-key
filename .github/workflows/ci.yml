@@ -211,11 +211,12 @@ jobs:
             exit 1
           fi
 
-  vulnerable-mode:
-    name: "The lab vulnerable: every suite again"
+  safe-mode:
+    name: "The lab safe: every suite again"
     runs-on: ubuntu-latest
-    # The one command of the other mode, and nothing else: every suite once more, with VCX_LAB_MODE=vulnerable in the
-    # environment of the lab, as the key runs it when it is told to run as VCX-go does. The suites are run here and the
+    # The one command of the other mode, and nothing else: every suite once more, with VCX_LAB_MODE=safe in the
+    # environment of the lab, as the key runs it when it is told to run safe (the default is the owner's word of
+    # 2026-12-17). The suites are run here and the
     # linters not: those read the key once, where both modes are code. The command gives itself 90 minutes; the job gives
     # it ten more for its setup. Its 45 commands took 487 seconds on a developer machine on 2026-12-16; in the job that
     # stood here and ran them in a copy of the tree, 44 of them took 828 seconds on GitHub's runner on 2026-12-11. The
@@ -247,7 +248,7 @@ jobs:
           lib="$(dpkg -L libaio1t64 | grep -E '/libaio\.so\.1t64$')"
           [ -e "${lib%t64}" ] || sudo ln -s "$lib" "${lib%t64}"
       - name: Every suite with the lab vulnerable
-        run: cd internal/labtest && GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabVulnerable$' -v .
+        run: cd internal/labtest && GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabSafe$' -v .
       - name: No engine of the lab is left running
         if: always()
         run: |

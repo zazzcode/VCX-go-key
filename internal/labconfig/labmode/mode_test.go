@@ -15,8 +15,9 @@ import (
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 )
 
-// TestParse: nothing in the variable and safe run the process safe, and vulnerable runs it vulnerable; any other value, in
-// any other case or spelling, is an error naming the variable and the value, and is never read as safe (001a AC2).
+// TestParse: nothing in the variable and vulnerable run the process vulnerable, and safe runs it safe; any other
+// value, in any other case or spelling, is an error naming the variable and the value, and is never read as a mode
+// (001a AC2; the default is the owner's word of 2026-12-17).
 func TestParse(t *testing.T) {
 	for _, c := range []struct {
 		name       string
@@ -24,7 +25,7 @@ func TestParse(t *testing.T) {
 		vulnerable bool
 		refused    string // the value the error is to name; empty when none is refused
 	}{
-		{"nothing in the variable", labconfig.Values{}, false, ""},
+		{"nothing in the variable", labconfig.Values{}, true, ""},
 		{"safe", labconfig.Values{Var: Safe}, false, ""},
 		{"vulnerable", labconfig.Values{Var: Vulnerable}, true, ""},
 		{"Vulnerable, a capital", labconfig.Values{Var: "Vulnerable"}, false, "Vulnerable"},

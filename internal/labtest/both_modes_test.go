@@ -18,27 +18,28 @@ import (
 	"github.com/zazzcode/VCX-go/internal/labconfig/labmode"
 )
 
-// TestEverySuitePassesWithTheLabVulnerable runs, from each module of the repository with GOWORK=off, what the lab's
-// verification runs, with VCX_LAB_MODE=vulnerable in the environment of this process and so in that of every process the
+// TestEverySuitePassesWithTheLabSafe runs, from each module of the repository with GOWORK=off, what the lab's
+// verification runs, with VCX_LAB_MODE=safe in the environment of this process and so in that of every process the
 // suites start: every module builds, the unit tests of every module, with the race detector too, the integration suite of
 // each module that holds one under test/, and, from the root, the end-to-end suite and the suite of the API collections,
 // which runs Newman through npx and needs Node on the machine. Each exit status is read, and each command that fails is
 // named with the last of what it wrote. The repository's own suites, as its commands run them, are the proof of the mode
-// the key starts in, safe; this is the proof of the other (001a D-6, AC8). At the end no engine of the lab is left behind.
+// the key starts in, vulnerable; this is the proof of the other mode, safe (001a D-6, AC8; the default is the owner's
+// word of 2026-12-17). At the end no engine of the lab is left behind.
 //
 // No ordinary run starts it, for the suites take minutes: the test runs when -run names a test, as its command does, and
 // skips itself in a run that names none. A suite it starts runs the unit tests of this package again and without -run, so
 // it does not start this test a second time. The command, from this directory:
-// GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabVulnerable$' -v .
-func TestEverySuitePassesWithTheLabVulnerable(t *testing.T) {
+// GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabSafe$' -v .
+func TestEverySuitePassesWithTheLabSafe(t *testing.T) {
 	if named := flag.Lookup("test.run"); named == nil || named.Value.String() == "" {
 		t.Skip("the suites take minutes: the test runs when -run names it, as the command of the other mode does")
 	}
 	// The variable is in the environment of this process, and so in that of each command below and of each process a
-	// command starts: a lab a suite starts runs vulnerable, as a whole.
-	t.Setenv(labmode.Var, labmode.Vulnerable)
-	if got := os.Getenv(labmode.Var); got != labmode.Vulnerable {
-		t.Fatalf("%s is %q in the environment of the test; %q was set", labmode.Var, got, labmode.Vulnerable)
+	// command starts: a lab a suite starts runs safe, as a whole.
+	t.Setenv(labmode.Var, labmode.Safe)
+	if got := os.Getenv(labmode.Var); got != labmode.Safe {
+		t.Fatalf("%s is %q in the environment of the test; %q was set", labmode.Var, got, labmode.Safe)
 	}
 	root, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {
@@ -48,7 +49,7 @@ func TestEverySuitePassesWithTheLabVulnerable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Logf("the repository at %s; its modules: %s; %s=%s", root, strings.Join(modules, " "), labmode.Var, labmode.Vulnerable)
+	t.Logf("the repository at %s; its modules: %s; %s=%s", root, strings.Join(modules, " "), labmode.Var, labmode.Safe)
 	goBin, err := exec.LookPath("go")
 	if err != nil {
 		t.Fatal(err)
