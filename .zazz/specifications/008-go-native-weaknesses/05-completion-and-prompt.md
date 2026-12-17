@@ -49,6 +49,8 @@ Each is answered in the console and logged in both run logs, verbatim and dated.
 - **OQ-5** — Does `REDIR-002` keep the CWE 644, the number the candidate list gave, read A05 / A03? Recommend yes: it is the number already before you. The other is 646, which names the decision more nearly and reads A06 / A04.
 - **OQ-6** — Does the sign-in, a safe operation, gain `Cache-Control: no-store` in Step 2a, as `COOKIE-004`'s counterpart ([D-3](02-decisions-and-rules.md#d-3--each-proposed-row-written-as-it-would-stand))? Recommend yes: it adds a header and turns no weak line. The cost of no: `COOKIE-004` has no counterpart it can name, and so is no row.
 
+**Answered on 2026-12-17.** The owner wrote in the console, at about 00:35Z: "just do you recomendation and don;t wait for me.... documenti your descion and reasoning in the PR... I am not available for question.. push through and try to complete the work and goal". So each is answered as recommended: OQ-1 to OQ-6, yes. Each decision and its reason is written in [the change log](06-change-log.md#13-implementation-and-review-change-log) and in the body of the rows' pull request. The owner merges.
+
 ## 11. Definition Of Done
 
 This record:
