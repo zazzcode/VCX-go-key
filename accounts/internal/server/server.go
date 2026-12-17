@@ -28,6 +28,9 @@ var table = rpcauth.Table{
 	"/vcx.accounts.v1.Accounts/PublicKey":     {Callers: []labtls.Name{labtls.Gateway}, Public: true},
 	"/vcx.accounts.v1.Accounts/ListDocuments": {Callers: []labtls.Name{labtls.Gateway}},
 	"/vcx.accounts.v1.Accounts/GetDocument":   {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.accounts.v1.Accounts/WhoAmI":        {Callers: []labtls.Name{labtls.Gateway}, Public: true},
+	"/vcx.accounts.v1.Accounts/SessionInfo":   {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.accounts.v1.Accounts/CreateSession": {Callers: []labtls.Name{labtls.Gateway}},
 }
 
 // Options are what the server is built with.

@@ -15,6 +15,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/zazzcode/VCX-go/accounts/internal/store"
+	"github.com/zazzcode/VCX-go/accounts/internal/tokens"
 	"github.com/zazzcode/VCX-go/internal/rpcauth"
 	accountsv1 "github.com/zazzcode/VCX-go/proto/accounts/v1"
 	commonv1 "github.com/zazzcode/VCX-go/proto/common/v1"
@@ -48,12 +49,41 @@ type Server struct {
 	keysOnce sync.Once
 	keys     *keyMaterial
 	keysErr  error
+
+	legacyOnce sync.Once
+	legacy     *tokens.Legacy
+
+	verifyOnce   sync.Once
+	verifierHeld *rpcauth.Verifier
 }
 
 // keyMaterial is this run's key pair: the private half the service keeps, and the public half it publishes.
 type keyMaterial struct {
 	private *rsa.PrivateKey
 	public  []byte
+}
+
+// legacyGuard is the service's own reader of tokens, made once on the run's word and the key this run published.
+func (s *Server) legacyGuard() (*tokens.Legacy, error) {
+	var err error
+	s.legacyOnce.Do(func() {
+		var key *keyMaterial
+		if key, err = s.keyPair(); err == nil {
+			s.legacy = tokens.NewLegacy(s.options.Secret, key.public)
+		}
+	})
+	return s.legacy, err
+}
+
+// Verifier is the reader of the callers' tokens: the run's secret, and the store's word on a token's session. It is
+// what the server's identity chain reads with, and what a handler that reads a bearer token itself reads with.
+func (s *Server) Verifier() *rpcauth.Verifier {
+	s.verifyOnce.Do(func() {
+		s.verifierHeld = rpcauth.NewVerifier(s.options.Secret, func(ctx context.Context, id string) (bool, error) {
+			return s.store.SessionLive(ctx, id)
+		})
+	})
+	return s.verifierHeld
 }
 
 // New makes the service's handlers over the store and what else the start gives them.

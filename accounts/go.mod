@@ -18,15 +18,18 @@ replace github.com/zazzcode/VCX-go/proto => ../proto
 
 require (
 	buf.build/go/protovalidate v1.4.1
+	github.com/golang-jwt/jwt/v4 v4.5.0
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/zazzcode/VCX-go/internal/labconfig v0.0.0
 	github.com/zazzcode/VCX-go/internal/labdata v0.0.0
 	github.com/zazzcode/VCX-go/internal/labnet v0.0.0
-	github.com/zazzcode/VCX-go/internal/labtest v0.0.0
+	github.com/zazzcode/VCX-go/internal/labtest v0.0.0-00010101000000-000000000000
 	github.com/zazzcode/VCX-go/internal/labtls v0.0.0
 	github.com/zazzcode/VCX-go/internal/launcher v0.0.0
 	github.com/zazzcode/VCX-go/internal/rpcauth v0.0.0
 	github.com/zazzcode/VCX-go/proto v0.0.0
-	go.mongodb.org/mongo-driver/v2 v2.10.1
+	go.mongodb.org/mongo-driver/v2 v2.4.1
+	golang.org/x/crypto v0.59.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
 )
@@ -36,14 +39,13 @@ require (
 	cel.dev/cel-go v0.33.2 // indirect
 	cel.dev/expr v0.25.3 // indirect
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
-	github.com/golang-jwt/jwt/v5 v5.4.0 // indirect
+	github.com/golang/snappy v1.0.0 // indirect
 	github.com/klauspost/compress v1.20.3 // indirect
 	github.com/ulikunitz/xz v0.5.18 // indirect
 	github.com/xdg-go/scram v1.4.0 // indirect
 	github.com/xdg-go/stringprep v1.0.4 // indirect
 	github.com/youmark/pkcs8 v0.0.0-20240726163527-a2c0da244d78 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
 	golang.org/x/exp v0.0.0-20260820142414-ca536658362e // indirect
 	golang.org/x/net v0.63.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
@@ -54,3 +56,5 @@ require (
 )
 
 replace github.com/zazzcode/VCX-go/internal/launcher => ../internal/launcher
+
+replace github.com/golang-jwt/jwt/v5 => github.com/golang-jwt/jwt/v5 v5.2.1

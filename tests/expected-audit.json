@@ -67,6 +67,20 @@
     ],
     "accounts": [
       {
+        "module": "github.com/golang-jwt/jwt/v5",
+        "version": "v5.2.1",
+        "advisory": "GO-2025-3553",
+        "fixed": "v5.2.2",
+        "reachability": "called"
+      },
+      {
+        "module": "go.mongodb.org/mongo-driver/v2",
+        "version": "v2.4.1",
+        "advisory": "GO-2026-5327",
+        "fixed": "v2.4.2",
+        "reachability": "called"
+      },
+      {
         "module": "golang.org/x/net",
         "version": "v0.63.0",
         "advisory": "GO-2026-7051",

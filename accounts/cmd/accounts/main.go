@@ -22,7 +22,6 @@ import (
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 	"github.com/zazzcode/VCX-go/internal/labnet"
 	"github.com/zazzcode/VCX-go/internal/labtls"
-	"github.com/zazzcode/VCX-go/internal/rpcauth"
 )
 
 // The service's own settings, beside what the launcher gives every process and the port the registry reads: where its
@@ -98,7 +97,7 @@ func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material
 	options := server.Options{
 		Material:      material,
 		InternalToken: cfg.InternalToken,
-		Verifier:      rpcauth.NewVerifier(cfg.JWTSecret, nil),
+		Verifier:      handlers.Verifier(),
 		Accounts:      handlers,
 		Lab:           handlers,
 	}
