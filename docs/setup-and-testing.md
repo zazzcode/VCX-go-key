@@ -115,10 +115,10 @@ GOWORK=off go tool publish check -repo . <the tree that was written>
 
 `VCX-go` is produced from the key by a tool that removes five things, and by nothing else: the files that hold every safe path, the exploit tests and requests among them; the switch line in the start of each process; the catalogue and the expected findings; the write-up of every scenario; and the marker on each weak line. That the lead runs each publication after a merge to the key's `main` is the lead's default, awaiting the owner's yes; what the owner decided of the answer key on 2026-12-06 is in [the README](../README.md#two-repositories).
 
-**The two modes.** The key runs vulnerable by default, with `VCX_LAB_MODE` unset or `vulnerable`, as `VCX-go` does: every suite above starts the lab so. With `VCX_LAB_MODE=safe` in its environment the lab runs safe, as a whole, with every safe path in place; any other value ends each process before it listens, naming the value. `VCX-go` does not read the variable and has the one mode. The other mode is proven by one command, which runs every suite again with the variable set to it in the environment of the lab. It is one test of `internal/labtest`, and it takes minutes (487, 463 and 481 seconds in its three runs):
+**The two modes.** The key runs vulnerable by default, with `VCX_LAB_MODE` unset or `vulnerable`, as `VCX-go` does: every suite above starts the lab so. With `VCX_LAB_MODE=safe` in its environment the lab runs safe, as a whole, with every safe path in place; any other value ends each process before it listens, naming the value. `VCX-go` does not read the variable and has the one mode. The other mode is proven by one command, which runs every suite again with the variable set to it in the environment of the lab. It is one test of `internal/labtest`, `TestEverySuitePassesWithTheLabSafe`, and it takes minutes (504.5 seconds in its run of 2026-12-17):
 
 ```sh
-cd internal/labtest && GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabVulnerable$' -v .
+cd internal/labtest && GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabSafe$' -v .
 ```
 
 ## A person's gRPC call

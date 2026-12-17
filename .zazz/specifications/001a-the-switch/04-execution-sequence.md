@@ -74,8 +74,8 @@ Each phase ends green, with its line in both run logs. Every Go command runs wit
 
 **Phase 3: the harness without its copy.**
 
-3.1. Delete `internal/labtest/swapped.go`, `swapped_tag.go`, `swapped_copy.go` and their tests; write `both_modes_test.go`, key-only, with the list of suites the deleted test kept. And `.github/workflows/ci.yml`: the job `swapped-copy` becomes `vulnerable-mode`, "The lab vulnerable: every suite again", with the same steps and the engines' cache, running 3.2's command. (2026-12-17: this record first placed the job in phase 5; the brief of the build placed it here, where its command is, and the builder followed the brief.)
-3.2. Run: `cd internal/labtest && GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabVulnerable$' -v .`. Expect: every suite exit 0 — the variable is set, and no process reads it yet. This is the command of [AC8](03-criteria-and-tests.md#61-this-stack); it is written into `AGENTS.md` in phase 7, with the days it passed: on 2026-12-16, on the heads of phases 3 and 4, and on 2026-12-17 on the head of phase 6, in 487, 463 and 481 seconds.
+3.1. Delete `internal/labtest/swapped.go`, `swapped_tag.go`, `swapped_copy.go` and their tests; write `both_modes_test.go`, key-only, with the list of suites the deleted test kept. And `.github/workflows/ci.yml`: the job `swapped-copy` becomes `safe-mode`, "The lab safe: every suite again", with the same steps and the engines' cache, running 3.2's command. (2026-12-17: this record first placed the job in phase 5; the brief of the build placed it here, where its command is, and the builder followed the brief.)
+3.2. Run: `cd internal/labtest && GOWORK=off go test -count=1 -timeout 90m -run '^TestEverySuitePassesWithTheLabSafe$' -v .`. Expect: every suite exit 0 — the variable is set, and no process reads it yet. This is the command of [AC8](03-criteria-and-tests.md#61-this-stack); it is written into `AGENTS.md` in phase 7, with the days it passed: on 2026-12-17, in 504.5 seconds, as the test is since the owner's word of that day; before, setting `vulnerable`, on 2026-12-16 on the heads of phases 3 and 4, and on 2026-12-17 on the head of phase 6, in 487, 463 and 481 seconds.
 
 **Phase 4: the four starts and the pattern's key-only files.**
 
@@ -97,7 +97,7 @@ Each phase ends green, with its line in both run logs. Every Go command runs wit
 
 **Phase 6 as built (2026-12-16 to 17).** By the Contributor Agent of phases 1 to 5, by the lead's brief, and not by the lead as the coordination table of [part 2](02-decisions-and-rules.md#lead-agent--contributor-agent-coordination) first said; the table is corrected. The count reads a line as text, as the publication does, so that a switch line inside a string is counted as it is dropped. A switch line of the form Step 1 commented, with an ID, standing in a kept file is named as an ID written where it may not be. And the count had never reached the command's words on `main`: the report of the ground truth kept it in a field nothing copied, so the command always said zero; the count is now kept in the report, and a test reads `4 switch line(s) counted, one to a file` on the tree as it is. The tests of the count and of the sites stand in `switches_test.go`, key-only, for with them `scenario_test.go` would have passed four hundred lines.
 
-**Phase 7: the documents of the contract.** [D-11](02-decisions-and-rules.md#d-11--what-this-record-revises-and-where)'s first table, row by row. Each command a document names runs first: the demo — `VCX_LAB_MODE=vulnerable GOWORK=off go tool start` — is started, read for its four lines, and stopped cleanly before it is written into the key's README. Then `doc-check` on each document, and the check of links.
+**Phase 7: the documents of the contract.** [D-11](02-decisions-and-rules.md#d-11--what-this-record-revises-and-where)'s first table, row by row. Each command a document names runs first: the demos — `GOWORK=off go tool start`, with nothing in the variable, and `VCX_LAB_MODE=safe GOWORK=off go tool start` — are each started, read for their four lines, and stopped cleanly before they are written into the key's README. Then `doc-check` on each document, and the check of links.
 
 **Phase 8: the checks and the review.**
 
@@ -116,14 +116,33 @@ Each phase ends green, with its line in both run logs. Every Go command runs wit
 ```go
   // key-only: internal/labconfig/labmode/mode.go
 
-// Package labmode reads how the key is to run, which the key alone can be told: safe, or vulnerable.
+// Package labmode reads how the key is to run, which the key alone can be told: vulnerable, or safe. A process reads it
+// once, at its start, from its own environment: the launcher sets nothing, so a child inherits the launcher's environment
+// and the lab is one mode as a whole (001a D-1). The publication drops the package, and no file it keeps names the variable.
 package labmode
 
-// Var is the variable the key is told by. Unset, or safe, the key runs safe; vulnerable, it runs as VCX-go does.
+// Var is the variable the key is told by. Unset, or vulnerable, the key runs as VCX-go does; safe, it runs safe
+// (the owner's word of 2026-12-17).
 const Var = "VCX_LAB_MODE"
 
-// Parse says whether the process is to run vulnerable. Any other value is an error naming it.
-func Parse(v labconfig.Values) (vulnerable bool, err error)
+// The two values the variable takes. Each is read as it is written, in lower case and with nothing beside it: any other
+// value, in any other case or spelling, ends the process before it listens.
+const (
+	Safe       = "safe"
+	Vulnerable = "vulnerable"
+)
+
+// Parse says whether the process is to run vulnerable. Any other value is an error naming it: a misspelt value is never
+// read as safe, for a student would then conclude that a weakness does not work.
+func Parse(v labconfig.Values) (vulnerable bool, err error) {
+	switch v[Var] {
+	case "", Vulnerable:
+		return true, nil
+	case Safe:
+		return false, nil
+	}
+	return false, fmt.Errorf("labmode: %s is %q; %s or %s", Var, v[Var], Safe, Vulnerable)
+}
 
 // Read is Parse as the start of a process uses it, once: a value that is neither ends the process, naming it, before
 // anything listens.

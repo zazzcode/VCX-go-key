@@ -18,21 +18,25 @@ On 2026-12-16, in chat, you said:
 
 > with no clues or answers in the code, so only the vulnerable code for the unsafe route is in that repo
 
-This record is how the lead proposes to build exactly that. In plain words:
+and on 2026-12-17, at 00:59:17Z, in the console:
 
-1. **What you will see.** `go tool start` runs the key safe. With `VCX_LAB_MODE=vulnerable` before it, the whole lab runs weak — every route at once, not one route at a time. Each of the four processes prints one line at start saying which mode it is in. A misspelt value stops the lab before anything listens, and says what it read.
+> I thin the switch should be vuln by default
+
+which takes the place of the first of the three above: the key runs vulnerable unless it is told safe. This record is how the lead proposes to build exactly that. In plain words:
+
+1. **What you will see.** `go tool start` runs the key vulnerable. With `VCX_LAB_MODE=safe` before it, the whole lab runs safe — every route at once, not one route at a time. Each of the four processes prints one line at start saying which mode it is in. A misspelt value stops the lab before anything listens, and says what it read.
 2. **What `VCX-go` is.** It is produced from the key by a tool that removes what only the key needs — the five things, in the form this record gives them: the files that hold every safe path, one line in the start of each process, the marker comment on each weak line, the catalogue and the write-ups. Nothing in it says that there is another way to run: no setting, no comment, no half-written alternative. A reader sees the code that runs.
 3. **What a weakness looks like** once Step 2b writes one. The weak line is the code. The safe line sits in a file the key alone has. One test sends the same request twice, once with the lab safe and once vulnerable, and asserts the refusal and then the gain.
-4. **What changes in how the key is checked.** The copy of the whole tree, made to swap commented lines, is no longer made. Every suite runs twice instead: once safe, once vulnerable. `VCX-go` has one mode and runs each once.
+4. **What changes in how the key is checked.** The copy of the whole tree, made to swap commented lines, is no longer made. Every suite runs twice instead: once vulnerable, once safe. `VCX-go` has one mode and runs each once.
 
-**The proof.** Before writing this, the lead built the mechanism as a small toy program outside the tree and ran it both ways: both trees build and lint clean, the key answers safe unless told otherwise, the published tree answers weak whatever the variable says, and holds none of the key's words. Three things went wrong on the way, and each became a rule. The commands and what they printed are in [part 4, §8.2](04-execution-sequence.md#82-the-proof-as-it-ran).
+**The proof.** Before writing this, the lead built the mechanism as a small toy program outside the tree and ran it both ways: both trees build and lint clean, the key answers safe unless told otherwise (the default of that day, 2026-12-16; by your word of 2026-12-17 the key runs vulnerable unless it is told safe), the published tree answers weak whatever the variable says, and holds none of the key's words. Three things went wrong on the way, and each became a rule. The commands and what they printed are in [part 4, §8.2](04-execution-sequence.md#82-the-proof-as-it-ran).
 
 **The lead's choices, each awaiting your yes.** None is your word: each is the lead's default, and each is written as the lead's everywhere it appears.
 
 | # | The choice | Recommend | The cost of no |
 | --- | --- | --- | --- |
-| L1 | The variable is `VCX_LAB_MODE`; its values are `safe` and `vulnerable`; unset is safe | yes | A rename later, in four starts and three documents |
-| L2 | A value that is neither stops the lab before it listens, naming the value — rather than running safe with a warning | yes | A misspelt mode runs safe, and a student concludes the weakness does not work |
+| L1 | The variable is `VCX_LAB_MODE`; its values are `safe` and `vulnerable`; unset is vulnerable, by the owner's word of 2026-12-17 | yes | A rename later, in four starts and three documents |
+| L2 | A value that is neither stops the lab before it listens, naming the value — rather than running vulnerable with a warning | yes | A misspelt mode runs vulnerable, and a student who meant safe sees every weakness working |
 | L3 | Each process prints one line at start naming its mode | yes | Nobody can see which mode runs until a weakness answers differently |
 | L4 | The Switch column's cells keep their text and are read as naming the operation whose safe path the key holds, and what that path calls | yes | A hundred and one cells rewritten by hand — and your table is yours |
 | L5 | The catalogue's `sites` names the key-only file of each site, and the ground-truth check reads it there | yes | No machine check that a row's safe path exists |
@@ -62,11 +66,11 @@ This record is how the lead proposes to build exactly that. In plain words:
 Resolve these before any code is written. Log each answer in both run logs, verbatim.
 
 - **OQ-1** — May the Switch column's cells keep their text and be read as naming the operation whose safe path the row's key-only method holds, and what that path calls ([D-10](02-decisions-and-rules.md#d-10--the-port-maps-switch-column-keeps-its-cells-its-reading-changes))? Your table; the lead edits no cell. Default proposed: yes.
-- **OQ-2** — Is the variable `VCX_LAB_MODE`, with `safe` and `vulnerable`, unset meaning safe ([D-1](02-decisions-and-rules.md#d-1--one-variable-read-once-at-the-start-of-each-process))? Default proposed: yes.
+- **OQ-2** — Is the variable `VCX_LAB_MODE`, with `safe` and `vulnerable`, unset meaning safe ([D-1](02-decisions-and-rules.md#d-1--one-variable-read-once-at-the-start-of-each-process))? Default proposed: yes. **Answered 2026-12-17, at 00:59:17Z, in the console**, otherwise: "I thin the switch should be vuln by default" — unset means vulnerable, and the code says so since `97c8981`.
 - **OQ-3** — Does a value that is neither stop the process before it listens, rather than run safe with a warning ([D-1](02-decisions-and-rules.md#d-1--one-variable-read-once-at-the-start-of-each-process))? Default proposed: yes.
 - **OQ-4** — Is the review shape a stack of two pull requests, the lower first ([§3](01-reading-and-scope.md#3-scope))? Default proposed: yes.
 
-**Their state on 2026-12-17.** The owner merged #12 on 2026-12-16 between 21:48Z and 21:50Z, and wrote nothing in the console on L1 to L7 or on these four. The merge is the record's yes. L1 to L7 stand as its defaults and were built so; OQ-2, OQ-3 and OQ-4 were built as their defaults propose; OQ-1 is unanswered still, and the port map's cells and its prose on switch lines are not touched until it is. The owner may say otherwise to any of them. L6's count is corrected in [the README](README.md): the lower pull request is about sixty files, and its body says why.
+**Their state on 2026-12-17.** The owner merged #12 on 2026-12-16 between 21:48Z and 21:50Z, and wrote nothing in the console on L1 to L7 or on these four. The merge is the record's yes. L1 to L7 stand as its defaults and were built so, and OQ-2, OQ-3 and OQ-4 were built as their defaults propose — until the owner's word of 2026-12-17, in the console, which answers the last clause of L1 and OQ-2 otherwise: unset means vulnerable, and the code says so since `97c8981`. OQ-1 is unanswered still, and the port map's cells and its prose on switch lines are not touched until it is. The owner may say otherwise to any of them. L6's count is corrected in [the README](README.md): the lower pull request is about sixty files, and its body says why.
 
 ## 11. Run Log Protocol
 

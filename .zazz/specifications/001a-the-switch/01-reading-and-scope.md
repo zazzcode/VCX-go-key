@@ -30,7 +30,17 @@ The owner's words of 2026-12-16, from 15:30Z to 16:05Z, in chat, as they ended t
 
 Asked whether, where two paths differ by one line, that line alone should be switched or the whole safe path, the owner agreed to both: the line where one line makes the difference, the whole path where the two differ more.
 
-**What they settle.** The key runs safe unless it is told otherwise. The switch is one variable for the whole application, read when the lab starts. `VCX-go` is plain code: what a reader sees there is the code that runs. A weakness is the product and is never changed into safe code in `VCX-go`.
+On 2026-12-17, at 00:59:17Z, in the console, the owner wrote:
+
+> I thin the switch should be vuln by default
+
+and, the second line of the same message:
+
+> VCX-go I believe has no vulns implemented - is that correct... we wnated VCX-go to not have the answers and provide the behavior when the key is set to vulnerable
+
+The first of the two takes the place of the owner's first words above, of 2026-12-16.
+
+**What they settle.** The key runs vulnerable unless it is told safe — by the owner's word of 2026-12-17, in the place of their word of 2026-12-16. The switch is one variable for the whole application, read when the lab starts. `VCX-go` is plain code: what a reader sees there is the code that runs. A weakness is the product and is never changed into safe code in `VCX-go`.
 
 **What they do not settle, and this record does.** The name of the variable and its values; where in a process the safe paths are joined; how a line can be switched when no line is commented; what the publication does with the old commented line; and how both modes are proven without a copy of the tree. Each is a decision of [part 2](02-decisions-and-rules.md#4-decisions), and what is no more than the lead's choice is put to the owner in [part 5](05-completion-and-prompt.md#for-the-owner).
 
@@ -116,7 +126,7 @@ Every file the lower pull request changes is in the table below or under `.zazz/
 | `internal/labtest/swapped.go`, `swapped_tag.go`, `swapped_copy.go`, `swapped_copy_test.go`, `swapped_test.go` | Deleted | The copy, the tag and the constant go ([D-6](02-decisions-and-rules.md#d-6--both-modes-are-proven-by-two-runs)) |
 | `internal/labtest/both_modes_test.go` | New, key-only | One test runs every suite with the variable set, in the list the deleted test kept; no helper starts a process for it, for the suite's own start ends the test when the lab does not start ([D-6](02-decisions-and-rules.md#d-6--both-modes-are-proven-by-two-runs)) |
 | `tests/e2e/` | New file, key-only | The lab started in each mode; the line each process writes |
-| `.github/workflows/ci.yml` | Modified | The job `swapped-copy` becomes `vulnerable-mode`, "The lab vulnerable: every suite again", running phase 3's command: in phase 3, where the command is, and not in phase 5 as this record first wrote |
+| `.github/workflows/ci.yml` | Modified | The job `swapped-copy` becomes `safe-mode`, "The lab safe: every suite again", running phase 3's command: in phase 3, where the command is, and not in phase 5 as this record first wrote |
 | `catalog/catalog.schema.json` | Modified | What `sites` names |
 | `AGENTS.md`, `README.md`, `SECURITY.md`, `docs/setup-and-testing.md`, `.zcode/agents/` | Modified | The contract documents, as [D-11](02-decisions-and-rules.md#d-11--what-this-record-revises-and-where)'s first table says |
 | `.zazz/project/implementation-plan.md`, `.zazz/architecture/testing-strategy.md`, `.zazz/architecture/security-model.md`, ADR-015, `.zazz/specifications/000a-two-repositories/`, `.zazz/specifications/001-foundation/06-change-log.md`, `.zazz/specifications/README.md` | Modified | The same |
