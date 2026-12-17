@@ -98,8 +98,8 @@ func TestListAnnouncementsAnswersThePageAskedFor(t *testing.T) {
 func TestResetAnswersAnEntitledCallerAndTheSeedIsServedAfter(t *testing.T) {
 	h := start(t)
 	answer, err := commonv1.NewLabClient(h.Gateway()).Reset(h.AsGateway(t.Context()), &commonv1.ResetRequest{})
-	if err != nil || answer.GetRecords() != 1 {
-		t.Fatalf("Reset answers %v, %v, and not the one record of the fake data", answer, err)
+	if err != nil || answer.GetRecords() != 5 {
+		t.Fatalf("Reset answers %v, %v, and not the five records of the fake data", answer, err)
 	}
 	listed, err := notificationsv1.NewNotificationsClient(h.Gateway()).ListAnnouncements(t.Context(), &notificationsv1.ListAnnouncementsRequest{})
 	if err != nil {
@@ -109,16 +109,25 @@ func TestResetAnswersAnEntitledCallerAndTheSeedIsServedAfter(t *testing.T) {
 	h.closed(t)
 }
 
-// TestUserAlertsAnswersEmptyList: called by the gateway with the run's token, UserAlerts answers an empty list while
-// no alerts are seeded.
-func TestUserAlertsAnswersEmptyList(t *testing.T) {
+// TestUserAlertsAnswersTheUsersAlerts: called by the gateway with the run's token, UserAlerts answers the user's own
+// alerts as the fake data seeds them.
+func TestUserAlertsAnswersTheUsersAlerts(t *testing.T) {
 	h := start(t)
 	answer, err := notificationsv1.NewNotificationsClient(h.Gateway()).UserAlerts(h.AsGateway(t.Context()), &notificationsv1.UserAlertsRequest{UserId: "u-alice"})
 	if err != nil {
 		t.Fatalf("UserAlerts: %v", err)
 	}
-	if len(answer.GetAlerts()) != 0 {
-		t.Errorf("UserAlerts answered %d alerts, and none are seeded: %v", len(answer.GetAlerts()), answer.GetAlerts())
+	if len(answer.GetAlerts()) != 1 {
+		t.Fatalf("UserAlerts answered %d alerts, and the fake data seeds alice one: %v", len(answer.GetAlerts()), answer.GetAlerts())
+	}
+	alert := answer.GetAlerts()[0]
+	if alert.GetId() != "1" || alert.GetSymbol() != "BTC-USD" || alert.GetDirection() != notificationsv1.AlertDirection_ALERT_DIRECTION_BELOW ||
+		alert.GetThreshold().GetValue() != "60000.00" || !alert.GetEnabled() || alert.GetCreatedAt().AsTime() != labdata.Start {
+		t.Errorf("alice's seeded alert is %v", alert)
+	}
+	bobs, err := notificationsv1.NewNotificationsClient(h.Gateway()).UserAlerts(h.AsGateway(t.Context()), &notificationsv1.UserAlertsRequest{UserId: "u-bob"})
+	if err != nil || len(bobs.GetAlerts()) != 1 || bobs.GetAlerts()[0].GetSymbol() != "ETH-USD" {
+		t.Errorf("bob's seeded alerts are %v, %v", bobs, err)
 	}
 	h.closed(t)
 }

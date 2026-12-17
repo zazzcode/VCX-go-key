@@ -45,6 +45,10 @@ func run() (err error) {
 	if err != nil {
 		return err
 	}
+	receiver, err := receiverOf(values)
+	if err != nil {
+		return err
+	}
 	material, err := labtls.FromLauncher([]byte(values[labconfig.CertificateVar]), []byte(values[labconfig.KeyVar]),
 		[]byte(values[labconfig.AuthorityVar]))
 	if err != nil {
@@ -59,20 +63,37 @@ func run() (err error) {
 	if err != nil {
 		return err
 	}
-	err = serve(ctx, cfg, material, announcements)
+	err = serve(ctx, cfg, material, receiver, announcements)
 	// The store is closed after the service has stopped, and the close is waited for no longer than ten seconds.
 	end, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return errors.Join(err, announcements.Close(end))
 }
 
+// receiverVar names where the lab's webhook receiver listens in a process's settings: an http origin, the loopback
+// and a port. The fake data's webhook URLs name it, and a delivery is made to no other origin.
+const receiverVar = "NOTIFICATIONS_RECEIVER"
+
+// receiverOf is the receiver a process is given, the default when it is given none. An origin that is not one the
+// lab can name ends the service before it listens.
+func receiverOf(values labconfig.Values) (string, error) {
+	receiver := values[receiverVar]
+	if receiver == "" {
+		receiver = seed.Receiver
+	}
+	if _, err := labnet.ParseOrigins([]string{receiver}); err != nil {
+		return "", fmt.Errorf("the webhook receiver %q: %w", receiver, err)
+	}
+	return receiver, nil
+}
+
 // serve loads the fake data, builds the server and the handlers, opens the listener and serves on it until the context
 // ends. An error before the listener opens ends the service.
-func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material, announcements *store.Store) error {
-	if _, err := seed.Put(ctx, announcements); err != nil {
+func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material, receiver string, announcements *store.Store) error {
+	if _, err := seed.Put(ctx, announcements, receiver); err != nil {
 		return err
 	}
-	handlers, err := api.New(announcements)
+	handlers, err := api.New(announcements, receiver)
 	if err != nil {
 		return err
 	}

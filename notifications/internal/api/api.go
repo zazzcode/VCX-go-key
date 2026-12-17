@@ -28,15 +28,17 @@ type Server struct {
 
 	store     *store.Store
 	validator protovalidate.Validator
+	// receiver is where the lab's webhook receiver listens: the origin the fake data's webhook URLs name.
+	receiver string
 }
 
-// New makes the service's handlers over the store.
-func New(s *store.Store) (*Server, error) {
+// New makes the service's handlers over the store, the webhooks naming the receiver given.
+func New(s *store.Store, receiver string) (*Server, error) {
 	validator, err := protovalidate.New()
 	if err != nil {
 		return nil, fmt.Errorf("notifications: the validator of requests: %w", err)
 	}
-	return &Server{store: s, validator: validator}, nil
+	return &Server{store: s, validator: validator, receiver: receiver}, nil
 }
 
 // validate is what a handler answers first of a request its rules refuse: InvalidArgument, with each rule it broke. A

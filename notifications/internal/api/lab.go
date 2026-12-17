@@ -38,7 +38,7 @@ func (s *Server) Reset(ctx context.Context, req *commonv1.ResetRequest) (*common
 	if err := s.validate(ctx, req); err != nil {
 		return nil, err
 	}
-	records, err := seed.Put(ctx, s.store)
+	records, err := seed.Put(ctx, s.store, s.receiver)
 	if err != nil {
 		return nil, mappedError(ctx, err)
 	}

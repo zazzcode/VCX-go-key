@@ -21,7 +21,9 @@ import (
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 	"github.com/zazzcode/VCX-go/internal/labconfig/labmode"
 	"github.com/zazzcode/VCX-go/internal/rpcauth"
+	"github.com/zazzcode/VCX-go/notifications/internal/seed"
 	"github.com/zazzcode/VCX-go/notifications/internal/server"
+	"github.com/zazzcode/VCX-go/notifications/internal/store"
 	commonv1 "github.com/zazzcode/VCX-go/proto/common/v1"
 	notificationsv1 "github.com/zazzcode/VCX-go/proto/notifications/v1"
 )
@@ -33,8 +35,8 @@ type paths interface {
 	UserAlerts(ctx context.Context, req *notificationsv1.UserAlertsRequest) (*notificationsv1.UserAlertsResponse, error)
 }
 
-// A call is one a caller makes to the handlers, as this test makes it on handlers over no store: an invalid request, which
-// the operation refuses before the store is asked, or one that is answered without the store.
+// A call is one a caller makes to the handlers, as this test makes it on handlers over an empty store: an invalid
+// request, which the operation refuses before the store is asked, or one the empty store answers.
 type call struct {
 	name string
 	code codes.Code // what the handlers answer
@@ -46,7 +48,12 @@ type call struct {
 // over the very handlers given, and they answer, through an interface of this test's own, what the handlers answer to the
 // same call: the pattern's operation and one reached through the embedding. Every other field is as it came (001a AC4).
 func TestWithSafePaths(t *testing.T) {
-	handlers, err := New(nil)
+	kept, err := store.Open(t.Context())
+	if err != nil {
+		t.Fatalf("opening a store: %v", err)
+	}
+	t.Cleanup(func() { _ = kept.Close(context.Background()) })
+	handlers, err := New(kept, seed.Receiver)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
