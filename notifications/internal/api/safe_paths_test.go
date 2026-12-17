@@ -20,6 +20,7 @@ import (
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 	"github.com/zazzcode/VCX-go/internal/labconfig/labmode"
+	"github.com/zazzcode/VCX-go/internal/labnet"
 	"github.com/zazzcode/VCX-go/internal/rpcauth"
 	"github.com/zazzcode/VCX-go/notifications/internal/seed"
 	"github.com/zazzcode/VCX-go/notifications/internal/server"
@@ -53,7 +54,7 @@ func TestWithSafePaths(t *testing.T) {
 		t.Fatalf("opening a store: %v", err)
 	}
 	t.Cleanup(func() { _ = kept.Close(context.Background()) })
-	handlers, err := New(kept, seed.Receiver)
+	handlers, err := New(kept, labnet.NewRecorder(), seed.Receiver)
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}

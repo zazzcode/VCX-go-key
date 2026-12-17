@@ -26,6 +26,10 @@ var table = rpcauth.Table{
 	"/vcx.notifications.v1.Notifications/ListAnnouncements": {Callers: []labtls.Name{labtls.Gateway}, Public: true},
 	"/vcx.notifications.v1.Notifications/UserAlerts":        {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
 	"/vcx.notifications.v1.Notifications/DeleteAlert":       {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/PreviewWebhook":    {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/TestWebhook":       {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/SetWebhookUrl":     {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.notifications.v1.Notifications/RegisterWebhook":   {Callers: []labtls.Name{labtls.Gateway}},
 }
 
 // Options are what the server is built with.

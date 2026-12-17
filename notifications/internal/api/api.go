@@ -11,7 +11,9 @@ import (
 	"buf.build/go/protovalidate"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/zazzcode/VCX-go/internal/labnet"
 	"github.com/zazzcode/VCX-go/internal/rpcauth"
+	"github.com/zazzcode/VCX-go/notifications/internal/delivery"
 	"github.com/zazzcode/VCX-go/notifications/internal/store"
 	commonv1 "github.com/zazzcode/VCX-go/proto/common/v1"
 	notificationsv1 "github.com/zazzcode/VCX-go/proto/notifications/v1"
@@ -30,15 +32,32 @@ type Server struct {
 	validator protovalidate.Validator
 	// receiver is where the lab's webhook receiver listens: the origin the fake data's webhook URLs name.
 	receiver string
+	// out sends a webhook delivery: the plain client for a URL taken as it stands, and the lab's own transport for
+	// the sends the run watches.
+	out     *delivery.Client
+	counter *delivery.Counter
+	sealing *sealingKey
 }
 
-// New makes the service's handlers over the store, the webhooks naming the receiver given.
-func New(s *store.Store, receiver string) (*Server, error) {
+// New makes the service's handlers over the store, the webhooks naming the receiver given and every watched send going
+// through the lab's own transport over the record.
+func New(s *store.Store, record *labnet.Recorder, receiver string) (*Server, error) {
 	validator, err := protovalidate.New()
 	if err != nil {
 		return nil, fmt.Errorf("notifications: the validator of requests: %w", err)
 	}
-	return &Server{store: s, validator: validator, receiver: receiver}, nil
+	origins, err := labnet.ParseOrigins([]string{receiver})
+	if err != nil {
+		return nil, fmt.Errorf("notifications: the webhook receiver: %w", err)
+	}
+	sealing, err := newSealingKey()
+	if err != nil {
+		return nil, err
+	}
+	return &Server{
+		store: s, validator: validator, receiver: receiver,
+		out: delivery.Guarded(record, origins...), counter: delivery.NewCounter(), sealing: sealing,
+	}, nil
 }
 
 // validate is what a handler answers first of a request its rules refuse: InvalidArgument, with each rule it broke. A

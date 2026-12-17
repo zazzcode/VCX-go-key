@@ -63,7 +63,7 @@ func run() (err error) {
 	if err != nil {
 		return err
 	}
-	err = serve(ctx, cfg, material, receiver, announcements)
+	err = serve(ctx, cfg, material, record, receiver, announcements)
 	// The store is closed after the service has stopped, and the close is waited for no longer than ten seconds.
 	end, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -89,11 +89,11 @@ func receiverOf(values labconfig.Values) (string, error) {
 
 // serve loads the fake data, builds the server and the handlers, opens the listener and serves on it until the context
 // ends. An error before the listener opens ends the service.
-func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material, receiver string, announcements *store.Store) error {
+func serve(ctx context.Context, cfg *labconfig.Config, material *labtls.Material, record *labnet.Recorder, receiver string, announcements *store.Store) error {
 	if _, err := seed.Put(ctx, announcements, receiver); err != nil {
 		return err
 	}
-	handlers, err := api.New(announcements, receiver)
+	handlers, err := api.New(announcements, record, receiver)
 	if err != nil {
 		return err
 	}

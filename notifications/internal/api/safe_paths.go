@@ -4,12 +4,15 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 	"github.com/zazzcode/VCX-go/internal/labconfig/labmode"
+	"github.com/zazzcode/VCX-go/internal/rpcauth"
+	"github.com/zazzcode/VCX-go/notifications/internal/delivery"
 	"github.com/zazzcode/VCX-go/notifications/internal/server"
 	notificationsv1 "github.com/zazzcode/VCX-go/proto/notifications/v1"
 )
@@ -39,6 +42,27 @@ func (s *safeServer) ListAnnouncements(ctx context.Context, req *notificationsv1
 		response.Announcements[i] = announcementMessage(row)
 	}
 	return response, nil
+}
+
+// TestWebhook is the safe path of TestWebhook: SSRF-001's counterpart's technique, the send through the lab's own
+// transport, which reaches the origins the run allows and no other address, the attempt counted before it goes.
+func (s *safeServer) TestWebhook(ctx context.Context, req *notificationsv1.TestWebhookRequest) (*notificationsv1.Delivery, error) {
+	if err := s.validate(ctx, req); err != nil {
+		return nil, err
+	}
+	claims, ok := rpcauth.FromContext(ctx)
+	if !ok {
+		return nil, rpcauth.Unauthenticated()
+	}
+	attempts := int32(s.counter.Add(req.GetUrl()))
+	row, err := s.deliver(ctx, claims.Subject, req.GetUrl(), attempts, sample())
+	switch {
+	case errors.Is(err, delivery.ErrNotReachable):
+		return nil, rpcauth.InvalidArgument("The URL is not one the lab may reach")
+	case err != nil:
+		return nil, mappedError(ctx, err)
+	}
+	return deliveryMessage(row), nil
 }
 
 // WithSafePaths answers the options as the process is to run them, by its environment: as they came when the process runs
