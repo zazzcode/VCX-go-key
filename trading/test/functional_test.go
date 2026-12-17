@@ -1,0 +1,104 @@
+//go:build integration
+
+package test
+
+import (
+	"context"
+	"testing"
+
+	"github.com/zazzcode/VCX-go/internal/labdata"
+	tradingv1 "github.com/zazzcode/VCX-go/proto/trading/v1"
+)
+
+// asUser is a context that carries one of the fake users' token, of the role the user holds.
+func asUser(t *testing.T, h *running, userID string) context.Context {
+	t.Helper()
+	user, ok := labdata.ByID(userID)
+	if !ok {
+		t.Fatalf("no fake user %s", userID)
+	}
+	ctx, err := h.AsUser(t.Context(), user.ID, string(user.Role))
+	if err != nil {
+		t.Fatalf("the token of %s: %v", userID, err)
+	}
+	return ctx
+}
+
+// TestMyOrdersAnswersTheRestingOrders: alice's two resting limit orders, newest first, the buy under the reference
+// price and the sell over it.
+func TestMyOrdersAnswersTheRestingOrders(t *testing.T) {
+	h := start(t)
+	answer, err := tradingv1.NewTradingClient(h.Gateway()).MyOrders(asUser(t, h, "u-alice"), &tradingv1.MyOrdersRequest{})
+	if err != nil {
+		t.Fatalf("MyOrders: %v", err)
+	}
+	if len(answer.GetOrders()) != 5 {
+		t.Fatalf("alice holds %d resting orders, and not five: %v", len(answer.GetOrders()), answer.GetOrders())
+	}
+	first := answer.GetOrders()[0]
+	if first.GetSymbol() != "DOGE-USD" || first.GetSide() != tradingv1.Side_SIDE_BUY || first.GetType() != tradingv1.OrderType_ORDER_TYPE_LIMIT {
+		t.Fatalf("the newest resting order is %v, and not alice's DOGE buy", first)
+	}
+	h.closed(t)
+}
+
+// TestGetOrderAnswersTheCallersOrder: her own identifier gives her order, with its price, quantity and moment.
+func TestGetOrderAnswersTheCallersOrder(t *testing.T) {
+	h := start(t)
+	answer, err := tradingv1.NewTradingClient(h.Gateway()).GetOrder(asUser(t, h, "u-alice"), &tradingv1.GetOrderRequest{Id: "o-1-1"})
+	if err != nil {
+		t.Fatalf("GetOrder: %v", err)
+	}
+	order := answer.GetOrder()
+	if order.GetUserId() != "u-alice" || order.GetSymbol() != "BTC-USD" || order.GetStatus() != tradingv1.OrderStatus_ORDER_STATUS_OPEN ||
+		order.GetLimitPrice().GetValue() != "61750.00" || order.GetQuantity().GetValue() != "0.50000000" ||
+		!order.GetCreatedAt().IsValid() {
+		t.Fatalf("her order reads back %v", order)
+	}
+	h.closed(t)
+}
+
+// TestOrderByReferenceAnswersTheCallersOrder: her own reference gives the order it names.
+func TestOrderByReferenceAnswersTheCallersOrder(t *testing.T) {
+	h := start(t)
+	answer, err := tradingv1.NewTradingClient(h.Gateway()).OrderByReference(asUser(t, h, "u-alice"), &tradingv1.OrderByReferenceRequest{Reference: "ref-1-1"})
+	if err != nil {
+		t.Fatalf("OrderByReference: %v", err)
+	}
+	if answer.GetOrder().GetId() != "o-1-1" || answer.GetOrder().GetUserId() != "u-alice" {
+		t.Fatalf("the reference gave %v", answer.GetOrder())
+	}
+	h.closed(t)
+}
+
+// TestOrderLookupAnswersTheCallersOrder: her own identifier gives her order.
+func TestOrderLookupAnswersTheCallersOrder(t *testing.T) {
+	h := start(t)
+	answer, err := tradingv1.NewTradingClient(h.Gateway()).OrderLookup(asUser(t, h, "u-alice"), &tradingv1.OrderLookupRequest{Id: "o-1-1"})
+	if err != nil {
+		t.Fatalf("OrderLookup: %v", err)
+	}
+	if answer.GetOrder().GetId() != "o-1-1" || answer.GetOrder().GetUserId() != "u-alice" {
+		t.Fatalf("her identifier gave %v", answer.GetOrder())
+	}
+	h.closed(t)
+}
+
+// TestUserOrdersAnswersTheRestingOrdersOfTheUserNamed: called by the gateway, the five markets' resting orders of
+// the user named.
+func TestUserOrdersAnswersTheRestingOrdersOfTheUserNamed(t *testing.T) {
+	h := start(t)
+	answer, err := tradingv1.NewTradingClient(h.Gateway()).UserOrders(h.AsGateway(t.Context()), &tradingv1.UserOrdersRequest{UserId: "u-bob"})
+	if err != nil {
+		t.Fatalf("UserOrders: %v", err)
+	}
+	if len(answer.GetOrders()) != 5 {
+		t.Fatalf("bob holds %d resting orders, and not five: %v", len(answer.GetOrders()), answer.GetOrders())
+	}
+	for _, order := range answer.GetOrders() {
+		if order.GetUserId() != "u-bob" || order.GetSide() != tradingv1.Side_SIDE_SELL {
+			t.Fatalf("bob's resting orders hold %v", order)
+		}
+	}
+	h.closed(t)
+}

@@ -19,12 +19,16 @@ import (
 // token. The service's own RPC is the gateway's, and asks for no token: the markets are public, as in the first lab.
 // A method with no row, and a name a row does not list, are refused.
 var table = rpcauth.Table{
-	"/grpc.health.v1.Health/Check":        {Callers: []labtls.Name{labtls.Launcher}, Public: true},
-	"/grpc.health.v1.Health/Watch":        {Callers: []labtls.Name{labtls.Launcher}, Public: true},
-	"/vcx.common.v1.Lab/Health":           {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
-	"/vcx.common.v1.Lab/Reset":            {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
-	"/vcx.trading.v1.Trading/ListMarkets": {Callers: []labtls.Name{labtls.Gateway}, Public: true},
-	"/vcx.trading.v1.Trading/UserOrders":  {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
+	"/grpc.health.v1.Health/Check":             {Callers: []labtls.Name{labtls.Launcher}, Public: true},
+	"/grpc.health.v1.Health/Watch":             {Callers: []labtls.Name{labtls.Launcher}, Public: true},
+	"/vcx.common.v1.Lab/Health":                {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
+	"/vcx.common.v1.Lab/Reset":                 {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
+	"/vcx.trading.v1.Trading/ListMarkets":      {Callers: []labtls.Name{labtls.Gateway}, Public: true},
+	"/vcx.trading.v1.Trading/UserOrders":       {Callers: []labtls.Name{labtls.Gateway}, GatewayOnly: true},
+	"/vcx.trading.v1.Trading/MyOrders":         {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.trading.v1.Trading/GetOrder":         {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.trading.v1.Trading/OrderByReference": {Callers: []labtls.Name{labtls.Gateway}},
+	"/vcx.trading.v1.Trading/OrderLookup":      {Callers: []labtls.Name{labtls.Gateway}},
 }
 
 // Options are what the server is built with.

@@ -83,6 +83,16 @@ func (s *Store) Pools() *Pools {
 	return s.pools
 }
 
+// Main is the pool every safe statement runs on.
+func (s *Store) Main() *sql.DB {
+	return s.pools.Main
+}
+
+// Legacy is the pool the statements the service moved across keep their shape on.
+func (s *Store) Legacy() *sql.DB {
+	return s.pools.Legacy
+}
+
 // Ping says whether the engine answers each of the two pools.
 func (s *Store) Ping(ctx context.Context) error {
 	return errors.Join(s.pools.Main.PingContext(ctx), s.pools.Legacy.PingContext(ctx))

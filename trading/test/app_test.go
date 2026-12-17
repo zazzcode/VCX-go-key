@@ -172,16 +172,17 @@ func TestTheStoreOpensTwoPoolsThatBothAnswer(t *testing.T) {
 	h.closed(t)
 }
 
-// TestUserOrdersAnswersEmptyList: called by the gateway with the run's token, UserOrders answers an empty list while
-// no orders are seeded.
-func TestUserOrdersAnswersEmptyList(t *testing.T) {
+// TestUserOrdersAnswersTheSeededOrders: called by the gateway with the run's token, UserOrders answers the user's
+// seeded resting orders. The functional suite holds the same reading with the caller's token; this one is the
+// gateway's resolution of User.orders.
+func TestUserOrdersAnswersTheSeededOrders(t *testing.T) {
 	h := start(t)
 	answer, err := tradingv1.NewTradingClient(h.Gateway()).UserOrders(h.AsGateway(t.Context()), &tradingv1.UserOrdersRequest{UserId: "u-alice"})
 	if err != nil {
 		t.Fatalf("UserOrders: %v", err)
 	}
-	if len(answer.GetOrders()) != 0 {
-		t.Errorf("UserOrders answered %d orders, and none are seeded: %v", len(answer.GetOrders()), answer.GetOrders())
+	if len(answer.GetOrders()) != 5 {
+		t.Errorf("UserOrders answered %d orders, and five are seeded: %v", len(answer.GetOrders()), answer.GetOrders())
 	}
 	h.closed(t)
 }

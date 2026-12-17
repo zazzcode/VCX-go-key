@@ -87,6 +87,20 @@ func (s *Store) Order(ctx context.Context, id string) (Order, error) {
 	return order, nil
 }
 
+// ScanOrder reads one order from a single-row reading of the orders table.
+func ScanOrder(row *sql.Row) (Order, error) {
+	var order Order
+	err := row.Scan(&order.ID, &order.Reference, &order.UserID, &order.Symbol, &order.Side, &order.Type,
+		&order.LimitPrice, &order.Quantity, &order.Memo, &order.Status, &order.CreatedAt, &order.UpdatedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		return order, ErrNoOrder
+	}
+	if err != nil {
+		return order, fmt.Errorf("store: reading the order: %w", err)
+	}
+	return order, nil
+}
+
 // ByReference is the order of the reference named.
 func (s *Store) ByReference(ctx context.Context, reference string) (Order, error) {
 	var order Order

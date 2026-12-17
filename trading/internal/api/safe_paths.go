@@ -4,20 +4,45 @@ package api
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"os"
 
 	"github.com/zazzcode/VCX-go/internal/labconfig"
 	"github.com/zazzcode/VCX-go/internal/labconfig/labmode"
+	"github.com/zazzcode/VCX-go/internal/rpcauth"
 	tradingv1 "github.com/zazzcode/VCX-go/proto/trading/v1"
 	"github.com/zazzcode/VCX-go/trading/internal/server"
+	"github.com/zazzcode/VCX-go/trading/internal/store"
 )
 
 // safeServer is the service's handlers with the safe path of each operation that has one. Every other method is the
 // Server's own, reached through the embedding.
 type safeServer struct {
 	*Server
+}
+
+// OrderLookup is the safe path of SQL-001: the counterpart's technique, the identifier bound and the ownership
+// checked where the order is read.
+func (s *safeServer) OrderLookup(ctx context.Context, req *tradingv1.OrderLookupRequest) (*tradingv1.OrderLookupResponse, error) {
+	if err := s.validate(ctx, req); err != nil {
+		return nil, err
+	}
+	claims, err := caller(ctx)
+	if err != nil {
+		return nil, err
+	}
+	order, err := s.store.Order(ctx, req.GetId())
+	switch {
+	case errors.Is(err, store.ErrNoOrder):
+		return nil, rpcauth.NotFound("no order of the identifier")
+	case err != nil:
+		return nil, mappedError(ctx, err)
+	case order.UserID != claims.Subject:
+		return nil, rpcauth.NotFound("no order of the identifier")
+	}
+	return &tradingv1.OrderLookupResponse{Order: orderMessage(order)}, nil
 }
 
 // ListMarkets is the markets by symbol, as the published method answers it: the safe path, which the pattern makes the

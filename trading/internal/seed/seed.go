@@ -6,6 +6,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"time"
 
 	"github.com/zazzcode/VCX-go/internal/labdata"
 	"github.com/zazzcode/VCX-go/trading/internal/reports"
@@ -60,7 +61,8 @@ func limits() map[string]int64 {
 }
 
 // orders is two resting limit orders a market, from different users: a buy five per cent under the reference price
-// and a sell five per cent over it. One order of the ten carries the plain note.
+// and a sell five per cent over it, each a moment of its own after the one the records share. One order of the ten
+// carries the plain note.
 func orders() ([]store.Order, error) {
 	var records []store.Order
 	for i, market := range labdata.Markets() {
@@ -68,7 +70,6 @@ func orders() ([]store.Order, error) {
 		if err != nil {
 			return nil, err
 		}
-		at := sqlNullStart()
 		for j, rest := range []struct {
 			user  string
 			side  string
@@ -78,6 +79,7 @@ func orders() ([]store.Order, error) {
 			if i == 0 && j == 1 {
 				memo = sql.NullString{String: "standing order", Valid: true}
 			}
+			at := sql.NullTime{Time: labdata.Start.Add(time.Duration(i*2+j) * time.Second), Valid: true}
 			records = append(records, store.Order{
 				ID: fmt.Sprintf("o-%d-%d", i+1, j+1), Reference: fmt.Sprintf("ref-%d-%d", i+1, j+1),
 				UserID: rest.user, Symbol: market.Symbol, Side: rest.side, Type: store.TypeLimit,

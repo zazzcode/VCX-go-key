@@ -29,11 +29,12 @@ import (
 // handlers' own or the key-only type over them.
 type paths interface {
 	ListMarkets(ctx context.Context, req *tradingv1.ListMarketsRequest) (*tradingv1.ListMarketsResponse, error)
-	UserOrders(ctx context.Context, req *tradingv1.UserOrdersRequest) (*tradingv1.UserOrdersResponse, error)
+	MyOrders(ctx context.Context, req *tradingv1.MyOrdersRequest) (*tradingv1.MyOrdersResponse, error)
 }
 
-// A call is one a caller makes to the handlers, as this test makes it on handlers over no store: an invalid request, which
-// the operation refuses before the store is asked, or one that is answered without the store.
+// A call is one a caller makes to the handlers, as this test makes it on handlers over no store: an invalid request,
+// which the operation refuses before the store is asked, or one the operation refuses before the store, for want of
+// a token.
 type call struct {
 	name string
 	code codes.Code // what the handlers answer
@@ -59,8 +60,8 @@ func TestWithSafePaths(t *testing.T) {
 		{"ListMarkets, the pattern's operation", codes.InvalidArgument, func(ctx context.Context, h paths) (proto.Message, error) {
 			return h.ListMarkets(ctx, &tradingv1.ListMarketsRequest{Symbol: strings.Repeat("x", 33)})
 		}},
-		{"UserOrders, reached through the embedding", codes.OK, func(ctx context.Context, h paths) (proto.Message, error) {
-			return h.UserOrders(ctx, &tradingv1.UserOrdersRequest{UserId: "u-alice"})
+		{"MyOrders, reached through the embedding", codes.Unauthenticated, func(ctx context.Context, h paths) (proto.Message, error) {
+			return h.MyOrders(ctx, &tradingv1.MyOrdersRequest{})
 		}},
 	}
 	for _, c := range []struct {
