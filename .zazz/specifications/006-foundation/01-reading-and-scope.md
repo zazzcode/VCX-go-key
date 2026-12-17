@@ -69,7 +69,7 @@ The scenario tables of the four service specifications, every cell of the port m
 
 ### INVARIANT 3 — The gateway's API is VCX-nestjs's
 
-`GOWORK=off go tool parity check` is green at the head of every unit: the schema and the routes equal the snapshots plus the Go-only lists. Nothing is added to `gql/schema.graphql`, `gql/go-only.graphql` or `gql/go-only-routes.txt`.
+`GOWORK=off go tool parity check` is green at the head of every unit: the schema and the routes equal the snapshots plus the Go-only lists. Nothing is added to `gql/schema.graphql` or `gql/go-only.graphql`. `gql/go-only-routes.txt` gains four lines, each in the commit of the unit that registers its route: the two Go-only pairs of `008-go-native-weaknesses` (2026-12-17), for the parity check refuses a line that names a route the gateway does not register.
 
 ### INVARIANT 4 — Nothing answers `NOT_IMPLEMENTED`
 

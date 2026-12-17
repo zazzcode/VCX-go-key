@@ -100,7 +100,7 @@ NON-NEGOTIABLE RULES
 1. No weakness is written. No attack payload, no assertion of what an attack gains and no assertion that an attack is
    refused is in any test of this step. The flaws are the product, and they are the next half's work.
 2. No scenario table, port map cell or catalogue ID is edited. A cell made untrue is a question to the lead.
-3. Nothing is added to gql/schema.graphql, gql/go-only.graphql or gql/go-only-routes.txt.
+3. Nothing is added to gql/schema.graphql or gql/go-only.graphql. gql/go-only-routes.txt gains the four lines of the two Go-only pairs of 008-go-native-weaknesses, each with the commit that registers its route.
 4. No pin is installed or changed; go.mod and go.sum change only by the three commands AGENTS.md allows a builder.
 5. Every Go command with GOWORK=off, from the module it names. No command is written into a document before it has run.
 6. A test that asserts a refusal is in a key-only file, which begins with the marker. A published test sends a safe

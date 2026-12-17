@@ -60,7 +60,7 @@ About forty to forty-eight files. **If the count would pass forty-eight**, the u
 - **AC-T7** — **Concurrency holds where it must.** `Withdraw` and `TickPrices` fired by goroutines at once leave each balance equal to its ledger and each tick recorded once ([002b, D-8](../002b-trading/02-decisions-and-rules.md), its half that holds). Verified by: `trading/test/functional_test.go`, two tests under `-race`.
 - **AC-T8** — **Authorization**, key-only. Every admin RPC refuses a `USER` token; every own-data RPC refuses another user's object — an order by identifier, a wallet, a ledger; the `tool` certificate is refused on every RPC; the stream too; the gateway-only RPCs require `x-internal-token`; `PlaceOrder` honours `owner_id` only on a call that carries it. Verified by: `authz_test.go`.
 - **AC-T9** — **The settings hold at their hardened value**, each by a key-only test: a stream call from a certificate the table does not list is refused; an internal error of the store is answered as `Internal` with an `ErrorDetail` and no stack; the `tool` certificate is refused by name and not by token. And each setting that has a row is a field of `server.Options`: `WithSafePaths`, asked with the weak value, answers the hardened one ([D-10](02-decisions-and-rules.md#d-10--a-start-assembles-what-a-row-replaces-the-operations-and-the-settings)). Verified by: `refused_test.go`, `trading/internal/api/safe_paths_test.go`.
-- **AC-T10** — **Reports.** A report is opened through `os.Root`; a CSV cell that begins with `=`, `+`, `-` or `@` is prefixed with `'`; a bundle is read through `os.Root` and refused past a size — the refusal key-only. Verified by: `functional_test.go`, `refused_test.go`.
+- **AC-T10** — **Reports.** A report is opened through `os.Root`; a CSV cell that begins with `=`, `+`, `-` or `@` is prefixed with `'`; a bundle is read through `os.Root`, its files written at `0o600` (`FS-006`'s counterpart, by `008-go-native-weaknesses` of 2026-12-17), and refused past a size — the refusal key-only. Verified by: `functional_test.go`, `refused_test.go`.
 - **AC-T11** — **`gql/` and the map page are byte-equal to the base.**
 
 ## 9. The sequence, with skeletons
@@ -81,7 +81,7 @@ About forty to forty-eight files. **If the count would pass forty-eight**, the u
 
 4.1. `reports/`: the CSV cell, the files, the read.
 4.2. The server: the caller table to 56 rows, both chains, the settings at their hardened value.
-4.3. The handlers, a group a commit — wallets and ledger; orders; markets and trades; reports — a functional test before each.
+4.3. The handlers, a group a commit — wallets and ledger; orders; markets and trades; reports — a functional test before each. Four rows of `008-go-native-weaknesses` stand on operations this unit builds — `FS-006`, `FS-007`, `ERR-003` and `INT-002` — so each is built in the shape its weak line will take ([D-1](02-decisions-and-rules.md#4-decisions)): the bundle's file at a mode the entry carries, `0o600` in the safe path; the report's check and its open on two lines; the withdrawal's ledger entry before the debit, whose result is read; the lot order's notional narrowed on a line of its own, the range checked.
 4.4. The concurrency tests; the authorization tests, key-only.
 4.5. Run: the integration command of [AC-T5](#83-unit-4--phase-6d-trading-operations-every-rpc-answering); the unit command; `go tool scenario check`; `go tool audit check`. Expect: ok; ok; 0; 0.
 4.6. C1 to C6.

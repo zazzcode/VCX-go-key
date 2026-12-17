@@ -27,7 +27,7 @@
 Step 2a of the plan: the exchange as a working application with **no weakness in it**. Today the surface is matched and the behaviour is not: the gateway serves the schema and the routes of VCX-nestjs, and 97 of its 103 resolvers answer `NOT_IMPLEMENTED`; the services hold two RPCs each. This deliverable makes every one answer with the lab's fake data:
 
 - **The three services**, each with every RPC of its service specification, its store, its seed, health and reset — built safe.
-- **The gateway**, every resolver and every route calling its RPC and mapping the reply to VCX-nestjs's shape; the fourteen safe endpoints of its own; the joins.
+- **The gateway**, every resolver and every route calling its RPC and mapping the reply to VCX-nestjs's shape; the fifteen safe endpoints of its own; the joins.
 - **The tests**: each service's functional tests, started alone; the gateway's mapping tests against stub services; the end-to-end suite through the whole lab; parity.
 - **The Postman collections**: a request for every route and every GraphQL operation of the gateway, run by one command under Newman.
 

@@ -58,6 +58,14 @@ Accepted steering, review findings, or a bug found in implementation that change
 
 **Verification impact.** None: documents only. The criteria named are verified as their units are built; the reader of each unit reads its value against D-10.
 
+### 2026-12-17 — The eight rows of Go's own kind are built by this step in the shape their weak lines take
+
+**Source.** The record `008-go-native-weaknesses`, its eight rows written in the owner's tables on 2026-12-17 by the owner's word in the console to do the lead's recommendation and not to wait.
+
+**Changed sections.** [Part 1](01-reading-and-scope.md#3-scope-and-review-shape) and [part 7](07-completion-and-prompt.md#17-agent-implementation-prompt): four lines come to `gql/go-only-routes.txt`, each with the commit that registers its route. [Part 5, notifications](05-notifications.md): 36 RPCs and 40 operations, the `gob` pair and its file. [Part 6, the gateway](06-gateway.md): 28 routes of its own, 15 safe and 13 that carry a scenario; the reset-link pair and its two files; the sign-in's `Cache-Control: no-store`. [Part 4, trading](04-trading.md): AC-T10's mode, and step 4.3 on the four rows' shape. [The README](README.md).
+
+**Verification impact.** The counts move as `008`'s D-5 says; no criterion is withdrawn, and AC-G11 asks that each new line of the Go-only list come with its route.
+
 ---
 
 *End of specification. Implementation proceeds from this specification and the run logs; no separate execution document is created.*
