@@ -108,7 +108,9 @@ No functional test of `VCX-go` is changed by a scenario's commit. Those tests pa
 | A slice cut by a caller's number | 125, 129 | `notifications` |
 | A token from a weak random source | 338 | `accounts`, a remember cookie's value |
 
-2. **The share of safe routes.** It stays about 60%: the port map as it stands, 117 of 191 operations safe and 74 weak. The owner said so between 21:44Z and 21:48Z, because more examples are to be added. No list of operations that would become weak is made, and the fourth of [part 5](05-completion-and-prompt.md#10-open-questions)'s open questions is closed.
+**On 2026-12-17.** The specification is `008-go-native-weaknesses`, and by the owner's word of that day in the console — to do the lead's recommendation and not to wait — eight of the twelve are rows, written in the owner's three tables: `FS-006`, `FS-007`, `DESER-004`, `REDIR-002`, `AUTH-006`, `ERR-003`, `COOKIE-004` and `INT-002`, each built in the unit of the row it stands beside. Four are no row: 59 is the vehicle of `FS-007`, 209 is carried by three rows, 125 is `GRPC-008`'s own line, and 338 is `CRYPTO-002`'s, the remember cookie being signed.
+
+2. **The share of safe routes.** It stays about 60%: the port map as it stands, 117 of 191 operations safe and 74 weak; 119 of 195 and 76 with the eight rows of `008-go-native-weaknesses`, 61.0%. The owner said so between 21:44Z and 21:48Z, because more examples are to be added. No list of operations that would become weak is made, and the fourth of [part 5](05-completion-and-prompt.md#10-open-questions)'s open questions is closed.
 
 **Why.** The tables are the owner's; a cell made untrue is a question and never an edit. A specification before the rows lets the owner read each class with its place, its counterpart and its cost before a line is written — a scenario built is a row made, and unmaking it is the first invariant's business. Rejected: a list of twelve names for a yes; it says nothing of when or where, which is what a builder needs and what the owner asked to see.
 

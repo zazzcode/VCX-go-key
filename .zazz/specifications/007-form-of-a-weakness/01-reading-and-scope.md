@@ -108,19 +108,19 @@ Nine units, in this order, after `006-foundation` is merged and `001a-the-switch
 
 | # | Branch | What it holds | Scenarios |
 | --- | --- | --- | --- |
-| 1 | `phase-7a-accounts-1` | `accounts`: the first eleven rows of its scenario table | 11 |
+| 1 | `phase-7a-accounts-1` | `accounts`: the first twelve rows of its scenario table | 12 |
 | 2 | `phase-7b-accounts-2` | `accounts`: the next eleven | 11 |
 | 3 | `phase-7c-accounts-3` | `accounts`: the last nine | 9 |
-| 4 | `phase-7d-trading-1` | `trading`: the first fourteen of its twenty-seven | 14 |
-| 5 | `phase-7e-trading-2` | `trading`: the last thirteen | 13 |
-| 6 | `phase-7f-notifications-1` | `notifications`: the first nine of its seventeen | 9 |
+| 4 | `phase-7d-trading-1` | `trading`: the first fourteen of its thirty-one | 14 |
+| 5 | `phase-7e-trading-2` | `trading`: the last seventeen | 17 |
+| 6 | `phase-7f-notifications-1` | `notifications`: the first ten of its eighteen | 10 |
 | 7 | `phase-7g-notifications-2` | `notifications`: the last eight | 8 |
-| 8 | `phase-7h-gateway-1` | `gateway`: the first thirteen of its twenty-six | 13 |
-| 9 | `phase-7i-gateway-2` | `gateway`: the last thirteen | 13 |
+| 8 | `phase-7h-gateway-1` | `gateway`: the first fourteen of its twenty-eight | 14 |
+| 9 | `phase-7i-gateway-2` | `gateway`: the last fourteen | 14 |
 
 The scenario table of each service specification orders its rows by family. Where its order puts the end of a family a row or two from a group's end, the group takes the family whole and the count moves by that much: a builder builds the rows its branch is named for, and the lead names them in the brief.
 
-**Before any row is added**, the classes of weakness that are Go's own go to the owner by a detailed specification, and no row is written in a table before the owner's yes to it ([D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-the-classes-of-gos-own-come-by-a-specification-first)). The share of safe routes is settled at about 60%, so no operation becomes weak to make a count. None of it blocks the 101 rows: they are built as they stand, and a row the owner adds is built after, in the same form.
+**Before any row is added**, the classes of weakness that are Go's own go to the owner by a detailed specification, and no row is written in a table before the owner's yes to it ([D-11](02-decisions-and-rules.md#d-11--the-rows-are-the-owners-the-classes-of-gos-own-come-by-a-specification-first)). The share of safe routes is settled at about 60%, so no operation becomes weak to make a count. None of it blocks the 101 rows: they are built as they stand, and a row the owner adds is built after, in the same form. On 2026-12-17 eight rows were added by `008-go-native-weaknesses`, by the owner's word to do the lead's recommendation: each stands beside a row of its service, and the counts above are with them. Trading's second unit holds seventeen, two over the about fifteen, and stays one unit, for a tenth would cost a run of the three checks, two readers and a pull request of its own.
 
 **Rationale.** In [the README](README.md), under Decomposition rationale.
 
